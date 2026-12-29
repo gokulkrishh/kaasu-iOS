@@ -1,6 +1,16 @@
 # Report
 
-## Latest: no band of light on the cards (29 Dec 2026, dd0fd38)
+## Latest: main on the iPhone (29 Dec 2026, 13:35 UTC)
+
+- **Built:** 299ea64552a6fa2e4f89e34cd80af700884dacf5. It equals `origin/main`, fetched just before, with no local changes.
+- **iPhone build:** passed.
+- **Install:** `devicectl` said "App installed".
+- **The phone lists:** kaasu 0.1.0, build 4.
+- Lint and the tests weren't run again: they passed on the same files at dd0fd38. The app wasn't opened on the phone from here.
+
+Nothing was changed, and nothing is running on my side.
+
+## Before that: no band of light on the cards (29 Dec 2026, dd0fd38)
 
 - **The band is gone** from the splash and the first screen. `Glint`, `WatchesLeftTurn`, the band in `cardLight` and the splash's `light` are removed. `App/Core/LeftGlint.swift` and its tests stay, unused.
 - **In the splash** (`no-band-splash.jpg`): the cards fall and land with nothing crossing them.
