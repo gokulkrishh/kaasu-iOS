@@ -1,6 +1,22 @@
 # Report
 
-## Latest: installed again, and read back from the iPhone (29 Dec 2026, 12:38 UTC, 8bac5f6)
+## Latest: the Tamil name as a peek, and a 1 second rest (29 Dec 2026, 7c99134)
+
+**On the owner's iPhone: 7c99134, still build 3** (the launch picture didn't change). `devicectl` said "App installed".
+
+**J, the peek.** `peek.jpg`: before, held, after, then held and after with the cards in.
+- The name is "kaasu" from the start. Holding காசு on the leather rolls the name and its line to Tamil, and letting go rolls them back. A quick tap shows the Tamil for about 1.2 seconds.
+- A press there didn't open or close the wallet, with the cards out or in.
+- **A drag that starts on the word keeps the peek and doesn't turn the wallet.** Drags from anywhere else on it turn it as before.
+- The press area is at least 44 by 44 points, about 72 wide at full size.
+- A press on the word before the cards slide in stops them, as any touch on the wallet does.
+- The name takes no taps, and the haptic is now set to play as the peek starts. That can't be felt in the Simulator.
+
+**K, the rest.** 1.0 second from the last landing, seen in the recording (`slide-in.jpg`). After a skipped splash it is set to 0.65 seconds, which wasn't watched. 0.75 was on the iPhone for a few minutes before this.
+
+Lint, 33 tests and both builds pass. Not checked: the real iPhone beyond the install, Reduce Motion and the small iPhone.
+
+## Before that: installed again, and read back from the iPhone (29 Dec 2026, 12:38 UTC, 8bac5f6)
 
 - The checkout is at 8bac5f6, the newest on the branch. The same iPhone build was installed again, with no rebuild.
 - `devicectl device install app` answered "App installed: bundleID: com.gokulkrishh.kaasu", exit code 0.
