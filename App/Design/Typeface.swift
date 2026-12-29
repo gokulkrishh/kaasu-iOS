@@ -11,6 +11,8 @@ enum Typeface: String, CaseIterable {
     case bold = "Geist-Bold"
     /// For காசு only.
     case tamil = "AnekTamil-Bold"
+    /// For the line under காசு, as `regular` is for the line under kaasu.
+    case tamilRegular = "AnekTamil-Regular"
 
     /// A size that grows with the text size setting, as `style` does.
     func font(_ size: CGFloat, relativeTo style: Font.TextStyle = .body) -> Font {

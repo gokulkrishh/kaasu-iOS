@@ -35,6 +35,7 @@
 		<string>Geist-SemiBold.ttf</string>
 		<string>Geist-Bold.ttf</string>
 		<string>AnekTamil-Bold.ttf</string>
+		<string>AnekTamil-Regular.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

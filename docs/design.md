@@ -74,12 +74,12 @@ A whole row that opens something, such as a card in Search, is a row and not a b
 
 ## Type
 
-Geist, with Anek Tamil for காசு, which Geist doesn't have (`App/Design/Typeface.swift`, files and licences in `App/Resources/Fonts`). A size is given with the text style it grows with. Apple's own controls, Sign in with Apple among them, keep Apple's font. Only the first screen uses Geist so far.
+Geist, with Anek Tamil for காசு and the Tamil line under it, which Geist doesn't have (`App/Design/Typeface.swift`, files and licences in `App/Resources/Fonts`). A size is given with the text style it grows with. Apple's own controls, Sign in with Apple among them, keep Apple's font. Only the first screen uses Geist so far.
 
 | Where | Size | Weight |
 |---|---|---|
 | The name on the first screen | 58 | Bold, and Anek Tamil Bold for காசு |
-| The line under it | 19 | Regular |
+| The line under it | 19 | Regular, and Anek Tamil Regular under காசு |
 
 ## Light
 
