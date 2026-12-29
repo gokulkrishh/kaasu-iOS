@@ -196,3 +196,7 @@ Proposed: how strong each of these is. Nothing is copied from a maker's product 
 Shown it, the owner pinned a stitch, "stich is too tall. make it smaller", and the word, "text here should be small too". The icon's stitches are now a little smaller than the app's (a stitch every 7.2 points of a 160-point icon, thread 1.35), and the word is a little over a quarter of the icon's width, low on the leather as on the app's wallet. It was nearly half.
 
 Proposed: the icon's wallet is drawn closer than the app's. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. On a Home Screen the word is small but can still be made out; any smaller and it would be a smudge. `scripts/art/icon.py` draws it.
+
+## The first screen's wallet sits a little lower (owner, 29 Dec 2026)
+
+"move the position of wallet little down pls". It was in the middle of the space above the name. Proposed: about two thirds of the empty space is now above it and a third below, so on a small iPhone, which has little to spare, it hardly moves and never touches the name. The splash ends where the wallet is, so it follows by itself.

@@ -22,17 +22,22 @@ struct SignUpView: View {
     /// The wallet is never drawn wider than this here, however wide the iPhone.
     private static let widest: CGFloat = 340
     private static let sides: CGFloat = 24
+    /// How much of the empty space around the wallet is kept above it before the rest is shared: 0 is the middle.
+    private static let lowered: CGFloat = 0.3
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
-                // The words sit just above the button and the wallet in the middle of what is left, so no empty gap
-                // opens up on a tall iPhone. With large text the page scrolls instead. The room for the wallet doesn't
-                // change when it closes, so the words stay where they are.
+                // The words sit just above the button and the wallet a little below the middle of what is left, so no
+                // empty gap opens up on a tall iPhone. With large text the page scrolls instead. The room for the
+                // wallet doesn't change when it closes, so the words stay where they are.
                 let room = max(300, proxy.size.height - wordsHeight - 26)
+                let width = walletWidth(across: proxy.size.width - Self.sides * 2, in: room)
+                let spare = max(0, room - openHeight(width))
                 VStack(alignment: .leading, spacing: 0) {
-                    wallet(width: walletWidth(across: proxy.size.width - Self.sides * 2, in: room))
+                    wallet(width: width)
                         .frame(maxWidth: .infinity)
+                        .padding(.top, spare * Self.lowered)
                         .frame(height: room)
                     words
                         .onGeometryChange(for: CGFloat.self) {
@@ -86,7 +91,11 @@ struct SignUpView: View {
             } action: {
                 walletFrame = $0
             }
-            .frame(height: WalletPose.open(cards.count).height * width / WalletPose.width, alignment: .bottom)
+            .frame(height: openHeight(width), alignment: .bottom)
+    }
+
+    private func openHeight(_ width: CGFloat) -> CGFloat {
+        WalletPose.open(cards.count).height * width / WalletPose.width
     }
 
     /// As wide as the page allows, and never so tall that the open wallet doesn't fit its room.
