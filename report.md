@@ -1,6 +1,21 @@
 # Report
 
-## Latest: plain cards before sign-in (29 Dec 2026, e7f80de)
+## Latest: stacked cards, light on a left turn, counter words (29 Dec 2026, 4817252)
+
+**On the owner's iPhone: 4817252.** `devicectl` said "App installed".
+
+- **D, stack.** Before sign-in the cards land where `WalletPose.open` has them, back card first, and the first screen is open from the start. `WalletPose.hidden`, `popsOut`, the timer and the card mask are gone (the mask came in with the hiding). The hand-over shows no jump.
+- **E, light.** No band on opening or closing. Left is below 0 for both the drag (`translation.x`) and the tilt (`gravity.x`), so one threshold serves both: -0.2, ready again within 0.05 of level. That is 8 degrees by hand but only about 5 degrees of a phone tip, because `TiltLight` multiplies. The rules are in `App/Core/LeftGlint.swift`, with three tests. A second band never starts while one is crossing.
+- The band has its own modifier, apart from the sheen: I expected the finger's unanimated moves to cut it short if they shared one.
+- If the phone stays tipped, the resting pose drifts to it after some seconds, which counts as level, so the next tip left plays again.
+- **F, words.** The system's `numericText` works across Geist and Anek Tamil, letter by letter, so nothing was built by hand. It counts down going back to Tamil. The line under the name is now set at one size where both languages fit.
+- Seen in the Simulator: the splash, the swap both ways, a drag left (one band), a drag right (none), a close and an open by tap (none).
+- Not checked: tipping a real phone (the Simulator has no motion sensor), the signed-in splash and main page this round, Reduce Motion. No accessibility passes, as you asked.
+- Lint, 32 tests and both builds pass.
+- Pictures: `splash-and-pop.jpg` (now the stack; there is no pop), `word-swap.jpg`, `left-glint.jpg` (row 1 drag left, row 2 drag right, rows 3 and 4 close and open).
+- Still open, yours: the old launch picture, the orange launch picture, the step in the swell.
+
+## Before that: plain cards before sign-in (29 Dec 2026, e7f80de)
 
 **On the owner's iPhone: e7f80de.** `devicectl` said "App installed".
 
