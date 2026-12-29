@@ -13,8 +13,10 @@ final class Session {
 
     init() { isSignedIn = DebugLaunch.signedIn || user.read() != nil }
 
+    /// Another try starts: what went wrong before is no longer said.
+    func begin() { problem = nil }
+
     func finish(_ result: Result<ASAuthorization, any Error>) {
-        problem = nil
         switch result {
         case .success(let authorization):
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential else { return }

@@ -12,14 +12,8 @@ nonisolated struct Day: Hashable, Comparable, Sendable {
         self.day = day
     }
 
-    /// The day `date` falls on where the phone is.
-    init(date: Date) {
-        let parts = Self.calendar.dateComponents([.year, .month, .day], from: date)
-        self.init(parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)
-    }
-
-    /// Noon on this day where the phone is, for a date picker.
-    var date: Date {
+    /// Noon on this day where the phone is, for counting days.
+    private var date: Date {
         Self.calendar.date(from: DateComponents(year: year, month: month, day: day, hour: 12)) ?? .distantPast
     }
 
@@ -56,14 +50,7 @@ nonisolated struct Day: Hashable, Comparable, Sendable {
         }
     }
 
-    /// The first such day of a month from this day on: the 5th after 29 Dec is 5 Jan. In a shorter month the 31st is its
-    /// last day.
-    func next(dayOfMonth: Int) -> Day {
-        let this = yearMonth.day(dayOfMonth)
-        return this >= self ? this : yearMonth.next.day(dayOfMonth)
-    }
-
-    fileprivate static var calendar: Calendar { Calendar(identifier: .gregorian) }
+    private static var calendar: Calendar { Calendar(identifier: .gregorian) }
 }
 
 nonisolated struct YearMonth: Hashable, Sendable {
@@ -77,10 +64,4 @@ nonisolated struct YearMonth: Hashable, Sendable {
 
     var name: String { Self.names[month - 1] }
     var short: String { String(name.prefix(3)) }
-    var next: YearMonth { month == 12 ? YearMonth(year: year + 1, month: 1) : YearMonth(year: year, month: month + 1) }
-
-    func day(_ day: Int) -> Day {
-        let length = Day.calendar.range(of: .day, in: .month, for: Day(year, month, 1).date)?.count ?? 28
-        return Day(year, month, min(max(day, 1), length))
-    }
 }

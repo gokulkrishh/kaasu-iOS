@@ -43,6 +43,8 @@ Proposed: form one before the App Store, since Apple's guidelines expect one for
 
 ## What adding by hand does (proposed, 29 Dec 2026)
 
+Not in the app for now: "No Add for now", below. Kept for when it comes back.
+
 - **Expense:** goes in its month's total. Paid in cash, it also comes off the cash that was counted, from that day on.
 - **Cash:** shown under Things you own. Counting the same place again replaces the old count.
 - **Car:** worth what it is insured for, or what was paid until that is known.
@@ -51,3 +53,7 @@ Proposed: form one before the App Store, since Apple's guidelines expect one for
 - **Not kept yet:** what is added is cleared when the app closes, and the sheet says so.
 
 Open: an expense added by hand and then read from an email would count twice. The server has to match them.
+
+## No Add for now (owner, 29 Dec 2026)
+
+"No need for add screeens for now", "remove it". The Add button, its sheet and the rules behind it are out of the app. They are in git history, up to commit 24a5640. So cash, cash expenses, and new cars, land and loans can't be entered yet. The review question whose answer was "Add by hand" is gone too.

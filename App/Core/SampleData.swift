@@ -117,6 +117,5 @@ nonisolated extension Overview {
                 inRupees: .rupees(10_800)),
             ReviewItem(
                 id: "d", from: "HDFC Bank", date: Day(2026, 12, 18), question: .ownAccount, amount: .rupees(5_000)),
-            ReviewItem(id: "e", from: "ICICI Bank", date: Day(2026, 12, 15), question: .newKind),
         ])
 }

@@ -11,6 +11,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Decisions and documents follow the Uplink iPhone app (owner, 29 Dec 2026)
 - Straight to main (owner, 29 Dec 2026)
 - Development data (proposed, 29 Dec 2026)
+- Pull requests from the Claude project (owner, 29 Dec 2026)
 
 ## [Product](decisions/product.md)
 
@@ -24,6 +25,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Family later (owner, 29 Dec 2026)
 - No company for now (owner, 29 Dec 2026)
 - What adding by hand does (proposed, 29 Dec 2026)
+- No Add for now (owner, 29 Dec 2026)
 
 ## [Getting the data](decisions/data.md)
 
@@ -48,6 +50,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - What the lock hides (proposed, 29 Dec 2026)
 - Signing in before there is a server (proposed, 29 Dec 2026)
 - Turning the lock off (proposed, 29 Dec 2026)
+- Asterisks, not a blur (owner, 29 Dec 2026)
+- The lock is a switch in settings (owner, 29 Dec 2026)
 
 ## [Design](decisions/design.md)
 
@@ -63,10 +67,41 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - UPI with no app named (proposed, 29 Dec 2026)
 - The other screens (owner, 29 Dec 2026)
 - Every button is Liquid Glass (owner, 29 Dec 2026)
+- Closer cards, and no gap on sign-up (owner, 29 Dec 2026)
+- The wallet opens and turns, on sign-up too (owner, 29 Dec 2026)
+- A smaller "Show more" (owner, 29 Dec 2026)
+- Direction A, Quiet, one page at a time (owner, 29 Dec 2026)
+- Dark only, for now (owner, 29 Dec 2026)
+- The first screen starts with the cards out (owner, 29 Dec 2026)
+- காசு first, then kaasu (owner, 29 Dec 2026), partly replaced by the tap on the leather's word
+- Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)
+- Geist, with Anek Tamil for காசு (owner, 29 Dec 2026)
+- The light moves, in Metal (owner, 29 Dec 2026)
+- The splash ends on the first screen's wallet (owner, 29 Dec 2026)
+- The cards land as a stack, in sight (owner, 29 Dec 2026)
+- A tap is felt as each card lands (owner, 29 Dec 2026)
+- A tap on the name is felt (owner, 29 Dec 2026), replaced by the tap on the leather's word
+- Stitches are modelled thread (owner, 29 Dec 2026)
+- Leather that looks real (owner, 29 Dec 2026)
+- The icon in the tan leather, with காசு (owner, 29 Dec 2026)
+- The first screen's wallet sits a little lower (owner, 29 Dec 2026)
+- The light crosses the cards on a turn to the left (owner, 29 Dec 2026), replaced by no band of light
+- No bank's name before sign-in (owner, 29 Dec 2026)
+- The open cards sit further down in the wallet (owner, 29 Dec 2026)
+- Only the icon and the first screen, for now (owner, 29 Dec 2026)
+- The cards slide into the wallet by themselves (owner, 29 Dec 2026)
+- The wallet is a little worn (owner, 29 Dec 2026)
+- A tap on the leather's காசு changes the name (owner, 29 Dec 2026)
+- A sign-in problem is written under the button (owner, 29 Dec 2026)
+- Signing in is felt (owner, 29 Dec 2026)
+- Every card says credit or debit (owner, 29 Dec 2026)
+- The word on the leather is small (owner, 29 Dec 2026)
+- No band of light on the cards (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 
 - Xcode Cloud builds the app (owner, 29 Dec 2026)
 - TestFlight first, with made-up data (proposed, 29 Dec 2026)
 - iOS 26 as the minimum (proposed, 29 Dec 2026)
-- The bundle ID (proposed, 29 Dec 2026)
+- The bundle ID (owner, 29 Dec 2026)
+- A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)

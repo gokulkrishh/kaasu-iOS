@@ -1,20 +1,29 @@
 import Foundation
 
-/// The splash as a function of time, with no drawing in it: three cards fall into the wallet one after another, light
-/// crosses each one, the leather gives a little as it lands, then the wallet moves to its place on the main screen.
-/// Seconds and design points (the wallet is 358 points wide).
+/// The splash as a function of time, with no drawing in it: three cards fall into the wallet one after another, the
+/// leather gives a little as each lands, then the wallet moves to its place on the first screen.
+/// Each card is on its way down only as the one before it lands, so each landing is seen. Seconds and design points
+/// (the wallet is 358 points wide).
 nonisolated enum SplashTimeline {
     static let cards = 3
-    static let settleStart = 1.0
-    static let length = 1.4
+    static let settleStart = 1.08
+    static let length = 1.5
+    /// How long the cards stand in sight, from the last landing, before they slide down into the wallet.
+    static let rest = 1.0
+    /// What is left of that once the splash is over.
+    static var restAfterSplash: Double { landing(cards - 1) + rest - length }
+    /// From a tap that skips the splash, while the first screen fades in.
+    static let restAfterSkip = 0.65
 
-    private static let fall = 0.32
-    private static let shine = 0.55
+    private static let fall = 0.34
     private static let dent = 7.0
     private static let springBack = 0.35
 
-    static func fallStart(_ card: Int) -> Double { 0.10 + 0.20 * Double(card) }
+    static func fallStart(_ card: Int) -> Double { 0.08 + 0.27 * Double(card) }
     static func landing(_ card: Int) -> Double { fallStart(card) + fall }
+
+    /// How hard a card's landing is felt, 0 to 1. The last one, which ends the fall, is the firmest.
+    static func strength(_ card: Int) -> Double { card == cards - 1 ? 0.85 : 0.6 }
 
     /// How far a card has fallen: 0 above the screen, 1 in the wallet. It speeds up as a dropped thing does.
     static func fallen(_ card: Int, at time: Double) -> Double {
@@ -26,9 +35,6 @@ nonisolated enum SplashTimeline {
     static func tilt(_ card: Int, at time: Double) -> Double {
         [-5, 4, -3][card % 3] * (1 - fallen(card, at: time))
     }
-
-    /// How far the light has crossed a card, 0 to 1. At 0 and at 1 it is off the card.
-    static func light(_ card: Int, at time: Double) -> Double { clamp((time - fallStart(card)) / shine) }
 
     /// How deep the leather is pressed in, in points: at once on a landing, then back past flat and still.
     static func press(at time: Double) -> Double {

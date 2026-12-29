@@ -21,6 +21,7 @@ struct CardPage: View {
                     Text("\(card.bank) ·· \(card.lastFour)")
                         .font(.subheadline)
                         .foregroundStyle(Color(.inkSoft))
+                        .multilineTextAlignment(.center)
                         .accessibilityLabel("\(card.bank), ending \(card.lastFour)")
                 }
                 due(nextBill)

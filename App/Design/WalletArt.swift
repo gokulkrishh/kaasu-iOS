@@ -7,19 +7,24 @@ struct WalletPose {
     static let pocket = CGSize(width: 358, height: 208)
     static let back = CGSize(width: 358, height: 120)
 
-    /// How much of each card shows when the wallet is open.
-    static let openStep: CGFloat = 88
+    /// How much of each card shows when the wallet is open: the bank's name and little more, and still enough to tap.
+    static let openStep: CGFloat = 48
+    /// How much of the front card shows above the pocket then. Less than the others, so the stack sits down in the wallet
+    /// (owner, 29 Dec 2026).
+    static let openRise: CGFloat = 44
+    /// The leather's thickness: how much of the back layer shows under the front one.
+    static let lip: CGFloat = 2.6
 
     var cards: [CGFloat]
     var pocket: CGFloat
 
-    var back: CGFloat { pocket - 8 }
+    var back: CGFloat { pocket - 9 }
     var height: CGFloat { pocket + Self.pocket.height }
 
     /// The cards tucked in, their tops showing.
     static func closed(_ count: Int) -> WalletPose { stacked(count, step: 14) }
     /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
-    static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: 104) }
+    static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openRise) }
 
     private static func stacked(_ count: Int, step: CGFloat, pocketGap: CGFloat = 16) -> WalletPose {
         let cards = (0..<count).map { CGFloat($0) * step }
@@ -27,14 +32,16 @@ struct WalletPose {
     }
 }
 
-/// The leather wallet and the cards in it, for the main screen and the splash alike.
+/// The leather wallet and the cards in it, for the main screen and the splash alike. The leather is tan saddle calf
+/// (owner, 29 Dec 2026), drawn by `scripts/art/leather.py`: the front (`WalletPocket`), the lining behind the cards
+/// (`WalletBack`) and the front's surface for the light (`WalletBumps`).
 struct WalletArt<Face: View>: View {
     let cards: [CreditCard.Art]
     let pose: WalletPose
+    /// Before sign-in the cards carry no bank's or card network's mark (owner, 29 Dec 2026).
+    var plain = false
     /// Points on screen for one design point.
     let scale: CGFloat
-    /// How far light has crossed each card, 0 to 1. Empty for none.
-    var light: [Double] = []
     /// How far each card leans, in degrees. Empty for none.
     var tilt: [Double] = []
     /// How deep the leather is pressed in, in design points.
@@ -42,6 +49,9 @@ struct WalletArt<Face: View>: View {
     var shadow = 1.0
     /// Moves the cards one after another when it changes.
     var isOpen = false
+    /// How far the wallet is turned by hand, in degrees: `width` sideways, `height` up and down. The light on the
+    /// leather and the cards moves with it, and with how the phone is held (`Tilt`).
+    var turn = CGSize.zero
     /// Lets a card grow into its page. Nil where the wallet is only a picture.
     var zoom: Namespace.ID?
     @ViewBuilder let face: Face
@@ -69,32 +79,36 @@ struct WalletArt<Face: View>: View {
 
     private func card(_ index: Int) -> some View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
-        let progress = light.indices.contains(index) ? light[index] : 0
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
-        return Image(cards[index].image)
-            .resizable()
-            .frame(width: size.width, height: size.height)
-            .clipShape(.rect(cornerRadius: 13 * scale))
-            .colorEffect(
-                ShaderLibrary.cardLight(.float2(size), .float(progress)), isEnabled: progress > 0 && progress < 1
-            )
-            .modifier(ZoomSource(id: cards[index], namespace: zoom))
-            .rotationEffect(.degrees(lean))
-            .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
+        return CardFace(
+            image: plain ? cards[index].plainImage : cards[index].image, size: size, radius: 13 * scale,
+            turn: turn
+        )
+        .modifier(ZoomSource(id: cards[index], namespace: zoom))
+        .rotationEffect(.degrees(lean))
+        .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
     }
 
     private var pocket: some View {
         let size = CGSize(width: WalletPose.pocket.width * scale, height: WalletPose.pocket.height * scale)
-        return Image(.walletPocket)
-            .resizable()
-            .frame(width: size.width, height: size.height)
+        return Leather(size: size, turn: turn)
             .layerEffect(
                 ShaderLibrary.leatherPress(.float2(size), .float(press * scale)),
                 maxSampleOffset: CGSize(width: 14, height: 14), isEnabled: press != 0
             )
             .shadow(color: .black.opacity(0.3 * shadow), radius: 3 * scale, y: -3 * scale)
             .shadow(color: .black.opacity(0.2 * shadow), radius: 6 * scale, y: 8 * scale)
+            .background(alignment: .bottom) { lip }
             .overlay { face }
+    }
+
+    /// The back layer, showing a hair below the front one. Only under the lower part, so none of it shows in the
+    /// pocket's mouth.
+    private var lip: some View {
+        UnevenRoundedRectangle(bottomLeadingRadius: 14 * scale, bottomTrailingRadius: 14 * scale)
+            .fill(Color(.walletEdge))
+            .frame(height: (WalletPose.pocket.height - 60) * scale)
+            .offset(y: WalletPose.lip * scale)
     }
 
     /// Opening, the back card leads; closing, the front one does.
@@ -104,6 +118,61 @@ struct WalletArt<Face: View>: View {
 
     private func spring(delay: Double) -> Animation? {
         reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22).delay(delay)
+    }
+}
+
+/// Where the light sits: the turn by hand, in degrees, and how the phone is held, as the shaders take it, 1 for 40
+/// degrees.
+private func lightTurn(_ turn: CGSize) -> CGSize {
+    let tilt = Tilt.shared.turn
+    return CGSize(width: turn.width / 40 + tilt.width, height: turn.height / 40 + tilt.height)
+}
+
+/// The front of the wallet, with the light where the turn puts it (`leatherLight`). It is `Animatable`, so the light
+/// springs back with the wallet when the finger lets go. Facing you with the phone at rest, the picture is drawn as it
+/// is and no shader runs.
+private struct Leather: View, Animatable {
+    let size: CGSize
+    var turn: CGSize
+
+    nonisolated var animatableData: CGSize.AnimatableData {
+        get { turn.animatableData }
+        set { turn.animatableData = newValue }
+    }
+
+    var body: some View {
+        let light = lightTurn(turn)
+        Image(.walletPocket)
+            .resizable()
+            .frame(width: size.width, height: size.height)
+            .colorEffect(
+                ShaderLibrary.leatherLight(.float2(size), .float2(light), .image(Image(.walletBumps))),
+                isEnabled: light != .zero
+            )
+    }
+}
+
+/// One card, with a soft sheen on it where the turn puts it (`cardLight`). No band of light crosses it (owner, 29 Dec
+/// 2026).
+private struct CardFace: View, Animatable {
+    let image: ImageResource
+    let size: CGSize
+    let radius: CGFloat
+    var turn: CGSize
+
+    nonisolated var animatableData: CGSize.AnimatableData {
+        get { turn.animatableData }
+        set { turn.animatableData = newValue }
+    }
+
+    var body: some View {
+        let light = lightTurn(turn)
+        Image(image)
+            .resizable()
+            .frame(width: size.width, height: size.height)
+            .clipShape(.rect(cornerRadius: radius))
+            .colorEffect(
+                ShaderLibrary.cardLight(.float2(size), .float2(light)), isEnabled: light != .zero)
     }
 }
 
@@ -126,6 +195,15 @@ extension CreditCard.Art {
         case .regaliaGold: .cardRegaliaGold
         case .millennia: .cardMillennia
         case .swiggy: .cardSwiggy
+        }
+    }
+
+    /// The same card with no bank's or card network's mark, for before sign-in.
+    var plainImage: ImageResource {
+        switch self {
+        case .regaliaGold: .cardPlainGold
+        case .millennia: .cardPlainBlue
+        case .swiggy: .cardPlainDusk
         }
     }
 }

@@ -2,31 +2,29 @@ import Foundation
 import LocalAuthentication
 import Observation
 
-/// Whether amounts are locked. They are from launch, and again each time the app goes to the background, until Face ID,
-/// Touch ID or the iPhone's passcode opens them (owner, 29 Dec 2026). The owner can turn the lock off, which itself
-/// needs Face ID once it is on.
+/// Whether amounts are locked. The lock is off until the owner turns it on in the settings menu (owner, 29 Dec 2026).
+/// On, amounts are locked from launch, and again each time the app goes to the background, until Face ID, Touch ID or
+/// the iPhone's passcode opens them. Turning it off again needs Face ID too.
 @Observable
 final class AppLock {
     enum Method { case faceID, touchID, passcode }
 
-    private(set) var isLocked = true
+    private(set) var isLocked: Bool
     /// Why amounts can't be shown, in words for the owner.
     private(set) var problem: String?
-    /// Off, amounts show without asking. On unless the owner chose otherwise.
+    /// Off, amounts show without asking.
     private(set) var isEnabled: Bool
-    /// The lock step of signing up is done.
-    private(set) var isChosen: Bool
     /// What this iPhone unlocks with.
     let method: Method
 
     @ObservationIgnored private var isAsking = false
 
-    private static let offKey = "lockIsOff"
-    private static let chosenKey = "lockIsChosen"
+    private static let onKey = "lockIsOn"
 
     init() {
-        isEnabled = !UserDefaults.standard.bool(forKey: Self.offKey)
-        isChosen = DebugLaunch.signedIn || UserDefaults.standard.bool(forKey: Self.chosenKey)
+        let isOn = DebugLaunch.locked || UserDefaults.standard.bool(forKey: Self.onKey)
+        isEnabled = isOn
+        isLocked = isOn
         let context = LAContext()
         // `biometryType` is only set once the policy has been asked about.
         _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
@@ -48,31 +46,22 @@ final class AppLock {
         if await passes("Show your amounts") { isLocked = false }
     }
 
-    /// The choice made while signing up.
-    func choose(_ isOn: Bool) {
-        save(isEnabled: isOn)
-        isChosen = true
-        UserDefaults.standard.set(true, forKey: Self.chosenKey)
-    }
-
-    /// The choice changed later. Turning the lock off asks for Face ID first, or anyone holding the phone could.
+    /// The switch in the settings menu. Turning the lock off asks for Face ID first, or anyone holding the phone could.
     func setEnabled(_ isOn: Bool) async {
         if isOn { save(isEnabled: true) } else if await passes("Turn the lock off") { save(isEnabled: false) }
     }
 
-    /// Signed out: the next sign-up asks about the lock again.
+    /// Signed out: the next owner starts with the lock off.
     func reset() {
-        isLocked = true
+        isLocked = false
         problem = nil
-        isEnabled = true
-        isChosen = false
-        UserDefaults.standard.removeObject(forKey: Self.offKey)
-        UserDefaults.standard.removeObject(forKey: Self.chosenKey)
+        isEnabled = false
+        UserDefaults.standard.removeObject(forKey: Self.onKey)
     }
 
     private func save(isEnabled isOn: Bool) {
         isEnabled = isOn
-        UserDefaults.standard.set(!isOn, forKey: Self.offKey)
+        UserDefaults.standard.set(isOn, forKey: Self.onKey)
     }
 
     private func passes(_ reason: String) async -> Bool {
@@ -89,13 +78,6 @@ final class AppLock {
         }
         // A cancel or a failed match throws: amounts stay hidden and the button stays, so there is nothing to say.
         return (try? await context.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) ?? false
-    }
-
-    /// For `-showAmounts`, which only a debug build has.
-    func showForScreenshot() {
-        #if DEBUG
-            isLocked = false
-        #endif
     }
 }
 
@@ -117,12 +99,4 @@ extension AppLock.Method {
     }
 
     var unlockLabel: String { self == .passcode ? "Unlock" : "Unlock with \(name)" }
-
-    var promise: String {
-        switch self {
-        case .faceID: "They stay blurred until Face ID sees you."
-        case .touchID: "They stay blurred until Touch ID knows you."
-        case .passcode: "They stay blurred until you enter your passcode."
-        }
-    }
 }

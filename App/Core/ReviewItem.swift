@@ -2,7 +2,7 @@ import Foundation
 
 /// An email the app couldn't finish reading by itself, as one question with two answers.
 nonisolated struct ReviewItem: Identifiable, Sendable {
-    enum Question: Sendable { case missingName, lockedStatement, direction, ownAccount, newKind }
+    enum Question: Sendable { case missingName, lockedStatement, direction, ownAccount }
     enum Answer: Sendable { case first, second, named(String) }
 
     let id: String
@@ -21,7 +21,6 @@ nonisolated struct ReviewItem: Identifiable, Sendable {
         case .lockedStatement: "This statement is locked"
         case .direction: "Did \(amount) come in or go out?"
         case .ownAccount: "Is \(amount) to your own account?"
-        case .newKind: "New kind of email"
         }
     }
 
@@ -31,7 +30,6 @@ nonisolated struct ReviewItem: Identifiable, Sendable {
         case .lockedStatement: "The password stays on this iPhone."
         case .direction: "The email doesn’t say."
         case .ownAccount: "That wouldn’t count as spending."
-        case .newKind: "Nothing was added from it."
         }
     }
 
@@ -41,7 +39,6 @@ nonisolated struct ReviewItem: Identifiable, Sendable {
         case .lockedStatement: ("Enter password", "Skip it")
         case .direction: ("Came in", "Went out")
         case .ownAccount: ("Yes, mine", "No, spent")
-        case .newKind: ("Add by hand", "Ignore")
         }
     }
 

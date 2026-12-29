@@ -48,7 +48,7 @@ Proposed: small blue words ("Show 4 more", "Which app?") use Apple's own stronge
 
 Made with Metal. The owner's idea was cards falling into the wallet, "just a idea. bu you do something good".
 
-What was built: three cards drop into the empty wallet one after another. Light crosses each card, the leather gives and springs back on each landing, then the wallet moves to its place on the main screen. It takes 1.4 seconds, a tap skips it, and Reduce Motion gets a fade.
+What was built: three cards drop into the empty wallet one after another. The leather gives and springs back on each landing, then the wallet moves to its place on the main screen. It takes 1.4 seconds, a tap skips it, and Reduce Motion gets a fade.
 
 It departs from Apple's "Launching" page, which advises against a launch screen that draws attention to itself. It stays because the owner asked for it. To limit the cost, it is short, plays only on a cold start, and ends on the real screen, which is laid out behind it.
 
@@ -71,3 +71,230 @@ A bank's UPI message often doesn't say which app paid. The row shows a small "Wh
 "make sure we use liquid glass buttons". Blue glass for a screen's main button, clear glass for the rest, "Show 4 more" and "Which app?" included.
 
 It departs from Apple's guidelines in one way: they keep glass for controls that float over the page, and these small ones sit inside it. The exception is Sign in with Apple, whose rules fix its look.
+
+## Closer cards, and no gap on sign-up (owner, 29 Dec 2026)
+
+"too much space b/w each car when opened": 48 points of each card show in the open wallet, not 88. That keeps the bank's name whole and each strip tall enough to tap.
+
+"why is there so mjch space below this. ? and wording is shit", about sign-up: the words now sit just above the button, with the wallet in the middle of the space left, and there are new ones. The first new words listed what the app covers, and the owner said "this title and subtitle is so bad." They then picked "kaasu" as the title, with one line under it: "Your money, at a glance."
+
+"sign in button is too below": the button now ends 40 points above the bottom safe area, not 10, and the words move up with it.
+
+With Add gone, Search floats alone at the bottom right, by the thumb.
+
+## The wallet opens and turns, on sign-up too (owner, 29 Dec 2026)
+
+"i should be able to tap on wallet and click ot show carsd and roate wallet etc", about sign-up. What was built (the details are proposed):
+
+- **Tap:** on sign-up the wallet opens and closes like the main one. It has no amounts on it, a card opens nothing, and the words and the Apple button stay where they are.
+- **Turn:** on both screens a sideways drag turns the wallet in 3D with the finger, up to 35 degrees, and it springs back on release. An up or down drag still scrolls the page, and a drag never counts as a tap.
+- **Reduce Motion:** the wallet doesn't turn, and it opens without a spring.
+- The back of the wallet isn't drawn, so it can't turn all the way round.
+
+## A smaller "Show more" (owner, 29 Dec 2026)
+
+"show more button should be small in size". Its glass is about 30 points tall with footnote words, less than the 44 points Apple advises for a button. The tap area is still 44 points: it reaches past the glass, above and below. Other small buttons keep their size.
+
+## Direction A, Quiet, one page at a time (owner, 29 Dec 2026)
+
+"I feel the UI, the card UI is fine, but it feels cheap and too many text everywhere. It's hard to read." Three directions were drawn on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3): A, Quiet; B, Leather and ink; C, Tiles. The owner picked A.
+
+"Lets do page by page. We will build slapsh screen frist", and "install it on my phone once done". Each page is built, put on the owner's iPhone and tried before the next one starts. The first screen came first: the wallet, the name and Sign in with Apple, with the splash that leads to it. The main page keeps its earlier look until its turn.
+
+## Dark only, for now (owner, 29 Dec 2026)
+
+"There will be only dark mode for now." `Info.plist` says so, which makes the launch picture dark too. Every colour keeps its light version for the day this is undone.
+
+It departs from Apple's "Dark Mode" page, which asks an app to follow the iPhone's setting. It is the owner's choice.
+
+## The first screen starts with the cards out (owner, 29 Dec 2026)
+
+"splash scree should have cards open by default and on click it should close". The splash ends with the three cards standing out of the wallet, and the first screen shows them that way. A tap puts them back, and another brings them out.
+
+Proposed: as the cards go in, the pocket stays where it is and the cards come down into it. The wallet is at most 340 points wide and sits in the middle of the room above the words. The words are at the left edge, as direction A draws them.
+
+## காசு first, then kaasu (owner, 29 Dec 2026)
+
+**Partly replaced the same day by "A tap on the leather's காசு changes the name", near the end of this file.** The Tamil start, the three seconds and the tap on the name are gone. The counter's change, the centring, and the line that follows the name still stand.
+
+"same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, it changes to "kaasu". That happens once.
+
+"Kaasu title should on tap change to tamil workd too." A tap on the name brings the other word, from either one, as often as wanted. After a tap it changes only by hand (proposed): the three seconds no longer count.
+
+"Kaasu and subtitle shold be center aligned": the name and the line under it are centred, under the wallet and above the button.
+
+"subtitle should also change it to tmail": the line under the name follows it. Under காசு it says "உங்கள் பணம், ஒரே பார்வையில்.", and it changes whenever the name does, in the same way, just after it (proposed).
+
+"animation of text is not good in spash sreenm can you maek it like coutere alike animation for word swap?" The words no longer push each other out whole. Each letter rolls over to the next word's, from left to right, as a counter's figures do, and going back to Tamil they roll the other way. It is Apple's own number transition (`numericText`), which works letter by letter in both scripts. Proposed: about 0.6 seconds, and the line is set at a size where both languages fit, so nothing else moves.
+
+Proposed: the two names stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both names and the English line for both lines. With Reduce Motion one fades into the other.
+
+## Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)
+
+"Right now is good, but I think we can do better", about the worn brown leather. The owner picked tan saddle calf from three leathers drawn for them: smooth tan, white slanted stitches and a dark polished edge, modelled on the Hermès Iliade in Barenia calf. No maker's logo, signature stitch or photo is in the app or the repository.
+
+"Kaasu tamil work should be in bottom of walet not in top of wallet": காசு is pressed in at the bottom centre. "Kaasu word is missing in icon wallet": the icon's wallet carries it too, larger there so it can be read on the Home Screen.
+
+What it changed (proposed): the pocket's mouth is a wider, shallower curve with no stitching along it. The back layer shows 2.6 points under the front one, as the leather's thickness. On the main page, what is written on the leather moved up, clear of the word.
+
+## Geist, with Anek Tamil for காசு (owner, 29 Dec 2026)
+
+"I dontl ie current font", about Apple's own. The first screen was drawn in three typefaces and the owner picked Geist, the one on getuplink.in. Geist has no Tamil, so காசு is set in Anek Tamil. Both are free to ship under the SIL Open Font License, and each licence sits beside the font files.
+
+It departs from Apple's "Typography" page, which recommends the system font. The sizes still grow with the text size setting. Sign in with Apple keeps Apple's font, as its rules require. So far only the first screen uses Geist: each page changes when it is rebuilt.
+
+## The light moves, in Metal (owner, 29 Dec 2026)
+
+"Can we use metal api? to make it better?", "wallet etc". The picture of the leather has a soft window of light on it. A Metal shader moves that window as the wallet is turned with a finger, and reads a map of the leather's surface, so the grain and the stitches glint where they face the lamp. The cards get a sheen that moves the same way. A band of light crossed them too, until "No band of light on the cards".
+
+Proposed: tipping the iPhone moves the light too. That reads the motion sensor, which asks for no permission; nothing is kept or sent. The way the phone is held when the app comes to the front counts as no turn, and the light drifts back there if the phone stays tipped. Facing you and at rest, the picture is drawn as it is and no shader runs. With Reduce Motion the light doesn't move.
+
+## The splash ends on the first screen's wallet (owner, 29 Dec 2026)
+
+"splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards end standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it: the first screen then fades in over a quarter of a second, because the wallet is not in its place yet and used to jump there (proposed, 29 Dec 2026). Reduce Motion still gets a fade.
+
+## The cards land as a stack, in sight (owner, 29 Dec 2026)
+
+"card falling is good but it should not hide inside wallet.", "it should stack". Before sign-in the cards fall one after another and stay standing out of the wallet: the back one lands first and each of the others a little lower, 48 points apart. The wallet then moves to its place on the first screen, which has it open from the start. A tap puts the cards in, and another brings them out.
+
+This replaces what the owner asked for earlier the same day, that the cards "should stay hidden, and then after a few seconds, like 1 to 3 seconds, it should pop out again", once they had seen it. Signed in, the splash still ends on the main page's closed wallet, with the cards' tops showing.
+
+## A tap is felt as each card lands (owner, 29 Dec 2026)
+
+"card fall haptics is needed imo". The iPhone gives one short tap as each card lands in the wallet during the splash, at the moment it is seen to land. Proposed: the last is firmer than the first two. There is none after a skip, and none with Reduce Motion, where nothing falls.
+
+It departs from Apple's "Playing haptics" page, which ties a haptic to something the person did: this one answers nothing. It is three short taps on a cold start, and the iPhone's own haptics switch turns it off.
+
+## A tap on the name is felt (owner, 29 Dec 2026)
+
+**Replaced the same day by "A tap on the leather's காசு changes the name", near the end of this file.** The name takes no taps now. The same short tap is felt when the leather's word is tapped.
+
+"same for kaasu title tap", right after the landings. A tap on the name gives one short tap, as a card's landing does. Nothing is felt when the name changes by itself after three seconds. This one follows Apple's "Playing haptics" page: it answers a touch.
+
+The main page's own splash in direction A, the total rolling in, comes with that page.
+
+## Stitches are modelled thread (owner, 29 Dec 2026)
+
+"sticch in wallet ius not realistic why not use metal api? or something", and "while building do that". The stitches were dashes painted on the leather. Each one is now modelled as a length of waxed linen thread: round, three plies twisted together, lying a little into the leather and going down into a slit at each end. It is lit by the same lamp as the leather and throws its own shadow, and the leather dips where it goes in. The thread's shape is in the map of the surface that the Metal light reads, so it glints as the wallet turns.
+
+They were first laid the way a saddler stitches by hand, each stitch long, leaning, and starting beside the end of the one before it. The owner, shown that beside the painted dashes: "stiches still feel artificial imo", and of the dashes, "i like this one more gap and small stich". So the stitches are small and separate again, with a gap about as long as the stitch: thread 1.45 points thick, a stitch every 8.4 points, each leaning 19 degrees. What makes one read as thread and not paint is how it sits: it comes up out of a hole, lies a little into the leather and goes down into the next hole, so it is shaped like a grain of rice, the leather dimples round each hole, and two plies show faintly winding round it.
+
+Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen. The size is the owner's pick: of three drawn for them, they chose the middle one, "B · Smaller, more gap".
+
+## Leather that looks real (owner, 29 Dec 2026)
+
+"wallet is not realistic enough.", on the front of the wallet. The leather was a flat face with fine noise on it, evenly lit. It is now drawn as a hide is made (`scripts/art/leather.py`):
+
+- **Grain like skin.** Small uneven cells with hair-fine creases between them, finer wrinkles inside those, and pores, closer in some patches than others. Dye sits a little deeper in the creases.
+- **A face with a shape.** It rises from the seam at the sides and the bottom over the cards inside and levels off well in, and it is never quite level anywhere. The first drawing kept the rise to the cards' outline. Turned in the Simulator, that read as a panel set into the face, with a straight edge just inside the stitches, so the same day it was redrawn as a wide, soft rise with no edge.
+- **A shine.** Calf this smooth has a satin shine with a brighter middle. The open grain shines less than the smooth tops, the thread hardly at all, the burnished edge most.
+
+The shine moves in Metal (`leatherLight`). The picture is drawn with the shine where the lamp leaves it at rest, and the shader takes it off there and puts it back where a turn of the wallet, or a tip of the iPhone, moves it. Both work the same sum from the same picture of the surface (`WalletBumps`: which way each point leans, and how much it shines), so at rest the app shows the picture unchanged, and the launch picture and the splash still hand over without a jump.
+
+The launch picture needed two things for that, both found in the Simulator the same day. An iPhone that already has kaasu keeps the launch picture it made for that build, even after the app is replaced: so the build number goes up whenever the launch picture changes (`CURRENT_PROJECT_VERSION` in `project.yml`). A new name for the picture was tried first, which is why it is `LaunchWallet2`, and it was not enough: with the build number unchanged, a Simulator that had kaasu showed no launch picture at all. The raised number is needed, but isn't always enough: see "The word on the leather is small". And iOS puts a launch picture's sRGB numbers on the iPhone's wide-colour screen without converting them, which it does do for a picture inside the app, so the same wallet was more orange at launch than a moment later: so the launch picture's colours are stored already converted (`unconverted` in `leather.py`), and nothing else uses that file. Measured in the Simulator afterwards, the launch picture and the splash's first frame agree to within one level of colour. Proposed: both. If a later iOS converts launch pictures as it does the rest, the file goes back to plain sRGB.
+
+Proposed: how strong each of these is. Nothing is copied from a maker's product or photo.
+
+## The icon in the tan leather, with காசு (owner, 29 Dec 2026)
+
+"Kaasu word is missing in icon wallet". The icon is redrawn in the tan saddle calf, with the same modelled stitches and காசு pressed into it. The three cards still carry only their colours.
+
+Shown it, the owner pinned a stitch, "stich is too tall. make it smaller", and the word, "text here should be small too". The icon's stitches are now a little smaller than the app's (a stitch every 7.2 points of a 160-point icon, thread 1.35), and the word is a little over a quarter of the icon's width, low on the leather as on the app's wallet. It was nearly half.
+
+Proposed: the icon's wallet is drawn closer than the app's. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. On a Home Screen the word is small but can still be made out; any smaller and it would be a smudge. `scripts/art/icon.py` draws it.
+
+## The first screen's wallet sits a little lower (owner, 29 Dec 2026)
+
+"move the position of wallet little down pls". It was in the middle of the space above the name. Proposed: about two thirds of the empty space is now above it and a third below, so on a small iPhone, which has little to spare, it hardly moves and never touches the name. The splash ends where the wallet is, so it follows by itself.
+
+## The light crosses the cards on a turn to the left (owner, 29 Dec 2026)
+
+Replaced the same day by "No band of light on the cards", near the end.
+
+"card glitter is too fast", "when closing and opening wallet", then "shift left for glitter for card pls. It should not every time just omnce". Asked what "shift left" meant, the owner picked "Only when I tip or turn left". So opening and closing the wallet bring no band of light. It crosses each card once when the wallet is turned to the left by hand, or the iPhone is tipped to the left.
+
+Proposed: it starts 8 degrees into a turn by hand, or about 5 degrees into a tip of the phone, and takes 1.4 seconds, each card's 0.1 seconds after the one before. It doesn't play again until the wallet or the phone is back to about level (`LeftGlint`). The soft sheen still follows any turn, and the splash's falling cards keep their light. With Reduce Motion there is no band.
+
+## No bank's name before sign-in (owner, 29 Dec 2026)
+
+"and i am not sure we can use bank names in spash screen?" On the owner's own phone nothing stops it. On the App Store it would not be safe: Apple's guideline 5.2.1 says not to use others' trademarks in an app without permission, and Visa and Mastercard ask for written permission to show their marks. Before sign-in it matters most, because there a bank's logo presents kaasu itself and does not label a card of the owner's.
+
+Asked to choose, the owner picked "No names before sign-in": the splash and the first screen show the same three cards with no bank's, Visa's or Mastercard's mark, and after sign-in the owner's own cards keep theirs. Each card is drawn twice by `scripts/art/shot.js`: with its marks (`CardRegaliaGold`, `CardMillennia`, `CardSwiggy`) and plain (`CardPlainGold`, `CardPlainBlue`, `CardPlainDusk`). A plain card keeps its colours, its pattern, the chip and "YOUR NAME", and loses the bank's logo, the card's name, the network's mark and the contactless sign. Since later that day each also says CREDIT or DEBIT ("Every card says credit or debit", near the end of this file).
+
+The same day, on the Swiggy card: "remove this logo", of Swiggy's, and "move this logo on left", of HDFC BANK. That card now has HDFC BANK at its top left, like the other two.
+
+Proposed: signed in, the splash drops the owner's own cards, with their marks, since they are the ones that then sit in the wallet. The cards after sign-in still need permission or a plainer drawing before the App Store, as "Cards look like the bank's real cards" says.
+
+## The open cards sit further down in the wallet (owner, 29 Dec 2026)
+
+"card is too far up. move to go down in wallet little more", on the open stack. 64 points of the front card stood above the pocket, more than the 48 between the cards. It is now 44, so the whole stack sits 20 points lower in the wallet, on the first screen and on the main page alike. The cards are still 48 points apart. Proposed: on the first screen the wallet itself stays where it was, and only the cards come down.
+
+## Only the icon and the first screen, for now (owner, 29 Dec 2026)
+
+"remove everything on home screen pls. we havre only built spash svreen adn icon so far", "keep only icon and spash screen", "remove the rest pls". So the app shows the icon, the launch picture, the splash and the first screen. The main page, the wallet with its dues, the card page, Search, Needs review, the settings menu and the lock are not shown and can't be reached. Their files stay, so each page can be built again from them.
+
+Proposed: after sign-in the page is empty but for one small glass button, "Sign out", so the owner can get back to the first screen. It signs out at once, without asking, as there is nothing to lose. Opened while signed in, kaasu drops no cards: the launch picture's wallet fades out to the empty page.
+
+The lock counts as off while there is no switch for it. Nothing in the app makes an `AppLock` except Sign out, which clears its setting, so a lock switched on by an earlier build can't hide anything or ask for Face ID. The setting stays saved until then, so if the owner doesn't sign out first, the lock is on again when the main page comes back.
+
+## The cards slide into the wallet by themselves (owner, 29 Dec 2026)
+
+"so card will fall from top and sit like this now and slide it back in.", then "after 1 or 2 secs". This adds to "The cards land as a stack, in sight" and doesn't reverse it: the cards fall and stand as the open stack, and then slide down into the wallet as they do for a tap, with their tops still showing. The wallet itself stays where it is.
+
+"card gonig back into wallet how much delay we have? lets reduce it into half". It was 1.5 seconds from the last landing. Told it would become 0.75: "make 1 sec", then "reduce 0.5". So it is 1 second, half a second less than it was. After a tap that skips the splash it is about two thirds of a second (proposed), where it was about one.
+
+Proposed: a tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is. With Reduce Motion the cards go in without moving, as for a tap.
+
+## The wallet is a little worn (owner, 29 Dec 2026)
+
+"wallet needs to be little worn out pls". The front of the wallet was drawn as new leather. It is now drawn as one that has been carried for a few years, with the wear where use puts it (`use` in `scripts/art/leather.py`):
+
+- **Darker and shinier where it is rubbed:** under the mouth, where a thumb pushes the cards out, at the lower corners and the foot, and in patches on the face. The grain is worn a little flatter there.
+- **Less flat.** Carried leather lies unevenly, so its shine breaks up softly.
+- **A few hairline scratches,** paler than the leather, most too faint to see until the light crosses them, and a graze or two. None crosses காசு.
+- **Fine folds** at the two ends of the mouth and under it, where the leather bends.
+- **An edge worn through** at the lower corners, a little dirt in the seam, and thread that is no longer new linen.
+
+All of it is in the surface's height, colour and shine, so the light that moves in Metal finds it too, and at rest the app still shows the picture unchanged.
+
+Proposed: how much. `wear` in `leather.py` is one number, now 1. At 0 the script draws the wallet new, exactly as before, and 1.6 was drawn as "more worn" for the owner to compare. The lining is not worn, as nothing reaches it. The icon stays new: on a Home Screen this wear is too fine to see, and drawn that close its scratches would be out of scale.
+
+## A tap on the leather's காசு changes the name (owner, 29 Dec 2026)
+
+"title should change only if press tamil title word in wallet", then "like sneak peak". This was first built as a peek, in Tamil only while the word was held. The owner tried it: "word change should only happen if itap tmila waord in wallet and revert back to endgish on tap of it again. otherwise itshouldjn't".
+
+So the first screen's name is "kaasu" at every launch, with "Your money, at a glance." under it. A tap on the காசு in the wallet's leather changes both to Tamil, and they stay. A tap on it again changes them back. Nothing else changes them: no timer, no hold, no tap on the name. The change is the same counter as before, and it works with the cards out or in. This replaces the Tamil start and the three seconds of "காசு first, then kaasu", and the tap on the name.
+
+Proposed: the word takes a tap over an area of at least 44 by 44 points, and a tap there doesn't open or close the wallet. Each change is felt as a short tap. A tap on the word before the cards have slid in stops them, as any touch on the wallet does. VoiceOver reads the name once, as "kaasu", and isn't told of the change.
+
+## A sign-in problem is written under the button (owner, 29 Dec 2026)
+
+"sgould be below button and layotu shift should npot happen", on "Sign in with Apple didn't work. Try again." It was above the button and pushed the page up as it appeared. It is now in the 40 points already kept under the button, so nothing moves. It fades in and out, with no slide. Proposed: large text takes two lines there, then shrinks to fit.
+
+## Signing in is felt (owner, 29 Dec 2026)
+
+"sign in button haptics is not there". A press on the Sign in with Apple button gives the same short tap as the others on the first screen. The button itself is still Apple's own.
+
+Proposed: the result is felt too, as Apple's "Playing haptics" page describes for the outcome of a task: the success haptic when it worked, and the error haptic as the "didn't work" line appears. Nothing is felt on a cancel. The line goes away when the button is pressed again.
+
+## Every card says credit or debit (owner, 29 Dec 2026)
+
+"in card add debit or credit card info when opened", then "right now i only see credit text in blue card". Only the blue card said what it was. Every card now carries CREDIT or DEBIT at its top right, in the strip that shows when the wallet is open, ending at the same place on each so the three line up. With the cards in, it is out of sight like the rest of the card's face. The word is part of each card's picture (`scripts/art/shot.js`, `kind`), in the lettering the blue card already had: white on the blue and the dusk card, the card's dark brown on the gold card's band.
+
+The owner's own three are credit cards, so with their marks all three say CREDIT.
+
+Proposed: before sign-in the dusk card, at the front, says DEBIT, so the wallet shows both kinds, and the gold and the blue say CREDIT. When debit cards come from the owner's banks, the word follows the card.
+
+## The word on the leather is small (owner, 29 Dec 2026)
+
+"make this small", then "i mena text sixze", on a picture of காசு on the wallet. The word is now 30 points wide where it was about 44, in the same letters: `scripts/art/stamp.js` draws it at 13 points, down from 19. Its middle is where it was, 28.4 points above the bottom edge, so the area that takes a tap hasn't moved and is still at least 44 by 44 points. It is pressed as deep and as dark as before, and nothing else on the leather changed.
+
+The launch picture shows the wallet, so it changed too, and the build number went up to 4. On a Simulator updated from build 3 that was not enough: iOS made a new launch picture for build 4, but from an old copy of the app's pictures, so the wallet opened with the big word and changed to the small one a moment later. Restarting the Simulator and installing build 4 again put it right. A new name for the picture with a new build number was tried too, and gave an empty launch frame, so the name stays `LaunchWallet2`. Whether an iPhone does the same hasn't been seen.
+
+The icon's word was already made small at the owner's word, and stays as it is.
+
+## No band of light on the cards (owner, 29 Dec 2026)
+
+"cards are glittering from left to right continuyous lest remove it pls", from build 4 on the iPhone. In the hand an iPhone is always tipping a little, and the light settles back to level by itself, so the band that was to cross the cards once kept coming back. It is gone: nothing crosses the cards on a tip, a turn by hand, an open or a close, or as they fall in the splash. This replaces "The light crosses the cards on a turn to the left".
+
+Proposed: the leather's shine and the cards' wide, soft sheen stay, and move with a turn or a tip as before. `App/Core/LeftGlint.swift` and its tests stay where they are, unused, as no file is deleted without the owner's yes.

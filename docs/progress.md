@@ -6,18 +6,33 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 ## App
 
+**Shown now** (owner, 29 Dec 2026): the icon, the launch picture, the splash and the first screen. After sign-in there is an empty page with Sign out.
+
+**Written but no longer shown:** the main page with its wallet, the card page, Search, Needs review, the settings menu and the lock. Their files are still in the project, and each comes back as its page is built again. What is said below about looking at them was true before they were unhooked.
+
 | Part | State |
 |---|---|
-| Main screen, wallet, lock | Written |
-| Splash | Written with two Metal shaders. Its timing is tested |
-| App icon | Drawn and in the app |
-| Sign-up, Face ID step, card page, Search, Add, Needs review | Approved (owner, 29 Dec 2026) and written |
+| First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather drawn as a hide with small stitches modelled as thread, the cards falling into a stack, "kaasu" rolling over to காசு with its line on a tap on the word on the leather, and back on another, and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
+| Main screen, wallet, lock | Not shown for now. Written, in the earlier look. Direction A's main page is next |
+| Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards standing out in a stack, and a tap is felt as each one lands. The cards then slide into the wallet by themselves |
+| App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
+| Card page, Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
-| All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
+| All expenses ("See all"), Settings | Not designed. The menu with the lock is not shown for now, and Sign out is on the empty page |
 
-**Nothing has been compiled with Xcode or run on a phone yet.** Checked on Linux: 29 logic tests, the style check, that `project.yml` makes a valid project, and the screens' types against a small stand-in for SwiftUI. Not checked: the shaders, the Keychain code, how anything looks or moves.
+**The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
 
-The data is made up and the day is fixed at 29 Dec 2026. What is added is cleared when the app closes.
+**The first screen in direction A compiles too** (29 Dec 2026), on the same Mac: the build, 28 logic tests and the style check pass. In the Simulator it was looked at with the cards out, with them back in, turned, through the splash and through the name's change. One fault was found and fixed: the end of "kaasu" was cut off for a few frames as it rose.
+
+**Every screen has been looked at in the Simulator** (29 Dec 2026), on an iPhone 17 Pro with iOS 26.4, in light, dark and the largest text size: splash (light, normal text only), sign-up, the lock step (since removed), main, card page, Search, Add with each kind (since removed), and Needs review, open and locked. Main, Search, Add and the splash were also looked at on iOS 27.2, in light.
+
+- Worked: the wallet, cards, Search, adding an expense, naming an email in Needs review, and a simulated Face ID (no match stays locked, a match unlocks, going Home locks again). No real amount was in any locked screen's accessibility tree.
+- Fixed: text cut off or overlapping at the largest size, the Search X staying on Search, text running through the clock, disabled answers that looked tappable, Add's fields having no VoiceOver name, and the Apple button keeping its old look.
+- After the lock step and Add were removed (same day, iOS 26.4, light and dark), tapped: each card in the open wallet opens its own page, the eye, the lock switch on and off with a simulated Face ID, going Home and back, a relaunch, and Sign out, which turns the lock off. Sign-up and the open wallet were also looked at on an iPhone SE and at the largest text size. The splash meets sign-up's wallet with no jump on the iPhone 17 Pro.
+- The wallet that opens and turns, and the smaller "Show more", tapped and dragged on iOS 26.4 in light, dark, the largest text size and (the wallet) on an iPhone SE: slow and fast turns, scrolling that starts on the wallet, a card opened right after a turn, and a tap just outside the glass. With Reduce Motion the wallet stays still on both screens, and a drag isn't a tap.
+- Not checked: a real Face ID, the Keychain and Sign in with Apple with a real account, VoiceOver itself, Reduce Motion elsewhere, tapping to skip the splash, and how the light, the turning and the movement feel on a phone.
+
+The data is made up and the day is fixed at 29 Dec 2026. Changes are cleared when the app closes.
 
 ## Server
 
@@ -25,7 +40,7 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 
 ## Next
 
-1. Compile the app and fix what comes up.
+1. Try the first screen on the owner's iPhone: Sign in with Apple, VoiceOver and Reduce Motion.
 2. Set up the Xcode Cloud workflow, once, in Xcode (`docs/xcode-cloud.md`).
 3. Upload the first TestFlight build.
 4. Start the server and the first email parser.
@@ -36,6 +51,6 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 2. Whether bank alerts survive Gmail forwarding with their sender check intact.
 3. Whether ICICI emails UPI payments made in Google Pay or PhonePe, tested after 7 January 2027.
 4. Which country the Wise account is registered in, and whether it is personal or business.
-5. The bundle ID, before the first upload.
+5. Whether the bundle ID, `com.gokulkrishh.kaasu`, stays for the App Store. The owner chose it for development (29 Dec 2026). It can't change after the first upload.
 
 The full list, with the test for each, is in the research report under "Open questions".

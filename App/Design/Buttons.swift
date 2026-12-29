@@ -1,25 +1,5 @@
 import SwiftUI
 
-/// The one thing a screen is for, in blue Liquid Glass across the bottom: "Continue", "Add expense".
-struct MainButton: View {
-    let label: String
-    let action: () -> Void
-
-    init(_ label: String, action: @escaping () -> Void) {
-        self.label = label
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Text(label).font(.headline.bold()).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.glassProminent)
-        .controlSize(.extraLarge)
-        .padding(.bottom, 10)
-    }
-}
-
 /// Clear Liquid Glass with small blue words, for a button inside the page: "Add a name", "Groceries".
 struct SmallButton: View {
     let label: String
@@ -46,7 +26,21 @@ extension View {
 
     /// The words on it. With the glass's own edge they make a button at least 44 points tall.
     func smallGlassWords() -> some View {
-        font(.subheadline.bold()).foregroundStyle(Color(.blueText)).lineLimit(1).frame(minHeight: 32)
+        modifier(SmallGlassWords())
+    }
+}
+
+private struct SmallGlassWords: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.bold())
+            // Blue says "tap me", so a button that can't be tapped is grey.
+            .foregroundStyle(Color(isEnabled ? .blueText : .inkSoft))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(minHeight: 32)
     }
 }
 
@@ -67,8 +61,12 @@ struct UnlockBar: View {
             Button {
                 Task { await lock.unlock() }
             } label: {
-                Label(lock.method.unlockLabel, systemImage: lock.method.symbol)
-                    .font(.headline)
+                // With the lock off, amounts hidden by the eye come back without asking.
+                Label(
+                    lock.isEnabled ? lock.method.unlockLabel : "Show amounts",
+                    systemImage: lock.isEnabled ? lock.method.symbol : "eye"
+                )
+                .font(.headline)
             }
             .buttonStyle(.glass)
             .controlSize(.extraLarge)

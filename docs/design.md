@@ -4,15 +4,50 @@ kaasu follows Apple's [Human Interface Guidelines](https://developer.apple.com/d
 
 The designs are on [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy). A new screen goes there first and is built once the owner approves it.
 
+The app is being rebuilt in direction A, Quiet, one page at a time (owner, 29 Dec 2026). Its drawings, next to the two directions not picked, are on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3). The first screen is done; the other pages keep their earlier look until their turn.
+
 ## What the owner has corrected
 
 Read this before any UI work, and add each new correction.
 
 1. **Cards must be the bank's real cards**, not invented colours (29 Dec 2026).
-2. **The wallet is worn brown leather**, not flat and not red (29 Dec 2026).
+2. **The wallet is leather**, not flat and not red. Worn brown at first, tan saddle calf since (29 Dec 2026).
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
+6. **Hidden amounts are asterisks**, `₹****`, not a blur (29 Dec 2026).
+7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
+8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
+9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
+10. **No Add for now** (29 Dec 2026).
+11. **Sign-up says only the name and one short line**, "kaasu" and "Your money, at a glance.", with no list of features (29 Dec 2026).
+12. **The Apple button isn't low on the screen**: 40 points above the bottom safe area, with the words just above it (29 Dec 2026).
+13. **The wallet responds to touch wherever it is shown**: a tap opens it, a sideways drag turns it (29 Dec 2026).
+14. **"Show more" is small**: glass about 30 points tall, tap area 44 (29 Dec 2026).
+15. **Fewer words, and nothing that looks cheap.** "It feels cheap and too many text everywhere. It's hard to read" (29 Dec 2026).
+16. **காசு is pressed into the bottom of the leather**, not the top, and the icon's wallet has it too (29 Dec 2026).
+17. **The cards fall and stay stacked, in sight.** Not hidden in the wallet: "it should stack". A tap puts them in (29 Dec 2026).
+18. **The name and the line under it are centred, and change language together** (29 Dec 2026). They were in Tamil first, until correction 33.
+19. **Dark only, for now** (29 Dec 2026).
+20. **The typeface is Geist**, not Apple's own, with Anek Tamil for காசு (29 Dec 2026).
+21. **Stitches are small, with a gap between them, and look like real thread.** Not dashes painted on, and not a long hand-laid row either: "i like this one more gap and small stich" (29 Dec 2026).
+22. **The leather has to look real.** A flat, evenly lit face was "not realistic enough": it has grain like skin, a face that swells over the cards, and a shine that moves (29 Dec 2026).
+23. **On the icon the stitches and காசு are small.** "stich is too tall. make it smaller", "text here should be small too" (29 Dec 2026).
+24. **The first screen's wallet sits a little below the middle** of its space, nearer the name: "move the position of wallet little down pls" (29 Dec 2026).
+25. **The card light is not fast, and doesn't play as the wallet opens or closes** (29 Dec 2026). It crossed the cards on a turn to the left, until correction 38.
+26. **Before sign-in the cards carry no bank's or network's name.** The splash and the first screen show the plain cards. The owner's own cards keep their marks after sign-in (29 Dec 2026).
+27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
+28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
+29. **The open cards sit down in the wallet.** The front one shows 44 points above the pocket, less than the 48 between the others: "card is too far up" (29 Dec 2026).
+30. **Only the icon, the launch picture, the splash and the first screen are shown for now.** After sign-in the page is empty but for Sign out: "keep only icon and spash screen" (29 Dec 2026). The rules for the other pages stand for when each is built again.
+31. **After standing in sight, the cards slide into the wallet by themselves**, 1 second after the last one lands: "make 1 sec", "reduce 0.5", from 1.5. Their tops still show, and a touch before then stops it: "slide it back in", "after 1 or 2 secs" (29 Dec 2026).
+32. **The wallet's leather is a little worn, not new:** darker where it is handled, a few fine scratches, soft folds at the mouth: "wallet needs to be little worn out pls" (29 Dec 2026). The icon's wallet stays new.
+33. **The name is "kaasu". A tap on காசு in the wallet's leather changes it to Tamil, and another tap changes it back.** Nothing else does: "word change should only happen if itap tmila waord in wallet and revert back to endgish on tap of it again" (29 Dec 2026). Not a hold, not by itself, and not by a tap on the name.
+34. **A sign-in problem is written under the Apple button, and nothing moves when it appears** (29 Dec 2026).
+35. **Pressing Sign in with Apple is felt**: "sign in button haptics is not there" (29 Dec 2026).
+36. **Every card says CREDIT or DEBIT where it shows when the wallet is open**, not only the blue one: "right now i only see credit text in blue card" (29 Dec 2026).
+37. **காசு on the wallet's leather is small**, 30 points wide where it was about 44: "make this small", "i mena text sixze" (29 Dec 2026).
+38. **No band of light crosses the cards, ever.** "cards are glittering from left to right continuyous lest remove it pls" (29 Dec 2026).
 
 ## Colours
 
@@ -29,13 +64,17 @@ In the asset catalog, by these names.
 | AccentColor | `#0088FF` | `#0091FF` | Buttons and this month's bar. Apple's system blue, by reference |
 | BlueText | `#1E6EF4` | `#5CB8FF` | Small blue words, in bold |
 | WalletInk | `#FFF6E8` | the same | Words on the leather |
+| WalletEdge | `#381B11` | the same | The wallet's back layer, where it shows under the front one |
 
 Text keeps at least 4.5:1 against what is behind it. Bold text may go down to 3:1, as Apple's accessibility page allows: white on the blue buttons is 3.5:1 in light and 3.2:1 in dark.
 
 ## Shapes
 
 - Cards: 26-point corners, 16 points from the screen's edge, 30 points between sections.
-- The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 88 points.
+- The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 48 points: the bank's name and little more. On the first screen it is at most 340 points wide.
+- The leather is tan saddle calf: 5-point corners at the top and 14 at the bottom, a mouth 184 points wide and 22 deep, white stitches along the sides and the bottom, and காசு pressed in small at the bottom centre, 30 points wide. The back layer shows 2.6 points under the front one.
+- The stitches are small and separate, modelled: thread 1.45 points thick, a stitch every 8.4 points, each leaning 19 degrees and running about 5 points from the hole it comes out of to the hole it goes into, so the gap is about as long as the stitch. The seam is 9.6 points in from the edge.
+- The icon is the same wallet seen closer: 160 points across where the app's is 358, with slightly smaller stitches (every 7.2 points, thread 1.35), three plain cards, and காசு a little over a quarter of the icon's width, low on the leather.
 - Anything tapped is at least 44 points tall.
 
 ## Buttons
@@ -44,16 +83,31 @@ All Apple's own Liquid Glass (`App/Design/Buttons.swift`).
 
 | Button | Style | For |
 |---|---|---|
-| `MainButton` | Blue glass, across the bottom | The one thing a screen is for: Continue, Add expense |
-| `SmallButton`, `smallGlass()` | Clear glass, small bold blue words | Inside the page: Show 4 more, Which app?, the answers in Needs review |
+| `SmallButton`, `smallGlass()` | Clear glass, small bold blue words | Inside the page: Which app?, the answers in Needs review |
+| `FoldButton` | Clear glass about 30 points tall, footnote bold blue words, tap area 44 points | Show 4 more, Show less |
 | `UnlockBar` | Clear glass, floating | Every screen with amounts, while locked |
 
 A whole row that opens something, such as a card in Search, is a row and not a button.
 
+## Type
+
+Geist, with Anek Tamil for காசு and the Tamil line under it, which Geist doesn't have (`App/Design/Typeface.swift`, files and licences in `App/Resources/Fonts`). A size is given with the text style it grows with. Apple's own controls, Sign in with Apple among them, keep Apple's font. Only the first screen uses Geist so far.
+
+| Where | Size | Weight |
+|---|---|---|
+| The name on the first screen | 58 | Bold, and Anek Tamil Bold for காசு |
+| The line under it | 19 | Regular, and Anek Tamil Regular under காசு |
+
+## Light
+
+The leather, its stitches and the cards are lit by Metal shaders (`App/Design/Shaders.metal`). The light moves when the wallet is turned with a finger and when the iPhone is tipped (`Tilt`). Facing you and at rest nothing runs, and with Reduce Motion the light stays still.
+
+The leather's picture is drawn already lit, with a soft window of light and a satin shine from the upper left. `leatherLight` takes both off where the picture has them and puts them back where the turn moves them, reading the surface from `WalletBumps`: red and green are which way each point leans, blue is how much it shines. The numbers for the shine are in two places that must agree: `SHEEN` in `scripts/art/leather.py` and `leatherSheen` in the shader.
+
 ## Text on the wallet
 
-The words on the leather are part of the drawing, so they don't grow with the text size. At larger sizes the same figures appear as normal rows under the wallet (`CardDuesList`).
+The words on the leather are part of the drawing, so they don't grow with the text size. At larger sizes the same figures appear as normal rows under the wallet (`CardDuesList`). They sit above காசு.
 
 ## Pictures
 
-`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. They need a folder of web fonts and icons beside them, listed at the top of `shot.js`.
+`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. The launch picture is `LaunchWallet2`: an iPhone that has kaasu keeps the launch picture it made for that build, so raise the build number in `project.yml` whenever the picture changes (`leather.py` says when it has). Keep the name: a new one gave an empty launch frame in the Simulator. If the old picture still shows there after an update, restart the Simulator and install again. Its colours are stored for the launch screen alone, so nothing else may use it. The leather is a height field (grain cells, creases, pores, the soft rise over the cards, the seam), worn a little by use (`wear`: 0 draws it new), and its stitches are modelled as thread, lit and shadowed, and not painted. `icon.py` draws the app icon from the same leather and thread, new. Both read the Tamil word from pictures that `stamp.js` makes with the app's own Tamil font. `shot.js` draws each card twice, with its marks for the owner's own cards and plain for before sign-in, each with CREDIT or DEBIT at its top right, and needs a folder of web fonts and icons beside it, listed at its top.

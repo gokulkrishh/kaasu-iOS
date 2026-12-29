@@ -1,9 +1,10 @@
 import Foundation
 
-/// What is drawn while amounts are locked. A blur alone can be undone, since the font and the size are known, so the
-/// blurred digits aren't the real ones: every digit becomes an 8, which keeps the width.
+/// What is drawn while amounts are locked: every number becomes four asterisks, whatever its length, so not even the
+/// size of an amount shows (owner, 29 Dec 2026).
 nonisolated enum HiddenText {
     static func mask(_ text: String) -> String {
-        String(text.map { $0.isNumber ? "8" : $0 })
+        // A number with its commas, decimal point or colon, but not a comma or full stop that only ends it.
+        text.replacing(/\p{Nd}+(?:[,.:]\p{Nd}+)*/, with: "****")
     }
 }

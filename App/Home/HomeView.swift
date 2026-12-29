@@ -19,7 +19,6 @@ struct HomeView: View {
     let signOut: () -> Void
 
     @State private var path: [HomeRoute] = []
-    @State private var isAdding = false
     @State private var asksToSignOut = false
     @Namespace private var zoom
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -32,7 +31,6 @@ struct HomeView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: HomeRoute.self) { screen($0) }
         }
-        .sheet(isPresented: $isAdding) { AddView(overview: $overview, lock: lock) }
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive, action: signOut)
         }
@@ -52,9 +50,12 @@ struct HomeView: View {
         }
     }
 
-    /// Only while Search is on top: a card opened from it stays.
+    /// Only while Search is on top: a card opened from it stays. A moment later, because a step back asked for while
+    /// the search field is still closing is dropped.
     private func closeSearch() {
-        if path.last == .search { path.removeLast() }
+        Task {
+            if path.last == .search { path.removeLast() }
+        }
     }
 
     private func card(_ id: CreditCard.ID) -> CreditCard? { overview.cards.first { $0.id == id } }
@@ -67,6 +68,7 @@ struct HomeView: View {
                     WalletView(
                         cards: overview.cards, dues: overview.cardDues, width: proxy.size.width - 32, zoom: zoom
                     )
+                    .compositingGroup()
                     .opacity(showsWallet ? 1 : 0)
                     .onGeometryChange(for: CGRect.self) {
                         $0.frame(in: .global)
@@ -80,7 +82,7 @@ struct HomeView: View {
                     holdings("Investments", overview.investments)
                     holdings("Things you own", overview.things)
                     holdings("Loans", overview.loans)
-                    Text("Every amount here is made up, and what you add is cleared when kaasu closes.")
+                    Text("Every amount here is made up, and your changes are cleared when kaasu closes.")
                         .font(.footnote)
                         .foregroundStyle(Color(.inkSoft))
                         .frame(maxWidth: .infinity)
@@ -91,9 +93,10 @@ struct HomeView: View {
                 .padding(.bottom, 32)
             }
         }
+        .fadesUnderClock()
         .overlay(alignment: .topTrailing) { topButtons }
         .safeAreaInset(edge: .bottom) {
-            if lock.isLocked { UnlockBar(lock: lock) } else { bottomButtons }
+            if lock.isLocked { UnlockBar(lock: lock) } else { searchButton }
         }
     }
 
@@ -123,7 +126,7 @@ struct HomeView: View {
                 .font(.headline)
                 .foregroundStyle(Color(.inkSoft))
                 .accessibilityAddTraits(.isHeader)
-            PrivateText(overview.netWorth.text(estimate: true), blur: 14)
+            PrivateText(overview.netWorth.text(estimate: true))
                 .font(.system(.largeTitle, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
@@ -147,6 +150,8 @@ struct HomeView: View {
         Text("Bank and investments, after dues")
         PrivateText(overview.bankAndInvestments.text)
             .fontWeight(.semibold)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
             .foregroundStyle(Color(.ink))
     }
 
@@ -198,33 +203,25 @@ struct HomeView: View {
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color(.ink))
+        // As in Apple's own toolbars, the icons stop growing where they would leave the glass.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .glassEffect(.regular.interactive(), in: .capsule)
         .padding(.trailing, 16)
         .padding(.top, 4)
     }
 
-    private var bottomButtons: some View {
-        GlassEffectContainer(spacing: 16) {
-            HStack {
-                Button {
-                    path.append(.search)
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("Search")
-                Spacer()
-                Button {
-                    isAdding = true
-                } label: {
-                    Label("Add", systemImage: "plus").fontWeight(.bold)
-                }
-                .buttonStyle(.glassProminent)
-            }
-            .font(.headline)
-            .controlSize(.extraLarge)
+    private var searchButton: some View {
+        Button {
+            path.append(.search)
+        } label: {
+            Image(systemName: "magnifyingglass")
         }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel("Search")
+        .font(.headline)
+        .controlSize(.extraLarge)
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }

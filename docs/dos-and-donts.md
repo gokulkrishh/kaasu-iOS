@@ -41,8 +41,8 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Use Cloudflare with PlanetScale. **[You]**
 - Create the database in Mumbai from the start. The region can't be changed later. **[Proposed]**
 - Allow only Sign in with Apple. **[You]**
-- Keep amounts blurred until Face ID unlocks them, on by default from sign-up. **[You]**
-- Lock the data key behind Face ID too, so the blur isn't the only protection. **[Proposed]**
+- With the lock on, keep amounts as asterisks until Face ID unlocks them. It is off until turned on in settings. **[You]**
+- Lock the data key behind Face ID too, so the asterisks aren't the only protection. **[Proposed]**
 - Encrypt sensitive fields in the database, and keep the key outside the database. **[Proposed]**
 - Delete the raw email once it has been read correctly. **[Proposed]**
 - For cards, store only the bank, network, last four digits and a nickname. **[Proposed]**
@@ -72,7 +72,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Don't add budgets. **[You]**
 - Don't count card bill payments or transfers between your own accounts as spending. **[Proposed]**
 - Use Liquid Glass on every button. **[You]** Don't use it on balances, lists or charts. **[Proposed]**
-- Don't let an animation delay reading a balance or adding an expense. **[Proposed]**
+- Don't let an animation delay reading a balance. **[Proposed]**
 
 ## Animation plan
 
@@ -80,10 +80,10 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 
 | Where | What happens | Built with |
 |---|---|---|
-| Splash | Three cards drop into the leather wallet, which gives on each landing, then the wallet moves to its place **[You]** | Metal |
-| Face ID unlock | Amounts come into focus out of the blur | Metal |
-| Wallet | Closed, it shows the cards tucked in. Tap it and the cards rise in a stack while the wallet slides down **[You]** | Standard SwiftUI, with Metal for the light on the cards |
-| Credit cards | Light moves across the card as you tilt the phone | Metal |
+| Splash | Three cards drop into the leather wallet, which gives on each landing, then the wallet moves to its place **[You]**. Before sign-in the cards stay standing out of it in a stack **[You]**. A short haptic tap as each card lands **[You]** | Metal |
+| Face ID unlock | Amounts take the place of the asterisks at once | None |
+| Wallet | Closed, it shows the cards tucked in. Tap it and the cards rise in a stack while the wallet slides down **[You]**. The light on the leather and its stitches moves as the wallet turns **[You]** | Standard SwiftUI, with Metal for the light |
+| Credit cards | A soft sheen moves as you tilt the phone or turn the wallet. No band of light crosses them **[You]** | Metal |
 | Bank accounts | A soft wash of the bank's colour when a balance updates | Metal |
 | Net worth | A light ripple when the total changes | Metal |
 | Opening a card or bank | It grows into its detail page and back | Standard SwiftUI |
@@ -93,7 +93,7 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 | Car or land added | The item settles into "Things you own" | Standard SwiftUI |
 
 - Wallet details **[Proposed]**: total card dues stay readable while it is closed; tapping a card opens it; tapping the wallet or dragging down closes it; the animation can be reversed halfway. With Reduce Motion on, the cards fade in instead.
-- Only one Metal effect plays at a time, and it stops when nothing is changing.
+- The wallet's light and the leather's give are the only Metal effects so far. Each stops when nothing is changing: facing you and at rest, the wallet is a plain picture.
 - Long lists, forms and error messages get no special effects.
 - Test on a real iPhone for smoothness and battery use.
 

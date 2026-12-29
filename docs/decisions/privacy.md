@@ -12,13 +12,13 @@ No other way to sign in.
 
 ## Amounts hidden until Face ID (owner, 29 Dec 2026)
 
-Blurred by default, with Face ID set up at sign-up. Proposed: the token and data key are released only after Face ID, with the iPhone's passcode as the fallback.
+Replaced the same day for the default: the lock is now off until it is turned on ("The lock is a switch in settings", below). With it on, amounts are hidden until Face ID. Proposed: the token and data key are released only after Face ID, with the iPhone's passcode as the fallback.
 
 ## What the lock hides (proposed, 29 Dec 2026)
 
-- **The blurred digits aren't the real ones.** A blur can be undone when the font and size are known, so every digit is drawn as an 8 while locked (`HiddenText`).
+- **No real digit is drawn.** Every whole number becomes four asterisks (`HiddenText`), so the size of an amount doesn't show either.
 - **A sentence with an amount in it is hidden too**, such as "$7,000 at ₹90.00" under US stocks. The first design left it showing. A test checks no visible note names an amount.
-- **The month bars are one height while locked.** Their pattern would show through a blur.
+- **The month bars are one height while locked.** Their heights would give the pattern away.
 - The app locks again whenever it goes to the background, and hides amounts in the app switcher.
 - Face ID is asked for once the splash ends. After a cancel, the "Unlock with Face ID" button stays.
 
@@ -28,6 +28,18 @@ Sign in with Apple works on the phone alone. The app asks Apple for no name or e
 
 ## Turning the lock off (proposed, 29 Dec 2026)
 
-The lock is on unless the owner turns it off, at sign-up or later. Turning it off later asks for Face ID first, or anyone holding the unlocked phone could. With it off, the eye still hides amounts by hand.
+Turning the lock off asks for Face ID first, or anyone holding the unlocked phone could. With it off, the eye still hides amounts by hand.
 
 The password for a locked statement isn't kept or sent. The made-up statement says not to type a real one.
+
+## Asterisks, not a blur (owner, 29 Dec 2026)
+
+The owner's words: "Bluring is not good. It should be ** instead of blue." This replaces the blur the app first had.
+
+A hidden amount keeps its currency sign and ≈, and each whole number in it is exactly four asterisks: `≈ ₹****`. A small and a large amount look the same. VoiceOver says "Hidden". The month bars are one height and grey.
+
+## The lock is a switch in settings (owner, 29 Dec 2026)
+
+About the Face ID step after sign-up: "no need for screen liek this. imo. They can just tutnr on the toggle to lock teh app in settings". The step is gone, and signing in opens the main page.
+
+So the lock starts off, and amounts show, until "Lock with Face ID" is turned on in the menu behind the sliders button. This replaces "on by default". An iPhone that had chosen the lock before this has to turn it on again.
