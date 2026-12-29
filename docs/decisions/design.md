@@ -111,6 +111,8 @@ It departs from Apple's "Dark Mode" page, which asks an app to follow the iPhone
 
 "splash scree should have cards open by default and on click it should close". The splash ends with the three cards standing out of the wallet, and the first screen shows them that way. A tap puts them back, and another brings them out.
 
+Changed the same day, below: the cards go out of sight first and then pop out.
+
 Proposed: as the cards go in, the pocket stays where it is and the cards come down into it. The wallet is at most 340 points wide and sits in the middle of the room above the words. The words are at the left edge, as direction A draws them.
 
 ## காசு first, then kaasu (owner, 29 Dec 2026)
@@ -146,6 +148,18 @@ Proposed: tipping the iPhone moves the light too. That reads the motion sensor, 
 ## The splash ends on the first screen's wallet (owner, 29 Dec 2026)
 
 "splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards stop standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it: the first screen then fades in over a quarter of a second, because the wallet is not in its place yet and used to jump there (proposed, 29 Dec 2026). Reduce Motion still gets a fade.
+
+## The cards hide in the wallet, then pop out (owner, 29 Dec 2026)
+
+"Actually, the cards falling on the wallet should stay hidden, and then after a few seconds, like 1 to 3 seconds, it should pop out again." In the splash each card now drops all the way into the wallet and none of it shows. On the first screen the three cards pop out together, the back one leading.
+
+Proposed: they pop out 1.5 seconds after the screen is there to be seen, and "kaasu" pushes காசு out at 3, so the two are seen one after the other. A tap on the wallet before that brings them out at once. A tap later puts them back with their tops showing. With Reduce Motion they appear at the same moment, without the movement, as a tap shows them then.
+
+## A tap is felt as each card lands (owner, 29 Dec 2026)
+
+"card fall haptics is needed imo". The iPhone gives one short tap as each card lands in the wallet during the splash, at the moment it is seen to land. Proposed: the last is firmer than the first two. There is none after a skip, and none with Reduce Motion, where nothing falls. The cards popping out by themselves are not felt.
+
+It departs from Apple's "Playing haptics" page, which ties a haptic to something the person did: this one answers nothing. It is three short taps on a cold start, and the iPhone's own haptics switch turns it off.
 
 The main page's own splash in direction A, the total rolling in, comes with that page.
 

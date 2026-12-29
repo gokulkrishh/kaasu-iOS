@@ -17,6 +17,9 @@ nonisolated enum SplashTimeline {
     static func fallStart(_ card: Int) -> Double { 0.08 + 0.27 * Double(card) }
     static func landing(_ card: Int) -> Double { fallStart(card) + fall }
 
+    /// How hard a card's landing is felt, 0 to 1. The last one, which ends the fall, is the firmest.
+    static func strength(_ card: Int) -> Double { card == cards - 1 ? 0.85 : 0.6 }
+
     /// How far a card has fallen: 0 above the screen, 1 in the wallet. It speeds up as a dropped thing does.
     static func fallen(_ card: Int, at time: Double) -> Double {
         let part = clamp((time - fallStart(card)) / fall)

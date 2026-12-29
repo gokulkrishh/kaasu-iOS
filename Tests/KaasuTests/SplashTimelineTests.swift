@@ -28,6 +28,16 @@ struct SplashTimelineTests {
         #expect(SplashTimeline.landing(2) < SplashTimeline.settleStart)
     }
 
+    /// The tap that is felt goes with the landing that is seen, and the last is the firmest.
+    @Test func eachLandingIsFeltAsTheCardIsIn() {
+        for card in 0..<SplashTimeline.cards {
+            #expect(SplashTimeline.fallen(card, at: SplashTimeline.landing(card) + 0.001) == 1)
+            #expect((0.1...1).contains(SplashTimeline.strength(card)))
+        }
+        #expect(SplashTimeline.strength(0) == SplashTimeline.strength(1))
+        #expect(SplashTimeline.strength(2) > SplashTimeline.strength(1))
+    }
+
     /// A card that starts before the last one has landed is still far up: under a tenth of its way down.
     @Test func eachLandingIsSeenBeforeTheNextCardComes() {
         for card in 1..<SplashTimeline.cards {
