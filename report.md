@@ -1,0 +1,42 @@
+# Report: the redrawn leather, stitches and icon
+
+Round of 29 Dec 2026. Code at 589aceb on `claude/project-thread-egqr1m`.
+
+## Result
+
+- `Shaders.metal` compiled as written. No code was changed.
+- `swift-format lint --strict` passes. `swift test`: 29 tests in 6 suites pass. The Simulator and iPhone builds pass.
+- 589aceb is installed on the owner's iPhone. `devicectl` said "App installed".
+
+## Looked at in the Simulator (iPhone 17 Pro, iOS 26.4)
+
+- **At rest:** the wallet looks the same as `WalletPocket.png`. Compared by eye, not pixel by pixel.
+- **Turned, and dragged by hand:** the shine moves across the leather and springs back. No black or white patches, no banding.
+- **Both languages, the splash and the cards popping out:** right.
+- **Home Screen:** the icon's stitches are fine. காசு is smaller and still reads, but only just.
+
+## What looked wrong
+
+1. **The launch picture can be an old one.** The Simulator that had kaasu before kept showing the old wallet, even after the app was removed and installed again and the Simulator restarted. A brand-new Simulator shows the new one. The built `Assets.car` holds the new `LaunchWallet`, so it is not a stale build: iOS keeps the old picture. The owner's iPhone may do the same.
+   Suggested, not tested: give the image a new name whenever the art changes (`UIImageName` in `Info.plist`, and `leather.py`).
+2. **The launch picture is more orange than the splash's wallet,** on the brand-new Simulator too, so the colour shifts as the splash starts. The first frames of `splash-and-pop.jpg` show it. A guess at the cause: iOS puts the sRGB numbers on a P3 screen without converting them.
+   Suggested, not tested: save the launch picture converted to Display P3, with its profile embedded. That should look right either way.
+3. **The turned wallet shows a step.** At 20 degrees the raised middle of the leather ends in a fairly straight, visible edge just inside the right-hand stitches, with a squarish lower right corner. It reads as a panel, not a swell. A wider, softer fall-off would help. See `turned-crop.png`.
+
+1 and 2 need changes in `scripts/art` and the pictures, so they are left for the coordinator. Once pushed, they can be tested on a brand-new Simulator and on one that holds the old picture.
+
+## Not checked
+
+- Anything on the real iPhone: the light as it is tipped, smoothness, the haptics, and which launch picture it shows.
+- An iPhone SE, the largest text size and the main page with this art.
+- VoiceOver, and skipping the splash with a tap since the cards began to hide.
+- A tap on the wallet before the cards pop out: tried once, and the result could not tell the tap from the timer.
+
+## Earlier round, in case that note was lost too
+
+- f1a44c9: the cards go in out of sight and pop out 1.5 seconds into the first screen; a tap is felt as each one lands.
+- 3f1b1c1: the line under the name changes language with it.
+- d24d084: a tap on the name is felt. At the largest text size on an iPhone SE the line under the name ran under the sign-in button; it now takes two lines at most. Long comments rewrapped.
+- With Reduce Motion nothing falls, and the cards appear at the same 1.5 seconds without moving.
+
+`stitch-crop.png` and `icon-crop.png` on this branch are from before this art.
