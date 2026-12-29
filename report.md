@@ -1,6 +1,17 @@
 # Report
 
-## Latest: credit or debit on every card, and the small word (29 Dec 2026, 6fbcc49)
+## Latest: no band of light on the cards (29 Dec 2026, dd0fd38)
+
+- **The band is gone** from the splash and the first screen. `Glint`, `WatchesLeftTurn`, the band in `cardLight` and the splash's `light` are removed. `App/Core/LeftGlint.swift` and its tests stay, unused.
+- **In the splash** (`no-band-splash.jpg`): the cards fall and land with nothing crossing them.
+- **On a turn** (`no-band-turn.jpg`: level, one way, the other way, further): no streak. The leather's shine moves as before.
+- **The soft sheen still drifts.** In a slow wobble by finger, a wide, faint brightening moved over the cards with the turn, from the left part to the right part. It has no bright core and plays nothing by itself. But it follows the same tilt, so in the hand it may still read as light going left to right. If the owner still sees that, the sheen is what is left to remove.
+- **A tip of the phone** can't be made in the Simulator. It feeds the same shader as the turn by finger, so it should look the same, but wasn't seen.
+- The docs on the launch picture are put right in the three places.
+
+**The branch's head is dd0fd38.** On that exact commit: lint clean, 33 tests pass, the iPhone build and the Simulator build both pass. **On the owner's iPhone: dd0fd38, 0.1.0 build 4**, installed and read back. Nothing is running on my side, and I will push nothing more to the branch.
+
+## Before that: credit or debit on every card, and the small word (29 Dec 2026, 6fbcc49)
 
 **The branch's head is 6fbcc49.** On that exact commit: lint clean, 33 tests pass, the iPhone build and the Simulator build both pass. No commit of mine is on top.
 
