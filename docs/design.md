@@ -10,7 +10,7 @@ Read this before any UI work, and add each new correction.
 
 1. **Cards must be the bank's real cards**, not invented colours (29 Dec 2026).
 2. **The wallet is worn brown leather**, not flat and not red (29 Dec 2026).
-3. **The accent is blue**, not red and not green (29 Dec 2026).
+3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026).
 
 ## Colours
@@ -25,10 +25,11 @@ In the asset catalog, by these names.
 | InkSoft | `#5D5A64` | `#A9A6B0` | Notes under a name |
 | Line | `#E7E6EB` | `#2F2D34` | Between rows |
 | BarQuiet | `#DDDBE2` | `#3A3840` | Past months in a chart |
-| AccentColor | `#2456C7` | `#8FB0FF` | Links, buttons, this month's bar |
+| AccentColor | `#0088FF` | `#0091FF` | Buttons and this month's bar. Apple's system blue, by reference |
+| BlueText | `#1E6EF4` | `#5CB8FF` | Small blue words, in bold |
 | WalletInk | `#FFF6E8` | the same | Words on the leather |
 
-Text keeps at least 4.5:1 against what is behind it.
+Text keeps at least 4.5:1 against what is behind it. Bold text may go down to 3:1, as Apple's accessibility page allows: white on the blue buttons is 3.5:1 in light and 3.2:1 in dark.
 
 ## Shapes
 

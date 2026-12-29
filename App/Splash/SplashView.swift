@@ -55,7 +55,8 @@ struct SplashView: View {
         }
         return WalletArt(
             cards: cards, pose: pose, scale: scale,
-            light: cards.indices.map { SplashTimeline.light($0, at: time) }, press: press, shadow: part
+            light: cards.indices.map { SplashTimeline.light($0, at: time) },
+            tilt: cards.indices.map { SplashTimeline.tilt($0, at: time) }, press: press, shadow: part
         ) { EmptyView() }
         .offset(x: mix(middle.minX, target.minX, part), y: mix(middle.minY, target.minY, part))
     }

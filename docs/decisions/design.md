@@ -26,7 +26,11 @@ The drawings carry the banks' and networks' marks. That is fine on the owner's o
 
 ## The accent colour is blue (owner, 29 Dec 2026)
 
-Red was turned down first, then green. Proposed shade: `#2456C7`.
+Red was turned down first, then green. The first blue, `#2456C7`, was too dark: "blue color should be ligher imo or use blue which apple uses".
+
+So the accent is Apple's system blue, `#0088FF` in light and `#0091FF` in dark, for buttons and this month's bar. In the app it is the system colour itself, so it follows dark mode and Increase Contrast.
+
+Proposed: small blue words ("Show 4 more", "Which app?") use Apple's own stronger version of it, `#1E6EF4` in light and `#5CB8FF` in dark, in bold. The system blue is only 3.5:1 on white, which is weak for small text; the stronger one is 4.6:1.
 
 ## Lists show 3 items (owner, 29 Dec 2026)
 

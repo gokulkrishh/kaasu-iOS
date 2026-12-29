@@ -13,10 +13,11 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Lock | Face ID, Touch ID or passcode, written. **Not tried on a phone.** |
 | App icon | Drawn and in the app |
 | Splash | Written with two Metal shaders. **Not compiled yet**; its timing is tested |
-| Card page, Search, Add, Needs review, sign-up, dark mode | Being designed on the canvas. Each needs the owner's yes before it is built |
+| Card page, Search, Add, Needs review, sign-up, Face ID step | Designed on the canvas (29 Dec 2026). Each needs the owner's yes before it is built |
+| Dark mode | Colours are in the app. Drawn on the canvas for the main page, waiting for the owner's yes |
 | Settings, all expenses | Not designed |
 
-Checked so far, on Linux: 15 logic tests, the style check, Swift syntax, and that `project.yml` makes a valid project. The screens and shaders need a Mac or Xcode Cloud to compile.
+Checked so far, on Linux: 15 logic tests, the style check, that `project.yml` makes a valid project, and the screens' types against a small stand-in for SwiftUI. The real SwiftUI and the shaders need a Mac or Xcode Cloud to compile.
 
 ## Server
 

@@ -32,6 +32,8 @@ struct WalletArt<Face: View>: View {
     let scale: CGFloat
     /// How far light has crossed each card, 0 to 1. Empty for none.
     var light: [Double] = []
+    /// How far each card leans, in degrees. Empty for none.
+    var tilt: [Double] = []
     /// How deep the leather is pressed in, in design points.
     var press = 0.0
     var shadow = 1.0
@@ -63,6 +65,7 @@ struct WalletArt<Face: View>: View {
     private func card(_ index: Int) -> some View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
         let progress = light.indices.contains(index) ? light[index] : 0
+        let lean = tilt.indices.contains(index) ? tilt[index] : 0
         return Image(cards[index].image)
             .resizable()
             .frame(width: size.width, height: size.height)
@@ -70,6 +73,7 @@ struct WalletArt<Face: View>: View {
             .colorEffect(
                 ShaderLibrary.cardLight(.float2(size), .float(progress)), isEnabled: progress > 0 && progress < 1
             )
+            .rotationEffect(.degrees(lean))
             .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
     }
 

@@ -31,11 +31,12 @@ struct FoldingRows<Item: Identifiable, Row: View>: View {
                             .imageScale(.small)
                             .rotationEffect(.degrees(isOpen ? 180 : 0))
                     }
-                    .font(.subheadline.weight(.semibold))
+                    .font(.subheadline.bold())
+                    .foregroundStyle(Color(.blueText))
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .contentShape(.rect)
                 }
-                .buttonStyle(.borderless)
+                .buttonStyle(.plain)
                 .accessibilityLabel("\(fold.label), \(what)")
             }
         }

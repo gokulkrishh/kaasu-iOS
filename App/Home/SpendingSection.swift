@@ -30,15 +30,18 @@ struct SpendingSection: View {
         HStack(spacing: 12) {
             AmountRow(name: expense.merchant, note: expense.note, value: expense.amount.text) { EmptyView() }
             if expense.needsApp {
-                Menu("Which app?") {
+                Menu {
                     ForEach(["Google Pay", "PhonePe", "Paytm", "BHIM"], id: \.self) { app in
                         Button(app) { set(app, for: expense.id) }
                     }
+                } label: {
+                    Text("Which app?")
+                        .font(.footnote.bold())
+                        .foregroundStyle(Color(.blueText))
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 22))
                 }
-                .font(.footnote.weight(.semibold))
-                .buttonStyle(.bordered)
-                .buttonBorderShape(.capsule)
-                .frame(minHeight: 44)
                 .accessibilityLabel("Which app paid \(expense.merchant)?")
             }
         }

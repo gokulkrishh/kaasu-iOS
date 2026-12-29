@@ -22,6 +22,11 @@ nonisolated enum SplashTimeline {
         return part * part
     }
 
+    /// How far a card leans as it falls, in degrees, straight by the time it is in the wallet.
+    static func tilt(_ card: Int, at time: Double) -> Double {
+        [-5, 4, -3][card % 3] * (1 - fallen(card, at: time))
+    }
+
     /// How far the light has crossed a card, 0 to 1. At 0 and at 1 it is off the card.
     static func light(_ card: Int, at time: Double) -> Double { clamp((time - fallStart(card)) / shine) }
 
