@@ -39,6 +39,7 @@ Read this before any UI work, and add each new correction.
 27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
 28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
 29. **The open cards sit down in the wallet.** The front one shows 44 points above the pocket, less than the 48 between the others: "card is too far up" (29 Dec 2026).
+30. **Only the icon, the launch picture, the splash and the first screen are shown for now.** After sign-in the page is empty but for Sign out: "keep only icon and spash screen" (29 Dec 2026). The rules for the other pages stand for when each is built again.
 
 ## Colours
 

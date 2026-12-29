@@ -88,6 +88,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The light crosses the cards on a turn to the left (owner, 29 Dec 2026)
 - No bank's name before sign-in (owner, 29 Dec 2026)
 - The open cards sit further down in the wallet (owner, 29 Dec 2026)
+- Only the icon and the first screen, for now (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

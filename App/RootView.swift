@@ -1,64 +1,52 @@
 import SwiftUI
 
-/// The splash over the first screen, and the lock over everything. The first screen is laid out from the start, unseen,
-/// so the splash knows where its wallet has to end up.
+/// The splash over the first screen, and an empty page after sign-in. That is all kaasu shows for now (owner, 29 Dec
+/// 2026): the main page, card page, Search, Needs review and the lock are written but not shown, so nothing here may
+/// make an `AppLock`, or a lock switched on by an earlier build would come back with no switch to turn it off.
+/// The first screen is laid out from the start, unseen, so the splash knows where its wallet has to end up.
 struct RootView: View {
     private enum Stage { case splash, arriving, done }
-    private enum Place { case signUp, home }
 
-    @State private var overview = Overview.sample
-    @State private var lock = AppLock()
     @State private var session = Session()
     @State private var stage = Stage.splash
     @State private var walletFrame = CGRect.zero
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var place: Place { session.isSignedIn ? .home : .signUp }
+    private let cards = Overview.sample.cards
 
     var body: some View {
         ZStack {
             Color(.page).ignoresSafeArea()
             Group {
-                switch place {
-                case .signUp:
-                    SignUpView(
-                        session: session, cards: overview.cards, showsWallet: showsWallet,
-                        walletFrame: $walletFrame)
-                case .home:
-                    HomeView(
-                        overview: $overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
-                        signOut: signOut)
+                if session.isSignedIn {
+                    EmptyPage(signOut: signOut)
+                } else {
+                    SignUpView(session: session, cards: cards, showsWallet: showsWallet, walletFrame: $walletFrame)
                 }
             }
             .transition(.opacity)
             .opacity(stage == .splash ? 0 : 1)
-            if stage != .done, !reduceMotion {
+            // Signed in, it only fades the launch picture out, which Reduce Motion allows.
+            if stage != .done, session.isSignedIn || !reduceMotion {
                 SplashView(
-                    cards: overview.cards.map(\.art), home: walletFrame, isSignedIn: place == .home,
-                    settle: arrive, finish: finish
+                    cards: cards.map(\.art), home: walletFrame, isSignedIn: session.isSignedIn, settle: arrive,
+                    finish: finish
                 )
                 .compositingGroup()
                 .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.3), value: place)
-        // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
-        .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
-        .onChange(of: scenePhase) { _, phase in
-            if phase == .background { lock.leave() }
-            watchTilt(inFront: phase == .active, still: reduceMotion)
-        }
-        .onChange(of: reduceMotion) { _, still in
-            watchTilt(inFront: scenePhase == .active, still: still)
+        .animation(.easeOut(duration: 0.3), value: session.isSignedIn)
+        .onChange(of: followsTilt, initial: true) { _, follows in
+            if follows { Tilt.shared.start() } else { Tilt.shared.stop() }
         }
         .task { await session.check() }
         .task {
             Typeface.checkInstalled()
-            watchTilt(inFront: scenePhase == .active, still: reduceMotion)
             if DebugLaunch.skipsSplash {
                 stage = .done
-            } else if reduceMotion {
+            } else if reduceMotion, !session.isSignedIn {
                 withAnimation(.easeOut(duration: 0.3)) { finish() }
             }
         }
@@ -66,26 +54,31 @@ struct RootView: View {
 
     private var showsWallet: Bool { stage == .done || reduceMotion }
 
-    /// The light on the wallet follows how the phone is held, only while the app is in front, and never with Reduce
-    /// Motion.
-    private func watchTilt(inFront: Bool, still: Bool) {
-        if inFront, !still { Tilt.shared.start() } else { Tilt.shared.stop() }
-    }
+    /// The light on the wallet follows how the phone is held, only while the app is in front with a wallet to light,
+    /// and never with Reduce Motion.
+    private var followsTilt: Bool { scenePhase == .active && !reduceMotion && !session.isSignedIn }
 
     private func arrive() {
         withAnimation(.easeOut(duration: 0.35)) { stage = .arriving }
     }
 
-    private func finish() {
-        guard stage != .done else { return }
-        stage = .done
-        if place == .home { Task { await lock.unlock() } }
-    }
+    private func finish() { stage = .done }
 
     private func signOut() {
         session.signOut()
-        lock.reset()
-        overview = .sample
+        // The next owner starts with the lock off, once there is a lock again.
+        AppLock().reset()
+    }
+}
+
+/// What is after sign-in until the main page is built again: nothing, and a way back to the first screen.
+private struct EmptyPage: View {
+    let signOut: () -> Void
+
+    var body: some View {
+        SmallButton("Sign out", action: signOut)
+            .padding(.bottom, 40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
     }
 }
 

@@ -2,8 +2,9 @@ import SwiftUI
 
 /// Three cards drop into the leather wallet, then the wallet moves to its place on the first screen (`SplashTimeline`).
 /// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as that screen's own
-/// wallet, so neither hand-over shows. Before sign-in the cards land as a stack standing out of the wallet, each a
-/// little lower than the last (owner, 29 Dec 2026); on the main page only their tops show. A tap skips it.
+/// wallet, so neither hand-over shows. The cards land as a stack standing out of the wallet, each a little lower than
+/// the last (owner, 29 Dec 2026). A tap skips it. Signed in there is no wallet to end on for now, so no card falls: the
+/// launch picture's empty wallet fades out to the page.
 struct SplashView: View {
     let cards: [CreditCard.Art]
     /// The first screen's wallet, in the window. Zero until it is laid out.
@@ -34,6 +35,10 @@ struct SplashView: View {
             .impact(flexibility: .solid, intensity: SplashTimeline.strength(count - 1))
         }
         .task {
+            guard !isSignedIn else {
+                withAnimation(.easeOut(duration: 0.35)) { finish() }
+                return
+            }
             start = .now
             let clock = ContinuousClock()
             let began = clock.now

@@ -222,3 +222,11 @@ Proposed: signed in, the splash drops the owner's own cards, with their marks, s
 ## The open cards sit further down in the wallet (owner, 29 Dec 2026)
 
 "card is too far up. move to go down in wallet little more", on the open stack. 64 points of the front card stood above the pocket, more than the 48 between the cards. It is now 44, so the whole stack sits 20 points lower in the wallet, on the first screen and on the main page alike. The cards are still 48 points apart. Proposed: on the first screen the wallet itself stays where it was, and only the cards come down.
+
+## Only the icon and the first screen, for now (owner, 29 Dec 2026)
+
+"remove everything on home screen pls. we havre only built spash svreen adn icon so far", "keep only icon and spash screen", "remove the rest pls". So the app shows the icon, the launch picture, the splash and the first screen. The main page, the wallet with its dues, the card page, Search, Needs review, the settings menu and the lock are not shown and can't be reached. Their files stay, so each page can be built again from them.
+
+Proposed: after sign-in the page is empty but for one small glass button, "Sign out", so the owner can get back to the first screen. It signs out at once, without asking, as there is nothing to lose. Opened while signed in, kaasu drops no cards: the launch picture's wallet fades out to the empty page.
+
+The lock counts as off while there is no switch for it. Nothing in the app makes an `AppLock` except Sign out, which clears its setting, so a lock switched on by an earlier build can't hide anything or ask for Face ID. The setting stays saved until then, so if the owner doesn't sign out first, the lock is on again when the main page comes back.

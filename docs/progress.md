@@ -6,15 +6,19 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 ## App
 
+**Shown now** (owner, 29 Dec 2026): the icon, the launch picture, the splash and the first screen. After sign-in there is an empty page with Sign out.
+
+**Written but no longer shown:** the main page with its wallet, the card page, Search, Needs review, the settings menu and the lock. Their files are still in the project, and each comes back as its page is built again. What is said below about looking at them was true before they were unhooked.
+
 | Part | State |
 |---|---|
 | First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather drawn as a hide with small stitches modelled as thread, the cards falling into a stack, காசு rolling over to "kaasu" with its line in the same language, and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
-| Main screen, wallet, lock | Written, in the earlier look. Direction A's main page is next |
+| Main screen, wallet, lock | Not shown for now. Written, in the earlier look. Direction A's main page is next |
 | Splash | Written with three Metal shaders. Its timing is tested. Before sign-in it ends with the cards standing out in a stack, and a tap is felt as each one lands |
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
-| Sign-up, card page, Search, Needs review | Approved (owner, 29 Dec 2026) and written |
+| Card page, Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
-| All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
+| All expenses ("See all"), Settings | Not designed. The menu with the lock is not shown for now, and Sign out is on the empty page |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
 
@@ -36,7 +40,7 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 
 ## Next
 
-1. Try the app on the owner's iPhone: Sign in with Apple, a real Face ID, VoiceOver and Reduce Motion.
+1. Try the first screen on the owner's iPhone: Sign in with Apple, VoiceOver and Reduce Motion.
 2. Set up the Xcode Cloud workflow, once, in Xcode (`docs/xcode-cloud.md`).
 3. Upload the first TestFlight build.
 4. Start the server and the first email parser.
