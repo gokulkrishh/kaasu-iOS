@@ -23,7 +23,7 @@ struct SignUpView: View {
     private static let widest: CGFloat = 340
     private static let sides: CGFloat = 24
     /// How much of the empty space around the wallet is kept above it before the rest is shared: 0 is the middle.
-    private static let lowered: CGFloat = 0.3
+    private static let lowered: CGFloat = 0.36
 
     var body: some View {
         GeometryReader { proxy in

@@ -38,6 +38,7 @@ Read this before any UI work, and add each new correction.
 26. **Before sign-in the cards carry no bank's or network's name.** The splash and the first screen show the plain cards. The owner's own cards keep their marks after sign-in (29 Dec 2026).
 27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
 28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
+29. **The open cards sit down in the wallet.** The front one shows 44 points above the pocket, less than the 48 between the others: "card is too far up" (29 Dec 2026).
 
 ## Colours
 

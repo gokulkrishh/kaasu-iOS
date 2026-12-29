@@ -218,3 +218,7 @@ Asked to choose, the owner picked "No names before sign-in": the splash and the 
 The same day, on the Swiggy card: "remove this logo", of Swiggy's, and "move this logo on left", of HDFC BANK. That card now has HDFC BANK at its top left, like the other two.
 
 Proposed: signed in, the splash drops the owner's own cards, with their marks, since they are the ones that then sit in the wallet. The cards after sign-in still need permission or a plainer drawing before the App Store, as "Cards look like the bank's real cards" says.
+
+## The open cards sit further down in the wallet (owner, 29 Dec 2026)
+
+"card is too far up. move to go down in wallet little more", on the open stack. 64 points of the front card stood above the pocket, more than the 48 between the cards. It is now 44, so the whole stack sits 20 points lower in the wallet, on the first screen and on the main page alike. The cards are still 48 points apart. Proposed: on the first screen the wallet itself stays where it was, and only the cards come down.

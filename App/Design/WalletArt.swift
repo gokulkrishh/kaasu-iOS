@@ -9,6 +9,9 @@ struct WalletPose {
 
     /// How much of each card shows when the wallet is open: the bank's name and little more, and still enough to tap.
     static let openStep: CGFloat = 48
+    /// How much of the front card shows above the pocket then. Less than the others, so the stack sits down in the wallet
+    /// (owner, 29 Dec 2026).
+    static let openRise: CGFloat = 44
     /// The leather's thickness: how much of the back layer shows under the front one.
     static let lip: CGFloat = 2.6
 
@@ -21,7 +24,7 @@ struct WalletPose {
     /// The cards tucked in, their tops showing.
     static func closed(_ count: Int) -> WalletPose { stacked(count, step: 14) }
     /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
-    static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openStep + 16) }
+    static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openRise) }
 
     private static func stacked(_ count: Int, step: CGFloat, pocketGap: CGFloat = 16) -> WalletPose {
         let cards = (0..<count).map { CGFloat($0) * step }
