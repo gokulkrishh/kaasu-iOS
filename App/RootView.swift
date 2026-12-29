@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The splash over the first screen, and an empty page after sign-in. That is all kaasu shows for now (owner, 29 Dec
-/// 2026): the main page, card page, Search, Needs review and the lock are written but not shown, so nothing here may
+/// The splash over the first screen, and a sample page to connect Gmail after sign-in. That is all kaasu shows for now
+/// (owner, 29 Dec 2026): the main page, card page, Search, Needs review and the lock are written but not shown, so nothing here may
 /// make an `AppLock`, or a lock switched on by an earlier build would come back with no switch to turn it off.
 /// The first screen is laid out from the start, unseen, so the splash knows where its wallet has to end up.
 struct RootView: View {
@@ -23,7 +23,7 @@ struct RootView: View {
             Color(.page).ignoresSafeArea()
             Group {
                 if session.isSignedIn {
-                    EmptyPage(signOut: signOut)
+                    ConnectGmailPage(connector: DebugLaunch.mailConnector, signOut: signOut)
                 } else {
                     SignUpView(
                         session: session, cards: cards, showsWallet: showsWallet, rest: rest,
@@ -88,26 +88,31 @@ struct RootView: View {
     }
 }
 
-/// What is after sign-in until the main page is built again: nothing, and a way back to the first screen.
-private struct EmptyPage: View {
-    let signOut: () -> Void
-
-    var body: some View {
-        SmallButton("Sign out", action: signOut)
-            .padding(.bottom, 40)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-    }
-}
-
 /// Launch arguments for screenshots: `-signedIn`, `-locked`, `-openWallet`, `-skipSplash`, and `-turned`, which shows
-/// the wallet turned 20 degrees with the light where that puts it. A release build ignores them, and the data is made
-/// up either way.
+/// the wallet turned 20 degrees with the light where that puts it. `-mailOutcome` followed by `cancelled`,
+/// `permissionMissing` or `failed` picks how connecting Gmail ends. A release build ignores them, and the data is made up
+/// either way.
 enum DebugLaunch {
     static let signedIn = has("-signedIn")
     static let locked = has("-locked")
     static let walletOpen = has("-openWallet")
     static let skipsSplash = has("-skipSplash")
     static let turned = has("-turned")
+
+    static var mailConnector: SampleMailConnector {
+        #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            if let flag = arguments.firstIndex(of: "-mailOutcome"), arguments.indices.contains(flag + 1) {
+                switch arguments[flag + 1] {
+                case "cancelled": return SampleMailConnector(outcome: .cancelled)
+                case "permissionMissing": return SampleMailConnector(outcome: .permissionMissing)
+                case "failed": return SampleMailConnector(outcome: .failed)
+                default: break
+                }
+            }
+        #endif
+        return SampleMailConnector()
+    }
 
     private static func has(_ argument: String) -> Bool {
         #if DEBUG

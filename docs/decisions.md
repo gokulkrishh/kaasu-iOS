@@ -97,6 +97,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Every card says credit or debit (owner, 29 Dec 2026)
 - The word on the leather is small (owner, 29 Dec 2026)
 - No band of light on the cards (owner, 29 Dec 2026)
+- Slide to connect Gmail, a sample for now (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

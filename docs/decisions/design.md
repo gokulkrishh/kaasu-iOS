@@ -298,3 +298,19 @@ The icon's word was already made small at the owner's word, and stays as it is.
 "cards are glittering from left to right continuyous lest remove it pls", from build 4 on the iPhone. In the hand an iPhone is always tipping a little, and the light settles back to level by itself, so the band that was to cross the cards once kept coming back. It is gone: nothing crosses the cards on a tip, a turn by hand, an open or a close, or as they fall in the splash. This replaces "The light crosses the cards on a turn to the left".
 
 Proposed: the leather's shine and the cards' wide, soft sheen stay, and move with a turn or a tip as before. `App/Core/LeftGlint.swift` and its tests stay where they are, unused, as no file is deleted without the owner's yes.
+
+## Slide to connect Gmail, a sample for now (owner, 29 Dec 2026)
+
+"I want a slider like iPhone lock screen, like how it used to be, or the one we have when you press and hold the button, right? The power button, where the SOS like that. I need one for connecting Gmail.", "using gmail logo". And how much of it is real: "For now, the Gmail page is just will be a dummy page. It's fine. You don't have to do a real", "ignore how its going to work for now", "Build the ui".
+
+So the page after sign-in, which was empty but for Sign out, is now "Connect Gmail" with a slider under it. It is a dummy: there is no real Google sign-in, nothing is asked for and no mail is read. How the connection will work is left for later. The page only knows `MailConnecting`, so a real sign-in can take the place of `SampleMailConnector` without a change to the page.
+
+Proposed:
+
+- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect" and, under the slider, "Sample only. No mail is read.", which keeps the page from looking like a real connection.
+- **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button. Sign out is at the top trailing corner.
+- **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. A light tick says it is far enough, and letting go there gives the success haptic.
+- **After it:** "Connecting" for about 1.2 seconds, then "Connected" and a small "Start again". If it doesn't connect, the knob goes back and the line under the slider says why until the knob is next touched.
+- **Reduce Motion:** no highlight, and the knob fades to where it goes.
+
+Where it departs from Apple's guidelines: they would use a button here, and this is a control of our own. It is kept because the owner asked for it. VoiceOver gets a plain button, "Connect Gmail", which a double tap presses.
