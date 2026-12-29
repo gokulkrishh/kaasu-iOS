@@ -85,6 +85,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Leather that looks real (owner, 29 Dec 2026)
 - The icon in the tan leather, with காசு (owner, 29 Dec 2026)
 - The first screen's wallet sits a little lower (owner, 29 Dec 2026)
+- The light crosses the cards slowly (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

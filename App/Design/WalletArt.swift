@@ -59,6 +59,9 @@ struct WalletArt<Face: View>: View {
     var zoom: Namespace.ID?
     @ViewBuilder let face: Face
 
+    /// How far light has crossed each card since the wallet opened. It has a clock of its own, slower than the cards'
+    /// spring: at the spring's speed it was a flash (owner, 29 Dec 2026).
+    @State private var crossed: [Int: Double] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -78,11 +81,17 @@ struct WalletArt<Face: View>: View {
                 .animation(spring(delay: 0), value: isOpen)
         }
         .frame(width: WalletPose.width * scale, height: pose.height * scale, alignment: .top)
+        .onChange(of: isOpen) {
+            for index in cards.indices {
+                let slow = Animation.easeInOut(duration: 1.4).delay(Double(index) * 0.1)
+                withAnimation(reduceMotion ? nil : slow) { crossed[index] = isOpen ? 1 : 0 }
+            }
+        }
     }
 
     private func card(_ index: Int) -> some View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
-        let progress = light.indices.contains(index) ? light[index] : (isOpen ? 1 : 0)
+        let progress = light.indices.contains(index) ? light[index] : crossed[index, default: 0]
         let inside = pose.pocket + WalletPose.pocket.height - 4 - pose.cards[index]
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
         return CardFace(art: cards[index], size: size, radius: 13 * scale, progress: progress, turn: turn)

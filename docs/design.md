@@ -33,6 +33,8 @@ Read this before any UI work, and add each new correction.
 21. **Stitches are small, with a gap between them, and look like real thread.** Not dashes painted on, and not a long hand-laid row either: "i like this one more gap and small stich" (29 Dec 2026).
 22. **The leather has to look real.** A flat, evenly lit face was "not realistic enough": it has grain like skin, a face that swells over the cards, and a shine that moves (29 Dec 2026).
 23. **On the icon the stitches and காசு are small.** "stich is too tall. make it smaller", "text here should be small too" (29 Dec 2026).
+24. **The first screen's wallet sits a little below the middle** of its space, nearer the name: "move the position of wallet little down pls" (29 Dec 2026).
+25. **Light crosses the cards slowly** as the wallet opens and closes. At the speed the cards move it was "too fast" (29 Dec 2026).
 
 ## Colours
 
