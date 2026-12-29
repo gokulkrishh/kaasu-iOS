@@ -1,4 +1,4 @@
-"""Draws kaasu's wallet: tan saddle calf with small white stitches (owner, 29 Dec 2026).
+"""Draws kaasu's wallet: tan saddle calf with small white stitches, a little worn (owner, 29 Dec 2026).
 
     python3 scripts/art/leather.py            writes the four pictures into the app's asset catalog
     python3 scripts/art/leather.py out/       also writes pictures to look at into out/
@@ -10,8 +10,8 @@ What it writes, each at 3 pixels a point:
     WalletBumps    the front's surface, for the light that moves (App/Design/Shaders.metal): red and green are which
                    way each point leans, as 0.5 + 0.5n, and blue is how much it shines
     LaunchWallet2  the empty wallet, as the launch picture: what the splash starts from. Its colours are stored for
-                   the launch screen only (`unconverted`), and its name has a number that goes up with every change
-                   to it (`LAUNCH`)
+                   the launch screen only (`unconverted`). When it changes, the app's build number has to go up
+                   (`LAUNCH`)
 
 The leather is a height field, as a hide is: grain cells with fine creases between them, pores, the face rising from
 the seam over the cards inside, the rolled edge, the hot crease, the seam drawn down by the thread, the pressed word.
@@ -19,6 +19,12 @@ It is lit in
 two steps. `leather` gives it its colour and the soft light from the upper left. `finish` adds the shine, worked out
 from WalletBumps exactly as the app's shader works it out, so the app can take that shine off and put it back where a
 turn of the wallet moves it.
+
+The front has been carried for a few years (owner: "wallet needs to be little worn out pls"). `use` says where: it is
+darker and shinier where hands and cloth rub it, it lies less flat, it has a few hairline scratches and a graze or
+two, fine folds where the mouth bends, an edge worn through at the lower corners, and thread that is no longer new.
+All of it is in the height, the colour and the shine, so the moving light finds it too. `wear` in `LEATHER` is how
+much: 0 draws the wallet new.
 
 The stitches are small and separate, with a gap between them (owner: "i like this one more gap and small stich").
 Each is modelled, not painted: a short length of waxed linen thread that comes up out of one hole, lies over the
@@ -61,9 +67,10 @@ SHEEN = dict(centre=(0.26, -0.08), reach=(0.95, 0.56), lobes=((11.0, 0.22), (70.
 # The soft light's window: its middle and its size, in parts of the piece. The shader moves this too.
 WINDOW = dict(centre=(0.33, 0.16), size=(0.42, 0.60), floor=0.80, gain=0.34)
 
-# The launch picture's name, which App/Info.plist gives to iOS. iOS goes on showing a launch picture it has shown
-# before, even after the app is replaced, until the name changes. So the number goes up with every change to the
-# picture: rename its folder and file in the asset catalog, and change this and Info.plist's UIImageName.
+# The launch picture's name, which App/Info.plist gives to iOS. An iPhone that has the app keeps the launch picture
+# it made for that build, even after the app is replaced, so whenever this picture changes the build number has to go
+# up: CURRENT_PROJECT_VERSION in project.yml. A new name does not do it, and without the higher number an iPhone that
+# has the app shows no picture at all (both seen in the iOS 26.4 Simulator, 29 Dec 2026). `main` says when it changed.
 LAUNCH = 'LaunchWallet2'
 # sRGB to Display P3, for colours in linear light.
 TO_P3 = np.array([[0.8224621, 0.1775380, 0.0], [0.0331941, 0.9668058, 0.0], [0.0170827, 0.0723974, 0.9105199]])
@@ -74,6 +81,8 @@ LEATHER = dict(
     swell=3.4,  # how far the face rises over the cards inside, in points
     reach=32,  # how far in from the seam that rise takes: most of it is done by twice this
     age=0.9,  # how much the edges and corners have darkened
+    raw=(196, 138, 92),  # the paler leather under the finished face, which a scratch shows
+    wear=1.0,  # how used it is: 0 is new, 1 has been carried for a few years (owner: "little worn out")
 )
 
 # The stitches: small, slanted, with a gap between them. Linen thread, waxed.
@@ -188,6 +197,114 @@ def grain(shape, scale, seed):
     height += 0.010 * noise(1.1 * g, seed + 16, shape)  # the nap: what is left when the grain is too fine to see
     marks = np.clip(strength * (crease + 0.45 * wrinkle) + 0.9 * pore, 0, 1)
     return gaussian_filter(height, 0.55 * g), gaussian_filter(marks, 0.5 * g), level
+
+
+def drawn(shape, scale, strokes, width):
+    """Hair-thin marks, as a field from 0 to 1.
+
+    Each stroke is its points, in points of the piece, and how strong it is at each of them. `width` is how wide the
+    marks come out: a mark has fallen to 0.6 of its middle that many points to either side.
+    """
+    canvas = Image.new('F', (shape[1], shape[0]))
+    draw = ImageDraw.Draw(canvas)
+    for points, strength in strokes:
+        for a, b, s in zip(points[:-1], points[1:], (strength[:-1] + strength[1:]) / 2):
+            step = np.abs(b - a)
+            if s > 0 and step.max() > 0:
+                # A line drawn pixel by pixel is thinner on a slant, so it is made up for there.
+                draw.line([tuple(a * scale), tuple(b * scale)], fill=float(s * np.hypot(*step) / step.max()))
+    spread = width * scale
+    return np.clip(gaussian_filter(np.asarray(canvas, float), spread) * spread * np.sqrt(2 * np.pi), 0, 1)
+
+
+def stroke(rng, middle, angle, length, strength, bow=0.0, broken=False):
+    """One mark: a nearly straight line through `middle`, strongest half way along, sometimes skipping."""
+    t = np.linspace(0, 1, max(int(length / 0.5), 2) + 1)
+    way = np.array([np.cos(angle), np.sin(angle)])
+    points = middle + np.outer((t - 0.5) * length, way) + np.outer(bow * length * np.sin(np.pi * t), [-way[1], way[0]])
+    along = strength * np.sin(np.pi * t) ** 0.5
+    if broken:
+        along = along * smooth(-0.4, 0.4, np.interp(t, np.linspace(0, 1, 7), rng.normal(0, 1, 7)))
+    return points, along
+
+
+def use(h, width, scale, seed, scoop, mouth, crown, clear, amount):
+    """What a few years in a pocket leave on the face (owner, 29 Dec 2026: "wallet needs to be little worn out pls").
+
+    Each is a field from 0 to 1, and all of them grow with `amount`:
+
+        rub      where hands and cloth have polished it: under the mouth, where a thumb pushes the cards out, the
+                 lower corners and the foot, and here and there on the face's highest part
+        scratch  hairline scratches: a few that anyone can see and more that only the light finds
+        graze    where it met something rough: many faint scratches side by side
+        dull     the matt patch round a graze
+        fold     the fine lines leather keeps where it bends: under the mouth and at the mouth's two ends
+
+    Wear follows use, so none of it is spread evenly. No scratch crosses `clear`, the pressed word's box.
+    """
+    shape = crown.shape
+    g = scale / S
+    rng = np.random.default_rng(seed + 80)
+    yy, xx = np.mgrid[0:shape[0], 0:shape[1]] / scale
+    area = h * width / (H * W)
+
+    def top(x):
+        return scoop * np.cos(np.pi * np.clip((x - width / 2) / mouth, -0.5, 0.5)) ** 2
+
+    thumb = np.exp(-((xx - width / 2) / (0.28 * mouth)) ** 2 - ((yy - scoop - 0.10 * h) / (0.12 * h)) ** 2)
+    corners = np.hypot(np.minimum(xx, width - xx), h - yy)
+    patchy = noise(44 * g, seed + 81, shape)
+    rub = np.clip(0.30 * crown + 0.60 * thumb + 0.75 * np.exp(-corners / 24) + 0.30 * np.exp(-(h - yy) / 13)
+                  + 0.24 * patchy - 0.16, 0, 1)
+
+    scratches = []
+    for _ in range(int(round(34 * area))):
+        while True:
+            at = np.array([rng.uniform(8, width - 8), rng.uniform(4, h - 8)])
+            if at[1] > top(at[0]) + 5 and rng.uniform() < 0.35 + 0.65 * crown[int(at[1] * scale), int(at[0] * scale)]:
+                break
+        angle = rng.normal(-0.6, 0.5) if rng.uniform() < 0.75 else rng.uniform(0, np.pi)
+        length = float(np.clip(rng.lognormal(np.log(11), 0.6), 4, 46))
+        strength = float(np.clip(rng.beta(1.3, 3.2) * 1.15, 0.12, 1.0))
+        mark = stroke(rng, at, angle, length, strength, rng.normal(0, 0.035), rng.uniform() < 0.35)
+        x, y = mark[0].T
+        if not np.any((x > clear[0]) & (x < clear[2]) & (y > clear[1]) & (y < clear[3])):
+            scratches.append(mark)
+
+    grazes = []
+    reach = (width / W) ** 0.5
+    for u, v, way in ((0.74, 0.56, -0.5), (0.15, 0.76, 1.0), (0.90, 0.36, -1.2)):
+        for _ in range(int(round(46 * area ** 0.5))):
+            along, across = rng.normal(0, 10 * reach), rng.normal(0, 3.6 * reach)
+            at = np.array([u * width + along * np.cos(way) - across * np.sin(way),
+                           v * h + along * np.sin(way) + across * np.cos(way)])
+            grazes.append(stroke(rng, at, way + rng.normal(0, 0.10), rng.uniform(3, 13), rng.uniform(0.10, 0.34),
+                                 broken=True))
+
+    folds = []
+    for _ in range(int(round(12 * width / W))):
+        start = rng.uniform(width / 2 - 0.55 * mouth, width / 2 + 0.3 * mouth)
+        x = np.arange(start, min(start + rng.uniform(12, 40) * min(1, 1.6 * width / W), width - 12), 0.5)
+        if len(x) < 8:
+            continue
+        wander = np.interp(x, np.linspace(x[0], x[-1], 5), rng.normal(0, 0.5, 5))
+        y = top(x) * rng.uniform(0.8, 1.0) + rng.uniform(6, 22) + wander + np.linspace(0, rng.normal(0, 1.5), len(x))
+        folds.append((np.c_[x, y], rng.uniform(0.25, 0.6) * np.sin(np.pi * np.linspace(0, 1, len(x)))))
+    for side in (-1, 1):
+        # At each end of the mouth, where the edge turns and the leather is pulled hardest, they fan out and down.
+        end = np.array([width / 2 + side * (mouth / 2 + 3), 8.0])
+        for lean in (0.25, 0.6, 0.95):
+            angle = np.pi / 2 - side * (lean + rng.normal(0, 0.06))
+            length = rng.uniform(8, 17)
+            middle = end + (rng.uniform(2, 5) + length / 2) * np.array([np.cos(angle), np.sin(angle)])
+            folds.append(stroke(rng, middle, angle, length, rng.uniform(0.25, 0.5), rng.normal(0, 0.04)))
+
+    graze = drawn(shape, scale, grazes, 0.22)
+    return dict(
+        rub=np.clip(amount * rub, 0, 1), scratch=np.clip(amount * drawn(shape, scale, scratches, 0.26), 0, 1),
+        graze=np.clip(amount * graze, 0, 1), dull=np.clip(amount * 3 * gaussian_filter(graze, 5 * g), 0, 1),
+        fold=np.clip(amount * drawn(shape, scale, folds, 0.42), 0, 1),
+    )
 
 
 def seam(h, bottom, width=W, thread=THREAD):
@@ -360,6 +477,8 @@ def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=
     form = -2.6 * np.exp(-inward / 1.5) + 0.16 * noise(52 * g, seed + 5, shape) + 0.10 * pull
     pressed = np.zeros(shape)
     stitch = None
+    wear = m['wear'] if front else 0.0  # the lining is out of reach
+    used = dict.fromkeys(('rub', 'scratch', 'graze', 'dull', 'fold'), np.zeros(shape))
     if front:
         form -= 0.75 * np.exp(-((inward - 5.2) / 0.42) ** 2)  # the hot crease
         # The leather drawn down along the seam, which runs round the sides and the bottom but not along the mouth.
@@ -371,7 +490,8 @@ def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=
         sides = width / 2 - thread['inset'] - np.abs(xx - width / 2)
         foot = h - thread['inset'] - yy
         risen = [1 - np.exp(-(np.clip(inside, 0, None) / m['reach']) ** 1.5) for inside in (sides, foot)]
-        form += m['swell'] * risen[0] * risen[1] * (1 + 0.10 * np.clip(cloud, -1.5, 1.5))
+        crown = risen[0] * risen[1]
+        form += m['swell'] * crown * (1 + 0.10 * np.clip(cloud, -1.5, 1.5))
 
         stamp = Image.open(os.path.join(HERE, word['picture'])).convert('L')
         if word['wide']:
@@ -385,13 +505,20 @@ def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=
         x = int(round(width * scale / 2 - (columns.min() + columns.max()) / 2))
         pressed[y:y + stamp.shape[0], x:x + stamp.shape[1]] = stamp
         form -= word['press'] * gaussian_filter(pressed, 1.6 * g)
+        if wear:
+            box = np.array([columns.min() + x, rows.min() + y, columns.max() + x, rows.max() + y]) / scale
+            used = use(h, width, scale, seed, scoop, mouth, crown, box + (-4, -4, 4, 4), wear)
+            # Carried leather lies less flat than new, and each mark is a small hollow.
+            form += wear * (0.15 * noise(40 * g, seed + 6, shape) + 0.07 * noise(15 * g, seed + 7, shape))
+            form -= 0.10 * used['scratch'] + 0.04 * used['graze'] + 0.22 * used['fold']
         stitch = stitches(h, window, bottom, width, scale, thread)
         form -= gaussian_filter(0.62 * stitch['dip'] + 0.20 * stitch['bed'], 0.8 * g)
 
     # A hot stamp and a burnisher both flatten the grain.
     flat = np.clip(gaussian_filter(pressed, 1.0 * g) + (1 - smooth(1.6, 3.6, inward)), 0, 1)
-    height = form + m['grain'] * skin * (1 - 0.85 * flat)
-    marks = marks * (1 - 0.85 * flat)
+    # So does rubbing, more slowly: it wears the grain's tops down.
+    height = form + m['grain'] * skin * (1 - 0.85 * flat) * (1 - 0.5 * used['rub'])
+    marks = marks * (1 - 0.85 * flat) * (1 - 0.3 * used['rub'])
 
     gy, gx = np.gradient(gaussian_filter(height, 0.6 * g) * scale)
     k = 0.62
@@ -405,17 +532,28 @@ def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=
     corners = np.hypot(np.minimum(xx, width - xx), h - yy)
     age = np.clip(0.10 + 0.09 * cloud + 0.05 * pull + 0.55 * np.exp(-inward / 13) + 0.35 * np.exp(-corners / 34), 0, 1)
     age = age * (m['age'] if front else 0.5)
+    # Handled leather darkens: most where it is rubbed, and a little all over, in patches.
+    age = np.clip(age + 0.20 * used['rub'] + wear * (0.04 + 0.05 * noise(60 * g, seed + 8, shape)), 0, 1)
     colour = base * (1 - age[..., None]) + dark * age[..., None]
     # Dye sits deeper in the creases and pores, and no two cells took it quite alike.
     colour *= ((1 - 0.09 * marks) * (1 + 0.012 * level * (1 - flat)))[..., None]
+    # A scratch shows the paler leather under the face, and a fold holds dirt.
+    pale = np.clip(0.50 * used['scratch'] + 0.45 * used['graze'], 0, 1)[..., None]
+    colour = (colour * (1 - pale) + np.array(m['raw'], float) * pale) * (1 - 0.10 * used['fold'])[..., None]
     burnish = (1 - smooth(2.3, 3.4, inward))[..., None] * (1 if front else 0.8)
-    colour = colour * (1 - burnish) + edge * burnish
+    # The edge's polish wears through at the lower corners first, and in places along the foot.
+    bare = wear * np.clip(0.9 * np.exp(-corners / 16) + 0.35 * noise(9 * g, seed + 9, shape) - 0.30, 0, 1)
+    colour = colour * (1 - burnish) + (edge * (1 - 0.5 * bare[..., None]) + base * 0.5 * bare[..., None]) * burnish
     colour *= ((light(window) - 0.10 * (yy / h)) * np.clip(diffuse, 0.3, 1.6) * (1 - 0.30 * np.clip(hollow, 0, 1)))[
         ..., None]
 
     # How much each point shines: the open grain less than the smooth tops, the burnished edge most.
     gloss = (0.72 + 0.10 * np.clip(cloud, -1.5, 1.5)) * (1 - 0.55 * marks)
-    gloss = np.clip(gloss * (1 - burnish[..., 0]) + 1.0 * burnish[..., 0] + 0.12 * gaussian_filter(pressed, g), 0, 1)
+    # What is rubbed shines more; a scratch, a graze and a fold are matt.
+    gloss = (gloss + 0.05 * wear + 0.18 * used['rub']) * (1 - 0.55 * used['scratch']) * (1 - 0.35 * used['graze'])
+    gloss = gloss * (1 - 0.30 * used['dull']) * (1 - 0.40 * used['fold'])
+    gloss = np.clip(gloss * (1 - burnish[..., 0]) + (1.0 - 0.45 * bare) * burnish[..., 0]
+                    + 0.12 * gaussian_filter(pressed, g), 0, 1)
 
     if front:
         colour *= (1 - word['dark'] * gaussian_filter(pressed, 1.0 * g))[..., None]
@@ -424,7 +562,12 @@ def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=
         colour *= (1 - 0.86 * np.clip(stitch['hole'] * 1.25, 0, 1))[..., None]
         colour *= (1 - 0.50 * stitch['shadow'] * (1 - cover))[..., None]
         colour *= (1 - 0.10 * np.clip(stitch['near'] * 1.7 - cover, 0, 1))[..., None]
-        colour = colour * (1 - cover[..., None]) + stitch['colour']
+        # Dirt gathers in the seam's groove, and the thread is no longer new linen.
+        colour *= (1 - 0.12 * wear * np.exp(-((inward - thread['inset']) / 2.2) ** 2) * smooth(6, 18, yy - roof))[
+            ..., None]
+        soil = wear * (0.07 + 0.07 * smooth(-1, 1, noise(22 * g, seed + 10, shape)))
+        soiled = stitch['colour'] * (1 - soil)[..., None] * (1 - wear * np.array([0.0, 0.03, 0.10]))
+        colour = colour * (1 - cover[..., None]) + soiled
         nx, ny = nx * (1 - cover) + stitch['lean'][0], ny * (1 - cover) + stitch['lean'][1]
         gloss = gloss * (1 - cover) * (1 - np.clip(stitch['hole'] * 1.25, 0, 1)) + 0.14 * cover
     else:
@@ -557,7 +700,10 @@ def main():
             sys.exit(f'App/Info.plist does not name {LAUNCH} as its launch picture (UIImageName).')
     for name, picture in (('WalletPocket', front), ('WalletBack', back), ('WalletBumps', bumps),
                           (LAUNCH, unconverted(launch(front, back)))):
-        picture.save(os.path.join(ASSETS, f'{name}.imageset', f'{name}.png'), optimize=True)
+        path = os.path.join(ASSETS, f'{name}.imageset', f'{name}.png')
+        if name == LAUNCH and not np.array_equal(np.asarray(Image.open(path).convert('RGBA')), np.asarray(picture)):
+            print('The launch picture changed: raise CURRENT_PROJECT_VERSION in project.yml.')
+        picture.save(path, optimize=True)
     if len(sys.argv) > 1:
         out = sys.argv[1]
         os.makedirs(out, exist_ok=True)

@@ -187,7 +187,7 @@ Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while t
 
 The shine moves in Metal (`leatherLight`). The picture is drawn with the shine where the lamp leaves it at rest, and the shader takes it off there and puts it back where a turn of the wallet, or a tip of the iPhone, moves it. Both work the same sum from the same picture of the surface (`WalletBumps`: which way each point leans, and how much it shines), so at rest the app shows the picture unchanged, and the launch picture and the splash still hand over without a jump.
 
-The launch picture needed two things for that, both found in the Simulator the same day. iOS goes on showing a launch picture it has shown before, even after the app is replaced, until the picture's name changes: so its name carries a number that goes up with every change to it (`LaunchWallet2`). And iOS puts a launch picture's sRGB numbers on the iPhone's wide-colour screen without converting them, which it does do for a picture inside the app, so the same wallet was more orange at launch than a moment later: so the launch picture's colours are stored already converted (`unconverted` in `leather.py`), and nothing else uses that file. Proposed: both. If a later iOS converts launch pictures as it does the rest, the file goes back to plain sRGB.
+The launch picture needed two things for that, both found in the Simulator the same day. An iPhone that already has kaasu keeps the launch picture it made for that build, even after the app is replaced: so the build number goes up whenever the launch picture changes (`CURRENT_PROJECT_VERSION` in `project.yml`). A new name for the picture was tried first, which is why it is `LaunchWallet2`, and it was not enough: with the build number unchanged, a Simulator that had kaasu showed no launch picture at all. And iOS puts a launch picture's sRGB numbers on the iPhone's wide-colour screen without converting them, which it does do for a picture inside the app, so the same wallet was more orange at launch than a moment later: so the launch picture's colours are stored already converted (`unconverted` in `leather.py`), and nothing else uses that file. Measured in the Simulator afterwards, the launch picture and the splash's first frame agree to within one level of colour. Proposed: both. If a later iOS converts launch pictures as it does the rest, the file goes back to plain sRGB.
 
 Proposed: how strong each of these is. Nothing is copied from a maker's product or photo.
 
@@ -236,3 +236,17 @@ The lock counts as off while there is no switch for it. Nothing in the app makes
 "so card will fall from top and sit like this now and slide it back in.", then "after 1 or 2 secs". This adds to "The cards land as a stack, in sight" and doesn't reverse it: the cards fall and stand as the open stack, and then slide down into the wallet as they do for a tap, with their tops still showing. The wallet itself stays where it is.
 
 Proposed: they stand for 1.5 seconds from the last landing. A tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is, and no light crosses the cards. With Reduce Motion the cards go in without moving, as for a tap.
+
+## The wallet is a little worn (owner, 29 Dec 2026)
+
+"wallet needs to be little worn out pls". The front of the wallet was drawn as new leather. It is now drawn as one that has been carried for a few years, with the wear where use puts it (`use` in `scripts/art/leather.py`):
+
+- **Darker and shinier where it is rubbed:** under the mouth, where a thumb pushes the cards out, at the lower corners and the foot, and in patches on the face. The grain is worn a little flatter there.
+- **Less flat.** Carried leather lies unevenly, so its shine breaks up softly.
+- **A few hairline scratches,** paler than the leather, most too faint to see until the light crosses them, and a graze or two. None crosses காசு.
+- **Fine folds** at the two ends of the mouth and under it, where the leather bends.
+- **An edge worn through** at the lower corners, a little dirt in the seam, and thread that is no longer new linen.
+
+All of it is in the surface's height, colour and shine, so the light that moves in Metal finds it too, and at rest the app still shows the picture unchanged.
+
+Proposed: how much. `wear` in `leather.py` is one number, now 1. At 0 the script draws the wallet new, exactly as before, and 1.6 was drawn as "more worn" for the owner to compare. The lining is not worn, as nothing reaches it. The icon stays new: on a Home Screen this wear is too fine to see, and drawn that close its scratches would be out of scale.
