@@ -1,6 +1,17 @@
 # Report
 
-## Latest: only the first screen, and the cards slide in (29 Dec 2026, e45bb42)
+## Latest: the worn leather (29 Dec 2026, 8bac5f6)
+
+**On the owner's iPhone: 8bac5f6, build 3.** `devicectl` said "App installed".
+
+1. **The build number alone is enough.** On the Simulator that had build 2, installed over it, the worn wallet shows from the first launch frame, with the picture's name unchanged. `worn-launch.jpg`.
+2. **Launch and splash agree.** Same patch, mean sRGB: launch frames about (171.4, 99.2, 58.9), the splash before the first landing about (171.8, 100.7, 59.9). At most 1.5 levels apart.
+3. **At rest** it looks like `WalletPocket.png`, by eye, not measured (`worn-rest.jpg`). **Turned** 20 degrees to the right (`worn-turned.jpg`) and about 20 to the left by a held drag (`worn-turned-left.jpg`), the shine moves to the raised side, with no black or white patches. The scratches show more where the shine has left, as they would on real leather.
+4. Lint, 33 tests and both builds pass.
+
+Nothing looks wrong to me. Not checked: how it looks on the real iPhone, and its launch there.
+
+## Before that: only the first screen, and the cards slide in (29 Dec 2026, e45bb42)
 
 **On the owner's iPhone: e45bb42.** `devicectl` said "App installed". H went on first by itself (0103f61), then I.
 
