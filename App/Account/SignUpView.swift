@@ -97,10 +97,7 @@ struct SignUpView: View {
     private var words: some View {
         VStack(spacing: 2) {
             title
-            Text("Your money, at a glance.")
-                .font(Typeface.regular.font(19))
-                .foregroundStyle(Color(.inkSoft))
-                .multilineTextAlignment(.center)
+            subtitle
         }
         .frame(maxWidth: .infinity)
     }
@@ -140,6 +137,48 @@ struct SignUpView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
+    /// The line under the name, in the name's language, in a box of its own. The box is as tall as the taller of the
+    /// two, so the wallet above stays where it is as they change.
+    private var subtitle: some View {
+        ZStack {
+            englishLine.hidden()
+            tamilLine.hidden()
+        }
+        .frame(maxWidth: .infinity)
+        .overlay {
+            ZStack {
+                if showsEnglish {
+                    englishLine.transition(push)
+                } else {
+                    tamilLine.transition(push)
+                }
+            }
+            // Just after the name, so the two roll one after the other.
+            .animation(change.delay(reduceMotion ? 0 : 0.06), value: showsEnglish)
+        }
+        .foregroundStyle(Color(.inkSoft))
+        .clipped()
+        .accessibilityElement()
+        .accessibilityLabel("Your money, at a glance.")
+    }
+
+    private var englishLine: some View { line("Your money, at a glance.", in: .regular) }
+    private var tamilLine: some View { line("உங்கள் பணம், ஒரே பார்வையில்.", in: .tamilRegular) }
+
+    /// On one line, a little smaller if it has to be. Only the largest text sizes need a second line.
+    private func line(_ words: String, in face: Typeface) -> some View {
+        ViewThatFits(in: .horizontal) {
+            Text(words).font(face.font(19)).lineLimit(1)
+            Text(words).font(face.font(17)).lineLimit(1)
+            Text(words).font(face.font(14.25)).lineLimit(1)
+            Text(words).font(face.font(19)).multilineTextAlignment(.center)
+        }
+    }
+
+    private var change: Animation {
+        reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.3)
+    }
+
     private var push: AnyTransition { reduceMotion ? .opacity : .push(from: .bottom) }
 
     /// Three seconds after the screen is there to be seen, which the splash's time doesn't count towards.
@@ -151,7 +190,7 @@ struct SignUpView: View {
     }
 
     private func changeTitle(toEnglish: Bool) {
-        withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.3)) {
+        withAnimation(change) {
             showsEnglish = toEnglish
         }
     }

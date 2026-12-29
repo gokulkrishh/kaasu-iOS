@@ -123,7 +123,9 @@ Proposed: as the cards go in, the pocket stays where it is and the cards come do
 
 "Kaasu and subtitle shold be center aligned": the name and the line under it are centred, under the wallet and above the button.
 
-Proposed: the two stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both. With Reduce Motion one fades into the other.
+"subtitle should also change it to tmail": the line under the name follows it. Under காசு it says "உங்கள் பணம், ஒரே பார்வையில்.", and it changes whenever the name does, by the same push, just after it (proposed).
+
+Proposed: the two names stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both names and the English line for both lines. With Reduce Motion one fades into the other.
 
 ## Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)
 
