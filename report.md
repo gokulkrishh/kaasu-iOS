@@ -1,6 +1,28 @@
 # Report
 
-## Latest: the Tamil name as a peek, and a 1 second rest (29 Dec 2026, 7c99134)
+## Latest: the name on a tap, sign-in haptics, and the message under the button (29 Dec 2026, a5f4d28)
+
+**On the owner's iPhone: a5f4d28, 0.1.0 build 3**, installed and read back. a5f4d28 is the branch's head. On that exact commit: lint clean, 33 tests pass, the iPhone build and the Simulator build both pass.
+
+**M, the tap.** `peek.jpg`: before, after one tap, after a second tap, then a drag that started on the word.
+- One tap on the word in the leather changes the name and its line to Tamil. They were still in Tamil 4 seconds later. A second tap brings English back. The hold and the 1.2 second return are gone.
+- The wallet didn't open or close on either tap.
+- A drag that starts on the word now turns the wallet, and doesn't change the name.
+
+**N, the haptics.** A press on Sign in with Apple plays the same tap as the others here, from the request closure. Success and error haptics play when it ends, and a cancel plays nothing. None of this can be felt in the Simulator, and the success one wasn't exercised.
+
+**L, the message.** `sign-in-error.jpg`: without and with it.
+- It fits in the 40 points under the button, so the button keeps its place. Between the two pictures only the message's own rows differ (2434 to 2469 of 2622).
+- It fades, and goes when the button is pressed again. Large text gets two lines and then shrinks. That wasn't looked at.
+- There was no VoiceOver announcement before, and none was added.
+
+**Why sign-in failed: it was very likely the Simulator, not the iPhone.** The owner's picture is a Mac screenshot named 6:14:21 PM. My Simulator logged a failed sign-in at 6:14:17 PM: AuthKit -7022, then AuthorizationError 1000. It has no Apple Account, and pressing the button there shows "Sign in to your Apple Account". The iPhone app and its profile both carry the Sign in with Apple entitlement. No failure on the iPhone has been seen, but I didn't read its console, and a real sign-in there is untested by me.
+
+**Not done:** the owner's edited 12:50 UTC message also asks for "in card add debit or credit card info when opened". Only the blue card says CREDIT, in its picture. This needs a choice between new pictures and Swift text before the merge.
+
+Nothing is left running on my side: no build, no recording. The kaasu-quiet Simulator is still on.
+
+## Before that: the Tamil name as a peek, and a 1 second rest (29 Dec 2026, 7c99134)
 
 **On the owner's iPhone: 7c99134, still build 3** (the launch picture didn't change). `devicectl` said "App installed".
 
