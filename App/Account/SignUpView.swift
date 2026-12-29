@@ -2,21 +2,25 @@ import AuthenticationServices
 import SwiftUI
 
 /// The first screen: the wallet, with its cards standing out of it as the splash leaves them until they slide in, the
-/// name with a line under it, and Sign in with Apple. The name is காசு at first, and three seconds later its letters roll over to "kaasu". A
-/// tap on it brings the other word, and the line under it follows (owner, 29 Dec 2026).
+/// name with a line under it, and Sign in with Apple. While காசு on the wallet's leather is pressed, the
+/// name and its line roll over to Tamil, as a sneak peek (owner, 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
+    /// Seconds from then until the cards slide in.
+    let rest: Double
     @Binding var walletFrame: CGRect
     /// The cards have slid into the wallet, or the owner has touched it (`WalletView`).
     @Binding var hasSettled: Bool
 
     @State private var wordsHeight: CGFloat = 0
-    @State private var showsEnglish = false
-    /// Taps on the name. Each is felt, and after one before the three seconds are up it changes only by hand.
-    @State private var titleTaps = 0
+    @State private var showsEnglish = true
+    /// Presses on the leather's காசு. Each is felt as it starts.
+    @State private var peeks = 0
+    @State private var peekStart = ContinuousClock.now
+    @State private var peekEnd: Task<Void, Never>?
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 58
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -26,6 +30,8 @@ struct SignUpView: View {
     private static let sides: CGFloat = 24
     /// How much of the empty space around the wallet is kept above it before the rest is shared: 0 is the middle.
     private static let lowered: CGFloat = 0.36
+    /// A quick tap on the leather's word still shows the Tamil for this long, so it can be read.
+    private static let shortestPeek = Duration.seconds(1.2)
 
     var body: some View {
         GeometryReader { proxy in
@@ -78,21 +84,24 @@ struct SignUpView: View {
             .padding(.horizontal, Self.sides)
             .padding(.bottom, 40)
         }
-        .task(id: showsWallet) { await showEnglish() }
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: peeks)
     }
 
     /// A tap puts the cards in, and another brings them out. The pocket stays where it is as they go in: the wallet
     /// keeps the height it has open, and the closed one sits at the bottom of that.
     private func wallet(width: CGFloat) -> some View {
-        WalletView(cards: cards, width: width, isSignUp: true, isShown: showsWallet, hasSettled: $hasSettled)
-            .compositingGroup()
-            .opacity(showsWallet ? 1 : 0)
-            .onGeometryChange(for: CGRect.self) {
-                $0.frame(in: .global)
-            } action: {
-                walletFrame = $0
-            }
-            .frame(height: openHeight(width), alignment: .bottom)
+        WalletView(
+            cards: cards, width: width, isSignUp: true, isShown: showsWallet, rest: rest,
+            hasSettled: $hasSettled, pressesWord: peek
+        )
+        .compositingGroup()
+        .opacity(showsWallet ? 1 : 0)
+        .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .global)
+        } action: {
+            walletFrame = $0
+        }
+        .frame(height: openHeight(width), alignment: .bottom)
     }
 
     private func openHeight(_ width: CGFloat) -> CGFloat {
@@ -128,13 +137,7 @@ struct SignUpView: View {
             // As wide as the page, so the box doesn't cut the end of the wider word as one changes to the other.
             .frame(maxWidth: .infinity)
             .clipped()
-            .contentShape(.rect)
-            .onTapGesture {
-                titleTaps += 1
-                changeTitle(toEnglish: !showsEnglish)
-            }
-            .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: titleTaps)
-            // Both words are read as "kaasu", so the tap changes nothing for VoiceOver.
+            // Both words are read as "kaasu".
             .accessibilityElement()
             .accessibilityLabel("kaasu")
             .accessibilityAddTraits(.isHeader)
@@ -183,12 +186,20 @@ struct SignUpView: View {
 
     private var roll: ContentTransition { reduceMotion ? .opacity : .numericText(countsDown: !showsEnglish) }
 
-    /// Three seconds after the screen is there to be seen, which the splash's time doesn't count towards.
-    private func showEnglish() async {
-        guard showsWallet, !showsEnglish else { return }
-        try? await Task.sleep(for: .seconds(3))
-        guard !Task.isCancelled, titleTaps == 0 else { return }
-        changeTitle(toEnglish: true)
+    /// The Tamil shows for as long as the leather's word is held.
+    private func peek(_ isHeld: Bool) {
+        peekEnd?.cancel()
+        if isHeld {
+            peeks += 1
+            peekStart = .now
+            changeTitle(toEnglish: false)
+        } else {
+            peekEnd = Task {
+                try? await Task.sleep(until: peekStart + Self.shortestPeek, clock: .continuous)
+                guard !Task.isCancelled else { return }
+                changeTitle(toEnglish: true)
+            }
+        }
     }
 
     private func changeTitle(toEnglish: Bool) {

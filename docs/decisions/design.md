@@ -115,6 +115,8 @@ Proposed: as the cards go in, the pocket stays where it is and the cards come do
 
 ## காசு first, then kaasu (owner, 29 Dec 2026)
 
+**Partly replaced the same day by "The Tamil name is a sneak peek", at the end of this file.** The Tamil start, the three seconds and the tap on the name are gone. The counter's change, the centring, and the line that follows the name still stand.
+
 "same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, it changes to "kaasu". That happens once.
 
 "Kaasu title should on tap change to tamil workd too." A tap on the name brings the other word, from either one, as often as wanted. After a tap it changes only by hand (proposed): the three seconds no longer count.
@@ -164,6 +166,8 @@ This replaces what the owner asked for earlier the same day, that the cards "sho
 It departs from Apple's "Playing haptics" page, which ties a haptic to something the person did: this one answers nothing. It is three short taps on a cold start, and the iPhone's own haptics switch turns it off.
 
 ## A tap on the name is felt (owner, 29 Dec 2026)
+
+**Replaced the same day by "The Tamil name is a sneak peek", at the end of this file.** The name takes no taps now. The same short tap is felt as a peek starts.
 
 "same for kaasu title tap", right after the landings. A tap on the name gives one short tap, as a card's landing does. Nothing is felt when the name changes by itself after three seconds. This one follows Apple's "Playing haptics" page: it answers a touch.
 
@@ -235,7 +239,9 @@ The lock counts as off while there is no switch for it. Nothing in the app makes
 
 "so card will fall from top and sit like this now and slide it back in.", then "after 1 or 2 secs". This adds to "The cards land as a stack, in sight" and doesn't reverse it: the cards fall and stand as the open stack, and then slide down into the wallet as they do for a tap, with their tops still showing. The wallet itself stays where it is.
 
-Proposed: they stand for 1.5 seconds from the last landing. A tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is, and no light crosses the cards. With Reduce Motion the cards go in without moving, as for a tap.
+"card gonig back into wallet how much delay we have? lets reduce it into half". It was 1.5 seconds from the last landing. Told it would become 0.75: "make 1 sec", then "reduce 0.5". So it is 1 second, half a second less than it was. After a tap that skips the splash it is about two thirds of a second (proposed), where it was about one.
+
+Proposed: a tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is, and no light crosses the cards. With Reduce Motion the cards go in without moving, as for a tap.
 
 ## The wallet is a little worn (owner, 29 Dec 2026)
 
@@ -250,3 +256,9 @@ Proposed: they stand for 1.5 seconds from the last landing. A tap or a sideways 
 All of it is in the surface's height, colour and shine, so the light that moves in Metal finds it too, and at rest the app still shows the picture unchanged.
 
 Proposed: how much. `wear` in `leather.py` is one number, now 1. At 0 the script draws the wallet new, exactly as before, and 1.6 was drawn as "more worn" for the owner to compare. The lining is not worn, as nothing reaches it. The icon stays new: on a Home Screen this wear is too fine to see, and drawn that close its scratches would be out of scale.
+
+## The Tamil name is a sneak peek (owner, 29 Dec 2026)
+
+"title should change only if press tamil title word in wallet", then "like sneak peak". The first screen's name is "kaasu" from the start, with "Your money, at a glance." under it. The only thing that changes it is a press on the காசு in the wallet's leather: while it is held, the name and its line show காசு and the Tamil line, and when it is let go they change back. The change is the same counter as before. It works with the cards out or in. This replaces the Tamil start and the three seconds of "காசு first, then kaasu", and the tap on the name.
+
+Proposed: a quick tap shows the Tamil for 1.2 seconds in all, so it can be read. The word takes a press over an area of at least 44 by 44 points, and a press there doesn't open or close the wallet. A short tap is felt as the peek starts. A press on the word before the cards have slid in stops them, as any touch on the wallet does. VoiceOver reads the name once, as "kaasu", and isn't told of the peek.

@@ -52,9 +52,9 @@ struct SplashTimelineTests {
         #expect(depths.allSatisfy { abs($0) < 12 })
     }
 
-    /// The owner asked for 1 to 2 seconds in sight, counted from the last landing.
+    /// The owner asked for 1 second, counted from the last landing.
     @Test func theCardsRestInSightBeforeTheySlideIn() {
-        #expect((1.0...2).contains(SplashTimeline.rest))
+        #expect(SplashTimeline.rest == 1)
         let slideIn = SplashTimeline.length + SplashTimeline.restAfterSplash
         #expect(abs(slideIn - SplashTimeline.landing(2) - SplashTimeline.rest) < 0.001)
         #expect(SplashTimeline.restAfterSplash > 0)

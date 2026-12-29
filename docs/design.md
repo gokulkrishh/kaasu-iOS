@@ -27,7 +27,7 @@ Read this before any UI work, and add each new correction.
 15. **Fewer words, and nothing that looks cheap.** "It feels cheap and too many text everywhere. It's hard to read" (29 Dec 2026).
 16. **காசு is pressed into the bottom of the leather**, not the top, and the icon's wallet has it too (29 Dec 2026).
 17. **The cards fall and stay stacked, in sight.** Not hidden in the wallet: "it should stack". A tap puts them in (29 Dec 2026).
-18. **The name is காசு first.** It changes to "kaasu" after 3 seconds, and a tap on it brings the other word. The line under it changes language with it, and both are centred (29 Dec 2026).
+18. **The name and the line under it are centred, and change language together** (29 Dec 2026). They were in Tamil first, until correction 33.
 19. **Dark only, for now** (29 Dec 2026).
 20. **The typeface is Geist**, not Apple's own, with Anek Tamil for காசு (29 Dec 2026).
 21. **Stitches are small, with a gap between them, and look like real thread.** Not dashes painted on, and not a long hand-laid row either: "i like this one more gap and small stich" (29 Dec 2026).
@@ -40,8 +40,9 @@ Read this before any UI work, and add each new correction.
 28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
 29. **The open cards sit down in the wallet.** The front one shows 44 points above the pocket, less than the 48 between the others: "card is too far up" (29 Dec 2026).
 30. **Only the icon, the launch picture, the splash and the first screen are shown for now.** After sign-in the page is empty but for Sign out: "keep only icon and spash screen" (29 Dec 2026). The rules for the other pages stand for when each is built again.
-31. **After standing in sight, the cards slide into the wallet by themselves**, about 1.5 seconds after the last one lands. Their tops still show, and a touch before then stops it: "slide it back in", "after 1 or 2 secs" (29 Dec 2026).
+31. **After standing in sight, the cards slide into the wallet by themselves**, 1 second after the last one lands: "make 1 sec", "reduce 0.5", from 1.5. Their tops still show, and a touch before then stops it: "slide it back in", "after 1 or 2 secs" (29 Dec 2026).
 32. **The wallet's leather is a little worn, not new:** darker where it is handled, a few fine scratches, soft folds at the mouth: "wallet needs to be little worn out pls" (29 Dec 2026). The icon's wallet stays new.
+33. **The name is "kaasu", and the Tamil is a sneak peek.** Only a press on காசு in the wallet's leather changes it, for as long as it is held: "title should change only if press tamil title word in wallet", "like sneak peak" (29 Dec 2026). Not by itself, and not by a tap on the name.
 
 ## Colours
 

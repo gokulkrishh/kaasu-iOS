@@ -12,6 +12,7 @@ struct RootView: View {
     @State private var walletFrame = CGRect.zero
     /// Kept here so the cards slide into the first screen's wallet once a launch, not again after Sign out.
     @State private var walletHasSettled = false
+    @State private var wasSkipped = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -25,8 +26,8 @@ struct RootView: View {
                     EmptyPage(signOut: signOut)
                 } else {
                     SignUpView(
-                        session: session, cards: cards, showsWallet: showsWallet, walletFrame: $walletFrame,
-                        hasSettled: $walletHasSettled)
+                        session: session, cards: cards, showsWallet: showsWallet, rest: rest,
+                        walletFrame: $walletFrame, hasSettled: $walletHasSettled)
                 }
             }
             .transition(.opacity)
@@ -58,6 +59,12 @@ struct RootView: View {
 
     private var showsWallet: Bool { stage == .done || reduceMotion }
 
+    /// With Reduce Motion there is no splash for the cards to have stood through.
+    private var rest: Double {
+        if reduceMotion { return SplashTimeline.rest }
+        return wasSkipped ? SplashTimeline.restAfterSkip : SplashTimeline.restAfterSplash
+    }
+
     /// The light on the wallet follows how the phone is held, only while the app is in front with a wallet to light,
     /// and never with Reduce Motion.
     private var followsTilt: Bool { scenePhase == .active && !reduceMotion && !session.isSignedIn }
@@ -66,7 +73,11 @@ struct RootView: View {
         withAnimation(.easeOut(duration: 0.35)) { stage = .arriving }
     }
 
-    private func finish() { stage = .done }
+    private func finish() {
+        // Before the wallet has moved to its place, only a tap ends the splash.
+        wasSkipped = stage == .splash
+        stage = .done
+    }
 
     private func signOut() {
         session.signOut()

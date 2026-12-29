@@ -18,9 +18,13 @@ struct WalletView: View {
     let isSignUp: Bool
     /// Off while the splash's own wallet stands in for this one.
     let isShown: Bool
+    /// Seconds from when it is shown until the cards slide in.
+    let rest: Double
     /// Before sign-in the cards stand out of the wallet as the splash leaves them, then slide in by themselves, once
     /// each launch. True once they have, or once the owner has touched the wallet, which is then theirs.
     @Binding var hasSettled: Bool
+    /// Told when காசு on the leather is pressed and when it is let go. Nil where the word does nothing.
+    let pressesWord: ((Bool) -> Void)?
 
     @State private var isOpen: Bool
     @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
@@ -28,7 +32,8 @@ struct WalletView: View {
 
     init(
         cards: [CreditCard], dues: Money? = nil, width: CGFloat, openWidth: CGFloat? = nil, zoom: Namespace.ID? = nil,
-        isSignUp: Bool = false, isShown: Bool = true, hasSettled: Binding<Bool> = .constant(true)
+        isSignUp: Bool = false, isShown: Bool = true, rest: Double = 0,
+        hasSettled: Binding<Bool> = .constant(true), pressesWord: ((Bool) -> Void)? = nil
     ) {
         self.cards = cards
         self.dues = dues
@@ -37,7 +42,9 @@ struct WalletView: View {
         self.zoom = zoom
         self.isSignUp = isSignUp
         self.isShown = isShown
+        self.rest = rest
         _hasSettled = hasSettled
+        self.pressesWord = pressesWord
         _isOpen = State(initialValue: !hasSettled.wrappedValue || DebugLaunch.walletOpen)
     }
 
@@ -59,8 +66,7 @@ struct WalletView: View {
 
     private func settle() async {
         guard isShown, !hasSettled, !DebugLaunch.walletOpen else { return }
-        // With Reduce Motion there is no splash for the cards to have stood through.
-        try? await Task.sleep(for: .seconds(reduceMotion ? SplashTimeline.rest : SplashTimeline.restAfterSplash))
+        try? await Task.sleep(for: .seconds(rest))
         guard !Task.isCancelled, !hasSettled else { return }
         toggle()
     }
@@ -106,6 +112,12 @@ struct WalletView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isOpen ? "Close wallet" : "Open wallet, \(cards.count) cards")
+            if let pressesWord {
+                WordPress(scale: scale) { isDown in
+                    if isDown { hasSettled = true }
+                    pressesWord(isDown)
+                }
+            }
         }
         // The words are part of the drawing, so they grow with the wallet and not with the text size. `CardDuesList`
         // under the wallet says the same at larger text sizes.
@@ -175,6 +187,30 @@ struct WalletView: View {
 
     private func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
         .system(size: size * scale, weight: weight)
+    }
+}
+
+/// Where காசு is pressed into the leather, over the button that opens and closes the wallet, so a press here does neither.
+private struct WordPress: View {
+    let scale: CGFloat
+    let changed: (Bool) -> Void
+
+    /// It lets go by itself when the touch ends in any way, also when a turn of the wallet or a call takes it over.
+    @GestureState private var isDown = false
+
+    /// The word's middle above the wallet's bottom edge, in design points (`leather.py`).
+    private static let middle: CGFloat = 28.4
+
+    var body: some View {
+        let height = max(44, 44 * scale)
+        Color.clear
+            .frame(width: max(44, 72 * scale), height: height)
+            .contentShape(.rect)
+            .gesture(DragGesture(minimumDistance: 0).updating($isDown) { _, isDown, _ in isDown = true })
+            .onChange(of: isDown) { _, isDown in changed(isDown) }
+            .padding(.bottom, max(0, Self.middle * scale - height / 2))
+            .frame(maxHeight: .infinity, alignment: .bottom)
+            .accessibilityHidden(true)
     }
 }
 

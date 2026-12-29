@@ -9,9 +9,11 @@ nonisolated enum SplashTimeline {
     static let settleStart = 1.08
     static let length = 1.5
     /// How long the cards stand in sight, from the last landing, before they slide down into the wallet.
-    static let rest = 1.5
+    static let rest = 1.0
     /// What is left of that once the splash is over.
     static var restAfterSplash: Double { landing(cards - 1) + rest - length }
+    /// From a tap that skips the splash, while the first screen fades in.
+    static let restAfterSkip = 0.65
 
     private static let fall = 0.34
     private static let shine = 0.55
