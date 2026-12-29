@@ -1,6 +1,26 @@
 # Report
 
-## Latest: main on the iPhone (29 Dec 2026, 13:35 UTC)
+## Latest: slide to connect Gmail, a sample (29 Dec 2026, 47543f6)
+
+`slide.jpg`: resting, part way, connecting, connected, cancelled, resting. `slide-large-text.jpg`: the largest text size, after a cancelled answer.
+
+**Built as in the brief.** `SlideToConfirm` in `App/Design` knows nothing of Gmail. `MailConnecting`, `MailOutcome`, `SampleMailConnector` and `SlideProgress` are in `App/Core`, with 8 new tests. `ConnectGmailPage` is in `App/Mail`. The sample uses no network.
+
+**Seen in the Simulator:** the knob follows the finger, the label fades, a let-go at a bit over half way goes back, a full slide goes Connecting, Connected, and Start again puts it back. "cancelled" and "permissionMissing" slide back with their line. Nothing is cut at the largest text. Sign out goes to the first screen. The page reads as one button, "Connect Gmail".
+
+**Choices of mine:**
+- Room for Start again is kept above the slider all the time, so nothing moves when it appears. That puts the words higher than on the first screen.
+- The track grows to at most 88 points.
+- A touch at the start while the knob is still gliding back misses it. Once it has landed, it always took hold.
+- The logo has a 34 point frame on the 56 point knob, as asked, in its own colours.
+
+**Not done:** comparing `gmail.svg` with Google's own file. It means downloading a file, which needs the owner's yes.
+
+**Not checked:** the haptics, VoiceOver itself, Reduce Motion, a right-to-left language, the "failed" line, the small iPhone, and anything on the real iPhone's screen.
+
+**The branch's head was 47543f6 when I pushed.** On that exact commit: lint clean, 41 tests pass, the iPhone build and the Simulator build both pass. **On the owner's iPhone: 47543f6, 0.1.0 build 4**, installed and read back. Nothing is running on my side, and I will push nothing more to the branch.
+
+## Before that: main on the iPhone (29 Dec 2026, 13:35 UTC)
 
 - **Built:** 299ea64552a6fa2e4f89e34cd80af700884dacf5. It equals `origin/main`, fetched just before, with no local changes.
 - **iPhone build:** passed.
