@@ -40,6 +40,7 @@ struct SearchView: View {
                         .padding(.top, 40)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
         }

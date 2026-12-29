@@ -9,6 +9,8 @@ struct SpendingSection: View {
     /// The page shows the latest few. Search finds the rest.
     private static let latest = 5
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         PageSection(title: "Spent in \(spending.monthName)") {
             VStack(alignment: .leading, spacing: 0) {
@@ -31,7 +33,10 @@ struct SpendingSection: View {
     }
 
     private func row(_ expense: Expense) -> some View {
-        HStack(spacing: 12) {
+        let layout =
+            typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             AmountRow(name: expense.merchant, note: expense.note(today: today), value: expense.amount.text) {
                 EmptyView()
             }
@@ -46,6 +51,7 @@ struct SpendingSection: View {
                 .menuStyle(.button)
                 .smallGlass()
                 .accessibilityLabel("Which app paid \(expense.merchant)?")
+                .padding(.bottom, typeSize.isAccessibilitySize ? 12 : 0)
             }
         }
     }
@@ -56,8 +62,8 @@ struct SpendingSection: View {
     }
 }
 
-/// Six months as bars, this month in the accent colour. While amounts are hidden the bars are all one height: their
-/// pattern would show through a blur.
+/// Six months as bars, this month in the accent colour. While amounts are hidden the bars are all one height and one
+/// colour, so nothing shows.
 private struct MonthBars: View {
     let months: [Spending.Month]
 
@@ -72,7 +78,7 @@ private struct MonthBars: View {
                 width: .ratio(0.82)
             )
             .cornerRadius(7)
-            .foregroundStyle(month.id == months.last?.id ? Color.accentColor : Color(.barQuiet))
+            .foregroundStyle(month.id == months.last?.id && !isHidden ? Color.accentColor : Color(.barQuiet))
         }
         .chartYScale(domain: 0...1)
         .chartYAxis(.hidden)
@@ -82,7 +88,8 @@ private struct MonthBars: View {
             }
         }
         .frame(height: 104)
-        .blur(radius: isHidden ? 6 : 0)
+        // Six months side by side: larger names would run into each other. VoiceOver reads them in full.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: isHidden)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Spending by month")

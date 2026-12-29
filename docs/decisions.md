@@ -49,6 +49,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - What the lock hides (proposed, 29 Dec 2026)
 - Signing in before there is a server (proposed, 29 Dec 2026)
 - Turning the lock off (proposed, 29 Dec 2026)
+- Asterisks, not a blur (owner, 29 Dec 2026)
 
 ## [Design](decisions/design.md)
 
@@ -70,5 +71,5 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Xcode Cloud builds the app (owner, 29 Dec 2026)
 - TestFlight first, with made-up data (proposed, 29 Dec 2026)
 - iOS 26 as the minimum (proposed, 29 Dec 2026)
-- The bundle ID (proposed, 29 Dec 2026)
+- The bundle ID (owner, 29 Dec 2026)
 - A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)

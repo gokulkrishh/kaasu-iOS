@@ -16,9 +16,9 @@ The first build is the approved screens on the owner's own iPhone, before there 
 
 Liquid Glass starts there. Built with the iOS 27 SDK.
 
-## The bundle ID (proposed, 29 Dec 2026)
+## The bundle ID (owner, 29 Dec 2026)
 
-`com.gokulkrishh.kaasu`. It can't be changed once the app is in App Store Connect, so confirm it before the first upload.
+`com.gokulkrishh.kaasu`, for development. It is registered with the owner's developer team, with Sign in with Apple, so the app runs on their iPhone. It can't be changed once the app is in App Store Connect, so confirm it before the first upload.
 
 ## A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)
 

@@ -15,7 +15,13 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Dark mode | Approved with them. The colours are in the app |
 | All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
 
-**The app compiles, and nobody has looked at it running yet** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 29 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names; how anything looks or moves; Face ID, the Keychain and Sign in with Apple while running.
+**The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 29 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
+
+**Every screen has been looked at in the Simulator** (29 Dec 2026), on an iPhone 17 Pro with iOS 26.4, in light, dark and the largest text size: splash (light, normal text only), sign-up, lock step, main, card page, Search, Add with each kind, and Needs review, open and locked. Main, Search, Add and the splash were also looked at on iOS 27.2, in light.
+
+- Worked: the wallet, cards, Search, adding an expense, naming an email in Needs review, and a simulated Face ID (no match stays locked, a match unlocks, going Home locks again). No real amount was in any locked screen's accessibility tree.
+- Fixed: text cut off or overlapping at the largest size, the Search X staying on Search, text running through the clock, disabled answers that looked tappable, Add's fields having no VoiceOver name, and the Apple button keeping its old look.
+- Not checked: a real Face ID, the Keychain and Sign in with Apple with a real account, VoiceOver itself, Reduce Motion, tapping to skip the splash, and how the light and movement feel on a phone.
 
 The data is made up and the day is fixed at 29 Dec 2026. What is added is cleared when the app closes.
 
@@ -25,7 +31,7 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 
 ## Next
 
-1. Look at every screen in the Simulator, in light, dark and the largest text size, and fix what comes up.
+1. Try the app on the owner's iPhone: Sign in with Apple, a real Face ID, VoiceOver and Reduce Motion.
 2. Set up the Xcode Cloud workflow, once, in Xcode (`docs/xcode-cloud.md`).
 3. Upload the first TestFlight build.
 4. Start the server and the first email parser.
@@ -36,6 +42,6 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 2. Whether bank alerts survive Gmail forwarding with their sender check intact.
 3. Whether ICICI emails UPI payments made in Google Pay or PhonePe, tested after 7 January 2027.
 4. Which country the Wise account is registered in, and whether it is personal or business.
-5. The bundle ID, before the first upload.
+5. Whether the bundle ID, `com.gokulkrishh.kaasu`, stays for the App Store. The owner chose it for development (29 Dec 2026). It can't change after the first upload.
 
 The full list, with the test for each, is in the research report under "Open questions".

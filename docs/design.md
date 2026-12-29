@@ -13,6 +13,7 @@ Read this before any UI work, and add each new correction.
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
+6. **Hidden amounts are asterisks**, `₹****`, not a blur (29 Dec 2026).
 
 ## Colours
 

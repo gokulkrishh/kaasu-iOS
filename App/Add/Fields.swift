@@ -53,6 +53,7 @@ struct RupeeField: View {
                 if tidy != typed { text = tidy }
             }
             .opacity(isHidden ? 0 : 1)
+            .accessibilityLabel(label)
             .accessibilityHidden(isHidden)
             .overlay(alignment: alignment == .center ? .center : .trailing) {
                 if isHidden, !text.isEmpty { PrivateText(text) }

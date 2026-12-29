@@ -5,29 +5,23 @@ extension EnvironmentValues {
     @Entry var amountsHidden = true
 }
 
-/// An amount, or any text with one in it. While amounts are hidden it is blurred, and what is under the blur isn't the
-/// real figure (`HiddenText`).
+/// An amount, or any text with one in it. While amounts are hidden, asterisks stand in for its numbers (`HiddenText`).
 struct PrivateText: View {
     let text: String
-    let blur: CGFloat
     /// What VoiceOver says instead, where the text has a sign in it.
     let spoken: String?
 
     @Environment(\.amountsHidden) private var isHidden
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(_ text: String, blur: CGFloat = 8, spoken: String? = nil) {
+    init(_ text: String, spoken: String? = nil) {
         self.text = text
-        self.blur = blur
         self.spoken = spoken
     }
 
     var body: some View {
-        Text(isHidden ? HiddenText.mask(text) : text)
+        // Verbatim, or asterisks could be read as Markdown.
+        Text(verbatim: isHidden ? HiddenText.mask(text) : text)
             .monospacedDigit()
-            .contentTransition(.identity)
-            .blur(radius: isHidden ? blur : 0)
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: isHidden)
             .accessibilityLabel(isHidden ? "Hidden" : spoken ?? text.replacingOccurrences(of: "≈ ", with: "about "))
     }
 }

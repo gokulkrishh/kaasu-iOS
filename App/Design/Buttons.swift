@@ -46,7 +46,21 @@ extension View {
 
     /// The words on it. With the glass's own edge they make a button at least 44 points tall.
     func smallGlassWords() -> some View {
-        font(.subheadline.bold()).foregroundStyle(Color(.blueText)).lineLimit(1).frame(minHeight: 32)
+        modifier(SmallGlassWords())
+    }
+}
+
+private struct SmallGlassWords: ViewModifier {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func body(content: Content) -> some View {
+        content
+            .font(.subheadline.bold())
+            // Blue says "tap me", so a button that can't be tapped is grey.
+            .foregroundStyle(Color(isEnabled ? .blueText : .inkSoft))
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .frame(minHeight: 32)
     }
 }
 

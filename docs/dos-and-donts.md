@@ -41,8 +41,8 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Use Cloudflare with PlanetScale. **[You]**
 - Create the database in Mumbai from the start. The region can't be changed later. **[Proposed]**
 - Allow only Sign in with Apple. **[You]**
-- Keep amounts blurred until Face ID unlocks them, on by default from sign-up. **[You]**
-- Lock the data key behind Face ID too, so the blur isn't the only protection. **[Proposed]**
+- Keep amounts as asterisks until Face ID unlocks them, on by default from sign-up. **[You]**
+- Lock the data key behind Face ID too, so the asterisks aren't the only protection. **[Proposed]**
 - Encrypt sensitive fields in the database, and keep the key outside the database. **[Proposed]**
 - Delete the raw email once it has been read correctly. **[Proposed]**
 - For cards, store only the bank, network, last four digits and a nickname. **[Proposed]**
@@ -81,7 +81,7 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 | Where | What happens | Built with |
 |---|---|---|
 | Splash | Three cards drop into the leather wallet, which gives on each landing, then the wallet moves to its place **[You]** | Metal |
-| Face ID unlock | Amounts come into focus out of the blur | Metal |
+| Face ID unlock | Amounts take the place of the asterisks at once | None |
 | Wallet | Closed, it shows the cards tucked in. Tap it and the cards rise in a stack while the wallet slides down **[You]** | Standard SwiftUI, with Metal for the light on the cards |
 | Credit cards | Light moves across the card as you tilt the phone | Metal |
 | Bank accounts | A soft wash of the bank's colour when a balance updates | Metal |

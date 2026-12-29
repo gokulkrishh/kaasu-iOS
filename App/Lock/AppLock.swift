@@ -120,9 +120,9 @@ extension AppLock.Method {
 
     var promise: String {
         switch self {
-        case .faceID: "They stay blurred until Face ID sees you."
-        case .touchID: "They stay blurred until Touch ID knows you."
-        case .passcode: "They stay blurred until you enter your passcode."
+        case .faceID: "They stay hidden until Face ID sees you."
+        case .touchID: "They stay hidden until Touch ID knows you."
+        case .passcode: "They stay hidden until you enter your passcode."
         }
     }
 }

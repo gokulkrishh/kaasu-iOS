@@ -23,6 +23,8 @@ struct LockStepView: View {
                     LabeledContent("Net worth") {
                         PrivateText(Overview.sample.netWorth.text(estimate: true))
                             .fontWeight(.semibold)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
                             .foregroundStyle(Color(.ink))
                             .environment(\.amountsHidden, isOn || isHidden)
                     }
@@ -50,6 +52,7 @@ struct LockStepView: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .fadesUnderClock()
         .safeAreaInset(edge: .bottom) {
             MainButton("Continue") { finish(isOn) }.padding(.horizontal, 24)
         }

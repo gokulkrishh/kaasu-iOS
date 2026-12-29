@@ -94,7 +94,7 @@ struct AddView: View {
     @ViewBuilder private var fields: some View {
         switch kind {
         case .expense:
-            FieldRow("For") { words("Tea and snacks") }
+            FieldRow("For") { words("For", "Tea and snacks") }
             RowLine()
             FieldRow("Category") {
                 Picker("Category", selection: category) {
@@ -110,25 +110,25 @@ struct AddView: View {
             RowLine()
             FieldRow("Date") { DatePicker("Date", selection: $date, in: ...latest, displayedComponents: .date) }
         case .cash:
-            FieldRow("Kept in") { words("Purse") }
+            FieldRow("Kept in") { words("Kept in", "Purse") }
             RowLine()
             FieldRow("Counted on") { Text("Today") }
         case .car:
-            FieldRow("Car") { words("Make and model") }
+            FieldRow("Car") { words("Car", "Make and model") }
             RowLine()
             boughtRow
             RowLine()
-            FieldRow("Insured for") { rupees("From your policy") }
+            FieldRow("Insured for") { rupees("Insured for", "From your policy") }
         case .land:
-            FieldRow("Where") { words("Town or area") }
+            FieldRow("Where") { words("Where", "Town or area") }
             RowLine()
             boughtRow
             RowLine()
-            FieldRow("Worth now") { rupees("Your estimate") }
+            FieldRow("Worth now") { rupees("Worth now", "Your estimate") }
         case .loan:
-            FieldRow("Loan") { words("Car loan") }
+            FieldRow("Loan") { words("Loan", "Car loan") }
             RowLine()
-            FieldRow("EMI") { rupees("₹0") }
+            FieldRow("EMI") { rupees("EMI", "₹0") }
             RowLine()
             FieldRow("Paid on") {
                 Picker("Paid on", selection: $payDay) {
@@ -138,16 +138,17 @@ struct AddView: View {
             RowLine()
             FieldRow("Interest") {
                 TextField("Interest, % a year", text: $interest, prompt: Text("% a year")).keyboardType(.decimalPad)
+                    .accessibilityLabel("Interest, % a year")
             }
         }
     }
 
-    private func words(_ prompt: String) -> some View {
-        TextField(prompt, text: text($names), prompt: Text(prompt))
+    private func words(_ name: String, _ prompt: String) -> some View {
+        TextField(name, text: text($names), prompt: Text(prompt)).accessibilityLabel(name)
     }
 
-    private func rupees(_ prompt: String) -> some View {
-        RupeeField(label: prompt, text: text($second), prompt: prompt)
+    private func rupees(_ name: String, _ prompt: String) -> some View {
+        RupeeField(label: name, text: text($second), prompt: prompt)
     }
 
     /// Empty until the owner picks a day, since a day this month counts the purchase in this month's spending.

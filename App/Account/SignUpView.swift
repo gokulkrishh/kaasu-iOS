@@ -31,6 +31,7 @@ struct SignUpView: View {
             .padding(.bottom, 24)
         }
         .scrollBounceBehavior(.basedOnSize)
+        .fadesUnderClock()
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
                 if let problem = session.problem {
@@ -43,6 +44,8 @@ struct SignUpView: View {
                     session.finish(result)
                 }
                 .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+                // Apple's button keeps the style it was made with, so a change of look makes a new one.
+                .id(colorScheme)
                 .frame(maxWidth: 375)
                 .frame(height: 54)
                 .clipShape(.capsule)
