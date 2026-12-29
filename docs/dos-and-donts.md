@@ -41,7 +41,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Use Cloudflare with PlanetScale. **[You]**
 - Create the database in Mumbai from the start. The region can't be changed later. **[Proposed]**
 - Allow only Sign in with Apple. **[You]**
-- Keep amounts as asterisks until Face ID unlocks them, on by default from sign-up. **[You]**
+- With the lock on, keep amounts as asterisks until Face ID unlocks them. It is off until turned on in settings. **[You]**
 - Lock the data key behind Face ID too, so the asterisks aren't the only protection. **[Proposed]**
 - Encrypt sensitive fields in the database, and keep the key outside the database. **[Proposed]**
 - Delete the raw email once it has been read correctly. **[Proposed]**
@@ -72,7 +72,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Don't add budgets. **[You]**
 - Don't count card bill payments or transfers between your own accounts as spending. **[Proposed]**
 - Use Liquid Glass on every button. **[You]** Don't use it on balances, lists or charts. **[Proposed]**
-- Don't let an animation delay reading a balance or adding an expense. **[Proposed]**
+- Don't let an animation delay reading a balance. **[Proposed]**
 
 ## Animation plan
 

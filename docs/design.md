@@ -14,6 +14,10 @@ Read this before any UI work, and add each new correction.
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
 6. **Hidden amounts are asterisks**, `₹****`, not a blur (29 Dec 2026).
+7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
+8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
+9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
+10. **No Add for now** (29 Dec 2026).
 
 ## Colours
 
@@ -36,7 +40,7 @@ Text keeps at least 4.5:1 against what is behind it. Bold text may go down to 3:
 ## Shapes
 
 - Cards: 26-point corners, 16 points from the screen's edge, 30 points between sections.
-- The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 88 points.
+- The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 48 points: the bank's name and little more.
 - Anything tapped is at least 44 points tall.
 
 ## Buttons
@@ -45,7 +49,6 @@ All Apple's own Liquid Glass (`App/Design/Buttons.swift`).
 
 | Button | Style | For |
 |---|---|---|
-| `MainButton` | Blue glass, across the bottom | The one thing a screen is for: Continue, Add expense |
 | `SmallButton`, `smallGlass()` | Clear glass, small bold blue words | Inside the page: Show 4 more, Which app?, the answers in Needs review |
 | `UnlockBar` | Clear glass, floating | Every screen with amounts, while locked |
 

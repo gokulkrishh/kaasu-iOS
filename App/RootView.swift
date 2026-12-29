@@ -4,7 +4,7 @@ import SwiftUI
 /// so the splash knows where its wallet has to end up.
 struct RootView: View {
     private enum Stage { case splash, arriving, done }
-    private enum Place { case signUp, lockStep, home }
+    private enum Place { case signUp, home }
 
     @State private var overview = Overview.sample
     @State private var lock = AppLock()
@@ -14,10 +14,7 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var place: Place {
-        guard session.isSignedIn else { return .signUp }
-        return lock.isChosen ? .home : .lockStep
-    }
+    private var place: Place { session.isSignedIn ? .home : .signUp }
 
     var body: some View {
         ZStack {
@@ -28,7 +25,6 @@ struct RootView: View {
                     SignUpView(
                         session: session, cards: overview.cards.map(\.art), showsWallet: showsWallet,
                         walletFrame: $walletFrame)
-                case .lockStep: LockStepView(lock: lock, finish: chooseLock)
                 case .home:
                     HomeView(
                         overview: $overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
@@ -49,7 +45,6 @@ struct RootView: View {
         }
         .task { await session.check() }
         .task {
-            if DebugLaunch.unlocked { lock.showForScreenshot() }
             if DebugLaunch.skipsSplash {
                 stage = .done
             } else if reduceMotion {
@@ -70,11 +65,6 @@ struct RootView: View {
         if place == .home { Task { await lock.unlock() } }
     }
 
-    private func chooseLock(_ isOn: Bool) {
-        lock.choose(isOn)
-        Task { await lock.unlock() }
-    }
-
     private func signOut() {
         session.signOut()
         lock.reset()
@@ -82,11 +72,11 @@ struct RootView: View {
     }
 }
 
-/// Launch arguments for screenshots: `-signedIn`, `-showAmounts`, `-openWallet` and `-skipSplash`. A release build ignores
-/// them, and the data is made up either way.
+/// Launch arguments for screenshots: `-signedIn`, `-locked`, `-openWallet` and `-skipSplash`. A release build ignores them,
+/// and the data is made up either way.
 enum DebugLaunch {
     static let signedIn = has("-signedIn")
-    static let unlocked = has("-showAmounts")
+    static let locked = has("-locked")
     static let walletOpen = has("-openWallet")
     static let skipsSplash = has("-skipSplash")
 

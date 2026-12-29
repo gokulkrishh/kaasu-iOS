@@ -25,6 +25,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Family later (owner, 29 Dec 2026)
 - No company for now (owner, 29 Dec 2026)
 - What adding by hand does (proposed, 29 Dec 2026)
+- No Add for now (owner, 29 Dec 2026)
 
 ## [Getting the data](decisions/data.md)
 
@@ -50,6 +51,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Signing in before there is a server (proposed, 29 Dec 2026)
 - Turning the lock off (proposed, 29 Dec 2026)
 - Asterisks, not a blur (owner, 29 Dec 2026)
+- The lock is a switch in settings (owner, 29 Dec 2026)
 
 ## [Design](decisions/design.md)
 
@@ -65,6 +67,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - UPI with no app named (proposed, 29 Dec 2026)
 - The other screens (owner, 29 Dec 2026)
 - Every button is Liquid Glass (owner, 29 Dec 2026)
+- Closer cards, and no gap on sign-up (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

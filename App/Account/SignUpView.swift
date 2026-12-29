@@ -12,25 +12,30 @@ struct SignUpView: View {
     @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                WalletArt(cards: cards, pose: .closed(cards.count), scale: 0.8) { EmptyView() }
-                    .accessibilityHidden(true)
-                    .opacity(showsWallet ? 1 : 0)
-                    .onGeometryChange(for: CGRect.self) {
-                        $0.frame(in: .global)
-                    } action: {
-                        walletFrame = $0
-                    }
-                StepWords(title: "All your money\non one page", note: "kaasu only reads. It never moves money.")
-                    .padding(.top, 52)
+        GeometryReader { proxy in
+            ScrollView {
+                // The words sit just above the button and the wallet in the middle of what is left, so no empty gap
+                // opens up on a tall iPhone. With large text the page scrolls instead.
+                VStack(spacing: 0) {
+                    Spacer(minLength: 24)
+                    WalletArt(cards: cards, pose: .closed(cards.count), scale: 0.8) { EmptyView() }
+                        .accessibilityHidden(true)
+                        .opacity(showsWallet ? 1 : 0)
+                        .onGeometryChange(for: CGRect.self) {
+                            $0.frame(in: .global)
+                        } action: {
+                            walletFrame = $0
+                        }
+                    Spacer(minLength: 32)
+                    StepWords(
+                        title: "See all your money", note: "Cards, banks, investments and loans, in one place.")
+                }
+                .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 32))
+                .padding(.horizontal, 24)
+                .padding(.bottom, 32)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.horizontal, 24)
-            .padding(.top, 88)
-            .padding(.bottom, 24)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .scrollBounceBehavior(.basedOnSize)
         .fadesUnderClock()
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
@@ -56,7 +61,7 @@ struct SignUpView: View {
     }
 }
 
-/// The large words of a sign-up step.
+/// The large words of the sign-up screen.
 struct StepWords: View {
     let title: String
     let note: String

@@ -19,7 +19,6 @@ struct HomeView: View {
     let signOut: () -> Void
 
     @State private var path: [HomeRoute] = []
-    @State private var isAdding = false
     @State private var asksToSignOut = false
     @Namespace private var zoom
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -32,7 +31,6 @@ struct HomeView: View {
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(for: HomeRoute.self) { screen($0) }
         }
-        .sheet(isPresented: $isAdding) { AddView(overview: $overview, lock: lock) }
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive, action: signOut)
         }
@@ -83,7 +81,7 @@ struct HomeView: View {
                     holdings("Investments", overview.investments)
                     holdings("Things you own", overview.things)
                     holdings("Loans", overview.loans)
-                    Text("Every amount here is made up, and what you add is cleared when kaasu closes.")
+                    Text("Every amount here is made up, and your changes are cleared when kaasu closes.")
                         .font(.footnote)
                         .foregroundStyle(Color(.inkSoft))
                         .frame(maxWidth: .infinity)
@@ -97,7 +95,7 @@ struct HomeView: View {
         .fadesUnderClock()
         .overlay(alignment: .topTrailing) { topButtons }
         .safeAreaInset(edge: .bottom) {
-            if lock.isLocked { UnlockBar(lock: lock) } else { bottomButtons }
+            if lock.isLocked { UnlockBar(lock: lock) } else { searchButton }
         }
     }
 
@@ -211,28 +209,18 @@ struct HomeView: View {
         .padding(.top, 4)
     }
 
-    private var bottomButtons: some View {
-        GlassEffectContainer(spacing: 16) {
-            HStack {
-                Button {
-                    path.append(.search)
-                } label: {
-                    Image(systemName: "magnifyingglass")
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.circle)
-                .accessibilityLabel("Search")
-                Spacer()
-                Button {
-                    isAdding = true
-                } label: {
-                    Label("Add", systemImage: "plus").fontWeight(.bold)
-                }
-                .buttonStyle(.glassProminent)
-            }
-            .font(.headline)
-            .controlSize(.extraLarge)
+    private var searchButton: some View {
+        Button {
+            path.append(.search)
+        } label: {
+            Image(systemName: "magnifyingglass")
         }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel("Search")
+        .font(.headline)
+        .controlSize(.extraLarge)
+        .frame(maxWidth: .infinity, alignment: .trailing)
         .padding(.horizontal, 20)
         .padding(.bottom, 8)
     }

@@ -1,25 +1,5 @@
 import SwiftUI
 
-/// The one thing a screen is for, in blue Liquid Glass across the bottom: "Continue", "Add expense".
-struct MainButton: View {
-    let label: String
-    let action: () -> Void
-
-    init(_ label: String, action: @escaping () -> Void) {
-        self.label = label
-        self.action = action
-    }
-
-    var body: some View {
-        Button(action: action) {
-            Text(label).font(.headline.bold()).frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.glassProminent)
-        .controlSize(.extraLarge)
-        .padding(.bottom, 10)
-    }
-}
-
 /// Clear Liquid Glass with small blue words, for a button inside the page: "Add a name", "Groceries".
 struct SmallButton: View {
     let label: String

@@ -137,14 +137,4 @@ nonisolated struct Holding: Identifiable, Sendable {
     var value: Money
     var isEstimate = false
     var detail: String?
-    /// For cash, the day it was counted. Cash expenses from that day on come off it.
-    var countedOn: Day?
-    var loan: LoanTerms?
-}
-
-/// What the owner says about a loan they add. Its interest is kept for working out what is left after each EMI.
-nonisolated struct LoanTerms: Sendable {
-    let emi: Money?
-    let paidOn: Int
-    let yearlyInterest: Double?
 }

@@ -20,15 +20,4 @@ struct DayTests {
     func saysHowFarOff(day: Day, text: String) {
         #expect(day.distance(from: today) == text)
     }
-
-    @Test func findsTheNextSuchDayOfAMonth() {
-        #expect(today.next(dayOfMonth: 5) == Day(2027, 1, 5))
-        #expect(today.next(dayOfMonth: 31) == Day(2026, 12, 31))
-        #expect(today.next(dayOfMonth: 29) == today)
-        #expect(Day(2027, 2, 1).next(dayOfMonth: 31) == Day(2027, 2, 28))
-    }
-
-    @Test func survivesADatePicker() {
-        #expect(Day(date: today.date) == today)
-    }
 }

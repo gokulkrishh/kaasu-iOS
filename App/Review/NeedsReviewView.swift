@@ -8,7 +8,6 @@ struct NeedsReviewView: View {
     @State private var isOpen = false
     @State private var naming: ReviewItem?
     @State private var opening: ReviewItem?
-    @State private var adding: ReviewItem?
     @State private var typed = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -49,9 +48,6 @@ struct NeedsReviewView: View {
             }
         } message: { _ in
             Text("This statement is made up, so don't type a real password. Anything opens it.")
-        }
-        .sheet(item: $adding) { item in
-            AddView(overview: $overview, lock: lock) { answer(item, .first) }
         }
     }
 
@@ -98,7 +94,6 @@ struct NeedsReviewView: View {
         switch item.question {
         case .missingName: naming = item
         case .lockedStatement: opening = item
-        case .newKind: adding = item
         case .direction, .ownAccount: answer(item, .first)
         }
     }

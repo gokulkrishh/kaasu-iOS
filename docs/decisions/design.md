@@ -71,3 +71,11 @@ A bank's UPI message often doesn't say which app paid. The row shows a small "Wh
 "make sure we use liquid glass buttons". Blue glass for a screen's main button, clear glass for the rest, "Show 4 more" and "Which app?" included.
 
 It departs from Apple's guidelines in one way: they keep glass for controls that float over the page, and these small ones sit inside it. The exception is Sign in with Apple, whose rules fix its look.
+
+## Closer cards, and no gap on sign-up (owner, 29 Dec 2026)
+
+"too much space b/w each car when opened": 48 points of each card show in the open wallet, not 88. That keeps the bank's name whole and each strip tall enough to tap.
+
+"why is there so mjch space below this. ? and wording is shit", about sign-up: the words now sit just above the button, with the wallet in the middle of the space left, and the owner picked new ones from three: "See all your money" and "Cards, banks, investments and loans, in one place."
+
+With Add gone, Search floats alone at the bottom right, by the thumb.

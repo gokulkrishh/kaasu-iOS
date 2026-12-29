@@ -14,7 +14,7 @@ One person in India. Family accounts may come later, so the data allows for them
 
 1. **Simple first.** One page. If something needs explaining, simplify it.
 2. **Only known facts.** Say where a figure came from and when. Mark an estimate with "≈".
-3. **Private by default.** Amounts stay hidden until Face ID. No cloud AI ever sees the data.
+3. **Private by default.** Amounts can be locked behind Face ID, in settings. No cloud AI ever sees the data.
 4. **Seamless.** Data arrives by itself. No shortcuts to set up, no categories to sort by hand.
 5. **A few really good animations**, and nothing that delays reading a figure.
 
