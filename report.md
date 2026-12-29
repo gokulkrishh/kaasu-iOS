@@ -1,6 +1,24 @@
 # Report
 
-## Latest: the name on a tap, sign-in haptics, and the message under the button (29 Dec 2026, a5f4d28)
+## Latest: credit or debit on every card, and the small word (29 Dec 2026, 6fbcc49)
+
+**The branch's head is 6fbcc49.** On that exact commit: lint clean, 33 tests pass, the iPhone build and the Simulator build both pass. No commit of mine is on top.
+
+**On the owner's iPhone: 0.1.0 build 4**, installed and read back from the phone.
+
+- **Labels** (`cards-open.jpg`): gold CREDIT, blue CREDIT, dusk DEBIT. All three can be read with the wallet open.
+- **The small word** (`stamp-small.jpg`): a tap on it changed the name to Tamil. A tap just to its right, off the letters, changed it back. Neither opened the wallet. A tap in the middle of the leather opened it. `WordTap` needs no change.
+
+**One thing looked wrong: the launch frame.** On the Simulator updated from build 3, the launch frame showed the big word on leather without its scratches, then changed to the small word in the splash (`launch-before-restart.jpg`).
+- iOS had remade its launch snapshot for build 4, but from an old copy of the picture. The installed app holds the new one.
+- A new picture name with a new build number, tried in a throwaway copy, gave a blank launch frame. So don't rename it.
+- After restarting the Simulator and installing the same build 4 again, the launch frame shows the small word and nothing jumps (`launch-after-restart.jpg`).
+- So the app is right, and iOS was holding an old copy, likely from the many installs today. A raised build number alone doesn't always clear it. `docs/decisions/design.md` says it does, and wants a line on this.
+- The iPhone may show the same for a moment. That wasn't seen: I can't see its screen. If it does, it needs a restart and another install, perhaps with the build number raised.
+
+Nothing is running on my side: no build, no recording. The kaasu-quiet Simulator is still on.
+
+## Before that: the name on a tap, sign-in haptics, and the message under the button (29 Dec 2026, a5f4d28)
 
 **On the owner's iPhone: a5f4d28, 0.1.0 build 3**, installed and read back. a5f4d28 is the branch's head. On that exact commit: lint clean, 33 tests pass, the iPhone build and the Simulator build both pass.
 
