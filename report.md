@@ -1,6 +1,27 @@
 # Report
 
-## Latest: cards further down, new launch picture (29 Dec 2026, eccf382)
+## Latest: only the first screen, and the cards slide in (29 Dec 2026, e45bb42)
+
+**On the owner's iPhone: e45bb42.** `devicectl` said "App installed". H went on first by itself (0103f61), then I.
+
+**H, only the icon and the first screen (0103f61)**
+- After sign-in: the page's colour and one small glass "Sign out" near the bottom. It signs out at once, without asking.
+- Opened while signed in, no card falls: the launch picture's wallet fades out as the empty page fades in. Reduce Motion gets the same fade. `signed-in-launch.jpg`.
+- Nothing else can be reached. All the old files are still there. No test was dropped or changed.
+- **The lock can't strand the owner.** `RootView` no longer makes an `AppLock`. With a lock saved in the app's own settings, a signed-in launch showed the empty page and asked for nothing, and Sign out cleared the setting. Until Sign out the setting stays saved, so without one the lock is on again when the main page comes back.
+- The tilt sensor is off on the empty page.
+
+**I, the cards slide in by themselves (e45bb42)**
+- They stand 1.5 seconds from the last landing, then close as for a tap, tops showing. The wallet's place doesn't change. No light crosses. `slide-in.jpg`.
+- Once a launch. After Sign out the wallet is closed from the start if it has already closed or been touched.
+- An early sideways drag left the cards standing, and an early tap closed the wallet and it stayed closed.
+- The small haptic of a close by tap plays on this close too, since it is part of that close.
+- If the splash is skipped with a tap, the cards rest about 1 second and not 1.5.
+- One test added for the rest time.
+
+Lint, 33 tests and both builds pass. The launch measurements for 3e843c4 and the turned still are in the next section, done before this round. Not checked: anything on the real iPhone beyond the install, Reduce Motion, VoiceOver and the small iPhone.
+
+## Before that: cards further down, new launch picture (29 Dec 2026, eccf382)
 
 **On the owner's iPhone: eccf382.** `devicectl` said "App installed".
 
