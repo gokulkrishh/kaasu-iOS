@@ -119,6 +119,8 @@ Proposed: as the cards go in, the pocket stays where it is and the cards come do
 
 "Kaasu title should on tap change to tamil workd too." A tap on the name pushes in the other word, from either one, as often as wanted. After a tap it changes only by hand (proposed): the three seconds no longer count.
 
+"Kaasu and subtitle shold be center aligned": the name and the line under it are centred, under the wallet and above the button.
+
 Proposed: the two stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both. With Reduce Motion one fades into the other.
 
 ## Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)

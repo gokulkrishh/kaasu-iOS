@@ -95,20 +95,21 @@ struct SignUpView: View {
     }
 
     private var words: some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(spacing: 2) {
             title
             Text("Your money, at a glance.")
                 .font(Typeface.regular.font(19))
                 .foregroundStyle(Color(.inkSoft))
+                .multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
     }
 
     /// One word at a time, in a box one line tall, so the word that leaves goes out through the top of the box and the
     /// one that comes in rises from its bottom. Both stand on the same line: Anek's letters are given more room below
     /// their line than Geist's, so the Tamil word is moved down by the difference.
     private var title: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack(alignment: .bottom) {
             if showsEnglish {
                 Text("kaasu")
                     .font(Typeface.bold.font(fixed: titleSize))
@@ -124,9 +125,9 @@ struct SignUpView: View {
         }
         .lineLimit(1)
         .foregroundStyle(Color(.ink))
-        .frame(height: 1.22 * titleSize, alignment: .bottomLeading)
+        .frame(height: 1.22 * titleSize, alignment: .bottom)
         // As wide as the page, so the box doesn't cut the end of the wider word while it grows from one to the other.
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .clipped()
         .contentShape(.rect)
         .onTapGesture {
