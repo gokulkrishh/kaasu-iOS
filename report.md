@@ -1,6 +1,20 @@
 # Report
 
-## Latest: stacked cards, light on a left turn, counter words (29 Dec 2026, 4817252)
+## Latest: cards further down, new launch picture (29 Dec 2026, eccf382)
+
+**On the owner's iPhone: eccf382.** `devicectl` said "App installed".
+
+- **G, cards down.** The front card shows 44 points above the pocket (`WalletPose.openRise`), and the cards are still 48 apart. The open height is 20 points less, which alone would have raised the wallet about 7 points on the first screen, so `lowered` went from 0.3 to 0.36: the wallet stays put and only the cards come down. Main page: the words on the leather are clear of the cards.
+- **Tap strips.** Each is 48 design points tall. The front card shows 44 of its own, so its strip runs 4 points onto the leather. The wallet is drawn at about full size on the main page, so none is under 44.
+- **Launch colour, brand-new Simulator: they agree.** Same patch as yours, mean sRGB. Launch frames about (171.2, 99.2, 58.7); splash before the first landing (171.2, 99.2, 58.5). No orange.
+- **Launch picture, Simulator that had the old one: the new name was not enough.** With 3e843c4 as pushed it launched to plain black with no wallet, also after a restart; the splash's wallet then faded in. It looks as if iOS keeps the old pictures for an app whose build number hasn't changed, and the new name isn't among them. That is a guess from what I saw.
+- **What fixed it:** build number 2 in `project.yml`, nothing else changed. The wallet shows from the first launch frame, at (170.9, 99.2, 58.4). It is in eccf382, with a comment saying to raise it whenever the launch picture changes. If your docs say the new name solves this, please correct them.
+- **The step in the swell is gone** in the turned still: `turned.jpg`. That still was taken at 3e843c4, before the cards moved down.
+- Not checked: the launch on the real iPhone, tapping each card's strip, and the small iPhone. No accessibility passes, as you asked.
+- Lint, 32 tests and both builds pass.
+- Pictures: `first-english.jpg`, `main-open.jpg` (sample data) and `splash-and-pop.jpg` are from eccf382. `launch-fresh.jpg` and `launch-updated-build-1.jpg` (the blank launch) are from 3e843c4.
+
+## Before that: stacked cards, light on a left turn, counter words (29 Dec 2026, 4817252)
 
 **On the owner's iPhone: 4817252.** `devicectl` said "App installed".
 
