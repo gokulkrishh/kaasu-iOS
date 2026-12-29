@@ -76,6 +76,8 @@ It departs from Apple's guidelines in one way: they keep glass for controls that
 
 "too much space b/w each car when opened": 48 points of each card show in the open wallet, not 88. That keeps the bank's name whole and each strip tall enough to tap.
 
-"why is there so mjch space below this. ? and wording is shit", about sign-up: the words now sit just above the button, with the wallet in the middle of the space left, and the owner picked new ones from three: "See all your money" and "Cards, banks, investments and loans, in one place."
+"why is there so mjch space below this. ? and wording is shit", about sign-up: the words now sit just above the button, with the wallet in the middle of the space left, and there are new ones. The first new words listed what the app covers, and the owner said "this title and subtitle is so bad." They then picked "kaasu" as the title, with one line under it: "Your money, at a glance."
+
+"sign in button is too below": the button now ends 40 points above the bottom safe area, not 10, and the words move up with it.
 
 With Add gone, Search floats alone at the bottom right, by the thumb.

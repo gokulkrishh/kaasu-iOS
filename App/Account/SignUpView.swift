@@ -27,9 +27,7 @@ struct SignUpView: View {
                             walletFrame = $0
                         }
                     Spacer(minLength: 32)
-                    StepWords(
-                        title: "See all your money",
-                        note: "Cards, banks, investments and loans, in\u{00A0}one\u{00A0}place.")
+                    StepWords(title: "kaasu", note: "Your money, at a glance.")
                 }
                 .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 32))
                 .padding(.horizontal, 24)
@@ -57,7 +55,7 @@ struct SignUpView: View {
                 .clipShape(.capsule)
             }
             .padding(.horizontal, 24)
-            .padding(.bottom, 10)
+            .padding(.bottom, 40)
         }
     }
 }
