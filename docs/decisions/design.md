@@ -230,3 +230,9 @@ Proposed: signed in, the splash drops the owner's own cards, with their marks, s
 Proposed: after sign-in the page is empty but for one small glass button, "Sign out", so the owner can get back to the first screen. It signs out at once, without asking, as there is nothing to lose. Opened while signed in, kaasu drops no cards: the launch picture's wallet fades out to the empty page.
 
 The lock counts as off while there is no switch for it. Nothing in the app makes an `AppLock` except Sign out, which clears its setting, so a lock switched on by an earlier build can't hide anything or ask for Face ID. The setting stays saved until then, so if the owner doesn't sign out first, the lock is on again when the main page comes back.
+
+## The cards slide into the wallet by themselves (owner, 29 Dec 2026)
+
+"so card will fall from top and sit like this now and slide it back in.", then "after 1 or 2 secs". This adds to "The cards land as a stack, in sight" and doesn't reverse it: the cards fall and stand as the open stack, and then slide down into the wallet as they do for a tap, with their tops still showing. The wallet itself stays where it is.
+
+Proposed: they stand for 1.5 seconds from the last landing. A tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is, and no light crosses the cards. With Reduce Motion the cards go in without moving, as for a tap.

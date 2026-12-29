@@ -6,6 +6,8 @@ struct TurnsWithFinger: ViewModifier {
     /// How far the view is turned, in degrees: `width` sideways, `height` up and down. Whoever draws the view keeps it,
     /// so the light on the view can move with the turn.
     @Binding var turn: CGSize
+    /// A drag is under way, with Reduce Motion too.
+    let dragged: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
@@ -14,6 +16,7 @@ struct TurnsWithFinger: ViewModifier {
             .rotation3DEffect(.degrees(turn.width), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             .gesture(
                 SidewaysPan {
+                    dragged()
                     // Still caught with Reduce Motion, or the button underneath would take the drag for a tap.
                     if !reduceMotion { turn = Self.turn(for: $0) }
                 } ended: {

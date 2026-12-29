@@ -10,6 +10,8 @@ struct RootView: View {
     @State private var session = Session()
     @State private var stage = Stage.splash
     @State private var walletFrame = CGRect.zero
+    /// Kept here so the cards slide into the first screen's wallet once a launch, not again after Sign out.
+    @State private var walletHasSettled = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -22,7 +24,9 @@ struct RootView: View {
                 if session.isSignedIn {
                     EmptyPage(signOut: signOut)
                 } else {
-                    SignUpView(session: session, cards: cards, showsWallet: showsWallet, walletFrame: $walletFrame)
+                    SignUpView(
+                        session: session, cards: cards, showsWallet: showsWallet, walletFrame: $walletFrame,
+                        hasSettled: $walletHasSettled)
                 }
             }
             .transition(.opacity)

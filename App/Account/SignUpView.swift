@@ -1,8 +1,8 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first screen: the wallet with its cards standing out of it, as the splash leaves it, the name with a line under
-/// it, and Sign in with Apple. The name is காசு at first, and three seconds later its letters roll over to "kaasu". A
+/// The first screen: the wallet, with its cards standing out of it as the splash leaves them until they slide in, the
+/// name with a line under it, and Sign in with Apple. The name is காசு at first, and three seconds later its letters roll over to "kaasu". A
 /// tap on it brings the other word, and the line under it follows (owner, 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
@@ -10,6 +10,8 @@ struct SignUpView: View {
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
+    /// The cards have slid into the wallet, or the owner has touched it (`WalletView`).
+    @Binding var hasSettled: Bool
 
     @State private var wordsHeight: CGFloat = 0
     @State private var showsEnglish = false
@@ -82,7 +84,7 @@ struct SignUpView: View {
     /// A tap puts the cards in, and another brings them out. The pocket stays where it is as they go in: the wallet
     /// keeps the height it has open, and the closed one sits at the bottom of that.
     private func wallet(width: CGFloat) -> some View {
-        WalletView(cards: cards, width: width, isSignUp: true)
+        WalletView(cards: cards, width: width, isSignUp: true, isShown: showsWallet, hasSettled: $hasSettled)
             .compositingGroup()
             .opacity(showsWallet ? 1 : 0)
             .onGeometryChange(for: CGRect.self) {

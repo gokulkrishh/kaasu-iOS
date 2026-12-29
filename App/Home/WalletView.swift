@@ -3,8 +3,8 @@ import SwiftUI
 /// The credit cards, as a wallet, on the main page and on sign-up. Closed, the cards are tucked in and the leather says
 /// what is due. A tap brings the cards up in a stack and the wallet slides down, with each card's due on it, so nothing
 /// is written over a card. A tap on a card opens its page; a tap on the leather closes the wallet. A sideways drag
-/// turns it (`TurnsWithFinger`), and the light on it moves with the turn. On sign-up it starts
-/// open, it has no dues and no card pages, and any tap closes or opens it.
+/// turns it (`TurnsWithFinger`), and the light on it moves with the turn. On sign-up it has no dues and no card pages,
+/// and any tap closes or opens it. It starts open there, and soon the cards slide in by themselves.
 struct WalletView: View {
     let cards: [CreditCard]
     /// Nil before sign-in: nothing is written on the leather.
@@ -14,9 +14,13 @@ struct WalletView: View {
     let openWidth: CGFloat?
     /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
     let zoom: Namespace.ID?
-    /// Before sign-in the cards are plain, with no bank's mark, and stand out of the wallet from the start, as the
-    /// splash leaves them (owner, 29 Dec 2026).
+    /// Before sign-in the cards are plain, with no bank's mark (owner, 29 Dec 2026).
     let isSignUp: Bool
+    /// Off while the splash's own wallet stands in for this one.
+    let isShown: Bool
+    /// Before sign-in the cards stand out of the wallet as the splash leaves them, then slide in by themselves, once
+    /// each launch. True once they have, or once the owner has touched the wallet, which is then theirs.
+    @Binding var hasSettled: Bool
 
     @State private var isOpen: Bool
     @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
@@ -24,7 +28,7 @@ struct WalletView: View {
 
     init(
         cards: [CreditCard], dues: Money? = nil, width: CGFloat, openWidth: CGFloat? = nil, zoom: Namespace.ID? = nil,
-        isSignUp: Bool = false
+        isSignUp: Bool = false, isShown: Bool = true, hasSettled: Binding<Bool> = .constant(true)
     ) {
         self.cards = cards
         self.dues = dues
@@ -32,7 +36,9 @@ struct WalletView: View {
         self.openWidth = openWidth
         self.zoom = zoom
         self.isSignUp = isSignUp
-        _isOpen = State(initialValue: isSignUp || DebugLaunch.walletOpen)
+        self.isShown = isShown
+        _hasSettled = hasSettled
+        _isOpen = State(initialValue: !hasSettled.wrappedValue || DebugLaunch.walletOpen)
     }
 
     private var scale: CGFloat { (isOpen ? openWidth ?? width : width) / WalletPose.width }
@@ -44,10 +50,19 @@ struct WalletView: View {
             zoom: zoom
         ) { face }
         .overlay(alignment: .top) { tapAreas }
-        .modifier(TurnsWithFinger(turn: $turn))
+        .modifier(TurnsWithFinger(turn: $turn) { hasSettled = true })
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Wallet")
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
+        .task(id: isShown) { await settle() }
+    }
+
+    private func settle() async {
+        guard isShown, !hasSettled, !DebugLaunch.walletOpen else { return }
+        // With Reduce Motion there is no splash for the cards to have stood through.
+        try? await Task.sleep(for: .seconds(reduceMotion ? SplashTimeline.rest : SplashTimeline.restAfterSplash))
+        guard !Task.isCancelled, !hasSettled else { return }
+        toggle()
     }
 
     /// Over the cards: each one's visible strip when open, their tops when closed.
@@ -74,6 +89,7 @@ struct WalletView: View {
     }
 
     private func toggle() {
+        hasSettled = true
         withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) {
             isOpen.toggle()
         }
