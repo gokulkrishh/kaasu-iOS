@@ -23,7 +23,7 @@ struct RootView: View {
                 switch place {
                 case .signUp:
                     SignUpView(
-                        session: session, cards: overview.cards.map(\.art), showsWallet: showsWallet,
+                        session: session, cards: overview.cards, showsWallet: showsWallet,
                         walletFrame: $walletFrame)
                 case .home:
                     HomeView(

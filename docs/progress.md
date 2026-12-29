@@ -22,7 +22,8 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 - Worked: the wallet, cards, Search, adding an expense, naming an email in Needs review, and a simulated Face ID (no match stays locked, a match unlocks, going Home locks again). No real amount was in any locked screen's accessibility tree.
 - Fixed: text cut off or overlapping at the largest size, the Search X staying on Search, text running through the clock, disabled answers that looked tappable, Add's fields having no VoiceOver name, and the Apple button keeping its old look.
 - After the lock step and Add were removed (same day, iOS 26.4, light and dark), tapped: each card in the open wallet opens its own page, the eye, the lock switch on and off with a simulated Face ID, going Home and back, a relaunch, and Sign out, which turns the lock off. Sign-up and the open wallet were also looked at on an iPhone SE and at the largest text size. The splash meets sign-up's wallet with no jump on the iPhone 17 Pro.
-- Not checked: a real Face ID, the Keychain and Sign in with Apple with a real account, VoiceOver itself, Reduce Motion, tapping to skip the splash, and how the light and movement feel on a phone.
+- The wallet that opens and turns, and the smaller "Show more", tapped and dragged on iOS 26.4 in light, dark, the largest text size and (the wallet) on an iPhone SE: slow and fast turns, scrolling that starts on the wallet, a card opened right after a turn, and a tap just outside the glass. With Reduce Motion the wallet stays still on both screens, and a drag isn't a tap.
+- Not checked: a real Face ID, the Keychain and Sign in with Apple with a real account, VoiceOver itself, Reduce Motion elsewhere, tapping to skip the splash, and how the light, the turning and the movement feel on a phone.
 
 The data is made up and the day is fixed at 29 Dec 2026. Changes are cleared when the app closes.
 

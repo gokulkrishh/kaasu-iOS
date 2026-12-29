@@ -4,32 +4,40 @@ import SwiftUI
 /// The first screen: the wallet the splash filled, what kaasu does, and Sign in with Apple.
 struct SignUpView: View {
     let session: Session
-    let cards: [CreditCard.Art]
+    let cards: [CreditCard]
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
 
+    @State private var wordsHeight: CGFloat = 0
     @Environment(\.colorScheme) private var colorScheme
+
+    private static let scale: CGFloat = 0.8
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 // The words sit just above the button and the wallet in the middle of what is left, so no empty gap
-                // opens up on a tall iPhone. With large text the page scrolls instead.
+                // opens up on a tall iPhone. With large text the page scrolls instead. The room for the wallet doesn't
+                // change when it opens, so the words stay where they are.
+                let room = max(closedHeight, proxy.size.height - 32 - wordsHeight - 56)
                 VStack(spacing: 0) {
-                    Spacer(minLength: 24)
-                    WalletArt(cards: cards, pose: .closed(cards.count), scale: 0.8) { EmptyView() }
-                        .accessibilityHidden(true)
+                    WalletView(cards: cards, width: WalletPose.width * Self.scale, openWidth: openWidth(in: room))
                         .opacity(showsWallet ? 1 : 0)
                         .onGeometryChange(for: CGRect.self) {
                             $0.frame(in: .global)
                         } action: {
                             walletFrame = $0
                         }
-                    Spacer(minLength: 32)
+                        .frame(height: room + 56)
                     StepWords(title: "kaasu", note: "Your money, at a glance.")
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            wordsHeight = $0
+                        }
                 }
-                .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 32))
+                .frame(maxWidth: .infinity)
                 .padding(.horizontal, 24)
                 .padding(.bottom, 32)
             }
@@ -57,6 +65,13 @@ struct SignUpView: View {
             .padding(.horizontal, 24)
             .padding(.bottom, 40)
         }
+    }
+
+    private var closedHeight: CGFloat { WalletPose.closed(cards.count).height * Self.scale }
+
+    /// As wide as when closed, or less where the open wallet would be taller than its room.
+    private func openWidth(in room: CGFloat) -> CGFloat {
+        WalletPose.width * min(Self.scale, room / WalletPose.open(cards.count).height)
     }
 }
 

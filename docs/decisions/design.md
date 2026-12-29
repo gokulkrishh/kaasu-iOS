@@ -81,3 +81,16 @@ It departs from Apple's guidelines in one way: they keep glass for controls that
 "sign in button is too below": the button now ends 40 points above the bottom safe area, not 10, and the words move up with it.
 
 With Add gone, Search floats alone at the bottom right, by the thumb.
+
+## The wallet opens and turns, on sign-up too (owner, 29 Dec 2026)
+
+"i should be able to tap on wallet and click ot show carsd and roate wallet etc", about sign-up. What was built (the details are proposed):
+
+- **Tap:** on sign-up the wallet opens and closes like the main one. It has no amounts on it, a card opens nothing, and the words and the Apple button stay where they are.
+- **Turn:** on both screens a sideways drag turns the wallet in 3D with the finger, up to 35 degrees, and it springs back on release. An up or down drag still scrolls the page, and a drag never counts as a tap.
+- **Reduce Motion:** the wallet doesn't turn, and it opens without a spring.
+- The back of the wallet isn't drawn, so it can't turn all the way round.
+
+## A smaller "Show more" (owner, 29 Dec 2026)
+
+"show more button should be small in size". Its glass is about 30 points tall with footnote words, less than the 44 points Apple advises for a button. The tap area is still 44 points: it reaches past the glass, above and below. Other small buttons keep their size.

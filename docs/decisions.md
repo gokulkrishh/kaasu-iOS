@@ -68,6 +68,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The other screens (owner, 29 Dec 2026)
 - Every button is Liquid Glass (owner, 29 Dec 2026)
 - Closer cards, and no gap on sign-up (owner, 29 Dec 2026)
+- The wallet opens and turns, on sign-up too (owner, 29 Dec 2026)
+- A smaller "Show more" (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

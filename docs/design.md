@@ -20,6 +20,8 @@ Read this before any UI work, and add each new correction.
 10. **No Add for now** (29 Dec 2026).
 11. **Sign-up says only the name and one short line**, "kaasu" and "Your money, at a glance.", with no list of features (29 Dec 2026).
 12. **The Apple button isn't low on the screen**: 40 points above the bottom safe area, with the words just above it (29 Dec 2026).
+13. **The wallet responds to touch wherever it is shown**: a tap opens it, a sideways drag turns it (29 Dec 2026).
+14. **"Show more" is small**: glass about 30 points tall, tap area 44 (29 Dec 2026).
 
 ## Colours
 
@@ -51,7 +53,8 @@ All Apple's own Liquid Glass (`App/Design/Buttons.swift`).
 
 | Button | Style | For |
 |---|---|---|
-| `SmallButton`, `smallGlass()` | Clear glass, small bold blue words | Inside the page: Show 4 more, Which app?, the answers in Needs review |
+| `SmallButton`, `smallGlass()` | Clear glass, small bold blue words | Inside the page: Which app?, the answers in Needs review |
+| `FoldButton` | Clear glass about 30 points tall, footnote bold blue words, tap area 44 points | Show 4 more, Show less |
 | `UnlockBar` | Clear glass, floating | Every screen with amounts, while locked |
 
 A whole row that opens something, such as a card in Search, is a row and not a button.

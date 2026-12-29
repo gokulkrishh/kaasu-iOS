@@ -1,25 +1,31 @@
 import SwiftUI
 
-/// The credit cards, as a wallet. Closed, the cards are tucked in and the leather says what is due. A tap brings the
-/// cards up in a stack and the wallet slides down, with each card's due on it, so nothing is written over a card. A tap
-/// on a card opens its page; a tap on the leather closes the wallet.
+/// The credit cards, as a wallet, on the main page and on sign-up. Closed, the cards are tucked in and the leather says
+/// what is due. A tap brings the cards up in a stack and the wallet slides down, with each card's due on it, so nothing
+/// is written over a card. A tap on a card opens its page; a tap on the leather closes the wallet. A sideways drag turns
+/// it (`TurnsWithFinger`). On sign-up it has no dues and no card pages, so any tap opens or closes it.
 struct WalletView: View {
     let cards: [CreditCard]
-    let dues: Money
+    /// Nil before sign-in: nothing is written on the leather.
+    var dues: Money?
     let width: CGFloat
-    let zoom: Namespace.ID
+    /// Its width while open, where there isn't room for all of it.
+    var openWidth: CGFloat?
+    /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
+    var zoom: Namespace.ID?
 
     @State private var isOpen = DebugLaunch.walletOpen
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var scale: CGFloat { width / WalletPose.width }
+    private var scale: CGFloat { (isOpen ? openWidth ?? width : width) / WalletPose.width }
+    private var pose: WalletPose { isOpen ? .open(cards.count) : .closed(cards.count) }
 
     var body: some View {
         WalletArt(
-            cards: cards.map(\.art), pose: isOpen ? .open(cards.count) : .closed(cards.count), scale: scale,
-            isOpen: isOpen, zoom: zoom
+            cards: cards.map(\.art), pose: pose, scale: scale, isOpen: isOpen, zoom: zoom
         ) { face }
         .overlay(alignment: .top) { taps }
+        .modifier(TurnsWithFinger())
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Wallet")
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
@@ -27,7 +33,7 @@ struct WalletView: View {
 
     /// Over the cards: each one's visible strip when open, their tops when closed.
     @ViewBuilder private var taps: some View {
-        if isOpen {
+        if isOpen, zoom != nil {
             VStack(spacing: 0) {
                 ForEach(cards) { card in
                     NavigationLink(value: HomeRoute.walletCard(card.id)) {
@@ -41,7 +47,7 @@ struct WalletView: View {
             }
         } else {
             Color.clear
-                .frame(height: WalletPose.closed(cards.count).pocket * scale)
+                .frame(height: pose.pocket * scale)
                 .contentShape(.rect)
                 .onTapGesture(perform: toggle)
                 .accessibilityHidden(true)
@@ -54,8 +60,10 @@ struct WalletView: View {
 
     private var face: some View {
         ZStack {
-            closedFace.opacity(isOpen ? 0 : 1).accessibilityHidden(isOpen)
-            openFace.opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
+            if let dues {
+                closedFace(dues).opacity(isOpen ? 0 : 1).accessibilityHidden(isOpen)
+                openFace(dues).opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
+            }
             Button(action: toggle) {
                 Color.clear.contentShape(.rect)
             }
@@ -68,7 +76,7 @@ struct WalletView: View {
         .shadow(color: .black.opacity(0.75), radius: 1, y: 1)
     }
 
-    private var closedFace: some View {
+    private func closedFace(_ dues: Money) -> some View {
         HStack(alignment: .bottom) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Card dues").font(font(15))
@@ -90,7 +98,7 @@ struct WalletView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private var openFace: some View {
+    private func openFace(_ dues: Money) -> some View {
         VStack(spacing: 0) {
             ForEach(cards) { card in
                 HStack(spacing: 8 * scale) {
