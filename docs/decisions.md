@@ -35,6 +35,9 @@ Last updated 29 December 2026.
 | Family | Not in version 1; the data model must allow it | [You] |
 | Design | Latest Apple guidelines with Liquid Glass | [You]; glass on controls only [Proposed] |
 | Cards | A wallet that opens into a rising stack | [You]; total dues readable while closed [Proposed] |
+| Main screen | One scrolling page: net worth, wallet, bank accounts, spending this month, investments, things you own, loans. No tab bar; Search and Add float at the bottom. [Design](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), made-up data only | [Proposed] |
+| Look | Madder-red wallet with gold stitching and a brass coin clasp marked கா; the same red is the only accent on a plain page | [Proposed] |
+| UPI app unknown | The expense row shows a small "Which app?" button instead of guessing | [Proposed] |
 | Animation | Metal for a few high-quality effects, including cards and banks | [You]; Reduce Motion version for each [Proposed] |
 | Minimum version | iOS 26, built with the iOS 27 SDK | [Proposed] |
 | Later upgrades | INDmoney MCP first, Account Aggregator second | [Proposed] |
