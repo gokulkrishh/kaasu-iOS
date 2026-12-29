@@ -1,11 +1,13 @@
 import SwiftUI
 
 /// The credit cards, as a wallet. Closed, the cards are tucked in and the leather says what is due. A tap brings the
-/// cards up in a stack and the wallet slides down, with each card's due on it, so nothing is written over a card.
+/// cards up in a stack and the wallet slides down, with each card's due on it, so nothing is written over a card. A tap
+/// on a card opens its page; a tap on the leather closes the wallet.
 struct WalletView: View {
     let cards: [CreditCard]
     let dues: Money
     let width: CGFloat
+    let zoom: Namespace.ID
 
     @State private var isOpen = DebugLaunch.walletOpen
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,20 +17,46 @@ struct WalletView: View {
     var body: some View {
         WalletArt(
             cards: cards.map(\.art), pose: isOpen ? .open(cards.count) : .closed(cards.count), scale: scale,
-            isOpen: isOpen
+            isOpen: isOpen, zoom: zoom
         ) { face }
+        .overlay(alignment: .top) { taps }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Wallet")
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
+    }
+
+    /// Over the cards: each one's visible strip when open, their tops when closed.
+    @ViewBuilder private var taps: some View {
+        if isOpen {
+            VStack(spacing: 0) {
+                ForEach(cards) { card in
+                    NavigationLink(value: HomeRoute.walletCard(card.id)) {
+                        Color.clear.contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .frame(height: WalletPose.openStep * scale)
+                    .accessibilityLabel("\(card.name), \(card.lastFour)")
+                    .accessibilityHint("Opens the card")
+                }
+            }
+        } else {
+            Color.clear
+                .frame(height: WalletPose.closed(cards.count).pocket * scale)
+                .contentShape(.rect)
+                .onTapGesture(perform: toggle)
+                .accessibilityHidden(true)
+        }
+    }
+
+    private func toggle() {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) { isOpen.toggle() }
     }
 
     private var face: some View {
         ZStack {
             closedFace.opacity(isOpen ? 0 : 1).accessibilityHidden(isOpen)
             openFace.opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
-            Button {
-                withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) { isOpen.toggle() }
-            } label: {
+            Button(action: toggle) {
                 Color.clear.contentShape(.rect)
             }
             .buttonStyle(.plain)
@@ -49,7 +77,7 @@ struct WalletView: View {
             Spacer(minLength: 12)
             if let next = cards.first {
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Next, \(next.dueDate)")
+                    Text("Next, \(next.dueDate.short)")
                     PrivateText(next.due.text).fontWeight(.semibold)
                 }
                 .font(font(15))
@@ -73,7 +101,7 @@ struct WalletView: View {
                         .accessibilityHidden(true)
                     Text("\(Text(card.name).fontWeight(.semibold)) \(card.lastFour)")
                     Spacer(minLength: 4)
-                    Text(card.dueDate).font(font(13))
+                    Text(card.dueDate.short).font(font(13))
                     PrivateText(card.due.text)
                         .fontWeight(.semibold)
                         .frame(minWidth: 62 * scale, alignment: .trailing)
@@ -111,7 +139,11 @@ struct CardDuesList: View {
     var body: some View {
         PageSection(title: "Card dues", total: dues.text) {
             FoldingRows(items: cards, what: "cards") { card in
-                AmountRow(name: card.name, note: "Due \(card.dueDate)", value: card.due.text) { EmptyView() }
+                NavigationLink(value: HomeRoute.card(card.id)) {
+                    AmountRow(name: card.name, note: "Due \(card.dueDate.short)", value: card.due.text) { EmptyView() }
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
             }
         }
     }

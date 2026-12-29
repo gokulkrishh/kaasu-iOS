@@ -4,6 +4,10 @@ import SwiftUI
 /// This month's spending, the months before it, and the latest expenses.
 struct SpendingSection: View {
     @Binding var spending: Spending
+    let today: Day
+
+    /// The page shows the latest few. Search finds the rest.
+    private static let latest = 5
 
     var body: some View {
         PageSection(title: "Spent in \(spending.monthName)") {
@@ -21,27 +25,26 @@ struct SpendingSection: View {
                 MonthBars(months: spending.months)
                     .padding(.vertical, 16)
                 RowLine()
-                FoldingRows(items: spending.expenses, what: "expenses", row: row)
+                FoldingRows(items: Array(spending.expenses.prefix(Self.latest)), what: "expenses", row: row)
             }
         }
     }
 
     private func row(_ expense: Expense) -> some View {
         HStack(spacing: 12) {
-            AmountRow(name: expense.merchant, note: expense.note, value: expense.amount.text) { EmptyView() }
+            AmountRow(name: expense.merchant, note: expense.note(today: today), value: expense.amount.text) {
+                EmptyView()
+            }
             if expense.needsApp {
                 Menu {
-                    ForEach(["Google Pay", "PhonePe", "Paytm", "BHIM"], id: \.self) { app in
+                    ForEach(Expense.upiApps, id: \.self) { app in
                         Button(app) { set(app, for: expense.id) }
                     }
                 } label: {
-                    Text("Which app?")
-                        .font(.footnote.bold())
-                        .foregroundStyle(Color(.blueText))
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 22))
+                    Text("Which app?").smallGlassWords()
                 }
+                .menuStyle(.button)
+                .smallGlass()
                 .accessibilityLabel("Which app paid \(expense.merchant)?")
             }
         }
@@ -64,7 +67,7 @@ private struct MonthBars: View {
     var body: some View {
         Chart(months) { month in
             BarMark(
-                x: .value("Month", month.id),
+                x: .value("Month", month.month.short),
                 y: .value("Spent", isHidden ? 1 : Double(month.spent.minorUnits) / Double(highest)),
                 width: .ratio(0.82)
             )
@@ -83,7 +86,8 @@ private struct MonthBars: View {
         .animation(reduceMotion ? nil : .easeOut(duration: 0.5), value: isHidden)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Spending by month")
-        .accessibilityValue(isHidden ? "Hidden" : months.map { "\($0.id) \($0.spent.text)" }.joined(separator: ", "))
+        .accessibilityValue(
+            isHidden ? "Hidden" : months.map { "\($0.month.name) \($0.spent.text)" }.joined(separator: ", "))
     }
 
     private var highest: Int { max(months.map(\.spent.minorUnits).max() ?? 1, 1) }

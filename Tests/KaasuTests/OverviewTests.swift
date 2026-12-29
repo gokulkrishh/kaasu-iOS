@@ -21,8 +21,8 @@ struct OverviewTests {
     @Test func upiWithoutAnAppAsksWhichOne() {
         let asking = sample.spending.expenses.filter(\.needsApp)
         #expect(asking.map(\.merchant) == ["Chennai Metro"])
-        #expect(asking.first?.note == "Travel · UPI · Yesterday")
-        #expect(sample.spending.expenses.first?.note == "Food · UPI, Google Pay · Today")
+        #expect(asking.first?.note(today: sample.today) == "Travel · UPI · Yesterday")
+        #expect(sample.spending.expenses.first?.note(today: sample.today) == "Food · UPI, Google Pay · Today")
     }
 
     /// While locked only the rows marked `sourceShowsAmount` hide their note, so no other note may name an amount.
@@ -30,7 +30,8 @@ struct OverviewTests {
         let holdings = sample.investments + sample.things + sample.loans
         let visible =
             holdings.filter { !$0.sourceShowsAmount }.map(\.source) + sample.banks.map(\.source)
-            + sample.spending.expenses.map(\.note)
+            + sample.spending.expenses.map { $0.note(today: sample.today) }
+            + sample.reviews.map(\.found)
         for note in visible {
             #expect(!note.contains("₹") && !note.contains("$"), "\(note)")
         }

@@ -21,11 +21,7 @@ struct PageSection<Content: View>: View {
             }
             .padding(.horizontal, 4)
             content
-                .padding(.horizontal, 16)
-                .padding(.vertical, 4)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.card), in: .rect(cornerRadius: 26))
-                .clipShape(.rect(cornerRadius: 26))
+                .pageCard()
         }
     }
 
@@ -42,6 +38,17 @@ struct PageSection<Content: View>: View {
                 .fontWeight(.semibold)
                 .foregroundStyle(Color(.ink))
         }
+    }
+}
+
+extension View {
+    /// The white card behind a group of rows.
+    func pageCard() -> some View {
+        padding(.horizontal, 16)
+            .padding(.vertical, 4)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.card), in: .rect(cornerRadius: 26))
+            .clipShape(.rect(cornerRadius: 26))
     }
 }
 

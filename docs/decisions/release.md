@@ -10,7 +10,7 @@ The 25 free hours a month are for the whole Apple team, so kaasu shares them wit
 
 ## TestFlight first, with made-up data (proposed, 29 Dec 2026)
 
-The first build is the approved main screen on the owner's own iPhone, before there is a server. The page says its amounts are made up. Buttons whose screens aren't approved yet (Search, Add, Settings, See all) are left out, so no button does nothing.
+The first build is the approved screens on the owner's own iPhone, before there is a server. The page says its amounts are made up. "See all" is left out until its screen is designed, so no button does nothing.
 
 ## iOS 26 as the minimum (proposed, 29 Dec 2026)
 

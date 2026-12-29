@@ -2,6 +2,8 @@ import Foundation
 
 /// Everything on the main screen.
 nonisolated struct Overview: Sendable {
+    /// The day the figures are for.
+    let today: Day
     var changeThisMonth: Money
     var cards: [CreditCard]
     var banks: [BankAccount]
@@ -9,6 +11,8 @@ nonisolated struct Overview: Sendable {
     var investments: [Holding]
     var things: [Holding]
     var loans: [Holding]
+    /// Emails that need an answer from the owner.
+    var reviews: [ReviewItem]
 
     var cardDues: Money { cards.map(\.due).total }
     var banksTotal: Money { banks.map(\.balance).total }
@@ -25,6 +29,16 @@ nonisolated struct Overview: Sendable {
             minorUnits: bankAndInvestments.minorUnits + things.map(\.value).total.minorUnits
                 - loans.map(\.value).total.minorUnits)
     }
+
+    /// This month's expenses on a card.
+    func expenses(on card: CreditCard) -> [Expense] {
+        spending.expenses.filter { $0.cardID == card.id && $0.date.yearMonth == today.yearMonth }
+    }
+
+    /// Spent on a card since its last statement.
+    func nextBill(for card: CreditCard) -> Money {
+        spending.expenses.filter { $0.cardID == card.id && $0.date > card.statementDate }.map(\.amount).total
+    }
 }
 
 nonisolated struct CreditCard: Identifiable, Sendable {
@@ -32,10 +46,12 @@ nonisolated struct CreditCard: Identifiable, Sendable {
     enum Art: Sendable { case regaliaGold, millennia, swiggy }
 
     let id: String
+    var bank = "HDFC Bank"
     let name: String
     let lastFour: String
     let due: Money
-    let dueDate: String
+    let dueDate: Day
+    let statementDate: Day
     let art: Art
 }
 
@@ -55,43 +71,58 @@ nonisolated struct BankAccount: Identifiable, Sendable {
 
 nonisolated struct Spending: Sendable {
     struct Month: Identifiable, Sendable {
-        let id: String
-        let spent: Money
+        let month: YearMonth
+        var spent: Money
+
+        var id: YearMonth { month }
     }
 
-    let monthName: String
-    let previousMonthName: String
     /// Oldest first; the last is this month.
-    let months: [Month]
+    var months: [Month]
+    /// Newest first.
     var expenses: [Expense]
 
     var thisMonth: Money { months.last?.spent ?? .rupees(0) }
+    var monthName: String { months.last?.month.name ?? "" }
 
     /// "₹5,780 below November so far".
     var comparison: String? {
         guard months.count > 1 else { return nil }
-        let difference = thisMonth.minorUnits - months[months.count - 2].spent.minorUnits
-        guard difference != 0 else { return "The same as \(previousMonthName) so far" }
+        let previous = months[months.count - 2]
+        let difference = thisMonth.minorUnits - previous.spent.minorUnits
+        guard difference != 0 else { return "The same as \(previous.month.name) so far" }
         let amount = Money(minorUnits: abs(difference)).text
-        return "\(amount) \(difference < 0 ? "below" : "above") \(previousMonthName) so far"
+        return "\(amount) \(difference < 0 ? "below" : "above") \(previous.month.name) so far"
+    }
+
+    /// Puts an expense in its place by date and in its month's total.
+    mutating func add(_ expense: Expense) {
+        let place = expenses.firstIndex { $0.date <= expense.date } ?? expenses.endIndex
+        expenses.insert(expense, at: place)
+        if let index = months.firstIndex(where: { $0.month == expense.date.yearMonth }) {
+            months[index].spent.minorUnits += expense.amount.minorUnits
+        }
     }
 }
 
 nonisolated struct Expense: Identifiable, Sendable {
     let id: String
     let merchant: String
-    let category: String
-    /// The card or app that paid. For UPI, nil when the bank's message doesn't say which app.
+    let category: Category
+    /// The card, app or account that paid. For UPI, nil when the bank's message doesn't say which app.
     var paidWith: String?
     var isUPI = false
-    let day: String
+    var cardID: CreditCard.ID?
+    let date: Day
     let amount: Money
 
     /// "Food · UPI, Google Pay · Today".
-    var note: String {
+    func note(today: Day) -> String {
         let method = isUPI ? (["UPI", paidWith].compactMap(\.self).joined(separator: ", ")) : paidWith
-        return [category, method, day].compactMap(\.self).joined(separator: " · ")
+        return [category.rawValue, method, date.text(today: today)].compactMap(\.self).joined(separator: " · ")
     }
+
+    static let upiApps = ["Google Pay", "PhonePe", "Paytm", "BHIM"]
 
     var needsApp: Bool { isUPI && paidWith == nil }
 }
@@ -100,10 +131,20 @@ nonisolated struct Expense: Identifiable, Sendable {
 nonisolated struct Holding: Identifiable, Sendable {
     let id: String
     let name: String
-    let source: String
+    var source: String
     /// The source names an amount, so it is hidden with the rest: "$7,000 at ₹90.00".
     var sourceShowsAmount = false
-    let value: Money
+    var value: Money
     var isEstimate = false
     var detail: String?
+    /// For cash, the day it was counted. Cash expenses from that day on come off it.
+    var countedOn: Day?
+    var loan: LoanTerms?
+}
+
+/// What the owner says about a loan they add. Its interest is kept for working out what is left after each EMI.
+nonisolated struct LoanTerms: Sendable {
+    let emi: Money?
+    let paidOn: Int
+    let yearlyInterest: Double?
 }

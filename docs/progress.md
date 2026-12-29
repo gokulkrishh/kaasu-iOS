@@ -8,16 +8,16 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 | Part | State |
 |---|---|
-| Main screen | Design approved (owner, 29 Dec 2026). Written in SwiftUI with made-up data. **Not compiled yet.** |
-| Wallet | Written with the main screen. **Not compiled yet.** |
-| Lock | Face ID, Touch ID or passcode, written. **Not tried on a phone.** |
+| Main screen, wallet, lock | Written |
+| Splash | Written with two Metal shaders. Its timing is tested |
 | App icon | Drawn and in the app |
-| Splash | Written with two Metal shaders. **Not compiled yet**; its timing is tested |
-| Card page, Search, Add, Needs review, sign-up, Face ID step | Designed on the canvas (29 Dec 2026). Each needs the owner's yes before it is built |
-| Dark mode | Colours are in the app. Drawn on the canvas for the main page, waiting for the owner's yes |
-| Settings, all expenses | Not designed |
+| Sign-up, Face ID step, card page, Search, Add, Needs review | Approved (owner, 29 Dec 2026) and written |
+| Dark mode | Approved with them. The colours are in the app |
+| All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
 
-Checked so far, on Linux: 15 logic tests, the style check, that `project.yml` makes a valid project, and the screens' types against a small stand-in for SwiftUI. The real SwiftUI and the shaders need a Mac or Xcode Cloud to compile.
+**Nothing has been compiled with Xcode or run on a phone yet.** Checked on Linux: 29 logic tests, the style check, that `project.yml` makes a valid project, and the screens' types against a small stand-in for SwiftUI. Not checked: the shaders, the Keychain code, how anything looks or moves.
+
+The data is made up and the day is fixed at 29 Dec 2026. What is added is cleared when the app closes.
 
 ## Server
 
@@ -28,8 +28,7 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 1. Compile the app and fix what comes up.
 2. Set up the Xcode Cloud workflow, once, in Xcode (`docs/xcode-cloud.md`).
 3. Upload the first TestFlight build.
-4. Build the remaining screens as the owner approves them.
-5. Start the server and the first email parser.
+4. Start the server and the first email parser.
 
 ## Still open for the owner
 

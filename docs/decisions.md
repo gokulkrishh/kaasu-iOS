@@ -23,6 +23,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Categories are automatic (owner, 29 Dec 2026)
 - Family later (owner, 29 Dec 2026)
 - No company for now (owner, 29 Dec 2026)
+- What adding by hand does (proposed, 29 Dec 2026)
 
 ## [Getting the data](decisions/data.md)
 
@@ -45,6 +46,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Sign in with Apple only (owner, 29 Dec 2026)
 - Amounts hidden until Face ID (owner, 29 Dec 2026)
 - What the lock hides (proposed, 29 Dec 2026)
+- Signing in before there is a server (proposed, 29 Dec 2026)
+- Turning the lock off (proposed, 29 Dec 2026)
 
 ## [Design](decisions/design.md)
 
@@ -58,6 +61,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The app icon (owner, 29 Dec 2026)
 - The splash (owner, 29 Dec 2026)
 - UPI with no app named (proposed, 29 Dec 2026)
+- The other screens (owner, 29 Dec 2026)
+- Every button is Liquid Glass (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

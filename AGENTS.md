@@ -27,7 +27,7 @@ The full list, with what is only proposed: `docs/dos-and-donts.md`.
 
 - **iOS 26.0 and later, iPhone only**, built with the iOS 27 SDK. Guard anything newer than 26 with `if #available`.
 - SwiftUI, Swift 6 with strict concurrency, main actor by default. `@Observable`, never `ObservableObject`. No third-party UI libraries.
-- **System components first.** Liquid Glass only on controls that float, never on cards, lists or figures.
+- **System components first.** Liquid Glass on every button (`MainButton`, `SmallButton`, `UnlockBar`), never on cards, lists or figures. Sign in with Apple is Apple's own button.
 - Colours and pictures live in the asset catalog, each colour with a dark version. Icons are SF Symbols.
 - `project.yml` is the project. `xcodegen generate` writes `Kaasu.xcodeproj`, which is never committed.
 - `App/Core` is the logic and imports Foundation only, so its tests run anywhere. `App/Design` holds shared parts and the Metal shaders. Each feature has its own folder.

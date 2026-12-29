@@ -21,3 +21,13 @@ Blurred by default, with Face ID set up at sign-up. Proposed: the token and data
 - **The month bars are one height while locked.** Their pattern would show through a blur.
 - The app locks again whenever it goes to the background, and hides amounts in the app switcher.
 - Face ID is asked for once the splash ends. After a cancel, the "Unlock with Face ID" button stays.
+
+## Signing in before there is a server (proposed, 29 Dec 2026)
+
+Sign in with Apple works on the phone alone. The app asks Apple for no name or email, keeps Apple's ID for the owner in the Keychain, and sends nothing. If the owner stops using it for kaasu in iPhone Settings, they are signed out at the next launch.
+
+## Turning the lock off (proposed, 29 Dec 2026)
+
+The lock is on unless the owner turns it off, at sign-up or later. Turning it off later asks for Face ID first, or anyone holding the unlocked phone could. With it off, the eye still hides amounts by hand.
+
+The password for a locked statement isn't kept or sent. The made-up statement says not to type a real one.

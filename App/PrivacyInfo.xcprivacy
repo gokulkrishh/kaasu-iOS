@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Apple's privacy manifest. This version sends nothing and keeps nothing: it shows made-up data. Update it when the
-     app first talks to the server or uses an API Apple asks a reason for. -->
+<!-- Apple's privacy manifest. This version sends nothing and shows made-up data. It keeps Apple's ID for the owner in the
+     Keychain and the lock's two settings in UserDefaults, for this app alone (CA92.1). Update it when the app first
+     talks to the server or uses another API Apple asks a reason for. -->
 <plist version="1.0">
 <dict>
 	<key>NSPrivacyTracking</key>
@@ -11,6 +12,15 @@
 	<key>NSPrivacyCollectedDataTypes</key>
 	<array/>
 	<key>NSPrivacyAccessedAPITypes</key>
-	<array/>
+	<array>
+		<dict>
+			<key>NSPrivacyAccessedAPIType</key>
+			<string>NSPrivacyAccessedAPICategoryUserDefaults</string>
+			<key>NSPrivacyAccessedAPITypeReasons</key>
+			<array>
+				<string>CA92.1</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>

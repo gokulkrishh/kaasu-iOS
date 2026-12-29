@@ -26,7 +26,8 @@ Apple only allows the first workflow to be made in Xcode, on a Mac ([Apple: Conf
 2. Open the Report navigator (the last sidebar icon), then Cloud, then Get Started. Pick the Kaasu app.
 3. Edit the workflow to match the list above.
 4. Allow Apple's GitHub app on `gokulkrishh/kaasu` when asked. Let Xcode make the app record in App Store Connect, with the bundle ID `com.gokulkrishh.kaasu`.
-5. Start the first build.
+5. The app uses Sign in with Apple. If Xcode shows a signing error, open the Kaasu target, then Signing & Capabilities, and let it register the App ID.
+6. Start the first build.
 
 ## Uploading a build
 

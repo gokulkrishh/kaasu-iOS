@@ -71,7 +71,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Don't move money or pay bills. The app is read-only. **[You]**
 - Don't add budgets. **[You]**
 - Don't count card bill payments or transfers between your own accounts as spending. **[Proposed]**
-- Don't use Liquid Glass on balances, lists or charts. Keep it to bars, buttons and sheets. **[Proposed]**
+- Use Liquid Glass on every button. **[You]** Don't use it on balances, lists or charts. **[Proposed]**
 - Don't let an animation delay reading a balance or adding an expense. **[Proposed]**
 
 ## Animation plan

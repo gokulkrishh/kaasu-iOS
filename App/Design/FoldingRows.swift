@@ -8,7 +8,6 @@ struct FoldingRows<Item: Identifiable, Row: View>: View {
     @ViewBuilder let row: (Item) -> Row
 
     @State private var isOpen = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var fold: Fold { Fold(count: items.count, isOpen: isOpen) }
 
@@ -22,23 +21,35 @@ struct FoldingRows<Item: Identifiable, Row: View>: View {
             }
             if fold.hasButton {
                 RowLine()
-                Button {
-                    withAnimation(reduceMotion ? nil : .snappy) { isOpen.toggle() }
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(fold.label)
-                        Image(systemName: "chevron.down")
-                            .imageScale(.small)
-                            .rotationEffect(.degrees(isOpen ? 180 : 0))
-                    }
-                    .font(.subheadline.bold())
-                    .foregroundStyle(Color(.blueText))
-                    .frame(maxWidth: .infinity, minHeight: 48)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("\(fold.label), \(what)")
+                FoldButton(fold: fold, what: what, isOpen: $isOpen)
             }
         }
+    }
+}
+
+/// "Show 4 more", then "Show less", in small Liquid Glass.
+struct FoldButton: View {
+    let fold: Fold
+    let what: String
+    @Binding var isOpen: Bool
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            withAnimation(reduceMotion ? nil : .snappy) { isOpen.toggle() }
+        } label: {
+            HStack(spacing: 6) {
+                Text(fold.label)
+                Image(systemName: "chevron.down")
+                    .imageScale(.small)
+                    .rotationEffect(.degrees(isOpen ? 180 : 0))
+            }
+            .smallGlassWords()
+        }
+        .smallGlass()
+        .accessibilityLabel("\(fold.label), \(what)")
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 8)
     }
 }

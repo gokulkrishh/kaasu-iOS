@@ -4,7 +4,7 @@ The look. The measurements and colours are in `docs/design.md`. Part of `docs/de
 
 ## Apple's guidelines with Liquid Glass (owner, 29 Dec 2026)
 
-Proposed: glass only on controls that float, never on balances, lists or charts.
+Proposed: never on balances, lists or charts. Which buttons get it: "Every button is Liquid Glass", below.
 
 ## The main screen (owner, 29 Dec 2026)
 
@@ -55,3 +55,19 @@ It departs from Apple's "Launching" page, which advises against a launch screen 
 ## UPI with no app named (proposed, 29 Dec 2026)
 
 A bank's UPI message often doesn't say which app paid. The row shows a small "Which app?" button and doesn't guess.
+
+## The other screens (owner, 29 Dec 2026)
+
+"Build the new screens": sign-up, the Face ID step, card page, Search, Add, Needs review and dark mode, as drawn on the canvas. What building them settled (proposed):
+
+- **Card page:** opens from a card in the open wallet, and the card grows into its page. A tap on the leather still closes the wallet.
+- **Search:** the system's own search field at the bottom. Its X goes back to the page, and so does the standard back button, which the drawing didn't have.
+- **Add:** Apple's own segmented control, pickers and date fields. A car or land has no date until one is picked, because a date this month counts it in this month's spending.
+- **Needs review:** the drawing had no way in, so the main page has a row, "5 emails to review", under the wallet. It goes when there are none. Answers can't be tapped while amounts are locked.
+- **The sliders button** next to the eye opens a small menu, with the Face ID lock and Sign out. There is no Settings screen yet.
+
+## Every button is Liquid Glass (owner, 29 Dec 2026)
+
+"make sure we use liquid glass buttons". Blue glass for a screen's main button, clear glass for the rest, "Show 4 more" and "Which app?" included.
+
+It departs from Apple's guidelines in one way: they keep glass for controls that float over the page, and these small ones sit inside it. The exception is Sign in with Apple, whose rules fix its look.

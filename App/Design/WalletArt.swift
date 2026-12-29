@@ -7,6 +7,9 @@ struct WalletPose {
     static let pocket = CGSize(width: 358, height: 208)
     static let back = CGSize(width: 358, height: 120)
 
+    /// How much of each card shows when the wallet is open.
+    static let openStep: CGFloat = 88
+
     var cards: [CGFloat]
     var pocket: CGFloat
 
@@ -16,7 +19,7 @@ struct WalletPose {
     /// The cards tucked in, their tops showing.
     static func closed(_ count: Int) -> WalletPose { stacked(count, step: 14) }
     /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
-    static func open(_ count: Int) -> WalletPose { stacked(count, step: 88, pocketGap: 104) }
+    static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: 104) }
 
     private static func stacked(_ count: Int, step: CGFloat, pocketGap: CGFloat = 16) -> WalletPose {
         let cards = (0..<count).map { CGFloat($0) * step }
@@ -39,6 +42,8 @@ struct WalletArt<Face: View>: View {
     var shadow = 1.0
     /// Moves the cards one after another when it changes.
     var isOpen = false
+    /// Lets a card grow into its page. Nil where the wallet is only a picture.
+    var zoom: Namespace.ID?
     @ViewBuilder let face: Face
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -73,6 +78,7 @@ struct WalletArt<Face: View>: View {
             .colorEffect(
                 ShaderLibrary.cardLight(.float2(size), .float(progress)), isEnabled: progress > 0 && progress < 1
             )
+            .modifier(ZoomSource(id: cards[index], namespace: zoom))
             .rotationEffect(.degrees(lean))
             .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
     }
@@ -98,6 +104,19 @@ struct WalletArt<Face: View>: View {
 
     private func spring(delay: Double) -> Animation? {
         reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22).delay(delay)
+    }
+}
+
+private struct ZoomSource: ViewModifier {
+    let id: CreditCard.Art
+    let namespace: Namespace.ID?
+
+    func body(content: Content) -> some View {
+        if let namespace {
+            content.matchedTransitionSource(id: id, in: namespace)
+        } else {
+            content
+        }
     }
 }
 

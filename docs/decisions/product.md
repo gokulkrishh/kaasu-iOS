@@ -40,3 +40,14 @@ Not in version 1. The data model must allow for it.
 ## No company for now (owner, 29 Dec 2026)
 
 Proposed: form one before the App Store, since Apple's guidelines expect one for an app like this.
+
+## What adding by hand does (proposed, 29 Dec 2026)
+
+- **Expense:** goes in its month's total. Paid in cash, it also comes off the cash that was counted, from that day on.
+- **Cash:** shown under Things you own. Counting the same place again replaces the old count.
+- **Car:** worth what it is insured for, or what was paid until that is known.
+- **Land:** counted at what was paid, with the estimate beside it.
+- **Loan:** comes off net worth. Working out what is left after each EMI comes with the server, so the sheet doesn't promise it.
+- **Not kept yet:** what is added is cleared when the app closes, and the sheet says so.
+
+Open: an expense added by hand and then read from an email would count twice. The server has to match them.
