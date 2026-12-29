@@ -35,7 +35,7 @@ struct RootView: View {
             .opacity(stage == .splash ? 0 : 1)
             if stage != .done, !reduceMotion {
                 SplashView(
-                    cards: overview.cards.map(\.art), home: walletFrame, opens: place == .signUp, settle: arrive,
+                    cards: overview.cards.map(\.art), home: walletFrame, hides: place == .signUp, settle: arrive,
                     finish: finish
                 )
                 .compositingGroup()

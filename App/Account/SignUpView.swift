@@ -1,7 +1,7 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first screen: the wallet with its cards out, as the splash leaves it, the name, and Sign in with Apple. The name
+/// The first screen: the wallet, with its cards out of sight as the splash leaves it until they pop out, the name, and Sign in with Apple. The name
 /// is காசு at first, and three seconds later "kaasu" pushes it out. A tap on it brings the other word (owner,
 /// 29 Dec 2026).
 struct SignUpView: View {
@@ -74,10 +74,10 @@ struct SignUpView: View {
         .task(id: showsWallet) { await showEnglish() }
     }
 
-    /// The cards are out from the start, and a tap puts them back. The pocket stays where it is as they go in: the
+    /// The cards pop out a second and a half after the wallet can be seen, and a tap puts them back. The pocket stays where it is as they go in: the
     /// wallet keeps the height it has open, and the closed one sits at the bottom of that.
     private func wallet(width: CGFloat) -> some View {
-        WalletView(cards: cards, width: width, startsOpen: true)
+        WalletView(cards: cards, width: width, popsOut: showsWallet)
             .compositingGroup()
             .opacity(showsWallet ? 1 : 0)
             .onGeometryChange(for: CGRect.self) {

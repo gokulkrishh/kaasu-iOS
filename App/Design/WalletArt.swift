@@ -20,6 +20,11 @@ struct WalletPose {
 
     /// The cards tucked in, their tops showing.
     static func closed(_ count: Int) -> WalletPose { stacked(count, step: 14) }
+    /// The cards all the way in: below the pocket's mouth, which dips 26 points in the middle, so none of them shows.
+    static func hidden(_ count: Int) -> WalletPose {
+        let pocket = closed(count).pocket
+        return WalletPose(cards: Array(repeating: pocket + 40, count: count), pocket: pocket)
+    }
     /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
     static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openStep + 16) }
 
@@ -78,8 +83,13 @@ struct WalletArt<Face: View>: View {
     private func card(_ index: Int) -> some View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
         let progress = light.indices.contains(index) ? light[index] : (isOpen ? 1 : 0)
+        let inside = pose.pocket + WalletPose.pocket.height - 4 - pose.cards[index]
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
         return CardFace(art: cards[index], size: size, radius: 13 * scale, progress: progress, turn: turn)
+            // A card all the way in is longer than the pocket is deep, so what would stick out below it is cut.
+            .mask(alignment: .top) {
+                Rectangle().frame(height: min(size.height, max(0, inside * scale)))
+            }
             .modifier(ZoomSource(id: cards[index], namespace: zoom))
             .rotationEffect(.degrees(lean))
             .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
