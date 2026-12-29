@@ -163,6 +163,10 @@ Proposed: they pop out 1.5 seconds after the screen is there to be seen, and "ka
 
 It departs from Apple's "Playing haptics" page, which ties a haptic to something the person did: this one answers nothing. It is three short taps on a cold start, and the iPhone's own haptics switch turns it off.
 
+## A tap on the name is felt (owner, 29 Dec 2026)
+
+"same for kaasu title tap", right after the landings. A tap on the name gives one short tap, as a card's landing does. Nothing is felt when the name changes by itself after three seconds. This one follows Apple's "Playing haptics" page: it answers a touch.
+
 The main page's own splash in direction A, the total rolling in, comes with that page.
 
 ## Stitches are modelled thread (owner, 29 Dec 2026)

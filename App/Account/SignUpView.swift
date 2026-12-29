@@ -1,9 +1,9 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first screen: the wallet, with its cards out of sight as the splash leaves it until they pop out, the name, and Sign in with Apple. The name
-/// is காசு at first, and three seconds later "kaasu" pushes it out. A tap on it brings the other word (owner,
-/// 29 Dec 2026).
+/// The first screen: the wallet, with its cards out of sight as the splash leaves it until they pop out, the name with
+/// a line under it, and Sign in with Apple. The name is காசு at first, and three seconds later "kaasu" pushes it out.
+/// A tap on it brings the other word, and the line under it follows (owner, 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
@@ -13,8 +13,8 @@ struct SignUpView: View {
 
     @State private var wordsHeight: CGFloat = 0
     @State private var showsEnglish = false
-    /// A tap on the name before the three seconds are up: from then on it changes only by hand.
-    @State private var titleTapped = false
+    /// Taps on the name. Each is felt, and after one before the three seconds are up it changes only by hand.
+    @State private var titleTaps = 0
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 58
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -74,8 +74,9 @@ struct SignUpView: View {
         .task(id: showsWallet) { await showEnglish() }
     }
 
-    /// The cards pop out a second and a half after the wallet can be seen, and a tap puts them back. The pocket stays where it is as they go in: the
-    /// wallet keeps the height it has open, and the closed one sits at the bottom of that.
+    /// The cards pop out a second and a half after the wallet can be seen, and a tap puts them back. The pocket stays
+    /// where it is as they go in: the wallet keeps the height it has open, and the closed one sits at the bottom of
+    /// that.
     private func wallet(width: CGFloat) -> some View {
         WalletView(cards: cards, width: width, popsOut: showsWallet)
             .compositingGroup()
@@ -128,9 +129,10 @@ struct SignUpView: View {
         .clipped()
         .contentShape(.rect)
         .onTapGesture {
-            titleTapped = true
+            titleTaps += 1
             changeTitle(toEnglish: !showsEnglish)
         }
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: titleTaps)
         // Both words are read as "kaasu", so the tap changes nothing for VoiceOver.
         .accessibilityElement()
         .accessibilityLabel("kaasu")
@@ -165,13 +167,14 @@ struct SignUpView: View {
     private var englishLine: some View { line("Your money, at a glance.", in: .regular) }
     private var tamilLine: some View { line("உங்கள் பணம், ஒரே பார்வையில்.", in: .tamilRegular) }
 
-    /// On one line, a little smaller if it has to be. Only the largest text sizes need a second line.
+    /// On one line, a little smaller if it has to be. The largest text sizes take a second line, and shrink
+    /// rather than take a third, which would run under the button.
     private func line(_ words: String, in face: Typeface) -> some View {
         ViewThatFits(in: .horizontal) {
             Text(words).font(face.font(19)).lineLimit(1)
             Text(words).font(face.font(17)).lineLimit(1)
             Text(words).font(face.font(14.25)).lineLimit(1)
-            Text(words).font(face.font(19)).multilineTextAlignment(.center)
+            Text(words).font(face.font(16)).lineLimit(2).minimumScaleFactor(0.4).multilineTextAlignment(.center)
         }
     }
 
@@ -185,7 +188,7 @@ struct SignUpView: View {
     private func showEnglish() async {
         guard showsWallet, !showsEnglish else { return }
         try? await Task.sleep(for: .seconds(3))
-        guard !Task.isCancelled, !titleTapped else { return }
+        guard !Task.isCancelled, titleTaps == 0 else { return }
         changeTitle(toEnglish: true)
     }
 

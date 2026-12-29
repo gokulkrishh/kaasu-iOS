@@ -80,6 +80,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The splash ends on the first screen's wallet (owner, 29 Dec 2026)
 - The cards hide in the wallet, then pop out (owner, 29 Dec 2026)
 - A tap is felt as each card lands (owner, 29 Dec 2026)
+- A tap on the name is felt (owner, 29 Dec 2026)
 - Stitches are modelled thread (owner, 29 Dec 2026)
 - The icon in the tan leather, with காசு (owner, 29 Dec 2026)
 

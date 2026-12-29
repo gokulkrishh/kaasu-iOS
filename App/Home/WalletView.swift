@@ -14,8 +14,8 @@ struct WalletView: View {
     let openWidth: CGFloat?
     /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
     let zoom: Namespace.ID?
-    /// On sign-up the cards start out of sight and pop out a second and a half after this turns true, which is when the wallet
-    /// can be seen (owner, 29 Dec 2026). Nil where they start tucked in and wait for a tap.
+    /// On sign-up the cards start out of sight and pop out a second and a half after this turns true, which is when the
+    /// wallet can be seen (owner, 29 Dec 2026). Nil where they start tucked in and wait for a tap.
     let popsOut: Bool?
 
     @State private var isOpen = DebugLaunch.walletOpen
