@@ -85,7 +85,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Leather that looks real (owner, 29 Dec 2026)
 - The icon in the tan leather, with காசு (owner, 29 Dec 2026)
 - The first screen's wallet sits a little lower (owner, 29 Dec 2026)
-- The light crosses the cards on a turn to the left (owner, 29 Dec 2026)
+- The light crosses the cards on a turn to the left (owner, 29 Dec 2026), replaced by no band of light
 - No bank's name before sign-in (owner, 29 Dec 2026)
 - The open cards sit further down in the wallet (owner, 29 Dec 2026)
 - Only the icon and the first screen, for now (owner, 29 Dec 2026)
@@ -96,6 +96,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Signing in is felt (owner, 29 Dec 2026)
 - Every card says credit or debit (owner, 29 Dec 2026)
 - The word on the leather is small (owner, 29 Dec 2026)
+- No band of light on the cards (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

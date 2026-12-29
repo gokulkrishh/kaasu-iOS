@@ -34,7 +34,7 @@ Read this before any UI work, and add each new correction.
 22. **The leather has to look real.** A flat, evenly lit face was "not realistic enough": it has grain like skin, a face that swells over the cards, and a shine that moves (29 Dec 2026).
 23. **On the icon the stitches and காசு are small.** "stich is too tall. make it smaller", "text here should be small too" (29 Dec 2026).
 24. **The first screen's wallet sits a little below the middle** of its space, nearer the name: "move the position of wallet little down pls" (29 Dec 2026).
-25. **Light crosses the cards only on a turn or tip to the left**, slowly, once each time. Not as the wallet opens or closes (29 Dec 2026).
+25. **The card light is not fast, and doesn't play as the wallet opens or closes** (29 Dec 2026). It crossed the cards on a turn to the left, until correction 38.
 26. **Before sign-in the cards carry no bank's or network's name.** The splash and the first screen show the plain cards. The owner's own cards keep their marks after sign-in (29 Dec 2026).
 27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
 28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
@@ -47,6 +47,7 @@ Read this before any UI work, and add each new correction.
 35. **Pressing Sign in with Apple is felt**: "sign in button haptics is not there" (29 Dec 2026).
 36. **Every card says CREDIT or DEBIT where it shows when the wallet is open**, not only the blue one: "right now i only see credit text in blue card" (29 Dec 2026).
 37. **காசு on the wallet's leather is small**, 30 points wide where it was about 44: "make this small", "i mena text sixze" (29 Dec 2026).
+38. **No band of light crosses the cards, ever.** "cards are glittering from left to right continuyous lest remove it pls" (29 Dec 2026).
 
 ## Colours
 
@@ -109,4 +110,4 @@ The words on the leather are part of the drawing, so they don't grow with the te
 
 ## Pictures
 
-`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. The launch picture is `LaunchWallet2`: an iPhone that has kaasu keeps the launch picture it made for that build, so raise the build number in `project.yml` whenever the picture changes (`leather.py` says when it has). Its colours are stored for the launch screen alone, so nothing else may use it. The leather is a height field (grain cells, creases, pores, the soft rise over the cards, the seam), worn a little by use (`wear`: 0 draws it new), and its stitches are modelled as thread, lit and shadowed, and not painted. `icon.py` draws the app icon from the same leather and thread, new. Both read the Tamil word from pictures that `stamp.js` makes with the app's own Tamil font. `shot.js` draws each card twice, with its marks for the owner's own cards and plain for before sign-in, each with CREDIT or DEBIT at its top right, and needs a folder of web fonts and icons beside it, listed at its top.
+`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. The launch picture is `LaunchWallet2`: an iPhone that has kaasu keeps the launch picture it made for that build, so raise the build number in `project.yml` whenever the picture changes (`leather.py` says when it has). Keep the name: a new one gave an empty launch frame in the Simulator. If the old picture still shows there after an update, restart the Simulator and install again. Its colours are stored for the launch screen alone, so nothing else may use it. The leather is a height field (grain cells, creases, pores, the soft rise over the cards, the seam), worn a little by use (`wear`: 0 draws it new), and its stitches are modelled as thread, lit and shadowed, and not painted. `icon.py` draws the app icon from the same leather and thread, new. Both read the Tamil word from pictures that `stamp.js` makes with the app's own Tamil font. `shot.js` draws each card twice, with its marks for the owner's own cards and plain for before sign-in, each with CREDIT or DEBIT at its top right, and needs a folder of web fonts and icons beside it, listed at its top.

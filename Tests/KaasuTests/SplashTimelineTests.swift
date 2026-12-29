@@ -6,7 +6,6 @@ struct SplashTimelineTests {
     @Test func startsEmptyAsTheLaunchPictureIs() {
         for card in 0..<SplashTimeline.cards {
             #expect(SplashTimeline.fallen(card, at: 0) == 0)
-            #expect(SplashTimeline.light(card, at: 0) == 0)
         }
         #expect(SplashTimeline.press(at: 0) == 0)
         #expect(SplashTimeline.settled(at: 0) == 0)
@@ -15,7 +14,6 @@ struct SplashTimelineTests {
     @Test func endsAsTheMainScreenShowsIt() {
         for card in 0..<SplashTimeline.cards {
             #expect(SplashTimeline.fallen(card, at: SplashTimeline.length) == 1)
-            #expect(SplashTimeline.light(card, at: SplashTimeline.length) == 1)
             #expect(SplashTimeline.tilt(card, at: SplashTimeline.landing(card) + 0.001) == 0)
         }
         #expect(SplashTimeline.press(at: SplashTimeline.length) == 0)

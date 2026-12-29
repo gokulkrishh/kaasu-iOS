@@ -83,7 +83,7 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 | Splash | Three cards drop into the leather wallet, which gives on each landing, then the wallet moves to its place **[You]**. Before sign-in the cards stay standing out of it in a stack **[You]**. A short haptic tap as each card lands **[You]** | Metal |
 | Face ID unlock | Amounts take the place of the asterisks at once | None |
 | Wallet | Closed, it shows the cards tucked in. Tap it and the cards rise in a stack while the wallet slides down **[You]**. The light on the leather and its stitches moves as the wallet turns **[You]** | Standard SwiftUI, with Metal for the light |
-| Credit cards | A soft sheen moves as you tilt the phone or turn the wallet, and a band of light crosses each card on a turn to the left **[You]** | Metal |
+| Credit cards | A soft sheen moves as you tilt the phone or turn the wallet. No band of light crosses them **[You]** | Metal |
 | Bank accounts | A soft wash of the bank's colour when a balance updates | Metal |
 | Net worth | A light ripple when the total changes | Metal |
 | Opening a card or bank | It grows into its detail page and back | Standard SwiftUI |

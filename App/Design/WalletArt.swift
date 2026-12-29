@@ -42,8 +42,6 @@ struct WalletArt<Face: View>: View {
     var plain = false
     /// Points on screen for one design point.
     let scale: CGFloat
-    /// How far light has crossed each card, 0 to 1. Empty where the wallet moves it itself, on a turn to the left.
-    var light: [Double] = []
     /// How far each card leans, in degrees. Empty for none.
     var tilt: [Double] = []
     /// How deep the leather is pressed in, in design points.
@@ -58,9 +56,6 @@ struct WalletArt<Face: View>: View {
     var zoom: Namespace.ID?
     @ViewBuilder let face: Face
 
-    /// How many times light has crossed each card, and how far it is across now. It crosses when the wallet is turned
-    /// to the left, not when it opens or closes (`LeftGlint`; owner, 29 Dec 2026).
-    @State private var crossings: [Int: Double] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -80,26 +75,15 @@ struct WalletArt<Face: View>: View {
                 .animation(spring(delay: 0), value: isOpen)
         }
         .frame(width: WalletPose.width * scale, height: pose.height * scale, alignment: .top)
-        .modifier(
-            WatchesLeftTurn(turn: turn, cards: cards.count, isOn: light.isEmpty && !reduceMotion, play: glint))
-    }
-
-    private func glint() {
-        for index in cards.indices {
-            let slow = Animation.easeInOut(duration: LeftGlint.crossing).delay(Double(index) * LeftGlint.apart)
-            withAnimation(slow) { crossings[index, default: 0] += 1 }
-        }
     }
 
     private func card(_ index: Int) -> some View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
-        let progress = light.indices.contains(index) ? light[index] : crossings[index, default: 0]
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
         return CardFace(
             image: plain ? cards[index].plainImage : cards[index].image, size: size, radius: 13 * scale,
             turn: turn
         )
-        .modifier(Glint(size: size, progress: progress))
         .modifier(ZoomSource(id: cards[index], namespace: zoom))
         .rotationEffect(.degrees(lean))
         .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
@@ -168,7 +152,8 @@ private struct Leather: View, Animatable {
     }
 }
 
-/// One card, with a soft sheen on it where the turn puts it (`cardLight`).
+/// One card, with a soft sheen on it where the turn puts it (`cardLight`). No band of light crosses it (owner, 29 Dec
+/// 2026).
 private struct CardFace: View, Animatable {
     let image: ImageResource
     let size: CGSize
@@ -187,45 +172,7 @@ private struct CardFace: View, Animatable {
             .frame(width: size.width, height: size.height)
             .clipShape(.rect(cornerRadius: radius))
             .colorEffect(
-                ShaderLibrary.cardLight(.float2(size), .float(0), .float2(light)), isEnabled: light != .zero)
-    }
-}
-
-/// The band of light that crosses a card (`cardLight`), once for each whole number `progress` goes up by. It is apart
-/// from the sheen because a finger moves that without animation, which would end this one half way.
-private struct Glint: ViewModifier, Animatable {
-    let size: CGSize
-    var progress: Double
-
-    nonisolated var animatableData: Double {
-        get { progress }
-        set { progress = newValue }
-    }
-
-    func body(content: Content) -> some View {
-        let part = progress - progress.rounded(.down)
-        content.colorEffect(
-            ShaderLibrary.cardLight(.float2(size), .float(part), .float2(CGSize.zero)), isEnabled: part > 0)
-    }
-}
-
-/// Calls `play` when the wallet is turned, or the phone tipped, to the left (`LeftGlint`). It reads the tilt here, so
-/// the whole wallet isn't worked out again each time the phone moves.
-private struct WatchesLeftTurn: ViewModifier {
-    let turn: CGSize
-    let cards: Int
-    let isOn: Bool
-    let play: () -> Void
-
-    @State private var glint = LeftGlint()
-
-    func body(content: Content) -> some View {
-        content.onChange(of: isOn ? lightTurn(turn).width : 0) { _, sideways in
-            var next = glint
-            let plays = next.plays(at: sideways, time: Date.now.timeIntervalSinceReferenceDate, cards: cards)
-            if next != glint { glint = next }
-            if plays { play() }
-        }
+                ShaderLibrary.cardLight(.float2(size), .float2(light)), isEnabled: light != .zero)
     }
 }
 

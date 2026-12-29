@@ -48,7 +48,7 @@ Proposed: small blue words ("Show 4 more", "Which app?") use Apple's own stronge
 
 Made with Metal. The owner's idea was cards falling into the wallet, "just a idea. bu you do something good".
 
-What was built: three cards drop into the empty wallet one after another. Light crosses each card, the leather gives and springs back on each landing, then the wallet moves to its place on the main screen. It takes 1.4 seconds, a tap skips it, and Reduce Motion gets a fade.
+What was built: three cards drop into the empty wallet one after another. The leather gives and springs back on each landing, then the wallet moves to its place on the main screen. It takes 1.4 seconds, a tap skips it, and Reduce Motion gets a fade.
 
 It departs from Apple's "Launching" page, which advises against a launch screen that draws attention to itself. It stays because the owner asked for it. To limit the cost, it is short, plays only on a cold start, and ends on the real screen, which is laid out behind it.
 
@@ -145,7 +145,7 @@ It departs from Apple's "Typography" page, which recommends the system font. The
 
 ## The light moves, in Metal (owner, 29 Dec 2026)
 
-"Can we use metal api? to make it better?", "wallet etc". The picture of the leather has a soft window of light on it. A Metal shader moves that window as the wallet is turned with a finger, and reads a map of the leather's surface, so the grain and the stitches glint where they face the lamp. The cards get a sheen that moves the same way, and a band of light crosses each one on a turn to the left ("The light crosses the cards on a turn to the left").
+"Can we use metal api? to make it better?", "wallet etc". The picture of the leather has a soft window of light on it. A Metal shader moves that window as the wallet is turned with a finger, and reads a map of the leather's surface, so the grain and the stitches glint where they face the lamp. The cards get a sheen that moves the same way. A band of light crossed them too, until "No band of light on the cards".
 
 Proposed: tipping the iPhone moves the light too. That reads the motion sensor, which asks for no permission; nothing is kept or sent. The way the phone is held when the app comes to the front counts as no turn, and the light drifts back there if the phone stays tipped. Facing you and at rest, the picture is drawn as it is and no shader runs. With Reduce Motion the light doesn't move.
 
@@ -191,7 +191,7 @@ Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while t
 
 The shine moves in Metal (`leatherLight`). The picture is drawn with the shine where the lamp leaves it at rest, and the shader takes it off there and puts it back where a turn of the wallet, or a tip of the iPhone, moves it. Both work the same sum from the same picture of the surface (`WalletBumps`: which way each point leans, and how much it shines), so at rest the app shows the picture unchanged, and the launch picture and the splash still hand over without a jump.
 
-The launch picture needed two things for that, both found in the Simulator the same day. An iPhone that already has kaasu keeps the launch picture it made for that build, even after the app is replaced: so the build number goes up whenever the launch picture changes (`CURRENT_PROJECT_VERSION` in `project.yml`). A new name for the picture was tried first, which is why it is `LaunchWallet2`, and it was not enough: with the build number unchanged, a Simulator that had kaasu showed no launch picture at all. And iOS puts a launch picture's sRGB numbers on the iPhone's wide-colour screen without converting them, which it does do for a picture inside the app, so the same wallet was more orange at launch than a moment later: so the launch picture's colours are stored already converted (`unconverted` in `leather.py`), and nothing else uses that file. Measured in the Simulator afterwards, the launch picture and the splash's first frame agree to within one level of colour. Proposed: both. If a later iOS converts launch pictures as it does the rest, the file goes back to plain sRGB.
+The launch picture needed two things for that, both found in the Simulator the same day. An iPhone that already has kaasu keeps the launch picture it made for that build, even after the app is replaced: so the build number goes up whenever the launch picture changes (`CURRENT_PROJECT_VERSION` in `project.yml`). A new name for the picture was tried first, which is why it is `LaunchWallet2`, and it was not enough: with the build number unchanged, a Simulator that had kaasu showed no launch picture at all. The raised number is needed, but isn't always enough: see "The word on the leather is small". And iOS puts a launch picture's sRGB numbers on the iPhone's wide-colour screen without converting them, which it does do for a picture inside the app, so the same wallet was more orange at launch than a moment later: so the launch picture's colours are stored already converted (`unconverted` in `leather.py`), and nothing else uses that file. Measured in the Simulator afterwards, the launch picture and the splash's first frame agree to within one level of colour. Proposed: both. If a later iOS converts launch pictures as it does the rest, the file goes back to plain sRGB.
 
 Proposed: how strong each of these is. Nothing is copied from a maker's product or photo.
 
@@ -208,6 +208,8 @@ Proposed: the icon's wallet is drawn closer than the app's. The front's lower co
 "move the position of wallet little down pls". It was in the middle of the space above the name. Proposed: about two thirds of the empty space is now above it and a third below, so on a small iPhone, which has little to spare, it hardly moves and never touches the name. The splash ends where the wallet is, so it follows by itself.
 
 ## The light crosses the cards on a turn to the left (owner, 29 Dec 2026)
+
+Replaced the same day by "No band of light on the cards", near the end.
 
 "card glitter is too fast", "when closing and opening wallet", then "shift left for glitter for card pls. It should not every time just omnce". Asked what "shift left" meant, the owner picked "Only when I tip or turn left". So opening and closing the wallet bring no band of light. It crosses each card once when the wallet is turned to the left by hand, or the iPhone is tipped to the left.
 
@@ -241,7 +243,7 @@ The lock counts as off while there is no switch for it. Nothing in the app makes
 
 "card gonig back into wallet how much delay we have? lets reduce it into half". It was 1.5 seconds from the last landing. Told it would become 0.75: "make 1 sec", then "reduce 0.5". So it is 1 second, half a second less than it was. After a tap that skips the splash it is about two thirds of a second (proposed), where it was about one.
 
-Proposed: a tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is, and no light crosses the cards. With Reduce Motion the cards go in without moving, as for a tap.
+Proposed: a tap or a sideways drag on the wallet before then stops it, so it never closes just after the owner touched it. It happens once each launch. After Sign out the wallet is closed from the start if the cards have already gone in, or if it was touched. The close is felt as a close by tap is. With Reduce Motion the cards go in without moving, as for a tap.
 
 ## The wallet is a little worn (owner, 29 Dec 2026)
 
@@ -287,4 +289,12 @@ Proposed: before sign-in the dusk card, at the front, says DEBIT, so the wallet 
 
 "make this small", then "i mena text sixze", on a picture of காசு on the wallet. The word is now 30 points wide where it was about 44, in the same letters: `scripts/art/stamp.js` draws it at 13 points, down from 19. Its middle is where it was, 28.4 points above the bottom edge, so the area that takes a tap hasn't moved and is still at least 44 by 44 points. It is pressed as deep and as dark as before, and nothing else on the leather changed.
 
-The launch picture shows the wallet, so it changed too, and the build number went up to 4. The icon's word was already made small at the owner's word, and stays as it is.
+The launch picture shows the wallet, so it changed too, and the build number went up to 4. On a Simulator updated from build 3 that was not enough: iOS made a new launch picture for build 4, but from an old copy of the app's pictures, so the wallet opened with the big word and changed to the small one a moment later. Restarting the Simulator and installing build 4 again put it right. A new name for the picture with a new build number was tried too, and gave an empty launch frame, so the name stays `LaunchWallet2`. Whether an iPhone does the same hasn't been seen.
+
+The icon's word was already made small at the owner's word, and stays as it is.
+
+## No band of light on the cards (owner, 29 Dec 2026)
+
+"cards are glittering from left to right continuyous lest remove it pls", from build 4 on the iPhone. In the hand an iPhone is always tipping a little, and the light settles back to level by itself, so the band that was to cross the cards once kept coming back. It is gone: nothing crosses the cards on a tip, a turn by hand, an open or a close, or as they fall in the splash. This replaces "The light crosses the cards on a turn to the left".
+
+Proposed: the leather's shine and the cards' wide, soft sheen stay, and move with a turn or a tip as before. `App/Core/LeftGlint.swift` and its tests stay where they are, unused, as no file is deleted without the owner's yes.

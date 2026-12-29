@@ -2,22 +2,14 @@
 #include <SwiftUI/SwiftUI_Metal.h>
 using namespace metal;
 
-/// The light on a card. `size` is the card's size in points.
-///
-/// A narrow band crosses the card once, corner to corner, as a card catches the light when it moves: `progress` runs
-/// from 0 to 1, and at both ends the band is off the card. A wider, softer sheen sits where the wallet's turn puts it:
-/// `turn` is how far the wallet is turned, sideways and up and down, 1 for 40 degrees, and at 0 there is no sheen. The
-/// colour is premultiplied, so the light is scaled by alpha and the card's rounded corners stay clear.
-[[stitchable]] half4 cardLight(float2 position, half4 colour, float2 size, float progress, float2 turn) {
+/// The light on a card: a wide, soft sheen that sits where the wallet's turn puts it. `size` is the card's size in
+/// points. `turn` is how far the wallet is turned, sideways and up and down, 1 for 40 degrees, and at 0 there is no
+/// sheen. The colour is premultiplied, so the light is scaled by alpha and the card's rounded corners stay clear.
+[[stitchable]] half4 cardLight(float2 position, half4 colour, float2 size, float2 turn) {
     float along = (position.x + position.y * 0.6) / (size.x + size.y * 0.6);
-    float away = abs(along - mix(-0.3, 1.3, progress));
-    float glow = 1.0 - smoothstep(0.0, 0.22, away);
-    float core = 1.0 - smoothstep(0.0, 0.05, away);
-    float light = glow * 0.18 + core * 0.24;
-
     float from = abs(along - (0.5 + turn.x * 0.9 - turn.y * 0.5));
     float sheen = 1.0 - smoothstep(0.0, 0.36, from);
-    light += sheen * sheen * 0.15 * smoothstep(0.0, 0.25, length(turn));
+    float light = sheen * sheen * 0.15 * smoothstep(0.0, 0.25, length(turn));
     return half4(colour.rgb + half(light) * colour.a, colour.a);
 }
 
