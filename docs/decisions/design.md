@@ -314,3 +314,13 @@ Proposed:
 - **Reduce Motion:** no highlight, and the knob fades to where it goes.
 
 Where it departs from Apple's guidelines: they would use a button here, and this is a control of our own. It is kept because the owner asked for it. VoiceOver gets a plain button, "Connect Gmail", which a double tap presses.
+
+**Gmail's logo is on the knob**, as the owner asked: "using gmail logo". It is Gmail's logo since May 2026, when Google redrew its Workspace icons, so the red M of 2020 would be out of date. `GmailLogo` is Google's own drawing, unchanged, with the clear space Google gives it, drawn by `scripts/art/gmail.js` from `scripts/art/gmail.svg`. Google keeps the file at `www.gstatic.com/images/branding/productlogos/gmail_2026/v2/web/192px.svg`. The copy here came from the `@thesvg/icons` package (4.1.11), which says it is that file, and it has not been compared with Google's letter for letter. The logo is never redrawn, recoloured, cropped or turned. It shows only on this knob, and never in the app's icon or launch picture.
+
+That is fine on the owner's own phone. As it stands it does not follow Google's rules, read on 29 Dec 2026, so it has to be cleared or changed before anyone else gets the app:
+
+- **The button that starts Google sign-in is meant to be Google's:** "Sign in with Google" or "Continue with Google", with the Google "G" on it. A button of our own must still carry the "G", and Google lists using its icon "by itself without the button boundary and without text" among the things not to do. A slider with Gmail's logo is neither. ([Sign in with Google branding guidelines](https://developers.google.com/identity/branding-guidelines))
+- **A Google product's icon needs Google's yes.** Google asks for a request through its approval form, and says the app's own brand must be more prominent than the icon, the icon must not be used out of context, and nothing may suggest that Google is a partner. Naming Gmail in plain words is allowed. ([How to show Google's brand](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/), [product co-branding](https://partnermarketinghub.withgoogle.com/brands/google/use-cases/product-co-branding/), [brand guidance](https://about.google/brand-resource-center/guidance/))
+- **Apple's guideline 5.2.1** says the same of any company's marks, as "No bank's name before sign-in" records.
+
+Proposed, for before a public release: ask Google, or put a plain envelope on the knob and keep the name Gmail in words, with the real sign-in opening Google's own page. Until then kaasu's own name and wallet stay more in sight than the logo, which is one small mark on one control.

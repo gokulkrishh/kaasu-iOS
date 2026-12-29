@@ -73,6 +73,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Don't count card bill payments or transfers between your own accounts as spending. **[Proposed]**
 - Use Liquid Glass on every button. **[You]** Don't use it on balances, lists or charts. **[Proposed]**
 - Don't let an animation delay reading a balance. **[Proposed]**
+- Don't redraw, recolour or crop another company's logo, and don't put one in the app's icon. **[Proposed]**
 
 ## Animation plan
 
@@ -101,6 +102,7 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 
 - Decide whether to register a company. You have none for now. **[You]** Apple's guidelines expect one for apps like this. **[Proposed]**
 - Don't use INDmoney data for other users without its written permission. **[Proposed]**
+- Get Google's yes for Gmail's logo on the slide to connect, or put a plain envelope there. The banks' and networks' marks on the cards need the same: permission, or a plainer drawing. **[Proposed]**
 - Get legal advice on India's data protection law before other people sign up. **[Proposed]**
 
 ## When we create the repo
