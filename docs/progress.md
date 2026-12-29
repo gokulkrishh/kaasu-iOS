@@ -15,12 +15,13 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Dark mode | Approved with them. The colours are in the app |
 | All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
 
-**The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 29 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
+**The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
 
 **Every screen has been looked at in the Simulator** (29 Dec 2026), on an iPhone 17 Pro with iOS 26.4, in light, dark and the largest text size: splash (light, normal text only), sign-up, the lock step (since removed), main, card page, Search, Add with each kind (since removed), and Needs review, open and locked. Main, Search, Add and the splash were also looked at on iOS 27.2, in light.
 
 - Worked: the wallet, cards, Search, adding an expense, naming an email in Needs review, and a simulated Face ID (no match stays locked, a match unlocks, going Home locks again). No real amount was in any locked screen's accessibility tree.
 - Fixed: text cut off or overlapping at the largest size, the Search X staying on Search, text running through the clock, disabled answers that looked tappable, Add's fields having no VoiceOver name, and the Apple button keeping its old look.
+- After the lock step and Add were removed (same day, iOS 26.4, light and dark), tapped: each card in the open wallet opens its own page, the eye, the lock switch on and off with a simulated Face ID, going Home and back, a relaunch, and Sign out, which turns the lock off. Sign-up and the open wallet were also looked at on an iPhone SE and at the largest text size. The splash meets sign-up's wallet with no jump on the iPhone 17 Pro.
 - Not checked: a real Face ID, the Keychain and Sign in with Apple with a real account, VoiceOver itself, Reduce Motion, tapping to skip the splash, and how the light and movement feel on a phone.
 
 The data is made up and the day is fixed at 29 Dec 2026. Changes are cleared when the app closes.

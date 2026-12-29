@@ -28,7 +28,8 @@ struct SignUpView: View {
                         }
                     Spacer(minLength: 32)
                     StepWords(
-                        title: "See all your money", note: "Cards, banks, investments and loans, in one place.")
+                        title: "See all your money",
+                        note: "Cards, banks, investments and loans, in\u{00A0}one\u{00A0}place.")
                 }
                 .frame(maxWidth: .infinity, minHeight: max(0, proxy.size.height - 32))
                 .padding(.horizontal, 24)

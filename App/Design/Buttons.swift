@@ -61,8 +61,12 @@ struct UnlockBar: View {
             Button {
                 Task { await lock.unlock() }
             } label: {
-                Label(lock.method.unlockLabel, systemImage: lock.method.symbol)
-                    .font(.headline)
+                // With the lock off, amounts hidden by the eye come back without asking.
+                Label(
+                    lock.isEnabled ? lock.method.unlockLabel : "Show amounts",
+                    systemImage: lock.isEnabled ? lock.method.symbol : "eye"
+                )
+                .font(.headline)
             }
             .buttonStyle(.glass)
             .controlSize(.extraLarge)
