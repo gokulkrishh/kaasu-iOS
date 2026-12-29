@@ -144,3 +144,15 @@ Proposed: tipping the iPhone moves the light too. That reads the motion sensor, 
 "splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards stop standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it, and Reduce Motion still gets a fade.
 
 The main page's own splash in direction A, the total rolling in, comes with that page.
+
+## Stitches are modelled thread (owner, 29 Dec 2026)
+
+"sticch in wallet ius not realistic why not use metal api? or something", and "while building do that". The stitches were dashes painted on the leather. Each one is now modelled as a length of waxed linen thread: round, three plies twisted together, lying a little into the leather and going down into a slit at each end. It is lit by the same lamp as the leather and throws its own shadow, and the leather dips where it goes in. The thread's shape is in the map of the surface that the Metal light reads, so it glints as the wallet turns.
+
+Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen.
+
+## The icon in the tan leather, with காசு (owner, 29 Dec 2026)
+
+"Kaasu word is missing in icon wallet". The icon is redrawn in the tan saddle calf, with the same modelled stitches and காசு pressed into it. The three cards still carry only their colours.
+
+Proposed: the icon's wallet is drawn closer than the app's, so a stitch and the word can be read at Home Screen size: the word is nearly half the icon's width. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. `scripts/art/icon.py` draws it.

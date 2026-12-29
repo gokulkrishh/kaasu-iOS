@@ -30,6 +30,7 @@ Read this before any UI work, and add each new correction.
 18. **The name is காசு first.** "kaasu" pushes it out after 3 seconds (29 Dec 2026).
 19. **Dark only, for now** (29 Dec 2026).
 20. **The typeface is Geist**, not Apple's own, with Anek Tamil for காசு (29 Dec 2026).
+21. **Stitches look like real thread**, not dashes painted on the leather (29 Dec 2026).
 
 ## Colours
 
@@ -55,6 +56,8 @@ Text keeps at least 4.5:1 against what is behind it. Bold text may go down to 3:
 - Cards: 26-point corners, 16 points from the screen's edge, 30 points between sections.
 - The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 48 points: the bank's name and little more. On the first screen it is at most 340 points wide.
 - The leather is tan saddle calf: 5-point corners at the top and 14 at the bottom, a mouth 184 points wide and 22 deep, white stitches along the sides and the bottom, and காசு pressed in at the bottom centre. The back layer shows 2.6 points under the front one.
+- A stitch is a modelled thread, 1.9 points thick and 8.4 points from the next, leaning 21 degrees from the seam. The seam is 9.6 points in from the edge.
+- The icon is the same wallet seen closer: 160 points across where the app's is 358, with stitches the same size, three plain cards, and காசு nearly half the icon's width.
 - Anything tapped is at least 44 points tall.
 
 ## Buttons
@@ -88,4 +91,4 @@ The words on the leather are part of the drawing, so they don't grow with the te
 
 ## Pictures
 
-`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. It reads the Tamil word from a picture that `stamp.js` makes. `shot.js` drew the cards, and needs a folder of web fonts and icons beside it, listed at its top.
+`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. Its stitches are modelled as thread, lit and shadowed, and not painted. `icon.py` draws the app icon from the same leather and thread. Both read the Tamil word from pictures that `stamp.js` makes with the app's own Tamil font. `shot.js` drew the cards, and needs a folder of web fonts and icons beside it, listed at its top.

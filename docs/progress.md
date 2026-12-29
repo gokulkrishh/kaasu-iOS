@@ -8,15 +8,17 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 | Part | State |
 |---|---|
-| First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather, the cards out of the wallet, காசு then "kaasu", and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
+| First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather with stitches modelled as thread, the cards out of the wallet, காசு then "kaasu", and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
 | Main screen, wallet, lock | Written, in the earlier look. Direction A's main page is next |
 | Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards out before sign-in |
-| App icon | Drawn and in the app |
+| App icon | Redrawn (29 Dec 2026) in the tan leather, with காசு on it |
 | Sign-up, card page, Search, Needs review | Approved (owner, 29 Dec 2026) and written |
 | Dark mode | Approved with them. The colours are in the app |
 | All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
+
+**The first screen in direction A compiles too** (29 Dec 2026), on the same Mac: the build, 28 logic tests and the style check pass. In the Simulator it was looked at with the cards out, with them back in, turned, through the splash and through the name's change. One fault was found and fixed: the end of "kaasu" was cut off for a few frames as it rose.
 
 **Every screen has been looked at in the Simulator** (29 Dec 2026), on an iPhone 17 Pro with iOS 26.4, in light, dark and the largest text size: splash (light, normal text only), sign-up, the lock step (since removed), main, card page, Search, Add with each kind (since removed), and Needs review, open and locked. Main, Search, Add and the splash were also looked at on iOS 27.2, in light.
 

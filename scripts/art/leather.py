@@ -1,104 +1,427 @@
-import numpy as np, sys
+"""Draws kaasu's wallet: tan saddle calf with white saddle stitching (owner, 29 Dec 2026).
+
+    python3 scripts/art/leather.py            writes the four pictures into the app's asset catalog
+    python3 scripts/art/leather.py out/       also writes pictures to look at into out/
+
+What it writes, each at 3 pixels a point:
+
+    WalletPocket   the front of the wallet, 358 by 208 points
+    WalletBack     the lining behind the cards, 358 by 120
+    WalletBumps    which way each point of the front's surface faces, for the light (App/Design/Shaders.metal):
+                   x and y as 0.5 + 0.5n, z as n
+    LaunchWallet   the empty wallet, as the launch picture and the splash's first frame
+
+The leather is a height field: grain, the rolled edge, the hot crease, the cards felt through it, the pressed word.
+It is lit once, from the upper left, and the same heights go into WalletBumps so the app can move the light.
+
+The stitches are modelled, not painted. Each one is a length of waxed linen thread: round, three plies twisted
+together, lying a little into the leather and pulled down into a slit at each end. The thread is lit by the same lamp
+as the leather, throws its shadow on it, and the leather dips where the thread goes in. Its height goes into
+WalletBumps too, so the thread glints as the wallet turns.
+
+It reads stamp.png, the Tamil word, which stamp.js draws. Needs numpy, scipy and pillow. Nothing here is copied from
+a maker's product or photo: no logo, no signature stitch.
+
+icon.py draws the app icon with the same leather and thread, so every size here can be given: a piece's width, how
+many pixels a point it is drawn at, its mouth, and the word's size and place.
+"""
+
+import os
+import sys
+
+import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
-from scipy.ndimage import gaussian_filter as G, distance_transform_edt as EDT, map_coordinates
-from scipy.spatial import cKDTree
-S=3; rng=np.random.default_rng(11)
-def noise(h,w,s,seed):
-    r=np.random.default_rng(seed); n=G(r.standard_normal((h,w)),s,mode='wrap'); return (n-n.min())/(n.max()-n.min())
-def ss(a,b,x):
-    t=np.clip((x-a)/(b-a),0,1); return t*t*(3-2*t)
-def bez(p0,p1,p2,p3,n=60):
-    t=np.linspace(0,1,n)[:,None]; p0,p1,p2,p3=map(np.array,(p0,p1,p2,p3))
-    return (1-t)**3*p0+3*(1-t)**2*t*p1+3*(1-t)*t*t*p2+t**3*p3
-def outline(W,H,rt,rb,notch):
-    k=.5523; P=[]
-    def q(a,c,b): P.append(bez(a,(a[0]+(c[0]-a[0])*k*1.0,a[1]+(c[1]-a[1])*k),(b[0]+(c[0]-b[0])*k,b[1]+(c[1]-b[1])*k),b,30))
-    q((0,rt),(0,0),(rt,0))
-    if notch:
-        m=W/2
-        P.append(np.linspace((rt,0),(m-62,0),40)); P.append(bez((m-62,0),(m-38,0),(m-34,24),(m,24))); P.append(bez((m,24),(m+34,24),(m+38,0),(m+62,0))); P.append(np.linspace((m+62,0),(W-rt,0),40))
-    else: P.append(np.linspace((rt,0),(W-rt,0),40))
-    q((W-rt,0),(W,0),(W,rt)); P.append(np.linspace((W,rt),(W,H-rb),40)); q((W,H-rb),(W,H),(W-rb,H)); P.append(np.linspace((W-rb,H),(rb,H),60)); q((rb,H),(0,H),(0,H-rb)); P.append(np.linspace((0,H-rb),(0,rt),40))
-    return np.concatenate(P)
-def mask(P,W,H):
-    im=Image.new('L',(W*S*4,H*S*4),0); ImageDraw.Draw(im).polygon([tuple(p*S*4) for p in P],fill=255)
-    return np.asarray(im.resize((W*S,H*S),Image.LANCZOS))/255.
-def make(W,H,rt,rb,notch,front,stamp=None,seed=1):
-    h,w=H*S,W*S; P=outline(W,H,rt,rb,notch); A=mask(P,W,H)
-    d=EDT(np.pad(A>.5,1))[1:-1,1:-1]/S
-    yy,xx=np.mgrid[0:h,0:w].astype(float)
-    wx=(noise(h,w,14,seed)-.5)*26; wy=(noise(h,w,14,seed+1)-.5)*26
-    # pebbled grain
-    def cells(c,sd):
-        r=np.random.default_rng(sd); gy,gx=np.mgrid[-2:h//c+3,-2:w//c+3]
-        pts=np.stack([(gy+r.random(gy.shape))*c,(gx+r.random(gx.shape))*c],-1).reshape(-1,2)
-        dd,_=cKDTree(pts).query(np.stack([yy+wy,xx+wx],-1).reshape(-1,2),k=2); return (dd[:,1]-dd[:,0]).reshape(h,w)/c
-    g=ss(0,.42,cells(8,seed+2))*.62+ss(0,.36,cells(15,seed+3))*.38
-    blot=noise(h,w,34,seed+4); fine=noise(h,w,5,seed+5); fib=noise(h,w,1.1,seed+6)
-    edge=np.exp(-d/4.2)
-    X,Y=xx/S,yy/S
-    def rr(x0,y0,x1,y1,r):
-        qx=np.abs(X-(x0+x1)/2)-(x1-x0)/2+r; qy=np.abs(Y-(y0+y1)/2)-(y1-y0)/2+r
-        return np.hypot(np.maximum(qx,0),np.maximum(qy,0))+np.minimum(np.maximum(qx,qy),0)-r
-    wear=edge*(.35+1.15*ss(.3,.7,fine))
-    corner=sum(np.exp(-np.hypot(X-cx,Y-cy)/20) for cx,cy in ((6,H-6),(W-6,H-6)))*(.9 if front else 0)
-    wear=wear+corner*(.35+.6*fine)
-    press=np.zeros_like(X)
+from scipy.ndimage import distance_transform_edt, gaussian_filter
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ASSETS = os.path.join(HERE, '../../App/Resources/Assets.xcassets')
+
+S = 4  # pixels a point while drawing
+T = 2  # the thread is drawn this many times finer again
+W, H = 358, 208  # the front, in points
+BACK = 120  # the lining's height
+LIP = 2.6  # how much of the back layer shows under the front one
+EDGE_UNDER = (56, 27, 17)  # that layer's colour: `WalletEdge` in the app
+
+# Light from the upper left: towards the lamp, and halfway between the lamp and the eye.
+LAMP = np.array([-0.34, -0.60, 0.72])
+HALF = np.array([-0.18, -0.33, 0.93])
+
+LEATHER = dict(
+    base=(146, 78, 42), dark=(92, 43, 20), edge=(70, 34, 22), light=(255, 214, 170), inner=(148, 84, 46),
+    grain=0.36, gloss=0.13, tight=30, rim=0.55, age=0.9,
+)
+
+# Saddle stitching: about nine stitches to the inch on a wallet this size, in linen thread.
+THREAD = dict(
+    colour=(238, 228, 206),  # unbleached linen, waxed
+    pitch=8.4,  # from one stitch to the next, in points
+    width=1.9,  # the thread's thickness
+    slant=21.0,  # degrees each stitch leans from the seam
+    reach=0.90,  # how much of the pitch a stitch covers; the rest is the slit it shares with the next one
+    inset=9.6,  # the seam's distance from the edge
+)
+
+
+def noise(sigma, seed, shape, stretch=1.0):
+    field = gaussian_filter(np.random.default_rng(seed).standard_normal(shape), (sigma, sigma * stretch))
+    field -= field.mean()
+    return field / field.std()
+
+
+def smooth(a, b, x):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def outline(h, top, bottom, scoop, width=W, mouth=184):
+    """The piece's edge, clockwise from the top left: rounded corners, and a scooped mouth in the top if asked."""
+
+    def arc(cx, cy, r, a0, a1):
+        a = np.radians(np.linspace(a0, a1, 24))
+        return np.c_[cx + r * np.cos(a), cy + r * np.sin(a)]
+
+    parts = [arc(top, top, top, 180, 270)]
+    if scoop:
+        x = np.linspace(-mouth / 2, mouth / 2, 160)
+        parts.append(np.c_[width / 2 + x, scoop * np.cos(np.pi * x / mouth) ** 2])
+    parts += [arc(width - top, top, top, 270, 360), arc(width - bottom, h - bottom, bottom, 0, 90),
+              arc(bottom, h - bottom, bottom, 90, 180)]
+    points = np.concatenate(parts)
+    return np.vstack([points, points[:1]])
+
+
+def resample(curve, step):
+    along = np.r_[0, np.cumsum(np.hypot(*np.diff(curve, axis=0).T))]
+    at = np.linspace(0, along[-1], int(along[-1] / step), endpoint=False)
+    return np.c_[np.interp(at, along, curve[:, 0]), np.interp(at, along, curve[:, 1])]
+
+
+def coverage(points, h, width=W, scale=S):
+    big = Image.new('L', (width * scale * 3, h * scale * 3))
+    ImageDraw.Draw(big).polygon([tuple(p * scale * 3) for p in points], fill=255)
+    return np.asarray(big.resize((width * scale, h * scale), Image.LANCZOS)) / 255.0
+
+
+def shrink(field):
+    """From the thread's finer grid to the leather's, averaging."""
+    h, w = field.shape[0] // T, field.shape[1] // T
+    return field.reshape(h, T, w, T, *field.shape[2:]).mean(axis=(1, 3))
+
+
+def seam(h, bottom, width=W):
+    """Where the stitches run: down the left side, round the bottom and up the right, a step in from the edge."""
+    inset = THREAD['inset']
+    r = bottom - inset
+    q = np.linspace(0, np.pi / 2, 14)
+    line = np.vstack([
+        [inset, 7.5],
+        np.c_[inset + r - r * np.cos(q), h - inset - r + r * np.sin(q)],
+        np.c_[width - inset - r + r * np.sin(q), h - inset - r + r * np.cos(q)],
+        [width - inset, 7.5],
+    ])
+    points = resample(line, 0.25)
+    count = int(round(len(points) * 0.25 / THREAD['pitch']))
+    places = 6 + np.arange(count) * (len(points) - 12) / (count - 1)
+    lean = np.radians(THREAD['slant'])
+    half = THREAD['pitch'] * THREAD['reach'] / np.cos(lean) / 2
+    rng = np.random.default_rng(4)
+    ends = []
+    for place in places:
+        i = int(place)
+        centre = points[i]
+        along = points[min(i + 4, len(points) - 1)] - points[max(i - 4, 0)]
+        along /= np.linalg.norm(along)
+        # Each stitch leans the same way along the seam, as the awl leaves it. A hand is never quite exact.
+        angle = lean + np.radians(rng.normal(0, 0.9))
+        way = np.array([along[0] * np.cos(angle) + along[1] * np.sin(angle),
+                        -along[0] * np.sin(angle) + along[1] * np.cos(angle)])
+        reach = half * (1 + rng.normal(0, 0.015))
+        centre = centre + rng.normal(0, 0.05, 2)
+        ends.append((centre - way * reach, centre + way * reach, 1 + rng.normal(0, 0.022)))
+    return ends
+
+
+def stitches(h, window, bottom=14, width=W, scale=S):
+    """The thread, on a grid T times finer than the leather's.
+
+    Returns, on the leather's grid: the thread's colour times how much of each pixel it covers, that cover, its height
+    in points, the shadow it throws on the leather, the slits it goes into, and how far the leather dips round them.
+    """
+    k = scale * T
+    g = scale / S  # how much finer than the wallet's own drawing: blurs are given in the wallet's pixels
+    shape = (h * k, width * k)
+    radius = THREAD['width'] / 2
+    ends = seam(h, bottom, width)
+    height = np.zeros(shape)
+    tone = np.ones(shape)
+    slit = np.zeros(shape)
+    dip = np.zeros(shape)
+    for start, end, shade in ends:
+        vector = end - start
+        length = np.linalg.norm(vector)
+        way = vector / length
+        side = np.array([-way[1], way[0]])
+        pad = 3.2
+        x0, x1 = int((min(start[0], end[0]) - pad) * k), int((max(start[0], end[0]) + pad) * k) + 1
+        y0, y1 = int((min(start[1], end[1]) - pad) * k), int((max(start[1], end[1]) + pad) * k) + 1
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, shape[1]), min(y1, shape[0])
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        px, py = (xx + 0.5) / k - start[0], (yy + 0.5) / k - start[1]
+        along = px * way[0] + py * way[1]
+        across = px * side[0] + py * side[1]
+        inside = (along > 0) & (along < length)
+        from_end = np.minimum(along, length - along)
+
+        # Round, but hammered a little flat as a saddler leaves it, and a touch thinner where it turns down into the
+        # slit. Its middle lies a little into the leather; its ends go under.
+        cap = radius * 1.15
+        turn = np.clip((cap - from_end) / cap, 0, 1)
+        thick = radius * np.sqrt(np.clip(1 - turn ** 2, 0, None))
+        body = 0.66 * np.sqrt(np.clip(thick ** 2 - across ** 2, 0, None))
+        axis = radius * 0.34 * smooth(0.0, 1.6, from_end) - 0.5 * (1 - smooth(0, 1.0, from_end))
+        # Three plies twisted together and waxed: fine ridges that wind across the thread.
+        twist = 0.05 * radius * np.cos(2 * np.pi * (along / 0.8 - across / (radius * 2) * 0.9))
+        z = np.where(inside & (np.abs(across) < thick), axis + body + twist * (body > 0.2 * radius), -1.0)
+        part = height[y0:y1, x0:x1]
+        tone[y0:y1, x0:x1] = np.where(z > part, shade, tone[y0:y1, x0:x1])
+        height[y0:y1, x0:x1] = np.maximum(part, z)
+
+        # Where it goes into the leather at each end, and the leather pulled down round that.
+        for a in (along, along - length):
+            slit[y0:y1, x0:x1] = np.maximum(slit[y0:y1, x0:x1], np.exp(-(a / 0.8) ** 2 - (across / 0.7) ** 2))
+            dip[y0:y1, x0:x1] = np.maximum(dip[y0:y1, x0:x1], np.exp(-(a / 1.9) ** 2 - (across / 1.5) ** 2))
+
+    # The awl's slit runs from where one stitch goes in to where the next comes out. Pulled tight it nearly closes,
+    # and shows as a fine dark line.
+    for (_, last, _), (first, _, _) in zip(ends, ends[1:]):
+        if np.linalg.norm(first - last) > 5:
+            continue
+        x0, x1 = int((min(first[0], last[0]) - 1.5) * k), int((max(first[0], last[0]) + 1.5) * k) + 1
+        y0, y1 = int((min(first[1], last[1]) - 1.5) * k), int((max(first[1], last[1]) + 1.5) * k) + 1
+        x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, shape[1]), min(y1, shape[0])
+        yy, xx = np.mgrid[y0:y1, x0:x1]
+        px, py = (xx + 0.5) / k - last[0], (yy + 0.5) / k - last[1]
+        line = first - last
+        part = np.clip((px * line[0] + py * line[1]) / (line @ line), 0, 1)
+        away = np.hypot(px - part * line[0], py - part * line[1])
+        slit[y0:y1, x0:x1] = np.maximum(slit[y0:y1, x0:x1], 0.42 * np.exp(-(away / 0.26) ** 2))
+
+    soft = gaussian_filter(height, 0.7 * g)
+    gy, gx = np.gradient(soft * k)
+    n = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
+    nx, ny = -gx * n, -gy * n
+    facing = (nx * LAMP[0] + ny * LAMP[1] + n * LAMP[2]) / LAMP[2]
+    # Linen is matt: the light wraps round it, and the wax gives it only a soft shine.
+    lit = 0.30 + 0.72 * np.clip((facing + 0.30) / 1.30, 0, 1.25)
+    shine = np.clip(nx * HALF[0] + ny * HALF[1] + n * HALF[2], 0, 1) ** 14
+    # Darker where it meets the leather and where it goes under.
+    low = 0.58 + 0.42 * smooth(0.0, 0.75 * radius, height)
+    fibre = 1 + 0.05 * noise(0.8 * g, 71, shape)
+    cover = smooth(0.0, 0.10, height)
+    # The side turned from the lamp is lit by the leather beside it, so its shade is warm.
+    warmth = np.clip(1.02 - lit, 0, 1)[..., None] * np.array([0.0, 0.10, 0.22])
+    colour = np.array(THREAD['colour'], float) * (lit * low * fibre * tone)[..., None] * (1 - warmth)
+    colour += 24 * shine[..., None]
+    colour = colour * (0.86 + 0.17 * finer(window))[..., None]
+
+    # The thread's shadow on the leather: a point is in shadow if, looking towards the lamp, the thread stands
+    # higher than the lamp's ray.
+    flat = np.hypot(LAMP[0], LAMP[1])
+    rise = LAMP[2] / flat
+    shadow = np.zeros(shape)
+    for t in np.arange(0.08, 1.45, 0.08):
+        dx, dy = int(round(t * LAMP[0] / flat * k)), int(round(t * LAMP[1] / flat * k))
+        ahead = np.roll(np.clip(height, 0, None), (-dy, -dx), axis=(0, 1))
+        shadow = np.maximum(shadow, smooth(0.0, 0.16, ahead - t * rise))
+    shadow = gaussian_filter(shadow, 1.2 * g)
+    # And the closeness of thread to leather, with no lamp in it.
+    near = gaussian_filter(cover, 2.4 * g)
+
+    return dict(
+        colour=shrink(colour * cover[..., None]), cover=shrink(cover), height=shrink(np.clip(height, 0, None)),
+        shadow=shrink(shadow), near=shrink(near), slit=shrink(slit), dip=shrink(dip),
+    )
+
+
+def finer(field):
+    """The leather's grid, repeated onto the thread's finer one."""
+    return np.repeat(np.repeat(field, T, axis=0), T, axis=1)
+
+
+# The word pressed into the wallet: its picture, how far its middle sits above the bottom edge, how wide its ink is
+# (None: as drawn, at the wallet's 4 pixels a point), how deep it is pressed and how much darker the pressed leather is.
+WORD = dict(picture='stamp.png', up=28.4, wide=None, press=1.15, dark=0.26)
+
+# The cards inside, felt through the front: half their width, how far above the bottom edge they end, their corner.
+CARDS = (165, 19, 13)
+
+
+def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=S, mouth=184, word=WORD, cards=CARDS,
+            look=LEATHER):
+    """One piece of leather, lit. Returns its picture and, for the front, its surface as a normal map."""
+    m = look
+    g = scale / S  # blurs and grain are given in the wallet's own pixels
+    edge_line = outline(h, top, bottom, scoop, width, mouth)
+    alpha = coverage(edge_line, h, width, scale)
+    inward = distance_transform_edt(np.pad(alpha > 0.5, 1))[1:-1, 1:-1] / scale  # points in from the edge
+    yy, xx = np.mgrid[0:h * scale, 0:width * scale] / scale
+    shape = (h * scale, width * scale)
+    fine, pore = noise(1.3 * g, seed, shape), noise(2.6 * g, seed + 1, shape)
+    cloud, pull = noise(130 * g, seed + 2, shape), noise(26 * g, seed + 3, shape, 2.4)
+
+    # A wide soft window of light from the upper left.
+    u, v = (xx - width * 0.33) / (width * 0.42), (yy - h * 0.16) / (h * 0.60)
+    window = np.exp(-(u * u + v * v))
+
+    height = m['grain'] * (fine * 0.05 + pore * 0.075) + 0.10 * pull * m['grain']
+    height -= 2.6 * np.exp(-inward / 1.5)  # the rolled, burnished edge
     if front:
-        q=rr(20,-40,W-20,H-17,11)+(fine-.5)*2.2
-        ring=np.exp(-(q/1.7)**2); keep=.35+.65*ss(.35,.65,noise(h,w,22,seed+7))
-        wear=wear+ring*.62*keep; press=ss(5,-7,q)*2.4
-        if notch: wear=wear+np.exp(-((X-W/2)/46)**2-((Y-24)/16)**2)*.34
-    wear=wear+ss(.58,.95,blot)*.30*(.25+1.3*ss(.35,.75,fine))
-    # scratches and creases drawn as strokes
-    def strokes(n,ln,wd,sd,bend):
-        im=Image.new('L',(w*2,h*2),0); dr=ImageDraw.Draw(im); r=np.random.default_rng(sd)
-        for _ in range(n):
-            x,y=r.random()*w*2,r.random()*h*2; a=r.uniform(-.5,.5)+(np.pi/2 if r.random()<.3 else 0); L=r.uniform(.4,1)*ln; pts=[(x,y)]
-            for _ in range(26):
-                a+=r.normal(0,bend); x+=np.cos(a)*L/26; y+=np.sin(a)*L/26; pts.append((x,y))
-            dr.line(pts,fill=int(r.uniform(90,255)),width=wd)
-        return np.asarray(im.resize((w,h),Image.LANCZOS))/255.
-    scr=G(strokes(110 if front else 6,170,2,seed+8,.05),.5); cre=G(strokes(30 if front else 5,620,5,seed+9,.11),1.0)
-    wear=np.clip(wear+scr*.55,0,1)
-    ht=g*1.5*(1-.62*wear)+fine*2.2+press-cre*3.0-scr*.5+fib*.22
-    ht=ht+3.0*(1-np.exp(-d/2.2))
-    # stitch groove
-    N=len(P); seg=np.r_[0,np.cumsum(np.hypot(*np.diff(np.vstack([P,P[:1]]),axis=0).T))]
-    t=np.arange(0,seg[-1],.5); C=np.vstack([P,P[:1]]); Q=np.stack([np.interp(t,seg,C[:,0]),np.interp(t,seg,C[:,1])],1)
-    T=np.roll(Q,-3,0)-np.roll(Q,3,0); T/=np.linalg.norm(T,axis=1)[:,None]+1e-9; Nn=np.stack([-T[:,1],T[:,0]],1); I=Q+Nn*8.5
-    thread=np.zeros((h,w)); hole=np.zeros((h,w)); th=np.zeros((h,w))
+        height -= 0.75 * np.exp(-((inward - 5.2) / 0.42) ** 2)  # the hot crease
+        seam_line = np.minimum(np.minimum(xx, width - xx), h - yy) - THREAD['inset']
+        height -= 0.35 * np.exp(-(seam_line / 1.7) ** 2)  # the leather drawn down along the seam
+        # The cards inside, just felt through the leather.
+        half, above, corner = cards
+        q = np.maximum(np.abs(xx - width / 2) - half + corner, 0) ** 2
+        q = q + np.maximum(yy - (h - above) + corner, 0) ** 2
+        height += 0.9 * (1 - smooth(-5, 4, np.sqrt(q) - corner))
+
+    pressed = np.zeros(shape)
+    thread = None
     if front:
-        s=np.r_[0,np.cumsum(np.hypot(*np.diff(I,axis=0).T))]; K=4
-        i1=Image.new('L',(w*K,h*K),0); i2=Image.new('L',(w*K,h*K),0); d1,d2=ImageDraw.Draw(i1),ImageDraw.Draw(i2); r=np.random.default_rng(5)
-        n=int(s[-1]/7.2); st=s[-1]/n
-        for j in range(n):
-            a=[np.interp(j*st+u,s,I[:,0]) for u in (.9,st-1.1)]; b=[np.interp(j*st+u,s,I[:,1]) for u in (.9,st-1.1)]
-            tx,ty=a[1]-a[0],b[1]-b[0]; L=np.hypot(tx,ty)+1e-9; o=.45
-            p=(a[0]-ty/L*o,b[0]+tx/L*o,a[1]+ty/L*o,b[1]-tx/L*o); p=[v*S*K for v in p]; wd=int(1.75*S*K); v=int(r.uniform(196,255))
-            d1.line(p,fill=v,width=wd)
-            for q0 in ((p[0],p[1]),(p[2],p[3])):
-                d1.ellipse([q0[0]-wd/2,q0[1]-wd/2,q0[0]+wd/2,q0[1]+wd/2],fill=v); e=wd*.72; d2.ellipse([q0[0]-e,q0[1]-e,q0[0]+e,q0[1]+e],fill=255)
-        thread=np.asarray(i1.resize((w,h),Image.LANCZOS))/255.; hole=np.asarray(i2.resize((w,h),Image.LANCZOS))/255.
-        dl=np.min(np.stack([np.abs(d-8.5)]),0); ht=ht-2.4*np.exp(-(dl/1.9)**2)
-    if stamp is not None: ht=ht*(1-.5*stamp)-3.2*G(stamp,.9)
-    gy,gx=np.gradient(G(ht,.55)); L=np.array([-.45,-.62,.64]); nz=1/np.sqrt((gx*.62)**2+(gy*.62)**2+1); nx,ny=-gx*.62*nz,-gy*.62*nz
-    diff=np.clip(nx*L[0]+ny*L[1]+nz*L[2],0,1)/L[2]
-    hv=np.array([-.28,-.42,.86]); spec=np.clip(nx*hv[0]+ny*hv[1]+nz*hv[2],0,1)**26
-    c0,c1,c2,c3=[np.array(c,float) for c in ((58,31,18),(104,60,33),(158,103,62),(196,146,98))]
-    tone=np.clip(.52+.75*(blot-.5)+.30*(g-.6)-.28*cre,0,1)[...,None]; col=c0+(c1-c0)*tone
-    wv=wear[...,None]; col=col*(1-np.clip(wv*1.35,0,1))+c2*np.clip(wv*1.35,0,1); hi=np.clip((wv-.62)/.38,0,1)*.75; col=col*(1-hi)+c3*hi
-    col*=np.clip(diff,.35,1.5)[...,None]; col+=spec[...,None]*np.array([30,23,17])*(1-.5*wv)
-    col*=(1.10-.26*(Y/H))[...,None]
-    col*=(1-.42*np.exp(-(d/.9)**2))[...,None]
-    if stamp is not None: col*=(1-.30*stamp)[...,None]
+        stamp = Image.open(os.path.join(HERE, word['picture'])).convert('L')
+        if word['wide']:
+            left, _, right, _ = stamp.point(lambda value: 255 if value > 64 else 0).getbbox()
+            by = word['wide'] * scale / (right - left)
+            stamp = stamp.resize((round(stamp.width * by), round(stamp.height * by)), Image.LANCZOS)
+        stamp = np.asarray(stamp) / 255.0
+        rows, columns = np.where(stamp > 0.25)
+        # The word's middle sits this far above the bottom edge, in the middle of the width.
+        y = int(round((h - word['up']) * scale - (rows.min() + rows.max()) / 2))
+        x = int(round(width * scale / 2 - (columns.min() + columns.max()) / 2))
+        pressed[y:y + stamp.shape[0], x:x + stamp.shape[1]] = stamp
+        height -= word['press'] * gaussian_filter(pressed, 1.6 * g)
+        thread = stitches(h, window, bottom, width, scale)
+        height -= 0.9 * gaussian_filter(thread['dip'], 1.0 * g)
+
+    gy, gx = np.gradient(gaussian_filter(height, 0.7 * g) * scale)
+    k = 0.62
+    n = 1 / np.sqrt((gx * k) ** 2 + (gy * k) ** 2 + 1)
+    nx, ny = -gx * k * n, -gy * k * n
+    diffuse = np.clip(nx * LAMP[0] + ny * LAMP[1] + n * LAMP[2], 0, 2) / LAMP[2]
+    shine = np.clip(nx * HALF[0] + ny * HALF[1] + n * HALF[2], 0, 1)
+
+    base, dark, edge = (np.array(m[name], float) for name in ('inner' if not front else 'base', 'dark', 'edge'))
+    corners = np.hypot(np.minimum(xx, width - xx), h - yy)
+    age = np.clip(0.10 + 0.09 * cloud + 0.05 * pull + 0.55 * np.exp(-inward / 13) + 0.35 * np.exp(-corners / 34), 0, 1)
+    age = age * (m['age'] if front else 0.5)
+    colour = base * (1 - age[..., None]) + dark * age[..., None]
+    colour *= (1 + 0.010 * m['grain'] * pore + 0.012 * fine * m['grain'])[..., None]
+    burnish = (1 - smooth(2.3, 3.4, inward))[..., None] * (1 if front else 0.8)
+    colour = colour * (1 - burnish) + edge * burnish
+    colour *= (0.80 + 0.34 * window - 0.10 * (yy / h))[..., None] * np.clip(diffuse, 0.3, 1.6)[..., None]
+    rim = np.exp(-((inward - 1.35) / 0.55) ** 2) * np.clip(-ny * 1.6 + 0.15, 0, 1)
+    glow = shine ** m['tight'] * m['gloss'] * (0.25 + 0.95 * window) + rim * m['rim']
+    colour += glow[..., None] * np.array(m['light'], float)
+
+    bumps = None
     if front:
-        sh=np.roll(np.roll(thread,3,0),1,1); col*=(1-.5*G(sh,1.2)*(1-thread))[...,None]; col*=(1-.72*hole*(1-thread))[...,None]
-        tw=.86+.14*np.sin((X*1.0+Y*1.6)*5.2); tc=np.array([214,184,138.])*(tw*(.82+.25*noise(h,w,16,77)))[...,None]
-        ly=np.clip(1+(np.roll(thread,2,0)-np.roll(thread,-2,0))*-.28,.6,1.25)[...,None]; tt=np.clip(thread*1.15,0,1)[...,None]; col=col*(1-tt)+tc*ly*tt
-    else: col*=.50
-    out=np.dstack([np.clip(col,0,255),A*255]).astype('uint8'); return Image.fromarray(out)
-st=Image.open('stamp.png').convert('L'); W,H=358,208
-M=np.zeros((H*S,W*S)); a=np.asarray(st)/255.; y=int(38*S); x=(W*S-a.shape[1])//2; M[y:y+a.shape[0],x:x+a.shape[1]]=a
-f=make(W,H,14,24,True,True,M); f.save('wallet.png'); f.save('wallet.webp',quality=90)
-b=make(W,120,16,16,False,False,seed=40); b.save('back.png'); b.save('back.webp',quality=86)
+        colour *= (1 - word['dark'] * gaussian_filter(pressed, 1.0 * g))[..., None]
+        # The slits, the thread's shadow, and then the thread itself on top.
+        colour *= (1 - 0.8 * thread['slit'])[..., None]
+        colour *= (1 - 0.52 * thread['shadow'] * (1 - thread['cover']))[..., None]
+        colour *= (1 - 0.10 * np.clip(thread['near'] * 1.6 - thread['cover'], 0, 1))[..., None]
+        colour = colour * (1 - thread['cover'][..., None]) + thread['colour']
+
+        # The same surface for the app's moving light, with the thread standing on it.
+        whole = gaussian_filter(height, 0.7 * g) * k + gaussian_filter(thread['height'], 0.6 * g) * 1.15
+        gy, gx = np.gradient(whole * scale)
+        n = 1 / np.sqrt(gx ** 2 + gy ** 2 + 1)
+        bumps = np.dstack([np.clip(-gx * n * 0.5 + 0.5, 0, 1), np.clip(-gy * n * 0.5 + 0.5, 0, 1), n])
+        bumps = Image.fromarray((bumps * 255).astype('uint8'))
+    else:
+        colour *= 0.62  # the lining sits in the wallet's own shade
+    picture = Image.fromarray(np.dstack([np.clip(colour, 0, 255), alpha * 255]).astype('uint8'))
+    return picture, bumps
+
+
+def lip(size, pocket, scale):
+    """The back layer where it shows under the front one: only under its lower part, so none shows in the mouth."""
+    big = 4
+    cover = Image.new('L', (size[0] * big, size[1] * big), 0)
+    top, bottom = (pocket + 60 + LIP) * scale * big, (pocket + H + LIP) * scale * big
+    draw = ImageDraw.Draw(cover)
+    draw.rounded_rectangle([0, top - 60 * scale * big, size[0] * big - 1, bottom], 14 * scale * big, fill=255)
+    draw.rectangle([0, 0, size[0] * big, top], fill=0)
+    layer = Image.new('RGBA', size, EDGE_UNDER + (255,))
+    layer.putalpha(cover.resize(size, Image.LANCZOS))
+    return layer
+
+
+def shadow_of(canvas, piece, at, down, blur, strength, scale=S):
+    """Darkens the canvas round a piece laid at `at`: its shape, blurred, moved `down` points."""
+    pad = 80 * scale
+    spread = Image.new('L', (piece.width + pad * 2, piece.height + pad * 2))
+    spread.paste(piece.getchannel('A'), (pad, pad))
+    spread = spread.filter(ImageFilter.GaussianBlur(blur * scale)).point(lambda value: int(value * strength))
+    cover = Image.new('L', canvas.size)
+    cover.paste(spread, (at[0] - pad, at[1] - pad + int(down * scale)))
+    layer = Image.new('RGBA', canvas.size)
+    layer.putalpha(cover)
+    canvas.alpha_composite(layer)
+
+
+def scene(front, back, cards, step):
+    """The wallet with its cards on black, to look at: `step` points of each card showing."""
+    left, top = 30, 26
+    gap = step + 16 if step > 20 else 16
+    pocket = top + (len(cards) - 1) * step + gap
+    canvas = Image.new('RGBA', ((W + left * 2) * S, (pocket + H + 40) * S), (0, 0, 0, 255))
+    canvas.alpha_composite(back, (left * S, (pocket - 9) * S))
+    for index, name in enumerate(cards):
+        card = Image.open(name).convert('RGBA').resize((330 * S, 208 * S), Image.LANCZOS)
+        corners = Image.new('L', (card.width * 2, card.height * 2))
+        ImageDraw.Draw(corners).rounded_rectangle([0, 0, corners.width - 1, corners.height - 1], 13 * S * 2, fill=255)
+        card.putalpha(corners.resize(card.size, Image.LANCZOS))
+        at = ((left + 14) * S, (top + index * step) * S)
+        shadow_of(canvas, card, at, -2, 4, 0.55)
+        canvas.alpha_composite(card, at)
+    shadow_of(canvas, front, (left * S, pocket * S), -3, 3.5, 0.6)
+    under = lip((W * S, canvas.height), pocket, S)
+    canvas.alpha_composite(under, (left * S, 0))
+    canvas.alpha_composite(front, (left * S, pocket * S))
+    return canvas.convert('RGB')
+
+
+def launch(front, back):
+    """The empty wallet where the closed one sits: the pocket 44 points down, 3 points of room above and below."""
+    scale, pad, pocket = 3, 3, 44
+    size = (W * scale, (pocket + H + pad * 2) * scale)
+    canvas = Image.new('RGBA', size, (0, 0, 0, 0))
+    canvas.alpha_composite(back.resize((W * scale, BACK * scale), Image.LANCZOS), (0, (pad + pocket - 9) * scale))
+    canvas.alpha_composite(lip(size, pad + pocket, scale))
+    canvas.alpha_composite(front.resize((W * scale, H * scale), Image.LANCZOS), (0, (pad + pocket) * scale))
+    return canvas
+
+
+def main():
+    front, bumps = leather()
+    back, _ = leather(h=BACK, top=7, bottom=5, scoop=0, front=False, seed=30)
+    three = lambda picture, h: picture.resize((W * 3, h * 3), Image.LANCZOS)
+    for name, picture in (('WalletPocket', three(front, H)), ('WalletBack', three(back, BACK)),
+                          ('WalletBumps', three(bumps, H)), ('LaunchWallet', launch(front, back))):
+        picture.save(os.path.join(ASSETS, f'{name}.imageset', f'{name}.png'), optimize=True)
+    if len(sys.argv) > 1:
+        out = sys.argv[1]
+        os.makedirs(out, exist_ok=True)
+        front.save(os.path.join(out, 'front.png'))
+        back.save(os.path.join(out, 'back.png'))
+        bumps.save(os.path.join(out, 'bumps.png'))
+        cards = [os.path.join(ASSETS, f'Card{name}.imageset', f'Card{name}.png')
+                 for name in ('RegaliaGold', 'Millennia', 'Swiggy')]
+        scene(front, back, cards, 48).save(os.path.join(out, 'open.png'))
+        scene(front, back, cards, 14).save(os.path.join(out, 'closed.png'))
+
+
+if __name__ == '__main__':
+    main()

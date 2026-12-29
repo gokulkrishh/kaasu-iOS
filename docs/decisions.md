@@ -78,6 +78,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Geist, with Anek Tamil for காசு (owner, 29 Dec 2026)
 - The light moves, in Metal (owner, 29 Dec 2026)
 - The splash ends on the first screen's wallet (owner, 29 Dec 2026)
+- Stitches are modelled thread (owner, 29 Dec 2026)
+- The icon in the tan leather, with காசு (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 
