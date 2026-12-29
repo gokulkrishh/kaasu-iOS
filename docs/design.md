@@ -26,17 +26,18 @@ Read this before any UI work, and add each new correction.
 14. **"Show more" is small**: glass about 30 points tall, tap area 44 (29 Dec 2026).
 15. **Fewer words, and nothing that looks cheap.** "It feels cheap and too many text everywhere. It's hard to read" (29 Dec 2026).
 16. **காசு is pressed into the bottom of the leather**, not the top, and the icon's wallet has it too (29 Dec 2026).
-17. **The cards drop into the wallet, stay hidden, then pop out** 1.5 seconds into the first screen. A tap puts them back (29 Dec 2026).
-18. **The name is காசு first.** "kaasu" pushes it out after 3 seconds, and a tap on it brings the other word. The line under it changes language with it, and both are centred (29 Dec 2026).
+17. **The cards fall and stay stacked, in sight.** Not hidden in the wallet: "it should stack". A tap puts them in (29 Dec 2026).
+18. **The name is காசு first.** It changes to "kaasu" after 3 seconds, and a tap on it brings the other word. The line under it changes language with it, and both are centred (29 Dec 2026).
 19. **Dark only, for now** (29 Dec 2026).
 20. **The typeface is Geist**, not Apple's own, with Anek Tamil for காசு (29 Dec 2026).
 21. **Stitches are small, with a gap between them, and look like real thread.** Not dashes painted on, and not a long hand-laid row either: "i like this one more gap and small stich" (29 Dec 2026).
 22. **The leather has to look real.** A flat, evenly lit face was "not realistic enough": it has grain like skin, a face that swells over the cards, and a shine that moves (29 Dec 2026).
 23. **On the icon the stitches and காசு are small.** "stich is too tall. make it smaller", "text here should be small too" (29 Dec 2026).
 24. **The first screen's wallet sits a little below the middle** of its space, nearer the name: "move the position of wallet little down pls" (29 Dec 2026).
-25. **Light crosses the cards slowly** as the wallet opens and closes. At the speed the cards move it was "too fast" (29 Dec 2026).
+25. **Light crosses the cards only on a turn or tip to the left**, slowly, once each time. Not as the wallet opens or closes (29 Dec 2026).
 26. **Before sign-in the cards carry no bank's or network's name.** The splash and the first screen show the plain cards. The owner's own cards keep their marks after sign-in (29 Dec 2026).
 27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
+28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
 
 ## Colours
 

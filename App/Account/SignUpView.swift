@@ -1,9 +1,9 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first screen: the wallet, with its cards out of sight as the splash leaves it until they pop out, the name with
-/// a line under it, and Sign in with Apple. The name is காசு at first, and three seconds later "kaasu" pushes it out.
-/// A tap on it brings the other word, and the line under it follows (owner, 29 Dec 2026).
+/// The first screen: the wallet with its cards standing out of it, as the splash leaves it, the name with a line under
+/// it, and Sign in with Apple. The name is காசு at first, and three seconds later its letters roll over to "kaasu". A
+/// tap on it brings the other word, and the line under it follows (owner, 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
@@ -79,11 +79,10 @@ struct SignUpView: View {
         .task(id: showsWallet) { await showEnglish() }
     }
 
-    /// The cards pop out a second and a half after the wallet can be seen, and a tap puts them back. The pocket stays
-    /// where it is as they go in: the wallet keeps the height it has open, and the closed one sits at the bottom of
-    /// that.
+    /// A tap puts the cards in, and another brings them out. The pocket stays where it is as they go in: the wallet
+    /// keeps the height it has open, and the closed one sits at the bottom of that.
     private func wallet(width: CGFloat) -> some View {
-        WalletView(cards: cards, width: width, popsOut: showsWallet)
+        WalletView(cards: cards, width: width, isSignUp: true)
             .compositingGroup()
             .opacity(showsWallet ? 1 : 0)
             .onGeometryChange(for: CGRect.self) {
@@ -112,86 +111,75 @@ struct SignUpView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// One word at a time, in a box one line tall, so the word that leaves goes out through the top of the box and the
-    /// one that comes in rises from its bottom. Both stand on the same line: Anek's letters are given more room below
-    /// their line than Geist's, so the Tamil word is moved down by the difference.
+    /// The letters roll from one word to the other like a counter's figures, and back the other way. Both words stand
+    /// on the same line: Anek's letters are given more room below their line than Geist's, so the Tamil word is moved
+    /// down by the difference.
     private var title: some View {
-        ZStack(alignment: .bottom) {
-            if showsEnglish {
-                Text("kaasu")
-                    .font(Typeface.bold.font(fixed: titleSize))
-                    .tracking(-0.034 * titleSize)
-                    .transition(push)
-            } else {
-                Text("காசு")
-                    .font(Typeface.tamil.font(fixed: titleSize))
-                    .tracking(-0.5)
-                    .offset(y: 0.13 * titleSize)
-                    .transition(push)
+        Text(showsEnglish ? "kaasu" : "காசு")
+            .font((showsEnglish ? Typeface.bold : .tamil).font(fixed: titleSize))
+            .tracking(showsEnglish ? -0.034 * titleSize : -0.5)
+            .contentTransition(roll)
+            .offset(y: showsEnglish ? 0 : 0.13 * titleSize)
+            .lineLimit(1)
+            .foregroundStyle(Color(.ink))
+            .frame(height: 1.22 * titleSize, alignment: .bottom)
+            // As wide as the page, so the box doesn't cut the end of the wider word as one changes to the other.
+            .frame(maxWidth: .infinity)
+            .clipped()
+            .contentShape(.rect)
+            .onTapGesture {
+                titleTaps += 1
+                changeTitle(toEnglish: !showsEnglish)
             }
-        }
-        .lineLimit(1)
-        .foregroundStyle(Color(.ink))
-        .frame(height: 1.22 * titleSize, alignment: .bottom)
-        // As wide as the page, so the box doesn't cut the end of the wider word while it grows from one to the other.
-        .frame(maxWidth: .infinity)
-        .clipped()
-        .contentShape(.rect)
-        .onTapGesture {
-            titleTaps += 1
-            changeTitle(toEnglish: !showsEnglish)
-        }
-        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: titleTaps)
-        // Both words are read as "kaasu", so the tap changes nothing for VoiceOver.
-        .accessibilityElement()
-        .accessibilityLabel("kaasu")
-        .accessibilityAddTraits(.isHeader)
+            .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: titleTaps)
+            // Both words are read as "kaasu", so the tap changes nothing for VoiceOver.
+            .accessibilityElement()
+            .accessibilityLabel("kaasu")
+            .accessibilityAddTraits(.isHeader)
     }
 
-    /// The line under the name, in the name's language, in a box of its own. The box is as tall as the taller of the
-    /// two, so the wallet above stays where it is as they change.
+    /// The line under the name, in the name's language. It keeps room for the longer of the two, at a size where both
+    /// fit, so nothing else moves as they change. On one line, a little smaller if it has to be. The largest text sizes
+    /// take a second line, and shrink rather than take a third, which would run under the button.
     private var subtitle: some View {
-        ZStack {
-            englishLine.hidden()
-            tamilLine.hidden()
+        ViewThatFits(in: .horizontal) {
+            line(19)
+            line(17)
+            line(14.25)
+            line(16, lines: 2)
         }
         .frame(maxWidth: .infinity)
-        .overlay {
-            ZStack {
-                if showsEnglish {
-                    englishLine.transition(push)
-                } else {
-                    tamilLine.transition(push)
-                }
-            }
-            // Just after the name, so the two roll one after the other.
-            .animation(change.delay(reduceMotion ? 0 : 0.06), value: showsEnglish)
-        }
         .foregroundStyle(Color(.inkSoft))
-        .clipped()
         .accessibilityElement()
         .accessibilityLabel("Your money, at a glance.")
     }
 
-    private var englishLine: some View { line("Your money, at a glance.", in: .regular) }
-    private var tamilLine: some View { line("உங்கள் பணம், ஒரே பார்வையில்.", in: .tamilRegular) }
-
-    /// On one line, a little smaller if it has to be. The largest text sizes take a second line, and shrink
-    /// rather than take a third, which would run under the button.
-    private func line(_ words: String, in face: Typeface) -> some View {
-        ViewThatFits(in: .horizontal) {
-            Text(words).font(face.font(19)).lineLimit(1)
-            Text(words).font(face.font(17)).lineLimit(1)
-            Text(words).font(face.font(14.25)).lineLimit(1)
-            Text(words).font(face.font(16)).lineLimit(2).minimumScaleFactor(0.4).multilineTextAlignment(.center)
+    private func line(_ size: CGFloat, lines: Int = 1) -> some View {
+        ZStack {
+            words(inEnglish: true, size: size, lines: lines).hidden()
+            words(inEnglish: false, size: size, lines: lines).hidden()
+        }
+        .overlay {
+            words(inEnglish: showsEnglish, size: size, lines: lines)
+                .contentTransition(roll)
+                // Just after the name, so the two roll one after the other.
+                .animation(change.delay(reduceMotion ? 0 : 0.06), value: showsEnglish)
         }
     }
 
-    private var change: Animation {
-        reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.3)
+    private func words(inEnglish: Bool, size: CGFloat, lines: Int) -> some View {
+        Text(inEnglish ? "Your money, at a glance." : "உங்கள் பணம், ஒரே பார்வையில்.")
+            .font((inEnglish ? Typeface.regular : .tamilRegular).font(size))
+            .lineLimit(lines)
+            .minimumScaleFactor(lines > 1 ? 0.4 : 1)
+            .multilineTextAlignment(.center)
     }
 
-    private var push: AnyTransition { reduceMotion ? .opacity : .push(from: .bottom) }
+    private var change: Animation {
+        reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.6)
+    }
+
+    private var roll: ContentTransition { reduceMotion ? .opacity : .numericText(countsDown: !showsEnglish) }
 
     /// Three seconds after the screen is there to be seen, which the splash's time doesn't count towards.
     private func showEnglish() async {
