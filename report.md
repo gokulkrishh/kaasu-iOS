@@ -1,6 +1,18 @@
 # Report
 
-## Latest: slower light on the cards (29 Dec 2026, a3d92f0)
+## Latest: plain cards before sign-in (29 Dec 2026, e7f80de)
+
+**On the owner's iPhone: e7f80de.** `devicectl` said "App installed".
+
+- Signed out, the splash and the first screen draw CardPlainGold, CardPlainBlue and CardPlainDusk. Signed in, every card keeps its marks. `WalletArt` takes a `plain` flag; `SplashView`'s `hides` became `isSignedIn`, which sets both the plain cards and how far they go in. It matches the decision as written, so no line was added there.
+- Seen in the Simulator: the splash, pop-out and first screen with no bank or network marks, the wallet lower, the slow light on the pop-out; the main page with marks, and the Swiggy card with HDFC BANK on the left and no Swiggy logo.
+- Not looked at this round: closing and opening by tap (seen last round, that code is unchanged), the signed-in splash, the card page, and anything on the real iPhone. No accessibility passes, as you asked.
+- For you to judge: the plain blue card keeps "CREDIT" in the Millennia card's own lettering, and its pattern of small icons. The decision's list of what a plain card loses doesn't mention either.
+- Lint, 29 tests and both builds pass.
+- Pictures: `first-english.jpg`, `main-open.jpg` (sample data) and `splash-and-pop.jpg` are from this commit. The others are older and still show bank names.
+- Still open, yours: the old launch picture, the orange launch picture, the step in the swell.
+
+## Before that: slower light on the cards (29 Dec 2026, a3d92f0)
 
 The owner: "card glitter is too fast", "when closing and opening wallet".
 
