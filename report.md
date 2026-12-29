@@ -1,13 +1,26 @@
 # Report
 
-## Latest: the wallet sits lower (29 Dec 2026, 8db57c1)
+## Latest: slower light on the cards (29 Dec 2026, a3d92f0)
+
+The owner: "card glitter is too fast", "when closing and opening wallet".
+
+- The band of light has its own animation in `WalletArt.swift`: 1.4 seconds, eased at both ends, no bounce, each card 0.1 seconds after the one before. It is on each card for about 0.6 seconds. The cards move as before.
+- Seen in a recording on an iPhone 17 Pro Simulator: the pop-out in full, a close, and the start of an open by tap. The splash's falling cards are unchanged.
+- Closing: the cards are down before the light has crossed, so most of it shows on the strips above the leather.
+- Lint, 29 tests and both builds pass. Installed on the owner's iPhone: the first try lost its connection, the second said "App installed".
+- The lower wallet (8db57c1, below) was already in when your note came: 65% of the spare height above it, 35% below, against your 62 and 38. I left it. It now also fits an iPhone SE at the largest text size, in English.
+- Both are in `docs/design.md`'s corrections (24 and 25) and `docs/decisions/design.md`.
+- Not checked: the real iPhone, and Reduce Motion since this change (the code gives the band no animation there).
+- No picture shows the slower light. The cards on the first screen are unchanged.
+
+## Before that: the wallet sits lower (29 Dec 2026, 8db57c1)
 
 The owner, 11:51 UTC: "move the position of wallet little down pls".
 
 - The first screen's wallet is 30 points lower on an iPhone 17 Pro and about 7 lower on an iPhone SE, where there is little room to spare. The splash lands on it with no jump.
 - Lint, 29 tests and both builds pass. Installed on the owner's iPhone: `devicectl` said "App installed".
 - One number sets it: `lowered` in `SignUpView.swift`, 0.3 (0 is the middle).
-- Not checked: the real iPhone, and the largest text size with the wallet lower.
+- Not checked: the real iPhone.
 - `first-english.jpg` shows it. The other pictures are from before the move.
 - Still open: the three faults listed below under "What looked wrong".
 
