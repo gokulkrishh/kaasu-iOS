@@ -15,7 +15,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Dark mode | Approved with them. The colours are in the app |
 | All expenses ("See all"), Settings | Not designed. The sliders button has the lock and Sign out |
 
-**Nothing has been compiled with Xcode or run on a phone yet.** Checked on Linux: 29 logic tests, the style check, that `project.yml` makes a valid project, and the screens' types against a small stand-in for SwiftUI. Not checked: the shaders, the Keychain code, how anything looks or moves.
+**The app compiles, and nobody has looked at it running yet** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 29 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names; how anything looks or moves; Face ID, the Keychain and Sign in with Apple while running.
 
 The data is made up and the day is fixed at 29 Dec 2026. What is added is cleared when the app closes.
 
@@ -25,7 +25,7 @@ Not started. The build phases are in `docs/research/data-sources.md`.
 
 ## Next
 
-1. Compile the app and fix what comes up.
+1. Look at every screen in the Simulator, in light, dark and the largest text size, and fix what comes up.
 2. Set up the Xcode Cloud workflow, once, in Xcode (`docs/xcode-cloud.md`).
 3. Upload the first TestFlight build.
 4. Start the server and the first email parser.
