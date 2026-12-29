@@ -1,0 +1,42 @@
+# Decisions: Product
+
+What kaasu shows and how it counts. Part of `docs/decisions.md`, the index. Oldest first, add new ones at the end.
+
+## The app's name (owner, 29 Dec 2026)
+
+kaasu (காசு), Tamil for coins or cash. Whether the name is free on the App Store hasn't been checked.
+
+## One page, read-only, no budgets (owner, 29 Dec 2026)
+
+Cards, bank accounts, all expenses including UPI, investments, land and car, and loans on one page. The app never pays or moves money.
+
+## Currency (owner, 29 Dec 2026)
+
+Rupees first. US holdings keep their dollar amount, converted live.
+
+## Land and car (owner, 29 Dec 2026)
+
+- The car's current value comes from the insurance policy. Proposed: label it an estimate.
+- Land shows both the purchase price and an estimated value. Proposed: net worth counts the purchase price.
+
+## Large purchases, loans and dues (owner, 29 Dec 2026)
+
+Buying a car or land counts in that month's spending. Loans and card dues are included.
+
+Proposed: show a large purchase as a separate part of the month's total. For a car bought on a loan, count the full price in the month of purchase and only the interest in later EMIs.
+
+## What never counts as spending (proposed, 29 Dec 2026)
+
+Card bill payments and transfers between the owner's own accounts.
+
+## Categories are automatic (owner, 29 Dec 2026)
+
+Proposed order: the owner's own corrections, a merchant list, rules, Apple's on-device model, then one tap.
+
+## Family later (owner, 29 Dec 2026)
+
+Not in version 1. The data model must allow for it.
+
+## No company for now (owner, 29 Dec 2026)
+
+Proposed: form one before the App Store, since Apple's guidelines expect one for an app like this.

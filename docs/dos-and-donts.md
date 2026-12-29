@@ -1,6 +1,6 @@
 # Do's and don'ts
 
-Last updated 29 December 2026.
+Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 **[You]** = the owner decided this. **[Proposed]** = a recommendation that can still change.
 
 ## AI and your data
@@ -50,6 +50,7 @@ Last updated 29 December 2026.
 **Don't**
 - Don't put amounts or email text in server logs or push notifications. **[Proposed]**
 - Don't show amounts in the app switcher or in widgets while locked. **[Proposed]**
+- Don't leave an amount showing inside a sentence or a chart's shape while locked. **[Proposed]**
 
 ## What the app shows
 
@@ -60,6 +61,7 @@ Last updated 29 December 2026.
 - Show both purchase price and estimated value for land. **[You]** Count the purchase price in net worth. **[Proposed]**
 - Count a car or land purchase in that month's spending. **[You]**
 - Include loans and card dues. **[You]**
+- Show 3 items in every list, with Show more and Show less. **[You]**
 - Show where each figure came from and when it was last updated. **[Proposed]**
 - Design for family accounts later. **[You]**
 - Use Apple's Metal for a few really good animations, including on cards and banks. **[You]** See "Animation plan" below.
@@ -78,6 +80,7 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 
 | Where | What happens | Built with |
 |---|---|---|
+| Splash | Three cards drop into the leather wallet, which gives on each landing, then the wallet moves to its place **[You]** | Metal |
 | Face ID unlock | Amounts come into focus out of the blur | Metal |
 | Wallet | Closed, it shows the cards tucked in. Tap it and the cards rise in a stack while the wallet slides down **[You]** | Standard SwiftUI, with Metal for the light on the cards |
 | Credit cards | Light moves across the card as you tilt the phone | Metal |

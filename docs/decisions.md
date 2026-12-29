@@ -1,59 +1,67 @@
 # Decisions
 
-Last updated 29 December 2026.
+Why things are the way they are, split by area. `docs/progress.md` says where each part stands.
 
-**[You]** is the owner's decision. **[Proposed]** is a recommendation that can still change. Nothing has been built or tested yet.
+**Open only what the task needs.** Start with `decisions/working.md`, then the area you are changing.
 
-| Area | Decision | Status |
-|---|---|---|
-| Repo name | kaasu (காசு, Tamil for coins or cash) | [You]; also the app's working name, App Store availability not checked [Proposed] |
-| Product | Simple one-page iOS app, strictly read-only, no budgets | [You] |
-| Source | Email is the only source for all data, for now | [You] |
-| Gaps in email | One small manual step each, then calculated forward | [Proposed] |
-| First accounts | HDFC Bank, ICICI Bank, Wise; HDFC credit cards: Regalia Gold, Millennia, Swiggy | [You] |
-| How email arrives | One Gmail filter forwarding to a private address; no inbox access | [Proposed] |
-| Set-up | Seamless; no iOS Shortcuts required | [You] |
-| History | Import all available; the user chooses how far back | [You] |
-| AI | Financial data never reaches a cloud AI | [You] |
-| Parsing | Fixed parsers per bank and email type; unreadable mail goes to "Needs review" | [Proposed] |
-| Categories | Automatic | [You] |
-| Category order | Corrections, merchant list, rules, Apple's on-device model, then one tap | [Proposed] |
-| PDF passwords | Ask once per statement type; keep them in the iPhone Keychain | [Proposed] |
-| Development data | Redacted samples and a test database; no AI tools on live data | [Proposed] |
-| Server | Cloudflare with PlanetScale | [You] |
-| Database | Postgres, created in Mumbai from the start | [Proposed] |
-| Login | Sign in with Apple only | [You] |
-| Privacy lock | Amounts blurred until Face ID, on by default from sign-up | [You] |
-| Lock strength | Token and data key released only after Face ID; passcode fallback | [Proposed] |
-| Currency | Rupees first; US holdings keep dollars with live conversion | [You] |
-| Car | Current value from the insurance policy | [You]; labelled an estimate [Proposed] |
-| Land | Show purchase price and estimated value | [You] |
-| Land in net worth | Purchase price by default | [Proposed] |
-| Large purchases | Count in that month's spending | [You]; shown as a separate part of the total [Proposed] |
-| Card bills and own transfers | Never counted as spending | [Proposed] |
-| Loans and card dues | Included | [You] |
-| Family | Not in version 1; the data model must allow it | [You] |
-| Design | Latest Apple guidelines with Liquid Glass | [You]; glass on controls only [Proposed] |
-| Cards | A wallet that opens into a rising stack | [You]; total dues readable while closed [Proposed] |
-| Main screen | One scrolling page: net worth, wallet, bank accounts, spending this month, investments, things you own, loans. No tab bar; Search and Add float at the bottom. [Design](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), made-up data only | [Proposed] |
-| Wallet look | Worn brown leather | [You]; rubbed edges, visible stitching and காசு pressed into the leather [Proposed] |
-| Card look | Each card looks like the bank's real card | [You]; nothing drawn over the card face, so dues are listed on the wallet when it opens [Proposed] |
-| Accent colour | Blue, not red or green | [You]; shade `#2456C7` [Proposed] |
-| UPI app unknown | The expense row shows a small "Which app?" button instead of guessing | [Proposed] |
-| Animation | Metal for a few high-quality effects, including cards and banks | [You]; Reduce Motion version for each [Proposed] |
-| Minimum version | iOS 26, built with the iOS 27 SDK | [Proposed] |
-| Later upgrades | INDmoney MCP first, Account Aggregator second | [Proposed] |
-| Company | None at present | [You]; form one before the App Store [Proposed] |
-| Car bought on a loan | Full price counts in the purchase month; later EMIs count only the interest | [Proposed] |
-| PDF statements | Unlocked and read on the iPhone, so passwords never reach the server | [Proposed] |
+**Adding a decision:** append a `## Title (owner, date)` section to the end of the file for its area, and add its title to that file's list here. Use `(proposed, date)` for a recommendation the owner hasn't confirmed, and change it to `(owner, date)` once they do. A new area gets a new file and a new heading here. Keep this file to the index.
 
-The reasons are in the [research report](research/data-sources.md). The working rules are in [dos-and-donts.md](dos-and-donts.md).
+## [How the owner works](decisions/working.md)
 
-## Still to find out
+- Decisions and documents follow the Uplink iPhone app (owner, 29 Dec 2026)
+- Straight to main (owner, 29 Dec 2026)
+- Development data (proposed, 29 Dec 2026)
 
-1. Which bank, investment, insurance and loan emails actually arrive. The owner checks their own inbox, not with an AI tool.
-2. Whether bank alerts survive Gmail forwarding with their sender check intact.
-3. Whether ICICI emails UPI payments made in Google Pay or PhonePe, tested after 7 January 2027.
-4. Which country the Wise account is registered in, and whether it is personal or business.
+## [Product](decisions/product.md)
 
-The full list, with the test for each, is in the report under "Open questions".
+- The app's name (owner, 29 Dec 2026)
+- One page, read-only, no budgets (owner, 29 Dec 2026)
+- Currency (owner, 29 Dec 2026)
+- Land and car (owner, 29 Dec 2026)
+- Large purchases, loans and dues (owner, 29 Dec 2026)
+- What never counts as spending (proposed, 29 Dec 2026)
+- Categories are automatic (owner, 29 Dec 2026)
+- Family later (owner, 29 Dec 2026)
+- No company for now (owner, 29 Dec 2026)
+
+## [Getting the data](decisions/data.md)
+
+- Email is the only source, for now (owner, 29 Dec 2026)
+- The first accounts (owner, 29 Dec 2026)
+- History (owner, 29 Dec 2026)
+- How email arrives (proposed, 29 Dec 2026)
+- Reading an email (proposed, 29 Dec 2026)
+- PDF statements (proposed, 29 Dec 2026)
+- Later sources (proposed, 29 Dec 2026)
+
+## [Server](decisions/server.md)
+
+- Cloudflare with PlanetScale (owner, 29 Dec 2026)
+- Postgres, in Mumbai (proposed, 29 Dec 2026)
+
+## [Privacy and sign-in](decisions/privacy.md)
+
+- No cloud AI sees the data (owner, 29 Dec 2026)
+- Sign in with Apple only (owner, 29 Dec 2026)
+- Amounts hidden until Face ID (owner, 29 Dec 2026)
+- What the lock hides (proposed, 29 Dec 2026)
+
+## [Design](decisions/design.md)
+
+- Apple's guidelines with Liquid Glass (owner, 29 Dec 2026)
+- The main screen (owner, 29 Dec 2026)
+- The wallet (owner, 29 Dec 2026)
+- Cards look like the bank's real cards (owner, 29 Dec 2026)
+- The accent colour is blue (owner, 29 Dec 2026)
+- Lists show 3 items (owner, 29 Dec 2026)
+- Metal for a few animations (owner, 29 Dec 2026)
+- The app icon (owner, 29 Dec 2026)
+- The splash (owner, 29 Dec 2026)
+- UPI with no app named (proposed, 29 Dec 2026)
+
+## [Release](decisions/release.md)
+
+- Xcode Cloud builds the app (owner, 29 Dec 2026)
+- TestFlight first, with made-up data (proposed, 29 Dec 2026)
+- iOS 26 as the minimum (proposed, 29 Dec 2026)
+- The bundle ID (proposed, 29 Dec 2026)

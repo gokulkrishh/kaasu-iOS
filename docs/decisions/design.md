@@ -1,0 +1,53 @@
+# Decisions: Design
+
+The look. The measurements and colours are in `docs/design.md`. Part of `docs/decisions.md`, the index. Oldest first, add new ones at the end.
+
+## Apple's guidelines with Liquid Glass (owner, 29 Dec 2026)
+
+Proposed: glass only on controls that float, never on balances, lists or charts.
+
+## The main screen (owner, 29 Dec 2026)
+
+The owner went with the recommended layout ("Lets do with you pick on main screen"): one scrolling page with net worth, wallet, bank accounts, spending this month, investments, things you own and loans. No tab bar. Search and Add float at the bottom.
+
+## The wallet (owner, 29 Dec 2026)
+
+- Closed, the cards are tucked in. A tap brings them up in a stack and the wallet slides down.
+- Worn brown leather. The first one, madder red and drawn flat, was turned down: "wallet sucks ... Lets make it legether brown worn out wallet".
+- Proposed: rubbed edges, visible stitching and காசு pressed into the leather. Total dues stay readable while it is closed.
+
+## Cards look like the bank's real cards (owner, 29 Dec 2026)
+
+"card should be cards of bank. Make sure it is same card." The three were redrawn from photos of the real cards, with no real name or number on them, and the owner confirmed they are the right ones.
+
+Proposed: nothing is drawn over a card's face, so each card's due is listed on the wallet when it opens.
+
+The drawings carry the banks' and networks' marks. That is fine on the owner's own phone. Before the App Store, permission or a plainer card is needed.
+
+## The accent colour is blue (owner, 29 Dec 2026)
+
+Red was turned down first, then green. Proposed shade: `#2456C7`.
+
+## Lists show 3 items (owner, 29 Dec 2026)
+
+"Keep 3 items by default, and if there are more than 3 items, we will do a show more button and hide more." The button reads "Show 4 more", then "Show less".
+
+## Metal for a few animations (owner, 29 Dec 2026)
+
+"some good, really good animations", on cards and banks too. The plan is in `docs/dos-and-donts.md`. Every one has a Reduce Motion version.
+
+## The app icon (owner, 29 Dec 2026)
+
+"lets create a wallet like brown we have as icon too." The same worn leather, close up, with three cards in it. The cards have only their colours, with no bank's name or mark, so the icon carries nobody's logo.
+
+## The splash (owner, 29 Dec 2026)
+
+Made with Metal. The owner's idea was cards falling into the wallet, "just a idea. bu you do something good".
+
+What was built: three cards drop into the empty wallet one after another. Light crosses each card, the leather gives and springs back on each landing, then the wallet moves to its place on the main screen. It takes 1.4 seconds, a tap skips it, and Reduce Motion gets a fade.
+
+It departs from Apple's "Launching" page, which advises against a launch screen that draws attention to itself. It stays because the owner asked for it. To limit the cost, it is short, plays only on a cold start, and ends on the real screen, which is laid out behind it.
+
+## UPI with no app named (proposed, 29 Dec 2026)
+
+A bank's UPI message often doesn't say which app paid. The row shows a small "Which app?" button and doesn't guess.

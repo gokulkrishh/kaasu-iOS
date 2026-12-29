@@ -1,0 +1,45 @@
+# Design
+
+kaasu follows Apple's [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines/). Add `.md` to any page's address to read it as text.
+
+The designs are on [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy). A new screen goes there first and is built once the owner approves it.
+
+## What the owner has corrected
+
+Read this before any UI work, and add each new correction.
+
+1. **Cards must be the bank's real cards**, not invented colours (29 Dec 2026).
+2. **The wallet is worn brown leather**, not flat and not red (29 Dec 2026).
+3. **The accent is blue**, not red and not green (29 Dec 2026).
+4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026).
+
+## Colours
+
+In the asset catalog, by these names.
+
+| Name | Light | Dark | For |
+|---|---|---|---|
+| Page | `#F2F2F5` | `#000000` | Behind everything |
+| Card | `#FFFFFF` | `#1C1B1F` | Cards |
+| Ink | `#17161A` | `#F4F3F6` | Words and figures |
+| InkSoft | `#5D5A64` | `#A9A6B0` | Notes under a name |
+| Line | `#E7E6EB` | `#2F2D34` | Between rows |
+| BarQuiet | `#DDDBE2` | `#3A3840` | Past months in a chart |
+| AccentColor | `#2456C7` | `#8FB0FF` | Links, buttons, this month's bar |
+| WalletInk | `#FFF6E8` | the same | Words on the leather |
+
+Text keeps at least 4.5:1 against what is behind it.
+
+## Shapes
+
+- Cards: 26-point corners, 16 points from the screen's edge, 30 points between sections.
+- The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 88 points.
+- Anything tapped is at least 44 points tall.
+
+## Text on the wallet
+
+The words on the leather are part of the drawing, so they don't grow with the text size. At larger sizes the same figures appear as normal rows under the wallet (`CardDuesList`).
+
+## Pictures
+
+`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. They need a folder of web fonts and icons beside them, listed at the top of `shot.js`.

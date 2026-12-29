@@ -5,6 +5,11 @@ build/
 xcuserdata/
 *.xcuserstate
 .swiftpm/
+.build/
+*.xcresult
+
+# XcodeGen writes the project from project.yml: never commit it
+*.xcodeproj/
 
 # Cloudflare Workers and Node
 node_modules/

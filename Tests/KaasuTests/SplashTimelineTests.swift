@@ -1,0 +1,40 @@
+import Testing
+
+@testable import Kaasu
+
+struct SplashTimelineTests {
+    @Test func startsEmptyAsTheLaunchPictureIs() {
+        for card in 0..<SplashTimeline.cards {
+            #expect(SplashTimeline.fallen(card, at: 0) == 0)
+            #expect(SplashTimeline.light(card, at: 0) == 0)
+        }
+        #expect(SplashTimeline.press(at: 0) == 0)
+        #expect(SplashTimeline.settled(at: 0) == 0)
+    }
+
+    @Test func endsAsTheMainScreenShowsIt() {
+        for card in 0..<SplashTimeline.cards {
+            #expect(SplashTimeline.fallen(card, at: SplashTimeline.length) == 1)
+            #expect(SplashTimeline.light(card, at: SplashTimeline.length) == 1)
+        }
+        #expect(SplashTimeline.press(at: SplashTimeline.length) == 0)
+        #expect(SplashTimeline.settled(at: SplashTimeline.length) == 1)
+    }
+
+    @Test func cardsLandInTurnBeforeTheWalletMoves() {
+        #expect(SplashTimeline.landing(0) < SplashTimeline.landing(1))
+        #expect(SplashTimeline.landing(1) < SplashTimeline.landing(2))
+        #expect(SplashTimeline.landing(2) < SplashTimeline.settleStart)
+    }
+
+    /// The shader may only read 14 points away from a pixel (`LeatherPress.reach`), so the dent stays well inside that.
+    @Test func theLeatherStaysWithinReach() {
+        let depths = stride(from: 0, through: SplashTimeline.length, by: 1.0 / 240).map(SplashTimeline.press(at:))
+        #expect((depths.max() ?? 0) > 3)
+        #expect(depths.allSatisfy { abs($0) < 12 })
+    }
+
+    @Test func staysShort() {
+        #expect(SplashTimeline.length <= 1.5)
+    }
+}
