@@ -2,7 +2,8 @@ import AuthenticationServices
 import SwiftUI
 
 /// The first screen: the wallet with its cards out, as the splash leaves it, the name, and Sign in with Apple. The name
-/// is காசு at first, and three seconds later "kaasu" pushes it out (owner, 29 Dec 2026).
+/// is காசு at first, and three seconds later "kaasu" pushes it out. A tap on it brings the other word (owner,
+/// 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
@@ -12,6 +13,8 @@ struct SignUpView: View {
 
     @State private var wordsHeight: CGFloat = 0
     @State private var showsEnglish = false
+    /// A tap on the name before the three seconds are up: from then on it changes only by hand.
+    @State private var titleTapped = false
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 58
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -125,6 +128,12 @@ struct SignUpView: View {
         // As wide as the page, so the box doesn't cut the end of the wider word while it grows from one to the other.
         .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
+        .contentShape(.rect)
+        .onTapGesture {
+            titleTapped = true
+            changeTitle(toEnglish: !showsEnglish)
+        }
+        // Both words are read as "kaasu", so the tap changes nothing for VoiceOver.
         .accessibilityElement()
         .accessibilityLabel("kaasu")
         .accessibilityAddTraits(.isHeader)
@@ -136,9 +145,13 @@ struct SignUpView: View {
     private func showEnglish() async {
         guard showsWallet, !showsEnglish else { return }
         try? await Task.sleep(for: .seconds(3))
-        guard !Task.isCancelled else { return }
+        guard !Task.isCancelled, !titleTapped else { return }
+        changeTitle(toEnglish: true)
+    }
+
+    private func changeTitle(toEnglish: Bool) {
         withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.3)) {
-            showsEnglish = true
+            showsEnglish = toEnglish
         }
     }
 }

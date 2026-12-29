@@ -115,7 +115,9 @@ Proposed: as the cards go in, the pocket stays where it is and the cards come do
 
 ## காசு first, then kaasu (owner, 29 Dec 2026)
 
-"same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, "kaasu" rises from below and pushes it out through the top. It happens once.
+"same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, "kaasu" rises from below and pushes it out through the top. That happens once.
+
+"Kaasu title should on tap change to tamil workd too." A tap on the name pushes in the other word, from either one, as often as wanted. After a tap it changes only by hand (proposed): the three seconds no longer count.
 
 Proposed: the two stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both. With Reduce Motion one fades into the other.
 

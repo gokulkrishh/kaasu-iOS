@@ -27,7 +27,7 @@ Read this before any UI work, and add each new correction.
 15. **Fewer words, and nothing that looks cheap.** "It feels cheap and too many text everywhere. It's hard to read" (29 Dec 2026).
 16. **காசு is pressed into the bottom of the leather**, not the top, and the icon's wallet has it too (29 Dec 2026).
 17. **The first screen shows the cards out of the wallet.** A tap puts them back (29 Dec 2026).
-18. **The name is காசு first.** "kaasu" pushes it out after 3 seconds (29 Dec 2026).
+18. **The name is காசு first.** "kaasu" pushes it out after 3 seconds, and a tap on it brings the other word (29 Dec 2026).
 19. **Dark only, for now** (29 Dec 2026).
 20. **The typeface is Geist**, not Apple's own, with Anek Tamil for காசு (29 Dec 2026).
 21. **Stitches look like real thread**, not dashes painted on the leather (29 Dec 2026).
