@@ -197,6 +197,14 @@ Shown it, the owner pinned a stitch, "stich is too tall. make it smaller", and t
 
 Proposed: the icon's wallet is drawn closer than the app's. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. On a Home Screen the word is small but can still be made out; any smaller and it would be a smudge. `scripts/art/icon.py` draws it.
 
+## The first screen's wallet sits a little lower (owner, 29 Dec 2026)
+
+"move the position of wallet little down pls". It was in the middle of the space above the name. Proposed: about two thirds of the empty space is now above it and a third below, so on a small iPhone, which has little to spare, it hardly moves and never touches the name. The splash ends where the wallet is, so it follows by itself.
+
+## The light crosses the cards slowly (owner, 29 Dec 2026)
+
+"card glitter is too fast", "when closing and opening wallet". The band of light moved with the cards' spring, so it was over in about half a second. Proposed: it has its own 1.4 seconds, eased at both ends with no bounce, and each card's starts 0.1 seconds after the one before. That goes for opening, closing and the cards popping out by themselves. The cards move as fast as before, and the light on the splash's falling cards is unchanged.
+
 ## No bank's name before sign-in (owner, 29 Dec 2026)
 
 "and i am not sure we can use bank names in spash screen?" On the owner's own phone nothing stops it. On the App Store it would not be safe: Apple's guideline 5.2.1 says not to use others' trademarks in an app without permission, and Visa and Mastercard ask for written permission to show their marks. Before sign-in it matters most, because there a bank's logo presents kaasu itself and does not label a card of the owner's.
