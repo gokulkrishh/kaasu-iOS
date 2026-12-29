@@ -10,7 +10,7 @@ Last updated 29 December 2026.
 | Product | Simple one-page iOS app, strictly read-only, no budgets | [You] |
 | Source | Email is the only source for all data, for now | [You] |
 | Gaps in email | One small manual step each, then calculated forward | [Proposed] |
-| First accounts | HDFC Bank, ICICI Bank, Wise, HDFC credit cards | [You] |
+| First accounts | HDFC Bank, ICICI Bank, Wise; HDFC credit cards: Regalia Gold, Millennia, Swiggy | [You] |
 | How email arrives | One Gmail filter forwarding to a private address; no inbox access | [Proposed] |
 | Set-up | Seamless; no iOS Shortcuts required | [You] |
 | History | Import all available; the user chooses how far back | [You] |
