@@ -1,4 +1,17 @@
-# Report: the redrawn leather, stitches and icon
+# Report
+
+## Latest: the wallet sits lower (29 Dec 2026, 8db57c1)
+
+The owner, 11:51 UTC: "move the position of wallet little down pls".
+
+- The first screen's wallet is 30 points lower on an iPhone 17 Pro and about 7 lower on an iPhone SE, where there is little room to spare. The splash lands on it with no jump.
+- Lint, 29 tests and both builds pass. Installed on the owner's iPhone: `devicectl` said "App installed".
+- One number sets it: `lowered` in `SignUpView.swift`, 0.3 (0 is the middle).
+- Not checked: the real iPhone, and the largest text size with the wallet lower.
+- `first-english.jpg` shows it. The other pictures are from before the move.
+- Still open: the three faults listed below under "What looked wrong".
+
+# Before that: the redrawn leather, stitches and icon
 
 Round of 29 Dec 2026. Code at 589aceb on `claude/project-thread-egqr1m`.
 
