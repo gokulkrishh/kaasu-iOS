@@ -43,6 +43,8 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.3), value: session.isSignedIn)
+        // Here and not on the first screen, which is gone by then.
+        .sensoryFeedback(.success, trigger: session.isSignedIn) { _, isSignedIn in isSignedIn }
         .onChange(of: followsTilt, initial: true) { _, follows in
             if follows { Tilt.shared.start() } else { Tilt.shared.stop() }
         }

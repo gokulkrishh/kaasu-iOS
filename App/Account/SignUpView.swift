@@ -2,8 +2,8 @@ import AuthenticationServices
 import SwiftUI
 
 /// The first screen: the wallet, with its cards standing out of it as the splash leaves them until they slide in, the
-/// name with a line under it, and Sign in with Apple. While காசு on the wallet's leather is pressed, the
-/// name and its line roll over to Tamil, as a sneak peek (owner, 29 Dec 2026).
+/// name with a line under it, and Sign in with Apple. A tap on காசு on the wallet's leather rolls the
+/// name and its line over to Tamil, and another brings them back (owner, 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
@@ -17,10 +17,8 @@ struct SignUpView: View {
 
     @State private var wordsHeight: CGFloat = 0
     @State private var showsEnglish = true
-    /// Presses on the leather's காசு. Each is felt as it starts.
-    @State private var peeks = 0
-    @State private var peekStart = ContinuousClock.now
-    @State private var peekEnd: Task<Void, Never>?
+    /// Taps on the leather's காசு, and on the Apple button. Each is felt.
+    @State private var taps = 0
     @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 58
     @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -30,8 +28,8 @@ struct SignUpView: View {
     private static let sides: CGFloat = 24
     /// How much of the empty space around the wallet is kept above it before the rest is shared: 0 is the middle.
     private static let lowered: CGFloat = 0.36
-    /// A quick tap on the leather's word still shows the Tamil for this long, so it can be read.
-    private static let shortestPeek = Duration.seconds(1.2)
+    /// The space under the button. A problem with signing in is written in it, so nothing moves when one appears.
+    private static let underButton: CGFloat = 40
 
     var body: some View {
         GeometryReader { proxy in
@@ -61,30 +59,45 @@ struct SignUpView: View {
         }
         .fadesUnderClock()
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 12) {
-                if let problem = session.problem {
-                    Text(problem)
-                        .font(Typeface.regular.font(13, relativeTo: .footnote))
-                        .foregroundStyle(Color(.ink))
-                        .multilineTextAlignment(.center)
-                }
-                // Apple's own button: its rules don't allow a glass one, or another font.
-                SignInWithAppleButton(.signIn) { request in
-                    request.requestedScopes = []
-                } onCompletion: { result in
-                    session.finish(result)
-                }
-                .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
-                // Apple's button keeps the style it was made with, so a change of look makes a new one.
-                .id(colorScheme)
-                .frame(maxWidth: 375)
-                .frame(height: 54)
-                .clipShape(.capsule)
+            // Apple's own button: its rules don't allow a glass one, or another font.
+            SignInWithAppleButton(.signIn) { request in
+                request.requestedScopes = []
+                taps += 1
+                session.begin()
+            } onCompletion: { result in
+                session.finish(result)
             }
+            .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .black)
+            // Apple's button keeps the style it was made with, so a change of look makes a new one.
+            .id(colorScheme)
+            .frame(maxWidth: 375)
+            .frame(height: 54)
+            .clipShape(.capsule)
+            .padding(.bottom, Self.underButton)
+            .overlay(alignment: .bottom) { problem }
             .padding(.horizontal, Self.sides)
-            .padding(.bottom, 40)
         }
-        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: peeks)
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: taps)
+        .sensoryFeedback(.error, trigger: session.problem) { _, problem in problem != nil }
+    }
+
+    /// It fades in and out in a space of its own, so nothing moves.
+    private var problem: some View {
+        ZStack(alignment: .top) {
+            if let problem = session.problem {
+                Text(problem)
+                    .font(Typeface.regular.font(13, relativeTo: .footnote))
+                    .foregroundStyle(Color(.ink))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .padding(.top, 8)
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: Self.underButton, alignment: .top)
+        .animation(.easeOut(duration: 0.25), value: session.problem)
     }
 
     /// A tap puts the cards in, and another brings them out. The pocket stays where it is as they go in: the wallet
@@ -92,7 +105,7 @@ struct SignUpView: View {
     private func wallet(width: CGFloat) -> some View {
         WalletView(
             cards: cards, width: width, isSignUp: true, isShown: showsWallet, rest: rest,
-            hasSettled: $hasSettled, pressesWord: peek
+            hasSettled: $hasSettled, tapsWord: changeTitle
         )
         .compositingGroup()
         .opacity(showsWallet ? 1 : 0)
@@ -186,25 +199,10 @@ struct SignUpView: View {
 
     private var roll: ContentTransition { reduceMotion ? .opacity : .numericText(countsDown: !showsEnglish) }
 
-    /// The Tamil shows for as long as the leather's word is held.
-    private func peek(_ isHeld: Bool) {
-        peekEnd?.cancel()
-        if isHeld {
-            peeks += 1
-            peekStart = .now
-            changeTitle(toEnglish: false)
-        } else {
-            peekEnd = Task {
-                try? await Task.sleep(until: peekStart + Self.shortestPeek, clock: .continuous)
-                guard !Task.isCancelled else { return }
-                changeTitle(toEnglish: true)
-            }
-        }
-    }
-
-    private func changeTitle(toEnglish: Bool) {
+    private func changeTitle() {
+        taps += 1
         withAnimation(change) {
-            showsEnglish = toEnglish
+            showsEnglish.toggle()
         }
     }
 }

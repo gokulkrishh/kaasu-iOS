@@ -73,14 +73,14 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Direction A, Quiet, one page at a time (owner, 29 Dec 2026)
 - Dark only, for now (owner, 29 Dec 2026)
 - The first screen starts with the cards out (owner, 29 Dec 2026)
-- காசு first, then kaasu (owner, 29 Dec 2026), partly replaced by the sneak peek
+- காசு first, then kaasu (owner, 29 Dec 2026), partly replaced by the tap on the leather's word
 - Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)
 - Geist, with Anek Tamil for காசு (owner, 29 Dec 2026)
 - The light moves, in Metal (owner, 29 Dec 2026)
 - The splash ends on the first screen's wallet (owner, 29 Dec 2026)
 - The cards land as a stack, in sight (owner, 29 Dec 2026)
 - A tap is felt as each card lands (owner, 29 Dec 2026)
-- A tap on the name is felt (owner, 29 Dec 2026), replaced by the sneak peek
+- A tap on the name is felt (owner, 29 Dec 2026), replaced by the tap on the leather's word
 - Stitches are modelled thread (owner, 29 Dec 2026)
 - Leather that looks real (owner, 29 Dec 2026)
 - The icon in the tan leather, with காசு (owner, 29 Dec 2026)
@@ -91,7 +91,9 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Only the icon and the first screen, for now (owner, 29 Dec 2026)
 - The cards slide into the wallet by themselves (owner, 29 Dec 2026)
 - The wallet is a little worn (owner, 29 Dec 2026)
-- The Tamil name is a sneak peek (owner, 29 Dec 2026)
+- A tap on the leather's காசு changes the name (owner, 29 Dec 2026)
+- A sign-in problem is written under the button (owner, 29 Dec 2026)
+- Signing in is felt (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

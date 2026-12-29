@@ -42,7 +42,9 @@ Read this before any UI work, and add each new correction.
 30. **Only the icon, the launch picture, the splash and the first screen are shown for now.** After sign-in the page is empty but for Sign out: "keep only icon and spash screen" (29 Dec 2026). The rules for the other pages stand for when each is built again.
 31. **After standing in sight, the cards slide into the wallet by themselves**, 1 second after the last one lands: "make 1 sec", "reduce 0.5", from 1.5. Their tops still show, and a touch before then stops it: "slide it back in", "after 1 or 2 secs" (29 Dec 2026).
 32. **The wallet's leather is a little worn, not new:** darker where it is handled, a few fine scratches, soft folds at the mouth: "wallet needs to be little worn out pls" (29 Dec 2026). The icon's wallet stays new.
-33. **The name is "kaasu", and the Tamil is a sneak peek.** Only a press on காசு in the wallet's leather changes it, for as long as it is held: "title should change only if press tamil title word in wallet", "like sneak peak" (29 Dec 2026). Not by itself, and not by a tap on the name.
+33. **The name is "kaasu". A tap on காசு in the wallet's leather changes it to Tamil, and another tap changes it back.** Nothing else does: "word change should only happen if itap tmila waord in wallet and revert back to endgish on tap of it again" (29 Dec 2026). Not a hold, not by itself, and not by a tap on the name.
+34. **A sign-in problem is written under the Apple button, and nothing moves when it appears** (29 Dec 2026).
+35. **Pressing Sign in with Apple is felt**: "sign in button haptics is not there" (29 Dec 2026).
 
 ## Colours
 

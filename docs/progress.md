@@ -12,7 +12,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 | Part | State |
 |---|---|
-| First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather drawn as a hide with small stitches modelled as thread, the cards falling into a stack, "kaasu" rolling over to காசு with its line while the word on the leather is held, and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
+| First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather drawn as a hide with small stitches modelled as thread, the cards falling into a stack, "kaasu" rolling over to காசு with its line on a tap on the word on the leather, and back on another, and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
 | Main screen, wallet, lock | Not shown for now. Written, in the earlier look. Direction A's main page is next |
 | Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards standing out in a stack, and a tap is felt as each one lands. The cards then slide into the wallet by themselves |
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |

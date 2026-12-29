@@ -115,7 +115,7 @@ Proposed: as the cards go in, the pocket stays where it is and the cards come do
 
 ## காசு first, then kaasu (owner, 29 Dec 2026)
 
-**Partly replaced the same day by "The Tamil name is a sneak peek", at the end of this file.** The Tamil start, the three seconds and the tap on the name are gone. The counter's change, the centring, and the line that follows the name still stand.
+**Partly replaced the same day by "A tap on the leather's காசு changes the name", near the end of this file.** The Tamil start, the three seconds and the tap on the name are gone. The counter's change, the centring, and the line that follows the name still stand.
 
 "same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, it changes to "kaasu". That happens once.
 
@@ -167,7 +167,7 @@ It departs from Apple's "Playing haptics" page, which ties a haptic to something
 
 ## A tap on the name is felt (owner, 29 Dec 2026)
 
-**Replaced the same day by "The Tamil name is a sneak peek", at the end of this file.** The name takes no taps now. The same short tap is felt as a peek starts.
+**Replaced the same day by "A tap on the leather's காசு changes the name", near the end of this file.** The name takes no taps now. The same short tap is felt when the leather's word is tapped.
 
 "same for kaasu title tap", right after the landings. A tap on the name gives one short tap, as a card's landing does. Nothing is felt when the name changes by itself after three seconds. This one follows Apple's "Playing haptics" page: it answers a touch.
 
@@ -257,8 +257,20 @@ All of it is in the surface's height, colour and shine, so the light that moves 
 
 Proposed: how much. `wear` in `leather.py` is one number, now 1. At 0 the script draws the wallet new, exactly as before, and 1.6 was drawn as "more worn" for the owner to compare. The lining is not worn, as nothing reaches it. The icon stays new: on a Home Screen this wear is too fine to see, and drawn that close its scratches would be out of scale.
 
-## The Tamil name is a sneak peek (owner, 29 Dec 2026)
+## A tap on the leather's காசு changes the name (owner, 29 Dec 2026)
 
-"title should change only if press tamil title word in wallet", then "like sneak peak". The first screen's name is "kaasu" from the start, with "Your money, at a glance." under it. The only thing that changes it is a press on the காசு in the wallet's leather: while it is held, the name and its line show காசு and the Tamil line, and when it is let go they change back. The change is the same counter as before. It works with the cards out or in. This replaces the Tamil start and the three seconds of "காசு first, then kaasu", and the tap on the name.
+"title should change only if press tamil title word in wallet", then "like sneak peak". This was first built as a peek, in Tamil only while the word was held. The owner tried it: "word change should only happen if itap tmila waord in wallet and revert back to endgish on tap of it again. otherwise itshouldjn't".
 
-Proposed: a quick tap shows the Tamil for 1.2 seconds in all, so it can be read. The word takes a press over an area of at least 44 by 44 points, and a press there doesn't open or close the wallet. A short tap is felt as the peek starts. A press on the word before the cards have slid in stops them, as any touch on the wallet does. VoiceOver reads the name once, as "kaasu", and isn't told of the peek.
+So the first screen's name is "kaasu" at every launch, with "Your money, at a glance." under it. A tap on the காசு in the wallet's leather changes both to Tamil, and they stay. A tap on it again changes them back. Nothing else changes them: no timer, no hold, no tap on the name. The change is the same counter as before, and it works with the cards out or in. This replaces the Tamil start and the three seconds of "காசு first, then kaasu", and the tap on the name.
+
+Proposed: the word takes a tap over an area of at least 44 by 44 points, and a tap there doesn't open or close the wallet. Each change is felt as a short tap. A tap on the word before the cards have slid in stops them, as any touch on the wallet does. VoiceOver reads the name once, as "kaasu", and isn't told of the change.
+
+## A sign-in problem is written under the button (owner, 29 Dec 2026)
+
+"sgould be below button and layotu shift should npot happen", on "Sign in with Apple didn't work. Try again." It was above the button and pushed the page up as it appeared. It is now in the 40 points already kept under the button, so nothing moves. It fades in and out, with no slide. Proposed: large text takes two lines there, then shrinks to fit.
+
+## Signing in is felt (owner, 29 Dec 2026)
+
+"sign in button haptics is not there". A press on the Sign in with Apple button gives the same short tap as the others on the first screen. The button itself is still Apple's own.
+
+Proposed: the result is felt too, as Apple's "Playing haptics" page describes for the outcome of a task: the success haptic when it worked, and the error haptic as the "didn't work" line appears. Nothing is felt on a cancel. The line goes away when the button is pressed again.

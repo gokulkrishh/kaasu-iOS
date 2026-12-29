@@ -23,8 +23,8 @@ struct WalletView: View {
     /// Before sign-in the cards stand out of the wallet as the splash leaves them, then slide in by themselves, once
     /// each launch. True once they have, or once the owner has touched the wallet, which is then theirs.
     @Binding var hasSettled: Bool
-    /// Told when காசு on the leather is pressed and when it is let go. Nil where the word does nothing.
-    let pressesWord: ((Bool) -> Void)?
+    /// What a tap on காசு on the leather does. Nil where the word is only leather.
+    let tapsWord: (() -> Void)?
 
     @State private var isOpen: Bool
     @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
@@ -33,7 +33,7 @@ struct WalletView: View {
     init(
         cards: [CreditCard], dues: Money? = nil, width: CGFloat, openWidth: CGFloat? = nil, zoom: Namespace.ID? = nil,
         isSignUp: Bool = false, isShown: Bool = true, rest: Double = 0,
-        hasSettled: Binding<Bool> = .constant(true), pressesWord: ((Bool) -> Void)? = nil
+        hasSettled: Binding<Bool> = .constant(true), tapsWord: (() -> Void)? = nil
     ) {
         self.cards = cards
         self.dues = dues
@@ -44,7 +44,7 @@ struct WalletView: View {
         self.isShown = isShown
         self.rest = rest
         _hasSettled = hasSettled
-        self.pressesWord = pressesWord
+        self.tapsWord = tapsWord
         _isOpen = State(initialValue: !hasSettled.wrappedValue || DebugLaunch.walletOpen)
     }
 
@@ -112,10 +112,10 @@ struct WalletView: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isOpen ? "Close wallet" : "Open wallet, \(cards.count) cards")
-            if let pressesWord {
-                WordPress(scale: scale) { isDown in
-                    if isDown { hasSettled = true }
-                    pressesWord(isDown)
+            if let tapsWord {
+                WordTap(scale: scale) {
+                    hasSettled = true
+                    tapsWord()
                 }
             }
         }
@@ -190,13 +190,11 @@ struct WalletView: View {
     }
 }
 
-/// Where காசு is pressed into the leather, over the button that opens and closes the wallet, so a press here does neither.
-private struct WordPress: View {
+/// Where காசு is pressed into the leather, over the button that opens and closes the wallet, so a tap here does neither.
+/// A drag from here turns the wallet, as from anywhere on it.
+private struct WordTap: View {
     let scale: CGFloat
-    let changed: (Bool) -> Void
-
-    /// It lets go by itself when the touch ends in any way, also when a turn of the wallet or a call takes it over.
-    @GestureState private var isDown = false
+    let action: () -> Void
 
     /// The word's middle above the wallet's bottom edge, in design points (`leather.py`).
     private static let middle: CGFloat = 28.4
@@ -206,8 +204,7 @@ private struct WordPress: View {
         Color.clear
             .frame(width: max(44, 72 * scale), height: height)
             .contentShape(.rect)
-            .gesture(DragGesture(minimumDistance: 0).updating($isDown) { _, isDown, _ in isDown = true })
-            .onChange(of: isDown) { _, isDown in changed(isDown) }
+            .onTapGesture(perform: action)
             .padding(.bottom, max(0, Self.middle * scale - height / 2))
             .frame(maxHeight: .infinity, alignment: .bottom)
             .accessibilityHidden(true)
