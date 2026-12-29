@@ -17,7 +17,7 @@ struct SlideToConfirm: View {
     }
 
     let words: Words
-    /// Shown on the knob in its own colours.
+    /// Shown on the knob in its own colours. A square picture, with the clear space a logo needs already in it.
     let knob: ImageResource
     let phase: Phase
     let grabbed: () -> Void
@@ -33,6 +33,8 @@ struct SlideToConfirm: View {
     @Environment(\.layoutDirection) private var direction
 
     private static let edge: CGFloat = 4
+    /// How much of the knob the picture is across: 34 points of 56.
+    private static let pictureShare: CGFloat = 34.0 / 56
     /// How far outside the knob a finger still takes hold of it.
     private static let reach: CGFloat = 8
 
@@ -95,7 +97,13 @@ struct SlideToConfirm: View {
             .fill(.white)
             .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
             .frame(width: knobSize, height: knobSize)
-            .overlay { Image(knob).resizable().scaledToFit().frame(width: knobSize / 2) }
+            .overlay {
+                Image(knob)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: knobSize * Self.pictureShare)
+            }
     }
 
     /// Centred in the part of the track the knob isn't on.
