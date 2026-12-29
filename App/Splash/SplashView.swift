@@ -8,8 +8,9 @@ struct SplashView: View {
     let cards: [CreditCard.Art]
     /// The first screen's wallet, in the window. Zero until it is laid out.
     let home: CGRect
-    /// The cards go all the way in, so none of them shows.
-    let hides: Bool
+    /// Before sign-in the cards are plain, with no bank's mark, and go all the way in, so none of them shows. Both are
+    /// as the first screen has them.
+    let isSignedIn: Bool
     let settle: () -> Void
     let finish: () -> Void
 
@@ -53,7 +54,7 @@ struct SplashView: View {
 
     private func wallet(at time: Double, in screen: CGSize) -> some View {
         let closed = WalletPose.closed(cards.count)
-        let end = hides ? WalletPose.hidden(cards.count) : closed
+        let end = isSignedIn ? closed : WalletPose.hidden(cards.count)
         // The launch picture has the empty pocket where the closed wallet's would be, in the middle of the screen. The
         // pocket stays there while the cards fall, whichever way they end.
         let pocket = (screen.height - closed.height) / 2 + closed.pocket
@@ -73,7 +74,7 @@ struct SplashView: View {
                 mix(above, end.cards[index], SplashTimeline.fallen(index, at: time)) + press * 0.6
         }
         return WalletArt(
-            cards: cards, pose: pose, scale: scale,
+            cards: cards, pose: pose, plain: !isSignedIn, scale: scale,
             light: cards.indices.map { SplashTimeline.light($0, at: time) },
             tilt: cards.indices.map { SplashTimeline.tilt($0, at: time) }, press: press, shadow: part
         ) { EmptyView() }

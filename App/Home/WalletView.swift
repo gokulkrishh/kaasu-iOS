@@ -15,7 +15,8 @@ struct WalletView: View {
     /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
     let zoom: Namespace.ID?
     /// On sign-up the cards start out of sight and pop out a second and a half after this turns true, which is when the
-    /// wallet can be seen (owner, 29 Dec 2026). Nil where they start tucked in and wait for a tap.
+    /// wallet can be seen (owner, 29 Dec 2026). They are plain there, with no bank's mark. Nil after sign-in, where
+    /// they start tucked in and wait for a tap.
     let popsOut: Bool?
 
     @State private var isOpen = DebugLaunch.walletOpen
@@ -47,7 +48,8 @@ struct WalletView: View {
 
     var body: some View {
         WalletArt(
-            cards: cards.map(\.art), pose: pose, scale: scale, isOpen: isOpen, turn: turn, zoom: zoom
+            cards: cards.map(\.art), pose: pose, plain: popsOut != nil, scale: scale, isOpen: isOpen, turn: turn,
+            zoom: zoom
         ) { face }
         .overlay(alignment: .top) { tapAreas }
         .modifier(TurnsWithFinger(turn: $turn))

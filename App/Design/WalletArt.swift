@@ -40,6 +40,8 @@ struct WalletPose {
 struct WalletArt<Face: View>: View {
     let cards: [CreditCard.Art]
     let pose: WalletPose
+    /// Before sign-in the cards carry no bank's or card network's mark (owner, 29 Dec 2026).
+    var plain = false
     /// Points on screen for one design point.
     let scale: CGFloat
     /// How far light has crossed each card, 0 to 1. Empty where the wallet moves it itself: across as it opens, back as
@@ -94,14 +96,17 @@ struct WalletArt<Face: View>: View {
         let progress = light.indices.contains(index) ? light[index] : crossed[index, default: 0]
         let inside = pose.pocket + WalletPose.pocket.height - 4 - pose.cards[index]
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
-        return CardFace(art: cards[index], size: size, radius: 13 * scale, progress: progress, turn: turn)
-            // A card all the way in is longer than the pocket is deep, so what would stick out below it is cut.
-            .mask(alignment: .top) {
-                Rectangle().frame(height: min(size.height, max(0, inside * scale)))
-            }
-            .modifier(ZoomSource(id: cards[index], namespace: zoom))
-            .rotationEffect(.degrees(lean))
-            .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
+        return CardFace(
+            image: plain ? cards[index].plainImage : cards[index].image, size: size, radius: 13 * scale,
+            progress: progress, turn: turn
+        )
+        // A card all the way in is longer than the pocket is deep, so what would stick out below it is cut.
+        .mask(alignment: .top) {
+            Rectangle().frame(height: min(size.height, max(0, inside * scale)))
+        }
+        .modifier(ZoomSource(id: cards[index], namespace: zoom))
+        .rotationEffect(.degrees(lean))
+        .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
     }
 
     private var pocket: some View {
@@ -170,7 +175,7 @@ private struct Leather: View, Animatable {
 /// One card, with the light on it (`cardLight`): a band that crosses it once as `progress` goes from 0 to 1, and a
 /// sheen where the turn puts it.
 private struct CardFace: View, Animatable {
-    let art: CreditCard.Art
+    let image: ImageResource
     let size: CGSize
     let radius: CGFloat
     var progress: Double
@@ -186,7 +191,7 @@ private struct CardFace: View, Animatable {
 
     var body: some View {
         let light = lightTurn(turn)
-        Image(art.image)
+        Image(image)
             .resizable()
             .frame(width: size.width, height: size.height)
             .clipShape(.rect(cornerRadius: radius))
@@ -216,6 +221,15 @@ extension CreditCard.Art {
         case .regaliaGold: .cardRegaliaGold
         case .millennia: .cardMillennia
         case .swiggy: .cardSwiggy
+        }
+    }
+
+    /// The same card with no bank's or card network's mark, for before sign-in.
+    var plainImage: ImageResource {
+        switch self {
+        case .regaliaGold: .cardPlainGold
+        case .millennia: .cardPlainBlue
+        case .swiggy: .cardPlainDusk
         }
     }
 }
