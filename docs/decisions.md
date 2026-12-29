@@ -94,6 +94,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - A tap on the leather's காசு changes the name (owner, 29 Dec 2026)
 - A sign-in problem is written under the button (owner, 29 Dec 2026)
 - Signing in is felt (owner, 29 Dec 2026)
+- Every card says credit or debit (owner, 29 Dec 2026)
+- The word on the leather is small (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

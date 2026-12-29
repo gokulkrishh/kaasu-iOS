@@ -217,7 +217,7 @@ Proposed: it starts 8 degrees into a turn by hand, or about 5 degrees into a tip
 
 "and i am not sure we can use bank names in spash screen?" On the owner's own phone nothing stops it. On the App Store it would not be safe: Apple's guideline 5.2.1 says not to use others' trademarks in an app without permission, and Visa and Mastercard ask for written permission to show their marks. Before sign-in it matters most, because there a bank's logo presents kaasu itself and does not label a card of the owner's.
 
-Asked to choose, the owner picked "No names before sign-in": the splash and the first screen show the same three cards with no bank's, Visa's or Mastercard's mark, and after sign-in the owner's own cards keep theirs. Each card is drawn twice by `scripts/art/shot.js`: with its marks (`CardRegaliaGold`, `CardMillennia`, `CardSwiggy`) and plain (`CardPlainGold`, `CardPlainBlue`, `CardPlainDusk`). A plain card keeps its colours, its pattern, the chip and "YOUR NAME", and loses the bank's logo, the card's name, the network's mark and the contactless sign.
+Asked to choose, the owner picked "No names before sign-in": the splash and the first screen show the same three cards with no bank's, Visa's or Mastercard's mark, and after sign-in the owner's own cards keep theirs. Each card is drawn twice by `scripts/art/shot.js`: with its marks (`CardRegaliaGold`, `CardMillennia`, `CardSwiggy`) and plain (`CardPlainGold`, `CardPlainBlue`, `CardPlainDusk`). A plain card keeps its colours, its pattern, the chip and "YOUR NAME", and loses the bank's logo, the card's name, the network's mark and the contactless sign. Since later that day each also says CREDIT or DEBIT ("Every card says credit or debit", near the end of this file).
 
 The same day, on the Swiggy card: "remove this logo", of Swiggy's, and "move this logo on left", of HDFC BANK. That card now has HDFC BANK at its top left, like the other two.
 
@@ -274,3 +274,17 @@ Proposed: the word takes a tap over an area of at least 44 by 44 points, and a t
 "sign in button haptics is not there". A press on the Sign in with Apple button gives the same short tap as the others on the first screen. The button itself is still Apple's own.
 
 Proposed: the result is felt too, as Apple's "Playing haptics" page describes for the outcome of a task: the success haptic when it worked, and the error haptic as the "didn't work" line appears. Nothing is felt on a cancel. The line goes away when the button is pressed again.
+
+## Every card says credit or debit (owner, 29 Dec 2026)
+
+"in card add debit or credit card info when opened", then "right now i only see credit text in blue card". Only the blue card said what it was. Every card now carries CREDIT or DEBIT at its top right, in the strip that shows when the wallet is open, ending at the same place on each so the three line up. With the cards in, it is out of sight like the rest of the card's face. The word is part of each card's picture (`scripts/art/shot.js`, `kind`), in the lettering the blue card already had: white on the blue and the dusk card, the card's dark brown on the gold card's band.
+
+The owner's own three are credit cards, so with their marks all three say CREDIT.
+
+Proposed: before sign-in the dusk card, at the front, says DEBIT, so the wallet shows both kinds, and the gold and the blue say CREDIT. When debit cards come from the owner's banks, the word follows the card.
+
+## The word on the leather is small (owner, 29 Dec 2026)
+
+"make this small", then "i mena text sixze", on a picture of காசு on the wallet. The word is now 30 points wide where it was about 44, in the same letters: `scripts/art/stamp.js` draws it at 13 points, down from 19. Its middle is where it was, 28.4 points above the bottom edge, so the area that takes a tap hasn't moved and is still at least 44 by 44 points. It is pressed as deep and as dark as before, and nothing else on the leather changed.
+
+The launch picture shows the wallet, so it changed too, and the build number went up to 4. The icon's word was already made small at the owner's word, and stays as it is.

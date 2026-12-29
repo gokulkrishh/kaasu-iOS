@@ -17,7 +17,7 @@ body { margin: 0; background: #000 }
 
 (async () => {
   const browser = await chromium.launch();
-  for (const [name, size, spacing, scale] of [['stamp.png', 19, 0.6, 4], ['stamp-icon.png', 64, 2, 4]]) {
+  for (const [name, size, spacing, scale] of [['stamp.png', 13, 0.41, 4], ['stamp-icon.png', 64, 2, 4]]) {
     const tab = await browser.newPage({ deviceScaleFactor: scale });
     fs.writeFileSync(path.join(__dirname, 'stamp.html'), page(size, spacing));
     await tab.goto('file://' + path.join(__dirname, 'stamp.html'));
