@@ -3,8 +3,8 @@ import SwiftUI
 /// The credit cards, as a wallet, on the main page and on sign-up. Closed, the cards are tucked in and the leather says
 /// what is due. A tap brings the cards up in a stack and the wallet slides down, with each card's due on it, so nothing
 /// is written over a card. A tap on a card opens its page; a tap on the leather closes the wallet. A sideways drag
-/// turns it (`TurnsWithFinger`), and the light on it moves with the turn. On sign-up it starts with the cards
-/// out of sight and they pop out by themselves, it has no dues and no card pages, and any tap closes or opens it.
+/// turns it (`TurnsWithFinger`), and the light on it moves with the turn. On sign-up it starts
+/// open, it has no dues and no card pages, and any tap closes or opens it.
 struct WalletView: View {
     let cards: [CreditCard]
     /// Nil before sign-in: nothing is written on the leather.
@@ -14,47 +14,40 @@ struct WalletView: View {
     let openWidth: CGFloat?
     /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
     let zoom: Namespace.ID?
-    /// On sign-up the cards start out of sight and pop out a second and a half after this turns true, which is when the
-    /// wallet can be seen (owner, 29 Dec 2026). Nil where they start tucked in and wait for a tap.
-    let popsOut: Bool?
+    /// Before sign-in the cards are plain, with no bank's mark, and stand out of the wallet from the start, as the
+    /// splash leaves them (owner, 29 Dec 2026).
+    let isSignUp: Bool
 
-    @State private var isOpen = DebugLaunch.walletOpen
-    /// No card shows at all, until the wallet first opens.
-    @State private var isHidden: Bool
-    /// Only a tap is felt, not the cards popping out by themselves.
-    @State private var taps = 0
+    @State private var isOpen: Bool
     @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         cards: [CreditCard], dues: Money? = nil, width: CGFloat, openWidth: CGFloat? = nil, zoom: Namespace.ID? = nil,
-        popsOut: Bool? = nil
+        isSignUp: Bool = false
     ) {
         self.cards = cards
         self.dues = dues
         self.width = width
         self.openWidth = openWidth
         self.zoom = zoom
-        self.popsOut = popsOut
-        _isHidden = State(initialValue: popsOut != nil)
+        self.isSignUp = isSignUp
+        _isOpen = State(initialValue: isSignUp || DebugLaunch.walletOpen)
     }
 
     private var scale: CGFloat { (isOpen ? openWidth ?? width : width) / WalletPose.width }
-    private var pose: WalletPose {
-        if isOpen { return .open(cards.count) }
-        return isHidden ? .hidden(cards.count) : .closed(cards.count)
-    }
+    private var pose: WalletPose { isOpen ? .open(cards.count) : .closed(cards.count) }
 
     var body: some View {
         WalletArt(
-            cards: cards.map(\.art), pose: pose, scale: scale, isOpen: isOpen, turn: turn, zoom: zoom
+            cards: cards.map(\.art), pose: pose, plain: isSignUp, scale: scale, isOpen: isOpen, turn: turn,
+            zoom: zoom
         ) { face }
         .overlay(alignment: .top) { tapAreas }
         .modifier(TurnsWithFinger(turn: $turn))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Wallet")
-        .sensoryFeedback(.impact(weight: .light), trigger: taps)
-        .task(id: popsOut) { await popOut() }
+        .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
     }
 
     /// Over the cards: each one's visible strip when open, their tops when closed.
@@ -75,29 +68,15 @@ struct WalletView: View {
             Color.clear
                 .frame(height: pose.pocket * scale)
                 .contentShape(.rect)
-                .onTapGesture(perform: tap)
+                .onTapGesture(perform: toggle)
                 .accessibilityHidden(true)
         }
-    }
-
-    private func tap() {
-        taps += 1
-        toggle()
     }
 
     private func toggle() {
         withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) {
             isOpen.toggle()
-            isHidden = false
         }
-    }
-
-    /// A tap before the time is up opens the wallet at once, and then this does nothing.
-    private func popOut() async {
-        guard popsOut == true, isHidden, !isOpen else { return }
-        try? await Task.sleep(for: .seconds(1.5))
-        guard !Task.isCancelled, isHidden, !isOpen else { return }
-        toggle()
     }
 
     private var face: some View {
@@ -106,7 +85,7 @@ struct WalletView: View {
                 closedFace(dues).opacity(isOpen ? 0 : 1).accessibilityHidden(isOpen)
                 openFace(dues).opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
             }
-            Button(action: tap) {
+            Button(action: toggle) {
                 Color.clear.contentShape(.rect)
             }
             .buttonStyle(.plain)

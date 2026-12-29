@@ -2,14 +2,15 @@ import SwiftUI
 
 /// Three cards drop into the leather wallet, then the wallet moves to its place on the first screen (`SplashTimeline`).
 /// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as that screen's own
-/// wallet, so neither hand-over shows. Before sign-in the cards go in out of sight, and the first screen brings them
-/// out again (owner, 29 Dec 2026); on the main page their tops still show. A tap skips it.
+/// wallet, so neither hand-over shows. Before sign-in the cards land as a stack standing out of the wallet, each a
+/// little lower than the last (owner, 29 Dec 2026); on the main page only their tops show. A tap skips it.
 struct SplashView: View {
     let cards: [CreditCard.Art]
     /// The first screen's wallet, in the window. Zero until it is laid out.
     let home: CGRect
-    /// The cards go all the way in, so none of them shows.
-    let hides: Bool
+    /// Before sign-in the cards are plain, with no bank's mark, and land as the open stack. Both are as the first
+    /// screen has them.
+    let isSignedIn: Bool
     let settle: () -> Void
     let finish: () -> Void
 
@@ -53,7 +54,7 @@ struct SplashView: View {
 
     private func wallet(at time: Double, in screen: CGSize) -> some View {
         let closed = WalletPose.closed(cards.count)
-        let end = hides ? WalletPose.hidden(cards.count) : closed
+        let end = isSignedIn ? closed : WalletPose.open(cards.count)
         // The launch picture has the empty pocket where the closed wallet's would be, in the middle of the screen. The
         // pocket stays there while the cards fall, whichever way they end.
         let pocket = (screen.height - closed.height) / 2 + closed.pocket
@@ -73,7 +74,7 @@ struct SplashView: View {
                 mix(above, end.cards[index], SplashTimeline.fallen(index, at: time)) + press * 0.6
         }
         return WalletArt(
-            cards: cards, pose: pose, scale: scale,
+            cards: cards, pose: pose, plain: !isSignedIn, scale: scale,
             light: cards.indices.map { SplashTimeline.light($0, at: time) },
             tilt: cards.indices.map { SplashTimeline.tilt($0, at: time) }, press: press, shadow: part
         ) { EmptyView() }

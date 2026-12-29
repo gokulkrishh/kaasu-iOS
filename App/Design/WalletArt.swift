@@ -20,11 +20,6 @@ struct WalletPose {
 
     /// The cards tucked in, their tops showing.
     static func closed(_ count: Int) -> WalletPose { stacked(count, step: 14) }
-    /// The cards all the way in: below the pocket's mouth, which dips 26 points in the middle, so none of them shows.
-    static func hidden(_ count: Int) -> WalletPose {
-        let pocket = closed(count).pocket
-        return WalletPose(cards: Array(repeating: pocket + 40, count: count), pocket: pocket)
-    }
     /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
     static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openStep + 16) }
 
@@ -40,10 +35,11 @@ struct WalletPose {
 struct WalletArt<Face: View>: View {
     let cards: [CreditCard.Art]
     let pose: WalletPose
+    /// Before sign-in the cards carry no bank's or card network's mark (owner, 29 Dec 2026).
+    var plain = false
     /// Points on screen for one design point.
     let scale: CGFloat
-    /// How far light has crossed each card, 0 to 1. Empty where the wallet moves it itself: across as it opens, back as
-    /// it closes.
+    /// How far light has crossed each card, 0 to 1. Empty where the wallet moves it itself, on a turn to the left.
     var light: [Double] = []
     /// How far each card leans, in degrees. Empty for none.
     var tilt: [Double] = []
@@ -59,9 +55,9 @@ struct WalletArt<Face: View>: View {
     var zoom: Namespace.ID?
     @ViewBuilder let face: Face
 
-    /// How far light has crossed each card since the wallet opened. It has a clock of its own, slower than the cards'
-    /// spring: at the spring's speed it was a flash (owner, 29 Dec 2026).
-    @State private var crossed: [Int: Double] = [:]
+    /// How many times light has crossed each card, and how far it is across now. It crosses when the wallet is turned
+    /// to the left, not when it opens or closes (`LeftGlint`; owner, 29 Dec 2026).
+    @State private var crossings: [Int: Double] = [:]
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -81,27 +77,29 @@ struct WalletArt<Face: View>: View {
                 .animation(spring(delay: 0), value: isOpen)
         }
         .frame(width: WalletPose.width * scale, height: pose.height * scale, alignment: .top)
-        .onChange(of: isOpen) {
-            for index in cards.indices {
-                let slow = Animation.easeInOut(duration: 1.4).delay(Double(index) * 0.1)
-                withAnimation(reduceMotion ? nil : slow) { crossed[index] = isOpen ? 1 : 0 }
-            }
+        .modifier(
+            WatchesLeftTurn(turn: turn, cards: cards.count, isOn: light.isEmpty && !reduceMotion, play: glint))
+    }
+
+    private func glint() {
+        for index in cards.indices {
+            let slow = Animation.easeInOut(duration: LeftGlint.crossing).delay(Double(index) * LeftGlint.apart)
+            withAnimation(slow) { crossings[index, default: 0] += 1 }
         }
     }
 
     private func card(_ index: Int) -> some View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
-        let progress = light.indices.contains(index) ? light[index] : crossed[index, default: 0]
-        let inside = pose.pocket + WalletPose.pocket.height - 4 - pose.cards[index]
+        let progress = light.indices.contains(index) ? light[index] : crossings[index, default: 0]
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
-        return CardFace(art: cards[index], size: size, radius: 13 * scale, progress: progress, turn: turn)
-            // A card all the way in is longer than the pocket is deep, so what would stick out below it is cut.
-            .mask(alignment: .top) {
-                Rectangle().frame(height: min(size.height, max(0, inside * scale)))
-            }
-            .modifier(ZoomSource(id: cards[index], namespace: zoom))
-            .rotationEffect(.degrees(lean))
-            .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
+        return CardFace(
+            image: plain ? cards[index].plainImage : cards[index].image, size: size, radius: 13 * scale,
+            turn: turn
+        )
+        .modifier(Glint(size: size, progress: progress))
+        .modifier(ZoomSource(id: cards[index], namespace: zoom))
+        .rotationEffect(.degrees(lean))
+        .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
     }
 
     private var pocket: some View {
@@ -167,33 +165,64 @@ private struct Leather: View, Animatable {
     }
 }
 
-/// One card, with the light on it (`cardLight`): a band that crosses it once as `progress` goes from 0 to 1, and a
-/// sheen where the turn puts it.
+/// One card, with a soft sheen on it where the turn puts it (`cardLight`).
 private struct CardFace: View, Animatable {
-    let art: CreditCard.Art
+    let image: ImageResource
     let size: CGSize
     let radius: CGFloat
-    var progress: Double
     var turn: CGSize
 
-    nonisolated var animatableData: AnimatablePair<Double, CGSize.AnimatableData> {
-        get { AnimatablePair(progress, turn.animatableData) }
-        set {
-            progress = newValue.first
-            turn.animatableData = newValue.second
-        }
+    nonisolated var animatableData: CGSize.AnimatableData {
+        get { turn.animatableData }
+        set { turn.animatableData = newValue }
     }
 
     var body: some View {
         let light = lightTurn(turn)
-        Image(art.image)
+        Image(image)
             .resizable()
             .frame(width: size.width, height: size.height)
             .clipShape(.rect(cornerRadius: radius))
             .colorEffect(
-                ShaderLibrary.cardLight(.float2(size), .float(progress), .float2(light)),
-                isEnabled: (progress > 0 && progress < 1) || light != .zero
-            )
+                ShaderLibrary.cardLight(.float2(size), .float(0), .float2(light)), isEnabled: light != .zero)
+    }
+}
+
+/// The band of light that crosses a card (`cardLight`), once for each whole number `progress` goes up by. It is apart
+/// from the sheen because a finger moves that without animation, which would end this one half way.
+private struct Glint: ViewModifier, Animatable {
+    let size: CGSize
+    var progress: Double
+
+    nonisolated var animatableData: Double {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let part = progress - progress.rounded(.down)
+        content.colorEffect(
+            ShaderLibrary.cardLight(.float2(size), .float(part), .float2(CGSize.zero)), isEnabled: part > 0)
+    }
+}
+
+/// Calls `play` when the wallet is turned, or the phone tipped, to the left (`LeftGlint`). It reads the tilt here, so
+/// the whole wallet isn't worked out again each time the phone moves.
+private struct WatchesLeftTurn: ViewModifier {
+    let turn: CGSize
+    let cards: Int
+    let isOn: Bool
+    let play: () -> Void
+
+    @State private var glint = LeftGlint()
+
+    func body(content: Content) -> some View {
+        content.onChange(of: isOn ? lightTurn(turn).width : 0) { _, sideways in
+            var next = glint
+            let plays = next.plays(at: sideways, time: Date.now.timeIntervalSinceReferenceDate, cards: cards)
+            if next != glint { glint = next }
+            if plays { play() }
+        }
     }
 }
 
@@ -216,6 +245,15 @@ extension CreditCard.Art {
         case .regaliaGold: .cardRegaliaGold
         case .millennia: .cardMillennia
         case .swiggy: .cardSwiggy
+        }
+    }
+
+    /// The same card with no bank's or card network's mark, for before sign-in.
+    var plainImage: ImageResource {
+        switch self {
+        case .regaliaGold: .cardPlainGold
+        case .millennia: .cardPlainBlue
+        case .swiggy: .cardPlainDusk
         }
     }
 }

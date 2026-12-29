@@ -111,19 +111,19 @@ It departs from Apple's "Dark Mode" page, which asks an app to follow the iPhone
 
 "splash scree should have cards open by default and on click it should close". The splash ends with the three cards standing out of the wallet, and the first screen shows them that way. A tap puts them back, and another brings them out.
 
-Changed the same day, below: the cards go out of sight first and then pop out.
-
 Proposed: as the cards go in, the pocket stays where it is and the cards come down into it. The wallet is at most 340 points wide and sits in the middle of the room above the words. The words are at the left edge, as direction A draws them.
 
 ## காசு first, then kaasu (owner, 29 Dec 2026)
 
-"same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, "kaasu" rises from below and pushes it out through the top. That happens once.
+"same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, it changes to "kaasu". That happens once.
 
-"Kaasu title should on tap change to tamil workd too." A tap on the name pushes in the other word, from either one, as often as wanted. After a tap it changes only by hand (proposed): the three seconds no longer count.
+"Kaasu title should on tap change to tamil workd too." A tap on the name brings the other word, from either one, as often as wanted. After a tap it changes only by hand (proposed): the three seconds no longer count.
 
 "Kaasu and subtitle shold be center aligned": the name and the line under it are centred, under the wallet and above the button.
 
-"subtitle should also change it to tmail": the line under the name follows it. Under காசு it says "உங்கள் பணம், ஒரே பார்வையில்.", and it changes whenever the name does, by the same push, just after it (proposed).
+"subtitle should also change it to tmail": the line under the name follows it. Under காசு it says "உங்கள் பணம், ஒரே பார்வையில்.", and it changes whenever the name does, in the same way, just after it (proposed).
+
+"animation of text is not good in spash sreenm can you maek it like coutere alike animation for word swap?" The words no longer push each other out whole. Each letter rolls over to the next word's, from left to right, as a counter's figures do, and going back to Tamil they roll the other way. It is Apple's own number transition (`numericText`), which works letter by letter in both scripts. Proposed: about 0.6 seconds, and the line is set at a size where both languages fit, so nothing else moves.
 
 Proposed: the two names stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both names and the English line for both lines. With Reduce Motion one fades into the other.
 
@@ -143,23 +143,23 @@ It departs from Apple's "Typography" page, which recommends the system font. The
 
 ## The light moves, in Metal (owner, 29 Dec 2026)
 
-"Can we use metal api? to make it better?", "wallet etc". The picture of the leather has a soft window of light on it. A Metal shader moves that window as the wallet is turned with a finger, and reads a map of the leather's surface, so the grain and the stitches glint where they face the lamp. The cards get a sheen that moves the same way, and a band of light crosses each one as it comes out of the wallet or goes back in.
+"Can we use metal api? to make it better?", "wallet etc". The picture of the leather has a soft window of light on it. A Metal shader moves that window as the wallet is turned with a finger, and reads a map of the leather's surface, so the grain and the stitches glint where they face the lamp. The cards get a sheen that moves the same way, and a band of light crosses each one on a turn to the left ("The light crosses the cards on a turn to the left").
 
 Proposed: tipping the iPhone moves the light too. That reads the motion sensor, which asks for no permission; nothing is kept or sent. The way the phone is held when the app comes to the front counts as no turn, and the light drifts back there if the phone stays tipped. Facing you and at rest, the picture is drawn as it is and no shader runs. With Reduce Motion the light doesn't move.
 
 ## The splash ends on the first screen's wallet (owner, 29 Dec 2026)
 
-"splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards stop standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it: the first screen then fades in over a quarter of a second, because the wallet is not in its place yet and used to jump there (proposed, 29 Dec 2026). Reduce Motion still gets a fade.
+"splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards end standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it: the first screen then fades in over a quarter of a second, because the wallet is not in its place yet and used to jump there (proposed, 29 Dec 2026). Reduce Motion still gets a fade.
 
-## The cards hide in the wallet, then pop out (owner, 29 Dec 2026)
+## The cards land as a stack, in sight (owner, 29 Dec 2026)
 
-"Actually, the cards falling on the wallet should stay hidden, and then after a few seconds, like 1 to 3 seconds, it should pop out again." In the splash each card now drops all the way into the wallet and none of it shows. On the first screen the three cards pop out together, the back one leading.
+"card falling is good but it should not hide inside wallet.", "it should stack". Before sign-in the cards fall one after another and stay standing out of the wallet: the back one lands first and each of the others a little lower, 48 points apart. The wallet then moves to its place on the first screen, which has it open from the start. A tap puts the cards in, and another brings them out.
 
-Proposed: they pop out 1.5 seconds after the screen is there to be seen, and "kaasu" pushes காசு out at 3, so the two are seen one after the other. A tap on the wallet before that brings them out at once. A tap later puts them back with their tops showing. With Reduce Motion they appear at the same moment, without the movement, as a tap shows them then.
+This replaces what the owner asked for earlier the same day, that the cards "should stay hidden, and then after a few seconds, like 1 to 3 seconds, it should pop out again", once they had seen it. Signed in, the splash still ends on the main page's closed wallet, with the cards' tops showing.
 
 ## A tap is felt as each card lands (owner, 29 Dec 2026)
 
-"card fall haptics is needed imo". The iPhone gives one short tap as each card lands in the wallet during the splash, at the moment it is seen to land. Proposed: the last is firmer than the first two. There is none after a skip, and none with Reduce Motion, where nothing falls. The cards popping out by themselves are not felt.
+"card fall haptics is needed imo". The iPhone gives one short tap as each card lands in the wallet during the splash, at the moment it is seen to land. Proposed: the last is firmer than the first two. There is none after a skip, and none with Reduce Motion, where nothing falls.
 
 It departs from Apple's "Playing haptics" page, which ties a haptic to something the person did: this one answers nothing. It is three short taps on a cold start, and the iPhone's own haptics switch turns it off.
 
@@ -203,9 +203,11 @@ Proposed: the icon's wallet is drawn closer than the app's. The front's lower co
 
 "move the position of wallet little down pls". It was in the middle of the space above the name. Proposed: about two thirds of the empty space is now above it and a third below, so on a small iPhone, which has little to spare, it hardly moves and never touches the name. The splash ends where the wallet is, so it follows by itself.
 
-## The light crosses the cards slowly (owner, 29 Dec 2026)
+## The light crosses the cards on a turn to the left (owner, 29 Dec 2026)
 
-"card glitter is too fast", "when closing and opening wallet". The band of light moved with the cards' spring, so it was over in about half a second. Proposed: it has its own 1.4 seconds, eased at both ends with no bounce, and each card's starts 0.1 seconds after the one before. That goes for opening, closing and the cards popping out by themselves. The cards move as fast as before, and the light on the splash's falling cards is unchanged.
+"card glitter is too fast", "when closing and opening wallet", then "shift left for glitter for card pls. It should not every time just omnce". Asked what "shift left" meant, the owner picked "Only when I tip or turn left". So opening and closing the wallet bring no band of light. It crosses each card once when the wallet is turned to the left by hand, or the iPhone is tipped to the left.
+
+Proposed: it starts 8 degrees into a turn by hand, or about 5 degrees into a tip of the phone, and takes 1.4 seconds, each card's 0.1 seconds after the one before. It doesn't play again until the wallet or the phone is back to about level (`LeftGlint`). The soft sheen still follows any turn, and the splash's falling cards keep their light. With Reduce Motion there is no band.
 
 ## No bank's name before sign-in (owner, 29 Dec 2026)
 
