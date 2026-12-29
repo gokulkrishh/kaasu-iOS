@@ -19,3 +19,9 @@ Liquid Glass starts there. Built with the iOS 27 SDK.
 ## The bundle ID (proposed, 29 Dec 2026)
 
 `com.gokulkrishh.kaasu`. It can't be changed once the app is in App Store Connect, so confirm it before the first upload.
+
+## A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)
+
+A cloud session runs on Linux and can't compile the screens, and Xcode Cloud's hours are kept for uploads. So `.github/workflows/checks.yml` runs the four checks in `AGENTS.md` on GitHub's Mac with Xcode 27.2, and a warning in our own files fails it too.
+
+It has never run. GitHub refused the first try on 29 Dec 2026: "recent account payments have failed or your spending limit needs to be increased". The owner also turned GitHub Actions off for the Uplink iPhone app after its Mac minutes were billed (5 Dec 2026). So it starts only by hand, never on a push or a pull request, until the owner decides otherwise.

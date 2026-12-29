@@ -11,6 +11,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Decisions and documents follow the Uplink iPhone app (owner, 29 Dec 2026)
 - Straight to main (owner, 29 Dec 2026)
 - Development data (proposed, 29 Dec 2026)
+- Pull requests from the Claude project (owner, 29 Dec 2026)
 
 ## [Product](decisions/product.md)
 
@@ -70,3 +71,4 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - TestFlight first, with made-up data (proposed, 29 Dec 2026)
 - iOS 26 as the minimum (proposed, 29 Dec 2026)
 - The bundle ID (proposed, 29 Dec 2026)
+- A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)

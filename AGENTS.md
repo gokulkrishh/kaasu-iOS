@@ -9,7 +9,7 @@
 - **Ask before going against the owner.** A section marked "(owner, date)" is the owner's decision. One marked "(proposed, date)" is a recommendation that can still change.
 - **UI is approved before it is built.** New screens go on the design canvas first (`docs/design.md`). Read "What the owner has corrected" there before any UI work.
 - **Follow Apple's HIG**, and say where a choice departs from it, and why.
-- **Commit and push to `main`** without a pull request (owner, 29 Dec 2026). Never delete files without the owner's yes.
+- **Commit and push to `main`** without a pull request, except from the Claude project, where work ends in a pull request the owner merges (owner, 29 Dec 2026). Never delete files without the owner's yes.
 
 ## Rules that matter most
 
@@ -50,6 +50,6 @@ xcodegen generate
 xcodebuild build -project Kaasu.xcodeproj -scheme Kaasu -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO
 ```
 
-`swift test` also runs on Linux, in a cloud session. The screens can only be compiled on a Mac or in Xcode Cloud.
+`swift test` also runs on Linux, in a cloud session. The screens can only be compiled on a Mac or in Xcode Cloud. `.github/workflows/checks.yml` runs all four on GitHub's Mac, by hand only, once the account's billing allows it.
 
 **Xcode Cloud makes the TestFlight builds** (`docs/xcode-cloud.md`). Its 25 free hours a month are shared with the owner's other app: never buy or suggest more, and start a build only when the owner says to upload.

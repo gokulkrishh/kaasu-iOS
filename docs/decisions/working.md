@@ -14,6 +14,12 @@ Not taken, because kaasu is smaller: Hugeicons (licensed per seat; SF Symbols ar
 
 "push to its default branch, with no pull request."
 
+Changed the same day for work done in the Claude project: see "Pull requests from the Claude project" below.
+
 ## Development data (proposed, 29 Dec 2026)
 
 Redacted samples and a test database. No AI tool touches live data.
+
+## Pull requests from the Claude project (owner, 29 Dec 2026)
+
+In the kaasu project on Claude, the owner asked for work that ends in a pull request they can merge. So a thread there works on its own branch and doesn't push to `main`.

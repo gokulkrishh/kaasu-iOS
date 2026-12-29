@@ -1,17 +1,9 @@
-# The checks in AGENTS.md on GitHub's Mac, since a cloud session can't compile the screens. A Mac minute counts as about
-# ten of the account's free minutes on a private repository, so it runs only on a pull request that changes the app, or
-# by hand, and a newer push stops the older run (docs/decisions/release.md).
+# The checks in AGENTS.md on GitHub's Mac. By hand only: GitHub refused the first run, on 29 Dec 2026, because of the
+# account's payments or spending limit, and Mac minutes on a private repository can be billed
+# (docs/decisions/release.md).
 name: Checks
 
 on:
-  pull_request:
-    paths:
-      - App/**
-      - Tests/**
-      - Package.swift
-      - project.yml
-      - .swift-format
-      - .github/workflows/checks.yml
   workflow_dispatch:
 
 permissions:
