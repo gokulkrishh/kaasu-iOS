@@ -141,7 +141,7 @@ Proposed: tipping the iPhone moves the light too. That reads the motion sensor, 
 
 ## The splash ends on the first screen's wallet (owner, 29 Dec 2026)
 
-"splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards stop standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it, and Reduce Motion still gets a fade.
+"splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards stop standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it: the first screen then fades in over a quarter of a second, because the wallet is not in its place yet and used to jump there (proposed, 29 Dec 2026). Reduce Motion still gets a fade.
 
 The main page's own splash in direction A, the total rolling in, comes with that page.
 

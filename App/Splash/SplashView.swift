@@ -24,7 +24,8 @@ struct SplashView: View {
         }
         .ignoresSafeArea()
         .contentShape(.rect)
-        .onTapGesture(perform: finish)
+        // The wallet is not yet where the first screen has it, so after a skip that screen fades in.
+        .onTapGesture { withAnimation(.easeOut(duration: 0.25)) { finish() } }
         .accessibilityHidden(true)
         .task {
             start = .now

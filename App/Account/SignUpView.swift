@@ -75,6 +75,7 @@ struct SignUpView: View {
     /// wallet keeps the height it has open, and the closed one sits at the bottom of that.
     private func wallet(width: CGFloat) -> some View {
         WalletView(cards: cards, width: width, startsOpen: true)
+            .compositingGroup()
             .opacity(showsWallet ? 1 : 0)
             .onGeometryChange(for: CGRect.self) {
                 $0.frame(in: .global)

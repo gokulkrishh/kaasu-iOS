@@ -36,7 +36,10 @@ struct RootView: View {
             if stage != .done, !reduceMotion {
                 SplashView(
                     cards: overview.cards.map(\.art), home: walletFrame, opens: place == .signUp, settle: arrive,
-                    finish: finish)
+                    finish: finish
+                )
+                .compositingGroup()
+                .transition(.opacity)
             }
         }
         .animation(.easeOut(duration: 0.3), value: place)

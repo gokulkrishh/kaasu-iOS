@@ -68,6 +68,7 @@ struct HomeView: View {
                     WalletView(
                         cards: overview.cards, dues: overview.cardDues, width: proxy.size.width - 32, zoom: zoom
                     )
+                    .compositingGroup()
                     .opacity(showsWallet ? 1 : 0)
                     .onGeometryChange(for: CGRect.self) {
                         $0.frame(in: .global)
