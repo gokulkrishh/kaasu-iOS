@@ -1,6 +1,13 @@
 # Report
 
-## Latest: the worn leather (29 Dec 2026, 8bac5f6)
+## Latest: installed again, and read back from the iPhone (29 Dec 2026, 12:38 UTC, 8bac5f6)
+
+- The checkout is at 8bac5f6, the newest on the branch. The same iPhone build was installed again, with no rebuild.
+- `devicectl device install app` answered "App installed: bundleID: com.gokulkrishh.kaasu", exit code 0.
+- `devicectl device info apps` lists on the iPhone: **kaasu, com.gokulkrishh.kaasu, version 0.1.0, build 3**. It said the same at 12:37 UTC, before this second install.
+- So the worn wallet is on the iPhone. What its screen shows hasn't been seen.
+
+## Before that: the worn leather (29 Dec 2026, 8bac5f6)
 
 **On the owner's iPhone: 8bac5f6, build 3.** `devicectl` said "App installed".
 
