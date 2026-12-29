@@ -149,6 +149,8 @@ The main page's own splash in direction A, the total rolling in, comes with that
 
 "sticch in wallet ius not realistic why not use metal api? or something", and "while building do that". The stitches were dashes painted on the leather. Each one is now modelled as a length of waxed linen thread: round, three plies twisted together, lying a little into the leather and going down into a slit at each end. It is lit by the same lamp as the leather and throws its own shadow, and the leather dips where it goes in. The thread's shape is in the map of the surface that the Metal light reads, so it glints as the wallet turns.
 
+They are laid the way a saddler stitches by hand. The awl leaves a slanted slit at each step, and a stitch comes up at the near end of one slit and goes down at the far end of the next. So each stitch leans and starts beside the end of the one before it, which is what tells hand stitching from a machine's row of dashes. A round hole sits in each corner.
+
 Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen.
 
 ## The icon in the tan leather, with காசு (owner, 29 Dec 2026)

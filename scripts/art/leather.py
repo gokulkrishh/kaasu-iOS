@@ -14,7 +14,8 @@ What it writes, each at 3 pixels a point:
 The leather is a height field: grain, the rolled edge, the hot crease, the cards felt through it, the pressed word.
 It is lit once, from the upper left, and the same heights go into WalletBumps so the app can move the light.
 
-The stitches are modelled, not painted. Each one is a length of waxed linen thread: round, three plies twisted
+The stitches are modelled, not painted, and laid as a saddler lays them by hand (see `seam`): each one leans, and
+starts beside the end of the one before it. Each is a length of waxed linen thread: round, three plies twisted
 together, lying a little into the leather and pulled down into a slit at each end. The thread is lit by the same lamp
 as the leather, throws its shadow on it, and the leather dips where the thread goes in. Its height goes into
 WalletBumps too, so the thread glints as the wallet turns.
@@ -52,13 +53,12 @@ LEATHER = dict(
     grain=0.36, gloss=0.13, tight=30, rim=0.55, age=0.9,
 )
 
-# Saddle stitching: about nine stitches to the inch on a wallet this size, in linen thread.
+# Saddle stitching by hand: about nine stitches to the inch on a wallet this size, in linen thread.
 THREAD = dict(
     colour=(238, 228, 206),  # unbleached linen, waxed
-    pitch=8.4,  # from one stitch to the next, in points
+    pitch=8.4,  # from one hole to the next, in points
     width=1.9,  # the thread's thickness
-    slant=21.0,  # degrees each stitch leans from the seam
-    reach=0.90,  # how much of the pitch a stitch covers; the rest is the slit it shares with the next one
+    slit=(0.16, 0.24),  # half of the awl's slanted slit, along the seam and across it, as parts of the pitch
     inset=9.6,  # the seam's distance from the edge
 )
 
@@ -110,7 +110,13 @@ def shrink(field):
 
 
 def seam(h, bottom, width=W):
-    """Where the stitches run: down the left side, round the bottom and up the right, a step in from the edge."""
+    """Where the stitches run: down the left side, round the bottom and up the right, a step in from the edge.
+
+    The awl leaves a slanted slit at each step. A stitch comes up at the near end of one slit and goes down at the far
+    end of the next. So every stitch leans, about 20 degrees, and starts beside the end of the one before it, not after
+    it: that overlap is what hand saddle stitching looks like. Returns the stitches, each as where it starts, where it
+    ends and how light it is, and the slits, each as its two ends.
+    """
     inset = THREAD['inset']
     r = bottom - inset
     q = np.linspace(0, np.pi / 2, 14)
@@ -120,26 +126,36 @@ def seam(h, bottom, width=W):
         np.c_[width - inset - r + r * np.sin(q), h - inset - r + r * np.cos(q)],
         [width - inset, 7.5],
     ])
-    points = resample(line, 0.25)
-    count = int(round(len(points) * 0.25 / THREAD['pitch']))
-    places = 6 + np.arange(count) * (len(points) - 12) / (count - 1)
-    lean = np.radians(THREAD['slant'])
-    half = THREAD['pitch'] * THREAD['reach'] / np.cos(lean) / 2
+    step = 0.25
+    points = resample(line, step)
+    # A hole sits in the middle of each corner, as a saddler places one, and the rest are spaced evenly between them.
+    lean = r * np.sqrt(0.5)
+    low = h - inset - r + lean
+    corners = [np.array([inset + r - lean, low]), np.array([width - inset - r + lean, low])]
+    marks = [6] + [int(np.argmin(np.hypot(*(points - corner).T))) for corner in corners] + [len(points) - 7]
+    places = [marks[0]]
+    for first, last in zip(marks, marks[1:]):
+        count = max(1, int(round((last - first) * step / THREAD['pitch'])))
+        places += [int(round(first + (last - first) * (index + 1) / count)) for index in range(count)]
+    part_along, part_across = THREAD['slit']
+    reach = int(THREAD['pitch'] / 2 / step)
     rng = np.random.default_rng(4)
-    ends = []
-    for place in places:
-        i = int(place)
-        centre = points[i]
+    slits = []
+    for i in places:
         along = points[min(i + 4, len(points) - 1)] - points[max(i - 4, 0)]
         along /= np.linalg.norm(along)
-        # Each stitch leans the same way along the seam, as the awl leaves it. A hand is never quite exact.
-        angle = lean + np.radians(rng.normal(0, 0.9))
-        way = np.array([along[0] * np.cos(angle) + along[1] * np.sin(angle),
-                        -along[0] * np.sin(angle) + along[1] * np.cos(angle)])
-        reach = half * (1 + rng.normal(0, 0.015))
-        centre = centre + rng.normal(0, 0.05, 2)
-        ends.append((centre - way * reach, centre + way * reach, 1 + rng.normal(0, 0.022)))
-    return ends
+        inward = np.array([along[1], -along[0]])
+        # Where the seam turns sharply the awl makes a round hole, not a slit, and both threads meet in it.
+        before = points[i] - points[max(i - reach, 0)]
+        after = points[min(i + reach, len(points) - 1)] - points[i]
+        cosine = before @ after / (np.linalg.norm(before) * np.linalg.norm(after) + 1e-9)
+        slit = np.clip(1.6 - np.degrees(np.arccos(np.clip(cosine, -1, 1))) / 30, 0, 1)
+        # A hand is never quite exact.
+        centre = points[i] + rng.normal(0, 0.05, 2)
+        half = THREAD['pitch'] * slit * (part_along * along + part_across * (1 + rng.normal(0, 0.03)) * inward)
+        slits.append((centre - half, centre + half))
+    threads = [(near, far, 1 + rng.normal(0, 0.022)) for (near, _), (_, far) in zip(slits, slits[1:])]
+    return threads, slits
 
 
 def stitches(h, window, bottom=14, width=W, scale=S):
@@ -152,12 +168,12 @@ def stitches(h, window, bottom=14, width=W, scale=S):
     g = scale / S  # how much finer than the wallet's own drawing: blurs are given in the wallet's pixels
     shape = (h * k, width * k)
     radius = THREAD['width'] / 2
-    ends = seam(h, bottom, width)
+    threads, slits = seam(h, bottom, width)
     height = np.zeros(shape)
     tone = np.ones(shape)
     slit = np.zeros(shape)
     dip = np.zeros(shape)
-    for start, end, shade in ends:
+    for start, end, shade in threads:
         vector = end - start
         length = np.linalg.norm(vector)
         way = vector / length
@@ -180,8 +196,10 @@ def stitches(h, window, bottom=14, width=W, scale=S):
         thick = radius * np.sqrt(np.clip(1 - turn ** 2, 0, None))
         body = 0.66 * np.sqrt(np.clip(thick ** 2 - across ** 2, 0, None))
         axis = radius * 0.34 * smooth(0.0, 1.6, from_end) - 0.5 * (1 - smooth(0, 1.0, from_end))
-        # Three plies twisted together and waxed: fine ridges that wind across the thread.
-        twist = 0.05 * radius * np.cos(2 * np.pi * (along / 0.8 - across / (radius * 2) * 0.9))
+        # Three plies twisted together and waxed: rounded ridges with a crease between them, a little more than the
+        # thread's width apart, winding round it at a slant.
+        turns = along / (1.17 * THREAD['width']) - across / THREAD['width'] * 1.18
+        twist = 0.15 * radius * (np.abs(np.cos(np.pi * turns)) - 0.64)
         z = np.where(inside & (np.abs(across) < thick), axis + body + twist * (body > 0.2 * radius), -1.0)
         part = height[y0:y1, x0:x1]
         tone[y0:y1, x0:x1] = np.where(z > part, shade, tone[y0:y1, x0:x1])
@@ -193,9 +211,9 @@ def stitches(h, window, bottom=14, width=W, scale=S):
             dip[y0:y1, x0:x1] = np.maximum(dip[y0:y1, x0:x1], np.exp(-(a / 1.9) ** 2 - (across / 1.5) ** 2))
 
     # The awl's slit runs from where one stitch goes in to where the next comes out. Pulled tight it nearly closes,
-    # and shows as a fine dark line.
-    for (_, last, _), (first, _, _) in zip(ends, ends[1:]):
-        if np.linalg.norm(first - last) > 5:
+    # and shows as a fine dark line between the two.
+    for first, last in slits[1:-1]:
+        if np.linalg.norm(last - first) < 1:
             continue
         x0, x1 = int((min(first[0], last[0]) - 1.5) * k), int((max(first[0], last[0]) + 1.5) * k) + 1
         y0, y1 = int((min(first[1], last[1]) - 1.5) * k), int((max(first[1], last[1]) + 1.5) * k) + 1

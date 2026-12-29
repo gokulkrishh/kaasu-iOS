@@ -56,7 +56,7 @@ Text keeps at least 4.5:1 against what is behind it. Bold text may go down to 3:
 - Cards: 26-point corners, 16 points from the screen's edge, 30 points between sections.
 - The wallet is drawn 358 points wide and grows with the screen (`WalletPose`, `WalletArt`). Closed, 14 points of each card show. Open, 48 points: the bank's name and little more. On the first screen it is at most 340 points wide.
 - The leather is tan saddle calf: 5-point corners at the top and 14 at the bottom, a mouth 184 points wide and 22 deep, white stitches along the sides and the bottom, and காசு pressed in at the bottom centre. The back layer shows 2.6 points under the front one.
-- A stitch is a modelled thread, 1.9 points thick and 8.4 points from the next, leaning 21 degrees from the seam. The seam is 9.6 points in from the edge.
+- The stitches are hand saddle stitching, modelled: thread 1.9 points thick, a hole every 8.4 points, each stitch leaning about 20 degrees and starting beside the end of the one before it, and a round hole in each corner. The seam is 9.6 points in from the edge.
 - The icon is the same wallet seen closer: 160 points across where the app's is 358, with stitches the same size, three plain cards, and காசு nearly half the icon's width.
 - Anything tapped is at least 44 points tall.
 
