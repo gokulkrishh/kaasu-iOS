@@ -121,6 +121,8 @@ struct SignUpView: View {
         .lineLimit(1)
         .foregroundStyle(Color(.ink))
         .frame(height: 1.22 * titleSize, alignment: .bottomLeading)
+        // As wide as the page, so the box doesn't cut the end of the wider word while it grows from one to the other.
+        .frame(maxWidth: .infinity, alignment: .leading)
         .clipped()
         .accessibilityElement()
         .accessibilityLabel("kaasu")
