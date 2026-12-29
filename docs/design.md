@@ -33,6 +33,8 @@ Read this before any UI work, and add each new correction.
 21. **Stitches are small, with a gap between them, and look like real thread.** Not dashes painted on, and not a long hand-laid row either: "i like this one more gap and small stich" (29 Dec 2026).
 22. **The leather has to look real.** A flat, evenly lit face was "not realistic enough": it has grain like skin, a face that swells over the cards, and a shine that moves (29 Dec 2026).
 23. **On the icon the stitches and காசு are small.** "stich is too tall. make it smaller", "text here should be small too" (29 Dec 2026).
+24. **Before sign-in the cards carry no bank's or network's name.** The splash and the first screen show the plain cards. The owner's own cards keep their marks after sign-in (29 Dec 2026).
+25. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
 
 ## Colours
 
@@ -95,4 +97,4 @@ The words on the leather are part of the drawing, so they don't grow with the te
 
 ## Pictures
 
-`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. The leather is a height field (grain cells, creases, pores, the swell over the cards, the seam), and its stitches are modelled as thread, lit and shadowed, and not painted. `icon.py` draws the app icon from the same leather and thread. Both read the Tamil word from pictures that `stamp.js` makes with the app's own Tamil font. `shot.js` drew the cards, and needs a folder of web fonts and icons beside it, listed at its top.
+`scripts/art/` holds the scripts that drew the leather, the cards and the icon, as a record. `leather.py` draws the tan leather: the front, the lining, the map of its surface that the light reads, and the launch picture. The leather is a height field (grain cells, creases, pores, the swell over the cards, the seam), and its stitches are modelled as thread, lit and shadowed, and not painted. `icon.py` draws the app icon from the same leather and thread. Both read the Tamil word from pictures that `stamp.js` makes with the app's own Tamil font. `shot.js` draws each card twice, with its marks for the owner's own cards and plain for before sign-in, and needs a folder of web fonts and icons beside it, listed at its top.

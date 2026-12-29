@@ -175,7 +175,7 @@ The main page's own splash in direction A, the total rolling in, comes with that
 
 They were first laid the way a saddler stitches by hand, each stitch long, leaning, and starting beside the end of the one before it. The owner, shown that beside the painted dashes: "stiches still feel artificial imo", and of the dashes, "i like this one more gap and small stich". So the stitches are small and separate again, with a gap about as long as the stitch: thread 1.45 points thick, a stitch every 8.4 points, each leaning 19 degrees. What makes one read as thread and not paint is how it sits: it comes up out of a hole, lies a little into the leather and goes down into the next hole, so it is shaped like a grain of rice, the leather dimples round each hole, and two plies show faintly winding round it.
 
-Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen. Proposed too: the size. Three sizes were drawn for the owner to pick from, and the middle one is in the app until they do.
+Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen. The size is the owner's pick: of three drawn for them, they chose the middle one, "B · Smaller, more gap".
 
 ## Leather that looks real (owner, 29 Dec 2026)
 
@@ -196,3 +196,13 @@ Proposed: how strong each of these is. Nothing is copied from a maker's product 
 Shown it, the owner pinned a stitch, "stich is too tall. make it smaller", and the word, "text here should be small too". The icon's stitches are now a little smaller than the app's (a stitch every 7.2 points of a 160-point icon, thread 1.35), and the word is a little over a quarter of the icon's width, low on the leather as on the app's wallet. It was nearly half.
 
 Proposed: the icon's wallet is drawn closer than the app's. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. On a Home Screen the word is small but can still be made out; any smaller and it would be a smudge. `scripts/art/icon.py` draws it.
+
+## No bank's name before sign-in (owner, 29 Dec 2026)
+
+"and i am not sure we can use bank names in spash screen?" On the owner's own phone nothing stops it. On the App Store it would not be safe: Apple's guideline 5.2.1 says not to use others' trademarks in an app without permission, and Visa and Mastercard ask for written permission to show their marks. Before sign-in it matters most, because there a bank's logo presents kaasu itself and does not label a card of the owner's.
+
+Asked to choose, the owner picked "No names before sign-in": the splash and the first screen show the same three cards with no bank's, Visa's or Mastercard's mark, and after sign-in the owner's own cards keep theirs. Each card is drawn twice by `scripts/art/shot.js`: with its marks (`CardRegaliaGold`, `CardMillennia`, `CardSwiggy`) and plain (`CardPlainGold`, `CardPlainBlue`, `CardPlainDusk`). A plain card keeps its colours, its pattern, the chip and "YOUR NAME", and loses the bank's logo, the card's name, the network's mark and the contactless sign.
+
+The same day, on the Swiggy card: "remove this logo", of Swiggy's, and "move this logo on left", of HDFC BANK. That card now has HDFC BANK at its top left, like the other two.
+
+Proposed: signed in, the splash drops the owner's own cards, with their marks, since they are the ones that then sit in the wallet. The cards after sign-in still need permission or a plainer drawing before the App Store, as "Cards look like the bank's real cards" says.
