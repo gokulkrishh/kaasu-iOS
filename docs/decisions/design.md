@@ -182,10 +182,12 @@ Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while t
 "wallet is not realistic enough.", on the front of the wallet. The leather was a flat face with fine noise on it, evenly lit. It is now drawn as a hide is made (`scripts/art/leather.py`):
 
 - **Grain like skin.** Small uneven cells with hair-fine creases between them, finer wrinkles inside those, and pores, closer in some patches than others. Dye sits a little deeper in the creases.
-- **A face with a shape.** It swells over the cards inside and falls away to the seam, where the thread draws it down, and it is never quite level anywhere.
+- **A face with a shape.** It rises from the seam at the sides and the bottom over the cards inside and levels off well in, and it is never quite level anywhere. The first drawing kept the rise to the cards' outline. Turned in the Simulator, that read as a panel set into the face, with a straight edge just inside the stitches, so the same day it was redrawn as a wide, soft rise with no edge.
 - **A shine.** Calf this smooth has a satin shine with a brighter middle. The open grain shines less than the smooth tops, the thread hardly at all, the burnished edge most.
 
 The shine moves in Metal (`leatherLight`). The picture is drawn with the shine where the lamp leaves it at rest, and the shader takes it off there and puts it back where a turn of the wallet, or a tip of the iPhone, moves it. Both work the same sum from the same picture of the surface (`WalletBumps`: which way each point leans, and how much it shines), so at rest the app shows the picture unchanged, and the launch picture and the splash still hand over without a jump.
+
+The launch picture needed two things for that, both found in the Simulator the same day. iOS goes on showing a launch picture it has shown before, even after the app is replaced, until the picture's name changes: so its name carries a number that goes up with every change to it (`LaunchWallet2`). And iOS puts a launch picture's sRGB numbers on the iPhone's wide-colour screen without converting them, which it does do for a picture inside the app, so the same wallet was more orange at launch than a moment later: so the launch picture's colours are stored already converted (`unconverted` in `leather.py`), and nothing else uses that file. Proposed: both. If a later iOS converts launch pictures as it does the rest, the file goes back to plain sRGB.
 
 Proposed: how strong each of these is. Nothing is copied from a maker's product or photo.
 

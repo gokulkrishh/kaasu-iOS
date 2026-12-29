@@ -43,13 +43,15 @@
 		<false/>
 	</dict>
 	<!-- The still first picture: the empty wallet in the middle of the page's colour. The splash starts from exactly
-	     this (App/Splash/SplashView.swift), so the hand-over has no jump. -->
+	     this (App/Splash/SplashView.swift), so the hand-over has no jump. iOS goes on showing a launch picture it has
+	     shown before until its name changes, so the name's number goes up with every change to the picture, and the
+	     picture's colours are stored for the launch screen alone (scripts/art/leather.py, LAUNCH and unconverted). -->
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
 		<string>Page</string>
 		<key>UIImageName</key>
-		<string>LaunchWallet</string>
+		<string>LaunchWallet2</string>
 		<key>UIImageRespectsSafeAreaInsets</key>
 		<false/>
 	</dict>

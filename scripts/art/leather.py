@@ -9,10 +9,13 @@ What it writes, each at 3 pixels a point:
     WalletBack     the lining behind the cards, 358 by 120
     WalletBumps    the front's surface, for the light that moves (App/Design/Shaders.metal): red and green are which
                    way each point leans, as 0.5 + 0.5n, and blue is how much it shines
-    LaunchWallet   the empty wallet, as the launch picture and the splash's first frame
+    LaunchWallet2  the empty wallet, as the launch picture: what the splash starts from. Its colours are stored for
+                   the launch screen only (`unconverted`), and its name has a number that goes up with every change
+                   to it (`LAUNCH`)
 
-The leather is a height field, as a hide is: grain cells with fine creases between them, pores, the face swelling over
-the cards inside, the rolled edge, the hot crease, the seam drawn down by the thread, the pressed word. It is lit in
+The leather is a height field, as a hide is: grain cells with fine creases between them, pores, the face rising from
+the seam over the cards inside, the rolled edge, the hot crease, the seam drawn down by the thread, the pressed word.
+It is lit in
 two steps. `leather` gives it its colour and the soft light from the upper left. `finish` adds the shine, worked out
 from WalletBumps exactly as the app's shader works it out, so the app can take that shine off and put it back where a
 turn of the wallet moves it.
@@ -58,10 +61,18 @@ SHEEN = dict(centre=(0.26, -0.08), reach=(0.95, 0.56), lobes=((11.0, 0.22), (70.
 # The soft light's window: its middle and its size, in parts of the piece. The shader moves this too.
 WINDOW = dict(centre=(0.33, 0.16), size=(0.42, 0.60), floor=0.80, gain=0.34)
 
+# The launch picture's name, which App/Info.plist gives to iOS. iOS goes on showing a launch picture it has shown
+# before, even after the app is replaced, until the name changes. So the number goes up with every change to the
+# picture: rename its folder and file in the asset catalog, and change this and Info.plist's UIImageName.
+LAUNCH = 'LaunchWallet2'
+# sRGB to Display P3, for colours in linear light.
+TO_P3 = np.array([[0.8224621, 0.1775380, 0.0], [0.0331941, 0.9668058, 0.0], [0.0170827, 0.0723974, 0.9105199]])
+
 LEATHER = dict(
     base=(146, 78, 42), dark=(92, 43, 20), edge=(70, 34, 22), inner=(148, 84, 46),
     grain=1.0,  # how deep the grain is
-    swell=2.4,  # how far the face rises over the cards inside, in points
+    swell=3.4,  # how far the face rises over the cards inside, in points
+    reach=32,  # how far in from the seam that rise takes: most of it is done by twice this
     age=0.9,  # how much the edges and corners have darkened
 )
 
@@ -151,8 +162,9 @@ def cells(shape, scale, size, seed, stretch=1.0, bend=None):
 def grain(shape, scale, seed):
     """The grain's height, in points, and how much of each pixel is a crease or a pore.
 
-    Calf this smooth has cells about half a millimetre across with hair-fine creases between them, finer wrinkles
-    inside those, and pores in loose groups. None of it is even: some patches are closer grained than others.
+    Calf this smooth has small cells with hair-fine creases between them, finer wrinkles inside those, and pores in
+    loose groups. The cells here are about 1.45 points across, a little under 0.4 mm on the phone, which is coarser
+    than the hide's own so that they can be made out. None of it is even: some patches are closer grained than others.
     """
     g = scale / S
     rng = np.random.default_rng(seed + 40)
@@ -321,11 +333,9 @@ def light(window):
 # (None: as drawn, at the wallet's 4 pixels a point), how deep it is pressed and how much darker the pressed leather is.
 WORD = dict(picture='stamp.png', up=28.4, wide=None, press=1.15, dark=0.26)
 
-# The cards inside, felt through the front: half their width, how far above the bottom edge they end, their corner.
-CARDS = (165, 19, 13)
 
 
-def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=S, mouth=184, word=WORD, cards=CARDS,
+def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=S, mouth=184, word=WORD,
             look=LEATHER, thread=THREAD):
     """One piece of leather under the soft light, before its shine.
 
@@ -355,11 +365,13 @@ def leather(h=H, top=5, bottom=14, scoop=22, front=True, seed=1, width=W, scale=
         # The leather drawn down along the seam, which runs round the sides and the bottom but not along the mouth.
         roof = scoop * np.cos(np.pi * np.clip((xx - width / 2) / mouth, -0.5, 0.5)) ** 2
         form -= 0.42 * np.exp(-((inward - thread['inset']) / 1.9) ** 2) * smooth(6, 18, yy - roof)
-        # The cards inside: the face swells over them and falls away to the seam.
-        half, above, corner = cards
-        q = np.maximum(np.abs(xx - width / 2) - half + corner, 0) ** 2
-        q = q + np.maximum(yy - (h - above) + corner, 0) ** 2
-        form += m['swell'] * (1 - smooth(-9, 7, np.sqrt(q) - corner))
+        # The cards inside lift the face. Leather this thick doesn't show their edge: it rises from the seam at the
+        # sides and the bottom, levels off well inside, and no two places rise quite alike. A rise that kept to the
+        # cards' outline read as a panel set into the face, most of all when the light moved.
+        sides = width / 2 - thread['inset'] - np.abs(xx - width / 2)
+        foot = h - thread['inset'] - yy
+        risen = [1 - np.exp(-(np.clip(inside, 0, None) / m['reach']) ** 1.5) for inside in (sides, foot)]
+        form += m['swell'] * risen[0] * risen[1] * (1 + 0.10 * np.clip(cloud, -1.5, 1.5))
 
         stamp = Image.open(os.path.join(HERE, word['picture'])).convert('L')
         if word['wide']:
@@ -520,11 +532,31 @@ def launch(front, back):
     return canvas
 
 
+def unconverted(picture):
+    """The picture as iOS's launch screen needs it, so that it has the colours it has inside the app.
+
+    Inside the app iOS converts a picture's sRGB numbers for the iPhone's wide-colour screen. It puts a launch
+    picture's numbers on that screen as they are, which made the same wallet more orange at launch than a moment later
+    (measured in the iOS 26.4 Simulator, and reported for iPhones since iOS 18). So the launch picture holds the
+    numbers that are right when shown that way: each colour converted to Display P3 here, and no profile in the file.
+    Anywhere else this picture looks a little dull, and nothing else may use it.
+    """
+    values = np.asarray(picture, float) / 255
+    colour, alpha = values[..., :3], values[..., 3:]
+    linear = np.where(colour <= 0.04045, colour / 12.92, ((colour + 0.055) / 1.055) ** 2.4)
+    wide = np.clip(linear @ TO_P3.T, 0, 1)
+    stored = np.where(wide <= 0.0031308, wide * 12.92, 1.055 * wide ** (1 / 2.4) - 0.055)
+    return Image.fromarray(np.round(np.dstack([stored, alpha]) * 255).astype('uint8'))
+
+
 def main():
     front, bumps = finish(leather(), (W * 3, H * 3))
     back, _ = finish(leather(h=BACK, top=7, bottom=5, scoop=0, front=False, seed=30), (W * 3, BACK * 3))
+    with open(os.path.join(HERE, '../../App/Info.plist'), encoding='utf-8') as plist:
+        if f'<string>{LAUNCH}</string>' not in plist.read():
+            sys.exit(f'App/Info.plist does not name {LAUNCH} as its launch picture (UIImageName).')
     for name, picture in (('WalletPocket', front), ('WalletBack', back), ('WalletBumps', bumps),
-                          ('LaunchWallet', launch(front, back))):
+                          (LAUNCH, unconverted(launch(front, back)))):
         picture.save(os.path.join(ASSETS, f'{name}.imageset', f'{name}.png'), optimize=True)
     if len(sys.argv) > 1:
         out = sys.argv[1]

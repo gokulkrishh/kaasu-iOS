@@ -30,8 +30,9 @@ MOUTH = (88, 15)  # the mouth's width and depth
 CARD = dict(width=138, height=87, corner=7, first=19, step=16)
 # The word is larger here than on the app's wallet, and pressed harder, so it can still be made out on a Home Screen.
 WORD = dict(picture='stamp-icon.png', up=30, wide=44, press=1.6, dark=0.42)
-# The same calf, seen closer, so its grain is kept a little shallower and the face swells less over the cards.
-LOOK = dict(art.LEATHER, grain=0.8, swell=1.7)
+# The same calf, seen closer, so its grain is kept a little shallower, and the face rises less and sooner: the icon's
+# wallet is less than half as wide.
+LOOK = dict(art.LEATHER, grain=0.8, swell=2.2, reach=20)
 # The app's stitches, a little smaller and closer together.
 THREAD = dict(art.THREAD, pitch=7.2, width=1.35)
 
@@ -89,7 +90,7 @@ def icon():
 
     front, _ = art.finish(art.leather(
         h=POCKET, top=2, bottom=CORNER, scoop=MOUTH[1], seed=1, width=SIDE, scale=SCALE, mouth=MOUTH[0], word=WORD,
-        cards=(CARD['width'] / 2, 14, CARD['corner']), look=LOOK, thread=THREAD,
+        look=LOOK, thread=THREAD,
     ))
     at = (0, side - POCKET * SCALE)
     art.shadow_of(canvas, front, at, -1.4, 1.9, 0.66, SCALE)
