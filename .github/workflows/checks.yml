@@ -1,0 +1,64 @@
+# The checks in AGENTS.md on GitHub's Mac, since a cloud session can't compile the screens. A Mac minute counts as about
+# ten of the account's free minutes on a private repository, so it runs only on a pull request that changes the app, or
+# by hand, and a newer push stops the older run (docs/decisions/release.md).
+name: Checks
+
+on:
+  pull_request:
+    paths:
+      - App/**
+      - Tests/**
+      - Package.swift
+      - project.yml
+      - .swift-format
+      - .github/workflows/checks.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  checks:
+    # GitHub's Xcode 27 image. Its macos-26 one stops at Xcode 26.6, which has no iOS 27 SDK.
+    runs-on: xcode-27
+    timeout-minutes: 20
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@v7
+
+      # Each check runs even when another failed, so one run shows everything there is to fix.
+      - name: Style
+        run: xcrun swift-format lint --strict -r App Tests
+
+      - name: Logic tests
+        if: ${{ !cancelled() }}
+        run: swift test
+
+      - name: XcodeGen and the Metal compiler
+        if: ${{ !cancelled() }}
+        run: |
+          command -v xcodegen >/dev/null || brew install --quiet xcodegen
+          xcrun metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
+          xcodegen generate
+
+      - name: Build the app
+        if: ${{ !cancelled() }}
+        run: |
+          xcodebuild build -project Kaasu.xcodeproj -scheme Kaasu \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 \
+            || { grep -E "(error|warning):" "$RUNNER_TEMP/build.log" | sort -u; tail -40 "$RUNNER_TEMP/build.log"; exit 1; }
+          tail -3 "$RUNNER_TEMP/build.log"
+          # A warning in our own files fails the check too.
+          if grep -E "/(App|Tests)/.*warning:" "$RUNNER_TEMP/build.log" | sort -u | grep .; then exit 1; fi
+          grep -E "warning:" "$RUNNER_TEMP/build.log" | sort -u || true

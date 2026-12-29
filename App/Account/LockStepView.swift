@@ -8,7 +8,7 @@ struct LockStepView: View {
 
     @State private var isOn = true
     @Environment(\.amountsHidden) private var isHidden
-    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize = 80
+    @ScaledMetric(relativeTo: .largeTitle) private var symbolSize: CGFloat = 80
 
     var body: some View {
         ScrollView {
