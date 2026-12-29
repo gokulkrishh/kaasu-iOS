@@ -1,13 +1,17 @@
 import SwiftUI
 
 extension View {
-    /// For a page that scrolls without a navigation bar: it fades out under the clock, as under Apple's own bars,
-    /// instead of running through it. iOS only draws that fade below a bar that has something in it, so this one has a
-    /// space.
+    /// For a page that scrolls without a navigation bar: it fades into the page's colour under the clock instead of
+    /// running through it. Not the system's own scroll edge effect: that one needs a bar, which stopped taps between
+    /// the floating buttons, and it stayed grey after a dark card had passed under it.
     func fadesUnderClock() -> some View {
-        safeAreaBar(edge: .top, spacing: 0) {
-            Text(verbatim: " ").font(.system(size: 1)).accessibilityHidden(true)
+        overlay(alignment: .top) {
+            VStack(spacing: 0) {
+                Color.clear.frame(height: 0).background(Color(.page), ignoresSafeAreaEdges: .top)
+                LinearGradient(colors: [Color(.page), Color(.page).opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 12)
+            }
+            .allowsHitTesting(false)
         }
-        .scrollEdgeEffectStyle(.soft, for: .top)
     }
 }
