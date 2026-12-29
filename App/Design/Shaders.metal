@@ -21,15 +21,28 @@ using namespace metal;
     return half4(colour.rgb + half(light) * colour.a, colour.a);
 }
 
+/// How much of the lamp a point of the leather mirrors to the eye. `leans` is which way the point's surface faces, `at`
+/// is where it is, in parts of the pocket's width and height, and `moved` is how far a turn has carried the place
+/// where a flat, level pocket would mirror the lamp. Two lobes: a wide, soft one, as satin has, and a tight, bright one
+/// from the wax. `scripts/art/leather.py` works the same sum from the same numbers (`SHEEN`) when it draws the
+/// picture: change both together.
+static float leatherSheen(float3 leans, float2 at, float2 moved) {
+    float2 centre = float2(0.26, -0.08) + moved;
+    float3 mirror = normalize(float3((centre - at) * float2(0.95, 0.56), 1.0));
+    float catches = max(dot(leans, mirror), 0.0);
+    return 0.22 * pow(catches, 11.0) + 0.26 * pow(catches, 70.0);
+}
+
 /// The light on the leather, moved by how far the wallet is turned. `size` is the pocket's size in points, `turn` is
 /// sideways and up and down, 1 for 40 degrees, and `bumps` is the leather's surface (`WalletBumps`, drawn by
-/// `scripts/art/leather.py`): which way each point of the grain, the creases and the stitches faces, x and y as
-/// 0.5 + 0.5n and z as n.
+/// `scripts/art/leather.py`): red and green are which way each point of the grain, the creases and the stitches
+/// leans, as 0.5 + 0.5n, and blue is how much it shines, so the thread and the open grain shine less than the
+/// burnished edge.
 ///
-/// The picture of the leather already has a wide, soft window of light on it, from the upper left. That window is taken
-/// out and put back where the turn moves it. Then the surface catches the lamp in a band that moves with it, brightest
-/// on whatever faces the lamp, so the grain and each stitch glint as the wallet turns. At a turn of 0 the picture comes
-/// back unchanged.
+/// The picture of the leather is already lit, from the upper left: a wide, soft window of light, and the shine the
+/// lamp leaves on the grain. Both are taken out where the picture has them and put back where the turn moves them, so
+/// the shine slides over the grain and each stitch as the wallet turns or the iPhone is tipped. At a turn of 0 the
+/// picture comes back unchanged.
 [[stitchable]] half4 leatherLight(
     float2 position, half4 colour, float2 size, float2 turn, texture2d<half> bumps
 ) {
@@ -41,19 +54,18 @@ using namespace metal;
     float2 at = position / size;
     float3 leather = float3(colour.rgb) / alpha;
 
-    float2 was = float2((at.x - 0.33) / 0.42, (at.y - 0.16) / 0.60);
-    float2 now = float2((at.x - 0.33 - turn.x * 1.15) / 0.42, (at.y - 0.16 + turn.y * 0.8) / 0.60);
+    float2 moved = float2(turn.x * 1.15, -turn.y * 0.8);
+    float2 was = (at - float2(0.33, 0.16)) / float2(0.42, 0.60);
+    float2 now = (at - float2(0.33, 0.16) - moved) / float2(0.42, 0.60);
     float3 lit = leather * (0.80 + 0.34 * exp(-dot(now, now))) / (0.80 + 0.34 * exp(-dot(was, was)));
 
     half4 bump = bumps.sample(surface, at);
-    float3 facing = normalize(float3(float2(bump.xy) * 2.0 - 1.0, float(bump.z)));
-    float3 lamp = normalize(float3(-0.18 + turn.x * 0.9 * (1.0 - 0.3 * at.x), -0.33 - turn.y * 0.6, 0.93));
-    float across = (at.x - 0.33 - turn.x * 1.15 + (at.y + turn.y * 0.8) * 0.18) / 0.26;
-    float band = exp(-across * across);
-    float shine = pow(max(dot(facing, lamp), 0.0), 26.0);
-    lit += float3(1.0, 0.84, 0.66) * shine * band * 0.17 * smoothstep(0.0, 0.25, length(turn));
+    float2 lean = float2(bump.xy) * 2.0 - 1.0;
+    float3 leans = float3(lean, sqrt(max(1.0 - dot(lean, lean), 0.0)));
+    float shine = float(bump.z) * (leatherSheen(leans, at, moved) - leatherSheen(leans, at, float2(0.0)));
+    lit += float3(1.0, 0.84, 0.66) * shine;
 
-    return half4(half3(min(lit, float3(1.0)) * alpha), colour.a);
+    return half4(half3(clamp(lit, 0.0, 1.0) * alpha), colour.a);
 }
 
 /// Leather pressed down where the cards drop in: deepest at the middle of the pocket's mouth, nothing at its sides.

@@ -3,9 +3,10 @@
     python3 scripts/art/icon.py            writes AppIcon.png into the app's asset catalog
     python3 scripts/art/icon.py out/       also writes sheet.png into out/: the icon at the Home Screen's sizes
 
-The leather and the thread are leather.py's, drawn closer. The icon is a wallet 160 points across where the app's is
-358, with the same stitches, so a stitch and the word are large enough to read at 60 points. The front's lower corners
-are the Home Screen's own corner, so the stitching runs alongside the icon's edge.
+The leather and the thread are leather.py's, drawn closer: the icon is a wallet 160 points across where the app's is
+358. Its stitches are a little smaller than the app's and its word is small, low on the leather as on the app's wallet
+(owner, 29 Dec 2026: "stich is too tall. make it smaller", "text here should be small too"). The front's lower
+corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge.
 
 The cards have only their colours, with no bank's name or mark, so the icon carries nobody's logo. The picture is
 square with nothing see-through: iOS cuts the corners itself.
@@ -27,10 +28,12 @@ CORNER = 0.2237 * SIDE  # the Home Screen's corner
 POCKET = 92  # the front's height: it covers the lower part of the icon
 MOUTH = (88, 15)  # the mouth's width and depth
 CARD = dict(width=138, height=87, corner=7, first=19, step=16)
-# The word is far larger here than on the app's wallet, and pressed harder, so it reads at Home Screen size.
-WORD = dict(picture='stamp-icon.png', up=39, wide=74, press=1.7, dark=0.42)
-# The same calf, with its grain kept as fine to the eye as on the app's wallet, though the leather is seen closer.
-LOOK = dict(art.LEATHER, grain=0.24)
+# The word is larger here than on the app's wallet, and pressed harder, so it can still be made out on a Home Screen.
+WORD = dict(picture='stamp-icon.png', up=30, wide=44, press=1.6, dark=0.42)
+# The same calf, seen closer, so its grain is kept a little shallower and the face swells less over the cards.
+LOOK = dict(art.LEATHER, grain=0.8, swell=1.7)
+# The app's stitches, a little smaller and closer together.
+THREAD = dict(art.THREAD, pitch=7.2, width=1.35)
 
 
 def blend(stops):
@@ -72,9 +75,9 @@ def card(paint):
 def icon():
     side = SIDE * SCALE
     # The back of the wallet fills the square: the lining, in the wallet's own shade.
-    back, _ = art.leather(
+    back, _ = art.finish(art.leather(
         h=SIDE, top=CORNER, bottom=CORNER, scoop=0, front=False, seed=30, width=SIDE, scale=SCALE, look=LOOK,
-    )
+    ))
     canvas = back.convert('RGB').convert('RGBA')
 
     left = (SIDE - CARD['width']) // 2 * SCALE
@@ -84,10 +87,10 @@ def icon():
         art.shadow_of(canvas, piece, at, -1.1, 2.2, 0.62, SCALE)
         canvas.alpha_composite(piece, at)
 
-    front, _ = art.leather(
+    front, _ = art.finish(art.leather(
         h=POCKET, top=2, bottom=CORNER, scoop=MOUTH[1], seed=1, width=SIDE, scale=SCALE, mouth=MOUTH[0], word=WORD,
-        cards=(CARD['width'] / 2, 14, CARD['corner']), look=LOOK,
-    )
+        cards=(CARD['width'] / 2, 14, CARD['corner']), look=LOOK, thread=THREAD,
+    ))
     at = (0, side - POCKET * SCALE)
     art.shadow_of(canvas, front, at, -1.4, 1.9, 0.66, SCALE)
     # The front runs off the icon's sides and bottom, so it is laid whole: its own edge is what iOS cuts along.

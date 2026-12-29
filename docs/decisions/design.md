@@ -173,12 +173,26 @@ The main page's own splash in direction A, the total rolling in, comes with that
 
 "sticch in wallet ius not realistic why not use metal api? or something", and "while building do that". The stitches were dashes painted on the leather. Each one is now modelled as a length of waxed linen thread: round, three plies twisted together, lying a little into the leather and going down into a slit at each end. It is lit by the same lamp as the leather and throws its own shadow, and the leather dips where it goes in. The thread's shape is in the map of the surface that the Metal light reads, so it glints as the wallet turns.
 
-They are laid the way a saddler stitches by hand. The awl leaves a slanted slit at each step, and a stitch comes up at the near end of one slit and goes down at the far end of the next. So each stitch leans and starts beside the end of the one before it, which is what tells hand stitching from a machine's row of dashes. A round hole sits in each corner.
+They were first laid the way a saddler stitches by hand, each stitch long, leaning, and starting beside the end of the one before it. The owner, shown that beside the painted dashes: "stiches still feel artificial imo", and of the dashes, "i like this one more gap and small stich". So the stitches are small and separate again, with a gap about as long as the stitch: thread 1.45 points thick, a stitch every 8.4 points, each leaning 19 degrees. What makes one read as thread and not paint is how it sits: it comes up out of a hole, lies a little into the leather and goes down into the next hole, so it is shaped like a grain of rice, the leather dimples round each hole, and two plies show faintly winding round it.
 
-Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen.
+Proposed: the thread is drawn once, by `scripts/art/leather.py`, and not while the app runs. A picture lit once costs the phone nothing, and the light that moves over it is what Metal adds. The word on the leather is now set in Anek Tamil, the same letters as the name on the first screen. Proposed too: the size. Three sizes were drawn for the owner to pick from, and the middle one is in the app until they do.
+
+## Leather that looks real (owner, 29 Dec 2026)
+
+"wallet is not realistic enough.", on the front of the wallet. The leather was a flat face with fine noise on it, evenly lit. It is now drawn as a hide is made (`scripts/art/leather.py`):
+
+- **Grain like skin.** Small uneven cells with hair-fine creases between them, finer wrinkles inside those, and pores, closer in some patches than others. Dye sits a little deeper in the creases.
+- **A face with a shape.** It swells over the cards inside and falls away to the seam, where the thread draws it down, and it is never quite level anywhere.
+- **A shine.** Calf this smooth has a satin shine with a brighter middle. The open grain shines less than the smooth tops, the thread hardly at all, the burnished edge most.
+
+The shine moves in Metal (`leatherLight`). The picture is drawn with the shine where the lamp leaves it at rest, and the shader takes it off there and puts it back where a turn of the wallet, or a tip of the iPhone, moves it. Both work the same sum from the same picture of the surface (`WalletBumps`: which way each point leans, and how much it shines), so at rest the app shows the picture unchanged, and the launch picture and the splash still hand over without a jump.
+
+Proposed: how strong each of these is. Nothing is copied from a maker's product or photo.
 
 ## The icon in the tan leather, with காசு (owner, 29 Dec 2026)
 
 "Kaasu word is missing in icon wallet". The icon is redrawn in the tan saddle calf, with the same modelled stitches and காசு pressed into it. The three cards still carry only their colours.
 
-Proposed: the icon's wallet is drawn closer than the app's, so a stitch and the word can be read at Home Screen size: the word is nearly half the icon's width. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. `scripts/art/icon.py` draws it.
+Shown it, the owner pinned a stitch, "stich is too tall. make it smaller", and the word, "text here should be small too". The icon's stitches are now a little smaller than the app's (a stitch every 7.2 points of a 160-point icon, thread 1.35), and the word is a little over a quarter of the icon's width, low on the leather as on the app's wallet. It was nearly half.
+
+Proposed: the icon's wallet is drawn closer than the app's. The front's lower corners are the Home Screen's own corner, so the stitching runs alongside the icon's edge. On a Home Screen the word is small but can still be made out; any smaller and it would be a smudge. `scripts/art/icon.py` draws it.
