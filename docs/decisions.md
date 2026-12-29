@@ -70,6 +70,14 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Closer cards, and no gap on sign-up (owner, 29 Dec 2026)
 - The wallet opens and turns, on sign-up too (owner, 29 Dec 2026)
 - A smaller "Show more" (owner, 29 Dec 2026)
+- Direction A, Quiet, one page at a time (owner, 29 Dec 2026)
+- Dark only, for now (owner, 29 Dec 2026)
+- The first screen starts with the cards out (owner, 29 Dec 2026)
+- காசு first, then kaasu (owner, 29 Dec 2026)
+- Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)
+- Geist, with Anek Tamil for காசு (owner, 29 Dec 2026)
+- The light moves, in Metal (owner, 29 Dec 2026)
+- The splash ends on the first screen's wallet (owner, 29 Dec 2026)
 
 ## [Release](decisions/release.md)
 

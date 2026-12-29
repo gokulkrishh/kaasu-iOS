@@ -34,7 +34,9 @@ struct RootView: View {
             .transition(.opacity)
             .opacity(stage == .splash ? 0 : 1)
             if stage != .done, !reduceMotion {
-                SplashView(cards: overview.cards.map(\.art), home: walletFrame, settle: arrive, finish: finish)
+                SplashView(
+                    cards: overview.cards.map(\.art), home: walletFrame, opens: place == .signUp, settle: arrive,
+                    finish: finish)
             }
         }
         .animation(.easeOut(duration: 0.3), value: place)
@@ -42,9 +44,15 @@ struct RootView: View {
         .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { lock.leave() }
+            watchTilt(inFront: phase == .active, still: reduceMotion)
+        }
+        .onChange(of: reduceMotion) { _, still in
+            watchTilt(inFront: scenePhase == .active, still: still)
         }
         .task { await session.check() }
         .task {
+            Typeface.checkInstalled()
+            watchTilt(inFront: scenePhase == .active, still: reduceMotion)
             if DebugLaunch.skipsSplash {
                 stage = .done
             } else if reduceMotion {
@@ -54,6 +62,12 @@ struct RootView: View {
     }
 
     private var showsWallet: Bool { stage == .done || reduceMotion }
+
+    /// The light on the wallet follows how the phone is held, only while the app is in front, and never with Reduce
+    /// Motion.
+    private func watchTilt(inFront: Bool, still: Bool) {
+        if inFront, !still { Tilt.shared.start() } else { Tilt.shared.stop() }
+    }
 
     private func arrive() {
         withAnimation(.easeOut(duration: 0.35)) { stage = .arriving }
@@ -72,13 +86,15 @@ struct RootView: View {
     }
 }
 
-/// Launch arguments for screenshots: `-signedIn`, `-locked`, `-openWallet` and `-skipSplash`. A release build ignores them,
-/// and the data is made up either way.
+/// Launch arguments for screenshots: `-signedIn`, `-locked`, `-openWallet`, `-skipSplash`, and `-turned`, which shows
+/// the wallet turned 20 degrees with the light where that puts it. A release build ignores them, and the data is made
+/// up either way.
 enum DebugLaunch {
     static let signedIn = has("-signedIn")
     static let locked = has("-locked")
     static let walletOpen = has("-openWallet")
     static let skipsSplash = has("-skipSplash")
+    static let turned = has("-turned")
 
     private static func has(_ argument: String) -> Bool {
         #if DEBUG

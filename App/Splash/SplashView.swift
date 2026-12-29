@@ -1,12 +1,15 @@
 import SwiftUI
 
-/// Three cards drop into the leather wallet, then the wallet moves to its place on the main screen (`SplashTimeline`).
-/// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as the main screen's own
-/// wallet, so neither hand-over shows. A tap skips it.
+/// Three cards drop into the leather wallet, then the wallet moves to its place on the first screen (`SplashTimeline`).
+/// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as that screen's own
+/// wallet, so neither hand-over shows. Before sign-in the cards stop standing out of the wallet, as the first screen
+/// has them (owner, 29 Dec 2026); on the main page they go all the way in. A tap skips it.
 struct SplashView: View {
     let cards: [CreditCard.Art]
-    /// The main screen's wallet, in the window. Zero until it is laid out.
+    /// The first screen's wallet, in the window. Zero until it is laid out.
     let home: CGRect
+    /// The cards stay out of the wallet.
+    let opens: Bool
     let settle: () -> Void
     let finish: () -> Void
 
@@ -38,9 +41,13 @@ struct SplashView: View {
 
     private func wallet(at time: Double, in screen: CGSize) -> some View {
         let closed = WalletPose.closed(cards.count)
+        let end = opens ? WalletPose.open(cards.count) : closed
+        // The launch picture has the empty pocket where the closed wallet's would be, in the middle of the screen. The
+        // pocket stays there while the cards fall, whichever way they end.
+        let pocket = (screen.height - closed.height) / 2 + closed.pocket
         let middle = CGRect(
-            x: (screen.width - WalletPose.width) / 2, y: (screen.height - closed.height) / 2,
-            width: WalletPose.width, height: closed.height)
+            x: (screen.width - WalletPose.width) / 2, y: pocket - end.pocket,
+            width: WalletPose.width, height: end.height)
         let part = SplashTimeline.settled(at: time)
         let target = home == .zero ? middle : home
         let scale = mix(1, target.width / WalletPose.width, part)
@@ -48,10 +55,10 @@ struct SplashView: View {
 
         // From just above the top of the screen.
         let above = -(middle.minY + WalletPose.card.height + 20)
-        var pose = closed
+        var pose = end
         for index in pose.cards.indices {
             pose.cards[index] =
-                mix(above, closed.cards[index], SplashTimeline.fallen(index, at: time)) + press * 0.6
+                mix(above, end.cards[index], SplashTimeline.fallen(index, at: time)) + press * 0.6
         }
         return WalletArt(
             cards: cards, pose: pose, scale: scale,

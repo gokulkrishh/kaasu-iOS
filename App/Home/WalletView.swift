@@ -2,30 +2,44 @@ import SwiftUI
 
 /// The credit cards, as a wallet, on the main page and on sign-up. Closed, the cards are tucked in and the leather says
 /// what is due. A tap brings the cards up in a stack and the wallet slides down, with each card's due on it, so nothing
-/// is written over a card. A tap on a card opens its page; a tap on the leather closes the wallet. A sideways drag turns
-/// it (`TurnsWithFinger`). On sign-up it has no dues and no card pages, so any tap opens or closes it.
+/// is written over a card. A tap on a card opens its page; a tap on the leather closes the wallet. A sideways drag
+/// turns it (`TurnsWithFinger`), and the light on it moves with the turn. On sign-up it starts with the cards out, has
+/// no dues and no card pages, and any tap closes or opens it.
 struct WalletView: View {
     let cards: [CreditCard]
     /// Nil before sign-in: nothing is written on the leather.
-    var dues: Money?
+    let dues: Money?
     let width: CGFloat
     /// Its width while open, where there isn't room for all of it.
-    var openWidth: CGFloat?
+    let openWidth: CGFloat?
     /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
-    var zoom: Namespace.ID?
+    let zoom: Namespace.ID?
 
-    @State private var isOpen = DebugLaunch.walletOpen
+    @State private var isOpen: Bool
+    @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    init(
+        cards: [CreditCard], dues: Money? = nil, width: CGFloat, openWidth: CGFloat? = nil, zoom: Namespace.ID? = nil,
+        startsOpen: Bool = false
+    ) {
+        self.cards = cards
+        self.dues = dues
+        self.width = width
+        self.openWidth = openWidth
+        self.zoom = zoom
+        _isOpen = State(initialValue: startsOpen || DebugLaunch.walletOpen)
+    }
 
     private var scale: CGFloat { (isOpen ? openWidth ?? width : width) / WalletPose.width }
     private var pose: WalletPose { isOpen ? .open(cards.count) : .closed(cards.count) }
 
     var body: some View {
         WalletArt(
-            cards: cards.map(\.art), pose: pose, scale: scale, isOpen: isOpen, zoom: zoom
+            cards: cards.map(\.art), pose: pose, scale: scale, isOpen: isOpen, turn: turn, zoom: zoom
         ) { face }
         .overlay(alignment: .top) { taps }
-        .modifier(TurnsWithFinger())
+        .modifier(TurnsWithFinger(turn: $turn))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Wallet")
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
@@ -93,7 +107,8 @@ struct WalletView: View {
         }
         .lineLimit(1)
         .padding(.horizontal, 30 * scale)
-        .padding(.bottom, 28 * scale)
+        // Above காசு, which is pressed into the leather near its bottom edge.
+        .padding(.bottom, 46 * scale)
         .frame(maxHeight: .infinity, alignment: .bottom)
         .accessibilityElement(children: .combine)
     }
@@ -130,7 +145,8 @@ struct WalletView: View {
         .font(font(15))
         .lineLimit(1)
         .padding(.horizontal, 27 * scale)
-        .padding(.top, 66 * scale)
+        // Below the pocket's mouth and above காசு.
+        .padding(.top, 44 * scale)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 

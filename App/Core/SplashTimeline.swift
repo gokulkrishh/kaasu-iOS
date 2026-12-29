@@ -1,19 +1,20 @@
 import Foundation
 
 /// The splash as a function of time, with no drawing in it: three cards fall into the wallet one after another, light
-/// crosses each one, the leather gives a little as it lands, then the wallet moves to its place on the main screen.
-/// Seconds and design points (the wallet is 358 points wide).
+/// crosses each one, the leather gives a little as it lands, then the wallet moves to its place on the first screen.
+/// Each card is on its way down only as the one before it lands, so each landing is seen. Seconds and design points
+/// (the wallet is 358 points wide).
 nonisolated enum SplashTimeline {
     static let cards = 3
-    static let settleStart = 1.0
-    static let length = 1.4
+    static let settleStart = 1.08
+    static let length = 1.5
 
-    private static let fall = 0.32
+    private static let fall = 0.34
     private static let shine = 0.55
     private static let dent = 7.0
     private static let springBack = 0.35
 
-    static func fallStart(_ card: Int) -> Double { 0.10 + 0.20 * Double(card) }
+    static func fallStart(_ card: Int) -> Double { 0.08 + 0.27 * Double(card) }
     static func landing(_ card: Int) -> Double { fallStart(card) + fall }
 
     /// How far a card has fallen: 0 above the screen, 1 in the wallet. It speeds up as a dropped thing does.

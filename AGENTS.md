@@ -29,6 +29,7 @@ The full list, with what is only proposed: `docs/dos-and-donts.md`.
 - SwiftUI, Swift 6 with strict concurrency, main actor by default. `@Observable`, never `ObservableObject`. No third-party UI libraries.
 - **System components first.** Liquid Glass on every button (`SmallButton`, `UnlockBar`), never on cards, lists or figures. Sign in with Apple is Apple's own button.
 - Colours and pictures live in the asset catalog, each colour with a dark version. Icons are SF Symbols.
+- **Type is Geist**, with Anek Tamil for காசு (`Typeface`, owner, 29 Dec 2026). Apple's own controls keep Apple's font.
 - `project.yml` is the project. `xcodegen generate` writes `Kaasu.xcodeproj`, which is never committed.
 - `App/Core` is the logic and imports Foundation only, so its tests run anywhere. `App/Design` holds shared parts and the Metal shaders. Each feature has its own folder.
 
@@ -37,7 +38,7 @@ The full list, with what is only proposed: `docs/dos-and-donts.md`.
 - **Every amount goes through `PrivateText`**, so it is hidden while locked. That includes an amount inside a sentence, and a chart's shape.
 - **Every figure says where it came from and when.** "≈" marks a calculated or estimated one.
 - **Lists show 3 items**, then "Show 4 more" (`FoldingRows`).
-- Light, dark and the largest text size. VoiceOver reads figures as words. Reduce Motion replaces movement with a fade.
+- **Dark only, for now** (owner, 29 Dec 2026). The colours keep their light versions. Check the largest text size too. VoiceOver reads figures as words. Reduce Motion replaces movement with a fade.
 - Rupees are written the Indian way: ₹64,59,170 (`Money`).
 - Words are plain, short and calm. No hype, no exclamation marks.
 

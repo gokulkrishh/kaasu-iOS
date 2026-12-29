@@ -28,6 +28,13 @@ struct SplashTimelineTests {
         #expect(SplashTimeline.landing(2) < SplashTimeline.settleStart)
     }
 
+    /// A card that starts before the last one has landed is still far up: under a tenth of its way down.
+    @Test func eachLandingIsSeenBeforeTheNextCardComes() {
+        for card in 1..<SplashTimeline.cards {
+            #expect(SplashTimeline.fallen(card, at: SplashTimeline.landing(card - 1)) < 0.1)
+        }
+    }
+
     /// The shader may only read 14 points away from a pixel (`LeatherPress.reach`), so the dent stays well inside that.
     @Test func theLeatherStaysWithinReach() {
         let depths = stride(from: 0, through: SplashTimeline.length, by: 1.0 / 240).map(SplashTimeline.press(at:))

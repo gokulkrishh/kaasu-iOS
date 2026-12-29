@@ -8,8 +8,9 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 | Part | State |
 |---|---|
-| Main screen, wallet, lock | Written |
-| Splash | Written with two Metal shaders. Its timing is tested |
+| First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather, the cards out of the wallet, காசு then "kaasu", and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
+| Main screen, wallet, lock | Written, in the earlier look. Direction A's main page is next |
+| Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards out before sign-in |
 | App icon | Drawn and in the app |
 | Sign-up, card page, Search, Needs review | Approved (owner, 29 Dec 2026) and written |
 | Dark mode | Approved with them. The colours are in the app |

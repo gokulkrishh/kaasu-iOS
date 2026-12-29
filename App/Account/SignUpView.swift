@@ -1,7 +1,8 @@
 import AuthenticationServices
 import SwiftUI
 
-/// The first screen: the wallet the splash filled, what kaasu does, and Sign in with Apple.
+/// The first screen: the wallet with its cards out, as the splash leaves it, the name, and Sign in with Apple. The name
+/// is காசு at first, and three seconds later "kaasu" pushes it out (owner, 29 Dec 2026).
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
@@ -10,36 +11,35 @@ struct SignUpView: View {
     @Binding var walletFrame: CGRect
 
     @State private var wordsHeight: CGFloat = 0
+    @State private var showsEnglish = false
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize: CGFloat = 58
     @Environment(\.colorScheme) private var colorScheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private static let scale: CGFloat = 0.8
+    /// The wallet is never drawn wider than this here, however wide the iPhone.
+    private static let widest: CGFloat = 340
+    private static let sides: CGFloat = 24
 
     var body: some View {
         GeometryReader { proxy in
             ScrollView {
                 // The words sit just above the button and the wallet in the middle of what is left, so no empty gap
                 // opens up on a tall iPhone. With large text the page scrolls instead. The room for the wallet doesn't
-                // change when it opens, so the words stay where they are.
-                let room = max(closedHeight, proxy.size.height - 32 - wordsHeight - 56)
-                VStack(spacing: 0) {
-                    WalletView(cards: cards, width: WalletPose.width * Self.scale, openWidth: openWidth(in: room))
-                        .opacity(showsWallet ? 1 : 0)
-                        .onGeometryChange(for: CGRect.self) {
-                            $0.frame(in: .global)
-                        } action: {
-                            walletFrame = $0
-                        }
-                        .frame(height: room + 56)
-                    StepWords(title: "kaasu", note: "Your money, at a glance.")
+                // change when it closes, so the words stay where they are.
+                let room = max(300, proxy.size.height - wordsHeight - 26)
+                VStack(alignment: .leading, spacing: 0) {
+                    wallet(width: walletWidth(across: proxy.size.width - Self.sides * 2, in: room))
+                        .frame(maxWidth: .infinity)
+                        .frame(height: room)
+                    words
                         .onGeometryChange(for: CGFloat.self) {
                             $0.size.height
                         } action: {
                             wordsHeight = $0
                         }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, 24)
-                .padding(.bottom, 32)
+                .padding(.horizontal, Self.sides)
+                .padding(.bottom, 26)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
@@ -47,9 +47,12 @@ struct SignUpView: View {
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
                 if let problem = session.problem {
-                    Text(problem).font(.footnote).foregroundStyle(Color(.ink)).multilineTextAlignment(.center)
+                    Text(problem)
+                        .font(Typeface.regular.font(13, relativeTo: .footnote))
+                        .foregroundStyle(Color(.ink))
+                        .multilineTextAlignment(.center)
                 }
-                // Apple's own button: its rules don't allow a glass one.
+                // Apple's own button: its rules don't allow a glass one, or another font.
                 SignInWithAppleButton(.signIn) { request in
                     request.requestedScopes = []
                 } onCompletion: { result in
@@ -62,32 +65,77 @@ struct SignUpView: View {
                 .frame(height: 54)
                 .clipShape(.capsule)
             }
-            .padding(.horizontal, 24)
+            .padding(.horizontal, Self.sides)
             .padding(.bottom, 40)
         }
+        .task(id: showsWallet) { await showEnglish() }
     }
 
-    private var closedHeight: CGFloat { WalletPose.closed(cards.count).height * Self.scale }
-
-    /// As wide as when closed, or less where the open wallet would be taller than its room.
-    private func openWidth(in room: CGFloat) -> CGFloat {
-        WalletPose.width * min(Self.scale, room / WalletPose.open(cards.count).height)
+    /// The cards are out from the start, and a tap puts them back. The pocket stays where it is as they go in: the
+    /// wallet keeps the height it has open, and the closed one sits at the bottom of that.
+    private func wallet(width: CGFloat) -> some View {
+        WalletView(cards: cards, width: width, startsOpen: true)
+            .opacity(showsWallet ? 1 : 0)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .global)
+            } action: {
+                walletFrame = $0
+            }
+            .frame(height: WalletPose.open(cards.count).height * width / WalletPose.width, alignment: .bottom)
     }
-}
 
-/// The large words of the sign-up screen.
-struct StepWords: View {
-    let title: String
-    let note: String
+    /// As wide as the page allows, and never so tall that the open wallet doesn't fit its room.
+    private func walletWidth(across: CGFloat, in room: CGFloat) -> CGFloat {
+        let tallest = (room - 24) * WalletPose.width / WalletPose.open(cards.count).height
+        return max(200, min(Self.widest, across, tallest))
+    }
 
-    var body: some View {
-        VStack(spacing: 12) {
-            Text(title)
-                .font(.largeTitle.bold())
-                .foregroundStyle(Color(.ink))
-                .accessibilityAddTraits(.isHeader)
-            Text(note).foregroundStyle(Color(.inkSoft))
+    private var words: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            title
+            Text("Your money, at a glance.")
+                .font(Typeface.regular.font(19))
+                .foregroundStyle(Color(.inkSoft))
         }
-        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// One word at a time, in a box one line tall, so the word that leaves goes out through the top of the box and the
+    /// one that comes in rises from its bottom. Both stand on the same line: Anek's letters are given more room below
+    /// their line than Geist's, so the Tamil word is moved down by the difference.
+    private var title: some View {
+        ZStack(alignment: .bottomLeading) {
+            if showsEnglish {
+                Text("kaasu")
+                    .font(Typeface.bold.font(fixed: titleSize))
+                    .tracking(-0.034 * titleSize)
+                    .transition(push)
+            } else {
+                Text("காசு")
+                    .font(Typeface.tamil.font(fixed: titleSize))
+                    .tracking(-0.5)
+                    .offset(y: 0.13 * titleSize)
+                    .transition(push)
+            }
+        }
+        .lineLimit(1)
+        .foregroundStyle(Color(.ink))
+        .frame(height: 1.22 * titleSize, alignment: .bottomLeading)
+        .clipped()
+        .accessibilityElement()
+        .accessibilityLabel("kaasu")
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private var push: AnyTransition { reduceMotion ? .opacity : .push(from: .bottom) }
+
+    /// Three seconds after the screen is there to be seen, which the splash's time doesn't count towards.
+    private func showEnglish() async {
+        guard showsWallet, !showsEnglish else { return }
+        try? await Task.sleep(for: .seconds(3))
+        guard !Task.isCancelled else { return }
+        withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.7, bounce: 0.3)) {
+            showsEnglish = true
+        }
     }
 }

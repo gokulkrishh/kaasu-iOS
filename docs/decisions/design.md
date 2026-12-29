@@ -94,3 +94,53 @@ With Add gone, Search floats alone at the bottom right, by the thumb.
 ## A smaller "Show more" (owner, 29 Dec 2026)
 
 "show more button should be small in size". Its glass is about 30 points tall with footnote words, less than the 44 points Apple advises for a button. The tap area is still 44 points: it reaches past the glass, above and below. Other small buttons keep their size.
+
+## Direction A, Quiet, one page at a time (owner, 29 Dec 2026)
+
+"I feel the UI, the card UI is fine, but it feels cheap and too many text everywhere. It's hard to read." Three directions were drawn on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3): A, Quiet; B, Leather and ink; C, Tiles. The owner picked A.
+
+"Lets do page by page. We will build slapsh screen frist", and "install it on my phone once done". Each page is built, put on the owner's iPhone and tried before the next one starts. The first screen came first: the wallet, the name and Sign in with Apple, with the splash that leads to it. The main page keeps its earlier look until its turn.
+
+## Dark only, for now (owner, 29 Dec 2026)
+
+"There will be only dark mode for now." `Info.plist` says so, which makes the launch picture dark too. Every colour keeps its light version for the day this is undone.
+
+It departs from Apple's "Dark Mode" page, which asks an app to follow the iPhone's setting. It is the owner's choice.
+
+## The first screen starts with the cards out (owner, 29 Dec 2026)
+
+"splash scree should have cards open by default and on click it should close". The splash ends with the three cards standing out of the wallet, and the first screen shows them that way. A tap puts them back, and another brings them out.
+
+Proposed: as the cards go in, the pocket stays where it is and the cards come down into it. The wallet is at most 340 points wide and sits in the middle of the room above the words. The words are at the left edge, as direction A draws them.
+
+## காசு first, then kaasu (owner, 29 Dec 2026)
+
+"same for title keep tamil title. Show english asfter 3 secs. Kaasu tamil waord should pus ht the tilte". The name on the first screen starts as காசு. Three seconds after the screen is there to be seen, "kaasu" rises from below and pushes it out through the top. It happens once.
+
+Proposed: the two stand on the same line, and the words under them don't move. VoiceOver reads "kaasu" for both. With Reduce Motion one fades into the other.
+
+## Tan saddle calf, with காசு at the bottom (owner, 29 Dec 2026)
+
+"Right now is good, but I think we can do better", about the worn brown leather. The owner picked tan saddle calf from three leathers drawn for them: smooth tan, white slanted stitches and a dark polished edge, modelled on the Hermès Iliade in Barenia calf. No maker's logo, signature stitch or photo is in the app or the repository.
+
+"Kaasu tamil work should be in bottom of walet not in top of wallet": காசு is pressed in at the bottom centre. "Kaasu word is missing in icon wallet": the icon's wallet carries it too, larger there so it can be read on the Home Screen.
+
+What it changed (proposed): the pocket's mouth is a wider, shallower curve with no stitching along it. The back layer shows 2.6 points under the front one, as the leather's thickness. On the main page, what is written on the leather moved up, clear of the word.
+
+## Geist, with Anek Tamil for காசு (owner, 29 Dec 2026)
+
+"I dontl ie current font", about Apple's own. The first screen was drawn in three typefaces and the owner picked Geist, the one on getuplink.in. Geist has no Tamil, so காசு is set in Anek Tamil. Both are free to ship under the SIL Open Font License, and each licence sits beside the font files.
+
+It departs from Apple's "Typography" page, which recommends the system font. The sizes still grow with the text size setting. Sign in with Apple keeps Apple's font, as its rules require. So far only the first screen uses Geist: each page changes when it is rebuilt.
+
+## The light moves, in Metal (owner, 29 Dec 2026)
+
+"Can we use metal api? to make it better?", "wallet etc". The picture of the leather has a soft window of light on it. A Metal shader moves that window as the wallet is turned with a finger, and reads a map of the leather's surface, so the grain and the stitches glint where they face the lamp. The cards get a sheen that moves the same way, and a band of light crosses each one as it comes out of the wallet or goes back in.
+
+Proposed: tipping the iPhone moves the light too. That reads the motion sensor, which asks for no permission; nothing is kept or sent. The way the phone is held when the app comes to the front counts as no turn, and the light drifts back there if the phone stays tipped. Facing you and at rest, the picture is drawn as it is and no shader runs. With Reduce Motion the light doesn't move.
+
+## The splash ends on the first screen's wallet (owner, 29 Dec 2026)
+
+"splash screen is average in my opinion. We have to rethink it." For the first screen it is the same idea, slower: it takes 1.5 seconds, and each card is on its way down only as the one before lands, so each landing is seen. The cards stop standing out of the wallet, and the wallet then moves to its place on the first screen. A tap still skips it, and Reduce Motion still gets a fade.
+
+The main page's own splash in direction A, the total rolling in, comes with that page.

@@ -3,25 +3,27 @@ import SwiftUI
 /// Turns a view in 3D with the finger, as one object, and springs it back on release. Only a mostly sideways drag turns
 /// it, so a page still scrolls from here, and a drag never counts as a tap. With Reduce Motion it stays still.
 struct TurnsWithFinger: ViewModifier {
-    @State private var drag = CGSize.zero
+    /// How far the view is turned, in degrees: `width` sideways, `height` up and down. Whoever draws the view keeps it,
+    /// so the light on the view can move with the turn.
+    @Binding var turn: CGSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
         content
-            .rotation3DEffect(Self.angle(-drag.height, limit: 14), axis: (x: 1, y: 0, z: 0), perspective: 0.4)
-            .rotation3DEffect(Self.angle(drag.width, limit: 35), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
+            .rotation3DEffect(.degrees(turn.height), axis: (x: 1, y: 0, z: 0), perspective: 0.4)
+            .rotation3DEffect(.degrees(turn.width), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
             .gesture(
                 SidewaysPan {
                     // Still caught with Reduce Motion, or the button underneath would take the drag for a tap.
-                    if !reduceMotion { drag = $0 }
+                    if !reduceMotion { turn = Self.turn(for: $0) }
                 } ended: {
-                    withAnimation(.spring(duration: 0.55, bounce: 0.3)) { drag = .zero }
+                    withAnimation(.spring(duration: 0.55, bounce: 0.3)) { turn = .zero }
                 })
     }
 
-    /// Follows the finger closely at first, then less and less, and never passes the limit.
-    private static func angle(_ distance: CGFloat, limit: Double) -> Angle {
-        .degrees(limit * tanh(distance / 150))
+    /// Follows the finger closely at first, then less and less, and never passes 35 degrees sideways or 14 up and down.
+    private static func turn(for drag: CGSize) -> CGSize {
+        CGSize(width: 35 * tanh(drag.width / 150), height: 14 * tanh(-drag.height / 150))
     }
 }
 

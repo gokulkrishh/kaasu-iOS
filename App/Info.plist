@@ -26,6 +26,16 @@
 	<true/>
 	<key>NSFaceIDUsageDescription</key>
 	<string>kaasu keeps your amounts hidden until Face ID knows it's you.</string>
+	<!-- Geist, and Anek Tamil for the Tamil word (App/Design/Typeface.swift). Both are under the SIL Open Font License,
+	     whose text sits beside them in App/Resources/Fonts. -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Geist-Regular.ttf</string>
+		<string>Geist-Medium.ttf</string>
+		<string>Geist-SemiBold.ttf</string>
+		<string>Geist-Bold.ttf</string>
+		<string>AnekTamil-Bold.ttf</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -50,5 +60,9 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<!-- Dark only for now (owner, 29 Dec 2026). The launch picture follows it too. The colours keep their light
+	     versions for the day this line goes. -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 </dict>
 </plist>
