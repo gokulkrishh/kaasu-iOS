@@ -32,7 +32,6 @@ struct SettingsPage: View {
                         label("Apple Account") { Image(systemName: "apple.logo") }
                     }
                     mail
-                    signOutRow
                 } header: {
                     header("Account")
                 }
@@ -49,6 +48,9 @@ struct SettingsPage: View {
                     link(.terms, symbol: "doc.text")
                 } header: {
                     header("About")
+                }
+                Section {
+                    signOutRow
                 } footer: {
                     logo
                 }
@@ -91,11 +93,12 @@ struct SettingsPage: View {
         .padding(.top, space)
     }
 
+    /// Last and on its own, in plain red words with no icon, as in Apple's own settings.
     private var signOutRow: some View {
         Button(role: .destructive) {
             asksToSignOut = true
         } label: {
-            Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
+            Text("Sign out").frame(maxWidth: .infinity)
         }
         .foregroundStyle(.red)
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
