@@ -58,6 +58,11 @@ nonisolated enum CardEyes {
         pixels(flat(picture, quad), width: CardGlance.width, height: CardGlance.height).map(CardGlance.init)
     }
 
+    /// How sharp the card is in this frame, to tell it from the others.
+    static func sharpness(_ picture: CIImage, _ quad: CardQuad) -> Double? {
+        pixels(flat(picture, quad), width: 660, height: 416)?.sharpness
+    }
+
     static func side(_ picture: CIImage, _ quad: CardQuad, glance: CardGlance) -> CardSide? {
         let flat = flat(picture, quad)
         guard let face = pixels(flat, width: CardPixels.faceWidth, height: CardPixels.faceHeight),

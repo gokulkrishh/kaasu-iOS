@@ -109,13 +109,25 @@ nonisolated struct CardGlance: Equatable, Sendable {
     }
 }
 
-/// Watches the camera for a card and says when to take its picture: once it is close, whole and still. The line round
-/// the card closes as it waits (`progress`).
+/// Watches the camera for a card and says when to take its picture: once it is close, whole and held for a moment. A
+/// hand that shakes only makes it a little slower. The line round the card closes as it waits (`progress`).
 nonisolated struct CardCatch: Sendable {
     enum Advice: Equatable, Sendable { case none, closer, further, glare, otherSide, darkerPlace }
 
-    /// The card as last seen. Nil when there is none.
-    private(set) var quad: CardQuad?
+    /// What to do with a frame.
+    enum Verdict: Equatable, Sendable {
+        /// Nothing: there is no card in it, or not one to take. Pictures kept so far are of no use any more.
+        case no
+        /// Nothing, but the ones kept so far are still good.
+        case skip
+        /// Keep it, if it is the sharpest so far.
+        case keep
+        /// The same, and the sharpest is now the picture.
+        case take
+    }
+
+    /// Where the card is, held still for the line round it. Nil when there is none.
+    var quad: CardQuad? { steady.quad }
     /// How far the line round the card has closed, 0 to 1.
     private(set) var progress = 0.0
     private(set) var advice = Advice.none
@@ -123,37 +135,46 @@ nonisolated struct CardCatch: Sendable {
     /// The side already taken, which must not be taken again as the other one.
     let taken: CardGlance?
 
+    private var steady = SteadyQuad()
+    private var before: CardQuad?
     private var began: Double?
     private var last: Double?
     private var seenAt: Double?
     private var glareSince: Double?
+    private var blurredSince: Double?
 
-    /// How long the card is held still.
+    /// How long the card is held.
     static let hold = 0.75
-    /// How long one missed frame, or a few, doesn't count.
-    static let patience = 0.3
     /// How long it waits for a reflection to go before it takes the picture anyway: a white card looks the same.
     static let glarePatience = 3.0
+    /// How long it waits for the camera to say it is in focus. In a hand that shakes it may never say so.
+    static let focusPatience = 1.2
     /// With no card found for this long, it says what helps.
     static let searching = 6.0
 
     init(taken: CardGlance? = nil) { self.taken = taken }
 
-    /// One look through the camera, at `time` in seconds. True when this is the picture to take.
-    mutating func look(_ found: CardQuad?, glance: CardGlance?, isFocused: Bool, at time: Double) -> Bool {
+    /// One look through the camera, at `time` in seconds.
+    mutating func look(_ found: CardQuad?, glance: CardGlance?, isFocused: Bool, at time: Double) -> Verdict {
         let step = min(time - (last ?? time), 0.2)
         last = time
         if began == nil { began = time }
-        guard let found, let glance else {
-            if let seenAt, time - seenAt < Self.patience { return false }
-            quad = nil
-            progress = 0
-            glareSince = nil
+        let isTheCard = steady.follow(glance == nil ? nil : found, at: time)
+        guard steady.quad != nil else {
+            before = nil
             advice = time - (seenAt ?? began ?? time) > Self.searching ? .darkerPlace : .none
-            return false
+            glareSince = nil
+            blurredSince = nil
+            progress = 0
+            return .no
         }
-        let moved = quad.map { found.distance(to: $0) } ?? 1
-        quad = found
+        // A frame without the card, or with something else in it, changes nothing.
+        guard isTheCard, let found, let glance else {
+            if let found { before = found }
+            return .skip
+        }
+        let moved = before.map { found.distance(to: $0) } ?? 0
+        before = found
         seenAt = time
 
         if let taken, glance.difference(from: taken) < 0.05 { return wait(.otherSide) }
@@ -167,21 +188,23 @@ nonisolated struct CardCatch: Sendable {
             glareSince = nil
         }
         advice = .none
-        guard isFocused else { return false }
-        // A hand is never quite still: the line goes back a little on a small movement, and starts again on a large one.
-        if moved > 0.12 {
-            progress = 0
-        } else if moved > 0.03 {
-            progress = max(0, progress - step / Self.hold)
+        if isFocused {
+            blurredSince = nil
         } else {
-            progress = min(1, progress + step / Self.hold)
+            let since = blurredSince ?? time
+            blurredSince = since
+            if time - since < Self.focusPatience { return .skip }
         }
-        return progress >= 1
+        // A hand is never quite still. The line waits through a larger movement and never goes back for one: the
+        // sharpest of the frames is the one taken.
+        guard moved < 0.07 else { return .skip }
+        progress = min(1, progress + step / Self.hold)
+        return progress >= 1 ? .take : .keep
     }
 
-    private mutating func wait(_ advice: Advice) -> Bool {
+    private mutating func wait(_ advice: Advice) -> Verdict {
         self.advice = advice
         progress = 0
-        return false
+        return .no
     }
 }
