@@ -429,7 +429,7 @@ Where it departs from Apple's guidelines: a row is 34 points tall, under their 4
 
 ## No 'Sample only' line (owner, 30 Dec 2026)
 
-"remove this text", about "Sample only. No mail is read." under the Gmail slider. Nothing takes its place, and the rest of the page stays where it was. A problem with connecting is still written there. Settings doesn't say it either. "Every amount here is made up." stays, in Settings under the version.
+"remove this text", about "Sample only. No mail is read." under the Gmail slider. Nothing takes its place, and the rest of the page stays where it was. A problem with connecting is still written there. Settings doesn't say it either. "Every amount here is made up." stayed in Settings under the version, until Settings became a full sheet ("Settings is a full sheet", above).
 
 ## The details page is the card, what is due, and its history (owner, 30 Dec 2026)
 
