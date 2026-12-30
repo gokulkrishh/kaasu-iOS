@@ -1,6 +1,28 @@
 # Report
 
-## Latest: add card compiles and runs, with one fault to fix first (30 Dec 2026)
+## Latest: the missed tap after a search, and Millennia's back (30 Dec 2026)
+
+Looked at on 9d58347 (build 9), on the iPhone 17 Pro Simulator, iOS 26.4. **No code changed.** The fix is not plain.
+
+**The missed tap: the system's search takes it, not the card.**
+
+- For about half a second after the search's close button is tapped, taps on the card never reach the app. A log of every touch the app receives has no trace of them, though the Simulator's own log shows they were sent.
+- In that log, taps sent up to about 0.45 seconds after the close tap were lost, and those from about 0.57 seconds on turned the card. The card takes 0.25 seconds to come back, starting about 0.13 seconds after the close tap, so it looks ready for roughly 0.1 to 0.2 seconds before it can be tapped.
+- It is not the row folding back, and not the taps being switched off. In a trial copy with the fold, the fade, the tap switch and the scroll to the top all turned off, the taps were lost for the same time.
+- The card in front never changed while the search was open, so the rule that only the front card turns isn't dropping the tap either.
+- Without a search, five taps in a row about 0.12 seconds apart were all received, so the quick test taps themselves are sound.
+
+What could be done, for a decision: leave it (my advice, it is short), or bring the card back a little slower so that it only looks ready when it is. Replacing the system's search field with our own would probably avoid it too, but gives up Apple's behaviour for a very small gain. None of these was tried.
+
+There was no rule of ours to test, so no test was added.
+
+**Millennia's back is right** (`millennia-back.jpg`). Dots and 7718 over Bank "HDFC Bank", Card "Millennia", Kind "Credit" and Network "Visa Signature". It reads the right way round, white on dark blue, with nothing cut off.
+
+**Not checked:** the missed tap on a real iPhone, on another iOS version, with Reduce Motion, or when a search is closed with words typed in it.
+
+Head commit: 9d58347, unchanged. The Simulator build passes. Lint and the tests were not run again, as no code changed; they passed on this commit for build 9. On the iPhone: build 9. Nothing is running.
+
+## Before that: add card compiles and runs, with one fault to fix first (30 Dec 2026)
 
 `addcard-as-written.jpg`, `addcard-scan.jpg`, `addcard-making.jpg`, `addcard-finished.jpg`, `addcard-drop.jpg`, `addcard-run.mp4`, `addcard-turn.patch`. All on the made-up card, in the iPhone 17 Pro Simulator, with no real account.
 
