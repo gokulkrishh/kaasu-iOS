@@ -17,6 +17,11 @@ final class AppLock {
     private(set) var problem: String?
     /// Off, amounts show without asking.
     private(set) var isEnabled: Bool
+    /// The other switch in Settings: amounts are hidden each time kaasu opens, until the eye is tapped. It asks for no
+    /// Face ID.
+    var hidesAtStart: Bool {
+        didSet { UserDefaults.standard.set(hidesAtStart, forKey: Self.hidesKey) }
+    }
     /// What this iPhone unlocks with.
     let method: Method
 
@@ -26,11 +31,14 @@ final class AppLock {
     static let isOffered = false
 
     private static let onKey = "lockIsOn"
+    private static let hidesKey = "hidesAtStart"
 
     init() {
         let isOn = DebugLaunch.locked || (Self.isOffered && UserDefaults.standard.bool(forKey: Self.onKey))
+        let hides = UserDefaults.standard.bool(forKey: Self.hidesKey)
         isEnabled = isOn
-        isLocked = isOn
+        hidesAtStart = hides
+        isLocked = isOn || hides
         let context = LAContext()
         // `biometryType` is only set once the policy has been asked about.
         _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
@@ -45,7 +53,10 @@ final class AppLock {
     func hide() { isLocked = true }
 
     /// The app went to the background.
-    func leave() { if isEnabled { isLocked = true } }
+    func leave() { if isEnabled || hidesAtStart { isLocked = true } }
+
+    /// The main page has come up: a lock asks for Face ID by itself. Amounts that are only hidden wait for the eye.
+    func arrive() async { if isEnabled { await unlock() } }
 
     func unlock() async {
         guard isLocked else { return }
@@ -57,11 +68,12 @@ final class AppLock {
         if isOn { save(isEnabled: true) } else if await passes("Turn the lock off") { save(isEnabled: false) }
     }
 
-    /// Signed out: the next owner starts with the lock off.
+    /// Signed out: the next owner starts with the lock off and amounts showing.
     func reset() {
         isLocked = false
         problem = nil
         isEnabled = false
+        hidesAtStart = false
         UserDefaults.standard.removeObject(forKey: Self.onKey)
     }
 

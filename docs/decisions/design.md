@@ -395,6 +395,16 @@ Proposed, what Settings holds: a sheet at half height that can be pulled to full
 
 At half height the system's own sheet is Liquid Glass, with home showing through it, and it has no background of ours. The close button is the system's glass too, as the lock's switch will be. The rows keep the standard grouped background and are not glass: Apple's Materials page says "Don't use Liquid Glass in the content layer".
 
+## Settings is a short glass sheet with two rows (proposed, 30 Dec 2026)
+
+Drawn two ways, with the owner's pick still to come. This is the one built: the sheet is only as tall as its rows, so there is no blank half and the wallet stays in sight. It replaces the half height above. The other drawing was a half sheet with a group for each row, like the iPhone's own Settings.
+
+- **Gmail, Connected**, with a small glass Disconnect. It asks once and goes back to the Connect Gmail page, still signed in. As a sample, it disconnects nothing real.
+- **Hide amounts at start** hides every amount each time kaasu opens, or comes back from the background, until the eye is tapped. It asks for no Face ID, and it is off until switched on. Signing out turns it off.
+- **The version** is one small line under the rows, which also says the amounts are made up.
+
+Apple's [Settings page](https://developer.apple.com/design/human-interface-guidelines/settings) says to offer few settings. The sheet has one height, so it has no grabber: Apple asks for one only on a sheet that can be resized. It closes with the X or a swipe down.
+
 ## A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 
 "i should be able to hide a card here by tapping on n ame and that card should tuck below in wallet too", "so i can see each card seperately". With the wallet open, a tap on a card's row on the leather puts that card down in the pocket, where it rests when the wallet is closed, so the card behind is seen. Another tap brings it back up.

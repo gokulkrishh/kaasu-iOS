@@ -20,7 +20,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Card details page | Built (30 Dec 2026), on made-up data: the row of cards, turning one over, what is due, and the history with search, sort and filter. While searching, the results start at the top of the page. In build 7 |
 | Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
-| Settings | A small sheet from the menu, above Sign out (30 Dec 2026): Gmail as a sample, and the version. What it holds is proposed |
+| Settings | Written (30 Dec 2026), not yet compiled: a short glass sheet from the menu, above Sign out, with Gmail and its Disconnect, Hide amounts at start, and the version. Proposed: the owner picks from two drawings |
 | All expenses ("See all") | Not designed |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
