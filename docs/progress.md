@@ -41,6 +41,36 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 The data is made up and the day is fixed at 29 Dec 2026. Changes are cleared when the app closes.
 
+## Written since build 25, and not compiled yet
+
+Build 25 (`81f9ffb`) is the last state compiled with Xcode, and the one on the owner's iPhone. What follows it on `claude/project-thread-egqr1m` was written and merged in cloud sessions on the night of 30 Dec 2026 (owner: "Carry over all the work in cloud. I will check it in tomorrow."). There it passed what Linux can run: 248 logic tests, the style check, and a parse of every Swift file. No screen has been type-checked, run in a Simulator or put on the iPhone. Xcode Cloud built nothing: the one workflow written down for it uploads to TestFlight (`docs/xcode-cloud.md`), so none was started.
+
+| Written | Where | `design.md` |
+|---|---|---|
+| Categories for spends, and a tap that corrects one | PR 16 | 110 |
+| Reading spends from bank emails (nothing calls it yet) | PR 17 | |
+| Search in plain words on a card's page | PR 18 | |
+| A scanned card's face in its real colours | PR 14 | 108 |
+| Add card: a white button, one side never taken twice, the kind read from the card | PR 15 | 111, 114, 115 |
+| Home: the five latest spends, and the cards' dues while the wallet is open | `a82d724` | 104, 109 |
+| Card page: a bin beside Search, and removing a card stays on the page | `984c2be` | 112, 113 |
+| Connect Gmail: the slider closes to a circle with a tick | PR 19 | 116 |
+
+**For the Mac, in this order.** Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone until the owner says so again.
+
+1. **Keep what is only on the Mac.** `~/Codelabs/kaasu-quiet` holds work that was never pushed: the start of the card page's own top bar, soft top and search fold (`design.md`, 103), and two parked fixes (an empty page for a moment after a swipe from far down a long list to a short one, and "Saravana Bhavan" cut short on the small iPhone). Commit each on a branch of its own and push that branch, never `main`, before anything else. Home's list and the card page's bin are already here, so they aren't written again.
+2. **Compile it**: `xcodegen generate`, the Simulator build, `swift test` and the style check (`AGENTS.md`, Checks). An error goes to the thread that wrote the file, in the compiler's own words.
+3. **Nothing private, before any install.** PR 14's read-again check on the ten made-up cards, and on `pattern.png` and `picture.png` from `829a4a9`. If anything private can be read on a kept picture, the new faces stay off the iPhone. Also the time and the most memory with five pictures.
+4. **Home** (`-signedIn -mailConnected -skipSplash`, and with `-openWallet`). On an iPhone 17 Pro the wallet's bottom edge is 488 points down the screen, the three sums are on the same pixels with the wallet open and closed, and the fifth row ends above the home indicator. A tap on a row under "Card dues" puts that card down, and another brings it back. With four and five cards (five leave four rows, and the dues scroll). The small iPhone has three rows. A launch, where the wallet must not jump. From Connect Gmail: one wallet in every frame, which glides up once that page has gone. Disconnect Gmail and Sign out: the wallet comes down first. Hidden amounts. A standing card still opens its page. Reduce Motion.
+5. **Card page**, with a card added by `-sampleCard`. The bin is left of Search in glass of its own, a bank's card has none, and it comes and goes once a swipe has ended. The question opens over the bin every time in ten tries, with "Confirm" in red, and a tap elsewhere keeps the card. Confirmed: the row glides to the card before it, the card's edge fades, and the page stays. The main page's wallet then has one card fewer, and after a relaunch the card and its picture are gone. With two added cards, removing the first brings the second into its place. A swipe right after confirming, and going back in the middle of it. If the question doesn't open every time from the top bar, tie it to the page and say so.
+6. **Connect Gmail** (`-signedIn`, and with `-mailOutcome failed`). At rest the track looks as in build 25. Blue follows the knob, the track closes to a circle 0.2 seconds after letting go, the spinner shows, and the tick is drawn from its leading side. A failure opens the circle and sends the knob back. Reduce Motion fades only. Then the hand-over to the main page.
+7. **Add card** (`-sampleCard`), as PR 15 lists: the front is taken, the title says to turn the card over, the back is taken, the Kind row is filled in, and the button is white with dark words and a dark spinner in all three states. The time from the scan to the finished card.
+8. **Categories.** `scripts/shops/measure.sh`, with no Simulator: all it prints and the macOS version go to that thread. In the app, a tap on BigBasket's round symbol opens the menu with Groceries ticked. Changing Swiggy changes all its rows, also after a relaunch. A swipe or a scroll that begins on a symbol opens no menu. The symbol looks the same inside the blur at the bottom. If the menu fails there, it stays out of the iPhone build.
+9. **Search in plain words.** `scripts/search/run.sh` (20 phrases, needs Apple Intelligence on the Mac): all it prints goes to that thread. In the app: "shopping over 2000", "food last week", "croma", and typing fast.
+10. **Bank emails.** `scripts/emails/measure.sh` (71 made-up emails, and "Wrong" should be 0): all it prints goes to that thread.
+
+**Only the owner, on the iPhone, with a real card.** Hold the front still, put it down and pick it up, turn it half round: none of these is taken as the back. Then the back, within about a second. Credit or debit is filled in from the card. The test of two repair models for scanned cards needs downloads to the Mac, and waits for the owner.
+
 ## Server
 
 Not started. The build phases are in `docs/research/data-sources.md`.
