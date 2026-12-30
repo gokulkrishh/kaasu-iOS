@@ -307,8 +307,8 @@ So the page after sign-in, which was empty but for Sign out, is now "Connect Gma
 
 Proposed:
 
-- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below).
-- **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button. Sign out is at the top trailing corner.
+- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below). The line under the title is shorter since the owner asked for one line ("The wallet stays on the Connect Gmail page", below).
+- **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button, until the owner asked for the power-off slider's ("The slider follows slide to power off", below). Sign out was at the top trailing corner, and is now behind the three dots there ("The three dots are on the Connect Gmail page too", below).
 - **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. What is felt on the way is in "The slider is felt while it slides", below.
 - **After it:** "Connecting" for about 1.2 seconds, then "Connected" and a small "Start again". If it doesn't connect, the knob goes back and the line under the slider says why until the knob is next touched.
 - **Reduce Motion:** no highlight, and the knob fades to where it goes.
@@ -354,7 +354,7 @@ Proposed, for the way in:
 
 ## The slider's words are in the middle of the track (owner, 30 Dec 2026)
 
-"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change.
+"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change. That lasted until the slider took the power-off slider's look, where those words sit beside the knob ("The slider follows slide to power off", below). "Connecting" and "Connected" stay in the middle.
 
 ## No Face ID lock for now (owner, 30 Dec 2026)
 
@@ -392,6 +392,8 @@ The five lines that open are gone from home. Their file, `LedgerList.swift`, is 
 "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout". So the button keeps its three dots, and its menu has Settings and then Sign out, which still asks first.
 
 No line stands between the two: "and remove the line in setting butotn popover" (owner, 30 Dec 2026).
+
+The menu is gone since "The top right is a Settings button", below: the button is a gear that opens Settings, and Sign out is only in Settings.
 
 Proposed, what Settings holds: a sheet at half height that can be pulled to full, so the wallet stays in sight. It has Gmail ("Connected") and the version with its build number, with "Every amount here is made up." under it, which was the menu's header. The Face ID switch moves here from the menu, for when the lock is offered again. Sign out is only in the menu.
 
@@ -510,7 +512,7 @@ From Connect Gmail to home nothing fell before either, and Reduce Motion is unch
 
 ## Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
 
-"confirm button not signout again", on the question "Sign out of kaasu?" with a red "Sign out" under it. The question stays, and its one button reads "Confirm", still in red. So does the question from home's menu. The row in Settings and the line in the menu that lead to it still read "Sign out".
+"confirm button not signout again", on the question "Sign out of kaasu?" with a red "Sign out" under it. The question stays, and its one button reads "Confirm", still in red. So does the question from home's menu. The row in Settings and the line in the menu that lead to it still read "Sign out". Since "The top right is a Settings button", below, there is no menu, and only Settings asks.
 
 It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.
 
@@ -635,10 +637,10 @@ At a launch home used to fade in as a whole, wallet and all. On a slow launch it
 
 - Home stands unfaded from the first frame, with its wallet hidden. The wallet appears whole, in the frame the splash's own wallet goes, in the same pose and place.
 - Only the other parts fade in: the name, the glass and the three numbers (`arrives`, driven by `isIn` in `RootView`).
-- After a page that has the name in the same place, `nameIsThere` keeps the name whole too, or it would blink. Nothing sets it yet: it is for Connect Gmail.
+- After a page that has the name and the Settings button in the same places, `nameAndSettingsAreThere` keeps those two whole too, or they would blink. `RootView` sets it as the Connect Gmail page hands over. It was `nameIsThere` until that page had the button.
 - The first screen does the same: its name, its line and the Apple button fade in, and its wallet doesn't.
 
-Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so do Sign out and the way from Connect Gmail to home.
+Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so does Sign out. The way from Connect Gmail to home no longer does: "The wallet stays on the Connect Gmail page", below.
 
 ## A card's page has the three sums and its activity (owner, 30 Dec 2026)
 
@@ -735,3 +737,91 @@ Proposed (30 Dec 2026): equal thirds, at the card page's 23 points, so a six fig
 ## Disconnect Gmail has no icon (owner, 30 Dec 2026)
 
 13:49 UTC: "remove icon in disconnect gmail in settings when its open". The menu item in Settings is the words alone, still red.
+
+## The wallet stays on the Connect Gmail page (owner, 30 Dec 2026)
+
+"cpnnect gmail looks super blank page. can we rethink and make it better?" The page had a title, one line and the slider, with nothing above them. Three ideas were drawn, each beside the apps it comes from, on [a canvas](https://claude.ai/artifact/HDEJzkcVsvXPtLPEVh4nPR): the wallet stays, emails become lines, and Apple's welcome page. On the first the owner wrote "this is fine".
+
+So the first screen's wallet is on this page too, in the same place (`WalletPlace`), and it never moves. Only its cards do (`ConnectWallet`):
+
+- The page arrives with the cards tucked in, as the first screen leaves them. Then three blank cards come up.
+- The slider pushes them down together, as one stack, and each stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob.
+- While Gmail connects, the wallet is shut.
+- Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words and the slider fade.
+- What is left is the main page's closed wallet, the app's name and the Settings button, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its plus, its eye and its three numbers come in around them.
+
+**The app's name is on this page too, and the line under the title is one line** (owner, 30 Dec 2026): "title of app is missing" and "this should be one line.", both written on the drawing of the page as built.
+
+- "kaasu" is at the top left, where the main page has it, at the same size. Sign out was at the other end of that row, and is now in Settings, behind the button there ("The top right is a Settings button", below). The name stays as the main page arrives.
+- The line reads "Finds what you spent in bank emails." These words are proposed: the owner asked for one line, not for them. It was "kaasu finds what you spent in your bank's emails.", which took two lines on every iPhone. The name is at the top of the page now, so the line doesn't start with it. Where even this is too wide, it gets a little smaller before it would break.
+
+**How the main page takes over** (proposed, 30 Dec 2026). The first compile showed that the hand-over didn't hold. This page went all at once and home faded in whole, so the wallet dropped to almost black and came back, with the cards showing through the leather on the way. A transition written in the page's own body isn't used as the page goes, so it is written in `RootView`.
+
+- As it starts to leave, the page says so (`leaving`). When its cards are at rest it asks for the main page (`finish`).
+- The main page then comes whole, in one frame and with no fade (`handsOver`): its wallet, its name and its Settings button are where this page's are. This page stays a moment more, with the main page's same three over it, so no frame is without a wallet and nothing of it is seen to go.
+- The wallet is laid out as tall as the main page's closed one at every step, with the cards standing out above it (`WalletPose.moved(toPocket:)`). Tucked, it is that very wallet. Filmed on the Mac, the wallet went up one pixel in the frame the main page took over: the open wallet is about 91 points taller than the closed one, each is drawn as a layer of its own because it turns with a finger, and the system puts a layer's top on a whole pixel. So two heights gave two roundings of the same place. Rounding in `WalletPlace` or in `WalletArt` didn't cure it. With one height nothing moves, on the iPhone 17 Pro and on the small iPhone.
+- The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, so with three cards the page waits 0.86 seconds, where it waited 0.45 (`ConnectWallet.tuck`). At 0.45 the card at the back was still nearly 2 points from its place, and would have jumped.
+- By then the wallet faces front, whatever a finger still on it does.
+- The main page's plus, eye and numbers come in right after ("Home never fades its wallet", above).
+
+Left as they are: the page still comes in with a fade of the whole page, after the first screen, after Disconnect Gmail in Settings and at a launch, and goes with one after Sign out. Two wallets fade into each other then, so the wallet dims for a moment. Here it is one picture (a compositing group, with no `NavigationStack` around it), so its cards shouldn't show through. The first screen and home fade their own side of those.
+
+Proposed:
+
+- The title and the slider stay where they were.
+- The wallet turns with a finger and takes the light, as on the first screen. A tap on it does nothing: here the slider moves the cards.
+- On the drawing the title rolled over into the net worth. As built, the words fade and home's own figures come in with home. So this page knows only where home's wallet is, and home's look, which is still being chosen, can change without a change here.
+- A launch that lands on this page fades the launch picture out, as before. Nothing falls.
+- With Reduce Motion the cards change place without moving, as in the wallet everywhere else.
+
+This follows Apple's "Onboarding" page: teach through interactivity, and show what people get for what is asked of them.
+
+## The three dots are on the Connect Gmail page too (owner, 30 Dec 2026)
+
+Replaced the same day by "The top right is a Settings button", below: the dots and their menu are a gear that opens Settings. The button's place and glass, what Settings shows from this page, and how the button stays as the main page arrives are as written here.
+
+"show dot doot and settings and sigout here pls", written at the top right of the drawing of the page, where its Sign out button was.
+
+- The button is the main page's three dots, in the same clear glass, at the same place and size (46 by 44, 16 from the edge). The menu is that page's too: Settings, then Sign out, with no line between them, and "Sign out of kaasu?" with "Confirm". It is one view on both pages (`MoreMenu`), so they can't come to differ.
+- Sign out now asks first here, as it does on the main page. The button it replaces signed out at once.
+- Settings opens as the same full sheet. From this page Gmail's row reads "Not connected" and opens nothing: there is nothing to disconnect yet (`SettingsPage`, `disconnectMail` is nil). Its words end where "Connected" ends in the row above.
+- The main page's plus and eye are not on this page: no card is added before Gmail is connected, and no amount is on it to hide.
+
+Proposed:
+
+- The dots stay as the main page arrives, as the wallet and the name do. The main page's glass then starts with only the dots in it. Its eye comes in beside them as the glass grows to take it, and its plus comes in by itself, both with the three numbers. The plus is further from the other glass than the two would need to be to grow out of each other, so it uses Apple's materialize transition, as "Applying Liquid Glass to custom views" asks. At a launch nothing changes: the glass is whole and fades in as one.
+- From the slide until the main page is in, the dots open nothing: the page is on its way, and the same dots are on the page it goes to. A sheet or a question opened then would be taken away with the page. The sample takes about a second to connect. The real connection will need a way to stop it.
+- They are not dimmed for those few seconds. Apple's guidelines ask that a button that can't be used looks it, and this departs from that: dimming them and lighting them again would be the blink the hand-over is there to avoid.
+
+Seen on the Mac (30 Dec 2026): the button stands still as the main page arrives, the glass grows to take the eye and the plus comes in, with no wobble. For a few frames the eye shows faintly over the button as it slides out from under it.
+
+## The top right is a Settings button (owner, 30 Dec 2026)
+
+"remove signout from dddot ddot dot meny and keep only settings icon", written in the Connect Gmail page's thread, after the drawing of that page with the three dots.
+
+- The three dots and their menu are gone. In their place is one button with a gear (`gearshape`), in the same glass, at the same place and size. A tap opens Settings.
+- Sign out is in Settings only, in its group of its own. Settings asks first, with "Sign out of kaasu?" and "Confirm". The pages no longer ask themselves: nothing on them signs out.
+- It is so on the main page and on the Connect Gmail page. The owner wrote it about one menu, which was the same on both, and was told that the main page changes too. It is one view on both (`SettingsButton`, which was `MoreMenu`), so they can't come to differ.
+
+It replaces "Settings sits above Sign out in the menu", with its "no line between the two", and the menu in the section above. Earlier the same day the owner asked for a settings icon on this button and took it back while it still held a menu ("lets show settings icon here pls", "wait", "revert to prvious icon").
+
+This follows Apple's "Pull-down buttons" page, which asks for a button where a menu would list only one or two things. It also notes that three dots don't say what they hold. A gear does.
+
+## The slider follows slide to power off (owner, 30 Dec 2026)
+
+"make this slider little bigger pls". Then, with a picture of the iPhone's power-off screen: "follow slide to power off latest ios style. text should simmer", and "size of slideer adn button should be same size as in image".
+
+Measured on that picture, for an iPhone 402 points wide (`SlideToConfirm`):
+
+- **The track** is 336 points by 84, a soft grey: the system's tertiary fill. It was Liquid Glass, 64 tall and up to 375 wide.
+- **The knob** is clear glass 74 points across with a light rim, 5 points in from the track's edge. It was a white disc of 56. Gmail's logo is on it in its own colours, 40 points across. Apple's power symbol is 30. Under the glass is the page's own colour, so the knob is darker than the track, as on the picture. Straight on the track it came out lighter, #2A2A2C on #1C1C1F: glass lightens what is under it. The logo lies over the glass.
+- **The words** are 20 points and grey, with a band of light crossing them every 2.5 seconds. They are half as bright as the band, as Apple's are: 140 of 250 on the picture. They were two thirds as bright, so the band was hard to see.
+- **"slide to connect" sits beside the knob**, as "slide to power off" does: its middle is 31 points past the track's. "Connecting" and "Connected" stay in the middle of the track, which is what the owner asked for ("The slider's words are in the middle of the track", above). The first words have faded out before the others come.
+
+Proposed:
+
+- Only the knob is glass. Apple's guidance is not to lay glass on glass, and the track on the picture is a plain fill.
+- It keeps one size at every text size, as Apple's does. It used to grow from 64 points to 88.
+- The slider tells the page how far the knob is, so the wallet's cards move with it. What is felt is unchanged.
+- The knob doesn't have the glass's own answer to a finger. That turned it milky grey, logo and all, and swelled it to the track's height. Under a finger it only grows by 6%, which keeps it inside the track.
+- A debug build takes `-knobTint` with a number from 0 to 1, which darkens the glass, and `-knobSwells`, which brings the glass's own answer back, so knobs can be compared in the Simulator. A release build ignores both.
