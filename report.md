@@ -1,6 +1,23 @@
 # Report
 
-## Latest: home A, "One number", to look at (30 Dec 2026, not committed)
+## Latest: home A, Settings and tucking a card (30 Dec 2026, b52fe72)
+
+`home-a-settings.jpg`: page 1, the menu open, Settings at medium height, the front card tucked, two tucked, and the Gmail page at "Connected".
+
+Two commits: b7c0787 (home A, the menu, Settings, build 5) and b52fe72 (tucking, no "Sample only" line, the pick and the screens line in the docs).
+
+- **Menu:** three dots, then Settings, a divider, and Sign out, which still asks first. Sign out was tapped through to the first screen.
+- **Settings:** opens at half height, pulls to full, closes with the system's X. Gmail "Connected", and Version "0.1.0 (5)" with the made-up line under it.
+- **Tucking a card:** seen working for one card, two cards, and one brought back. A sideways drag that starts on a row tucks nothing. The leather outside the rows closes the wallet, and the next time it opens all three stand. The total stays the same.
+- **To know:** tucking a card that has another standing in front of it only makes it disappear behind that one, as its strip is what showed. The gain is in tucking from the front.
+- **Apple's symbols:** nothing had to change. The tick in "Connected" was already the SF Symbol `checkmark`, in the label's font and colour. I searched the app's Swift for icons: the eye, dots, gear, sign out, arrows, chevrons and lock are all SF Symbols, and the spinner is `ProgressView`. If the owner still finds the tick wrong, it is its look (thin, as the label is Regular) and not its source.
+- **"Sample only":** gone from the Gmail page and Settings. A connecting problem is still written under the slider. VoiceOver still says "Connected, sample only", which I left as no VoiceOver work was asked for.
+- **`WalletPose`** moved to `App/Core` so its new tests can run.
+- **Not checked:** how the tuck feels, Reduce Motion, all three tucked on screen (by test only), a small iPhone.
+
+**The branch's head is b52fe72.** On that exact commit: lint clean, 54 tests pass, the Simulator build and the iPhone build both pass. It is installed on the owner's iPhone, which reads back 0.1.0, build 5. I haven't seen it running there. Nothing is running on my side, and I will push nothing more to the branch.
+
+## Before that: home A, "One number", to look at (30 Dec 2026, not committed)
 
 `home-a.jpg`: page 1, page 3 after two swipes, the wallet open on Card dues, amounts hidden, the menu open. It is only in my checkout, on top of f124192: not committed, not pushed, not on the iPhone.
 
