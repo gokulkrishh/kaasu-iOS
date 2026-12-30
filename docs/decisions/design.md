@@ -413,6 +413,7 @@ At full height the system makes the sheet solid instead of clear glass. The X on
 **The owner's corrections to its picture** (owner, 30 Dec 2026):
 
 - "wallet should be closed here and on top it should open", on the logo, read as "on tap". The logo was the app's icon, whose cards stand out. Now it is the wallet itself (`LogoWallet`), shut, with only the mouth's dip showing a card. A tap brings the cards up and, proposed, another puts them back. Its cards are the icon's, with no bank's mark. The picture made for it, `AppLogo`, is no longer used.
+- "keep this small pls", on that wallet once it was built, 112 points wide. Proposed: 72, the width the icon had there.
 - "should move down", on the logo. It sits at the bottom of the page, with the space above it. On a small iPhone it comes after the rows and scrolls with them.
 - "Hide amounts", on the switch that said "Hide amounts at start". Proposed: it is one setting with the eye on the main page. What either does, the other shows, and it is remembered when kaasu closes. It asks for no Face ID, and signing out clears it.
 - "i dont like this button here. how can we make it better?", on Disconnect. Proposed: there is no button. Gmail is a row like Apple Account, with Apple's sign for a menu after "Connected". A tap on the row opens the menu, which has Disconnect Gmail in red. It doesn't ask again: opening the menu is already a step, and a slide connects Gmail again. As a sample, it disconnects nothing real.

@@ -7,7 +7,8 @@ struct LogoWallet: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let cards: [CreditCard.Art] = [.regaliaGold, .millennia, .swiggy]
-    private static let scale = 112 / WalletPose.width
+    /// Small, as a logo is (owner, 30 Dec 2026). With the room it has open, there is still 70 points of height to tap.
+    private static let scale = 72 / WalletPose.width
 
     var body: some View {
         Button {
