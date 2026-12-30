@@ -59,7 +59,7 @@ nonisolated extension Overview {
                     id: "6", merchant: "Croma", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 12, 24), amount: .rupees(6_499)),
                 Expense(
-                    id: "7", merchant: "Indian Oil", category: .travel, paidWith: "Regalia Gold", cardID: "regalia",
+                    id: "7", merchant: "Indian Oil", category: .fuel, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 12, 22), amount: .rupees(2_500)),
                 Expense(
                     id: "8", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
@@ -89,7 +89,8 @@ nonisolated extension Overview {
                     id: "17", merchant: "Rent", category: .bills, paidWith: "HDFC Bank", date: Day(2026, 12, 1),
                     amount: .rupees(18_000)),
                 Expense(
-                    id: "18", merchant: "BookMyShow", category: .other, paidWith: "Regalia Gold", cardID: "regalia",
+                    id: "18", merchant: "BookMyShow", category: .entertainment, paidWith: "Regalia Gold",
+                    cardID: "regalia",
                     date: Day(2026, 11, 29), amount: .rupees(1_200)),
                 Expense(
                     id: "15", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
@@ -105,7 +106,7 @@ nonisolated extension Overview {
                     id: "21", merchant: "Amazon", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 11, 20), amount: .rupees(2_340)),
                 Expense(
-                    id: "22", merchant: "Shell", category: .travel, paidWith: "Regalia Gold", cardID: "regalia",
+                    id: "22", merchant: "Shell", category: .fuel, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 11, 16), amount: .rupees(2_000)),
                 Expense(
                     id: "23", merchant: "Blinkit", category: .groceries, paidWith: "Regalia Gold", cardID: "regalia",
@@ -114,7 +115,8 @@ nonisolated extension Overview {
                     id: "24", merchant: "Lenskart", category: .health, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 11, 6), amount: .rupees(3_200)),
                 Expense(
-                    id: "25", merchant: "Netflix", category: .bills, paidWith: "Regalia Gold", cardID: "regalia",
+                    id: "25", merchant: "Netflix", category: .entertainment, paidWith: "Regalia Gold",
+                    cardID: "regalia",
                     date: Day(2026, 11, 2), amount: .rupees(649)),
             ]),
         investments: [

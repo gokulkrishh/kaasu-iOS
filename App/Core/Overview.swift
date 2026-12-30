@@ -157,7 +157,7 @@ nonisolated struct Spending: Sendable {
 nonisolated struct Expense: Identifiable, Sendable {
     let id: String
     let merchant: String
-    let category: Category
+    var category: Category
     /// The card, app or account that paid. For UPI, nil when the bank's message doesn't say which app.
     var paidWith: String?
     var isUPI = false
