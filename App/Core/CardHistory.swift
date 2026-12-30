@@ -23,10 +23,13 @@ nonisolated struct CardHistory: Sendable {
     }
 
     /// Each word typed has to be in the merchant or the category. Nil shows every category.
-    func shown(search typed: String = "", sort: Sort = .newest, only category: Category? = nil) -> [Expense] {
-        let words = typed.split(whereSeparator: \.isWhitespace)
+    /// With a `filter`, which is what the words were read as, the words themselves aren't looked for.
+    func shown(
+        search typed: String = "", as filter: SpendFilter? = nil, sort: Sort = .newest, only category: Category? = nil
+    ) -> [Expense] {
+        let words = filter == nil ? typed.split(whereSeparator: \.isWhitespace) : []
         let found = expenses.filter { expense in
-            (category == nil || expense.category == category)
+            (category == nil || expense.category == category) && (filter?.matches(expense) ?? true)
                 && words.allSatisfy { word in
                     "\(expense.merchant) \(expense.category.rawValue)"
                         .range(of: word, options: [.caseInsensitive, .diacriticInsensitive]) != nil
@@ -55,8 +58,10 @@ nonisolated struct CardHistory: Sendable {
 
     /// The shown expenses by month, in the order they are sorted (owner, 30 Dec 2026). By amount they are one list, so the
     /// largest or the smallest of all comes first. A month with nothing to show isn't there.
-    func groups(search typed: String = "", sort: Sort = .newest, only category: Category? = nil) -> [Group] {
-        let expenses = shown(search: typed, sort: sort, only: category)
+    func groups(
+        search typed: String = "", as filter: SpendFilter? = nil, sort: Sort = .newest, only category: Category? = nil
+    ) -> [Group] {
+        let expenses = shown(search: typed, as: filter, sort: sort, only: category)
         guard !expenses.isEmpty else { return [] }
         switch sort {
         case .highest, .lowest: return [Group(month: nil, expenses: expenses)]

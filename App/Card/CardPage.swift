@@ -18,6 +18,8 @@ struct CardPage: View {
     /// Turns by a tap, so the one a swipe undoes isn't felt.
     @State private var flips = 0
     @State private var typed = ""
+    /// Reads words such as "food last week".
+    @State private var searcher = SpendSearcher()
     /// The search field is in use. The cards fold away, so the results start at the top.
     @State private var isSearching = false
     /// Where the page was when the search began, to go back there.
@@ -85,7 +87,9 @@ struct CardPage: View {
             }
             // The cards fold away from the top of the page. Further down they are out of sight, so the results are just there.
             .animation(reduceMotion || wasAt >= 1 ? nil : .easeOut(duration: 0.25), value: isSearching)
+            .task(id: typed) { await ask() }
             .onChange(of: isSearching) {
+                if isSearching { searcher.prepare() }
                 guard !isSearching else { return scroll.scrollTo(edge: .top) }
                 // Once the page has its full height again, or it would stop where the results end.
                 Task { wasAt < 1 ? scroll.scrollTo(edge: .top) : scroll.scrollTo(y: wasAt) }
@@ -124,6 +128,21 @@ struct CardPage: View {
         }
     }
 
+    /// What the words typed mean, on this card. Nil looks for them as they are.
+    private var filter: SpendFilter? {
+        guard let card = overview.cards.first(where: { $0.id == landed }) else { return nil }
+        return searcher.filter(
+            typed, card: card.id, in: overview.history(of: card), today: overview.today,
+            firstWeekday: Calendar.current.firstWeekday)
+    }
+
+    private func ask() async {
+        guard let card = overview.cards.first(where: { $0.id == landed }) else { return }
+        await searcher.ask(
+            typed, card: card.id, in: overview.history(of: card), today: overview.today,
+            firstWeekday: Calendar.current.firstWeekday)
+    }
+
     /// The front card's sheet and the ones beside it. The rest aren't made.
     private func sheets(width: CGFloat) -> some View {
         let front = overview.cards.firstIndex { $0.id == current } ?? 0
@@ -132,7 +151,8 @@ struct CardPage: View {
                 if abs(index - front) <= 1 || card.id == landed {
                     CardSheet(
                         card: card, history: overview.history(of: card), today: overview.today,
-                        typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
+                        typed: card.id == landed ? typed : "", filter: card.id == landed ? filter : nil,
+                        isAsking: card.id == landed && searcher.isAsking, isSearching: isSearching, sort: sort,
                         category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
                     ) { remove(card.id) }
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)

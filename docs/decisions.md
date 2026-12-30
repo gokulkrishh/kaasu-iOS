@@ -27,6 +27,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - What adding by hand does (proposed, 29 Dec 2026)
 - No Add for now (owner, 29 Dec 2026)
 - Few screens (owner, 30 Dec 2026)
+- Search reads plain words (owner, 30 Dec 2026)
 
 ## [Getting the data](decisions/data.md)
 
