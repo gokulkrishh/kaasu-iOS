@@ -15,7 +15,9 @@ Two commits: b7c0787 (home A, the menu, Settings, build 5) and b52fe72 (tucking,
 - **`WalletPose`** moved to `App/Core` so its new tests can run.
 - **Not checked:** how the tuck feels, Reduce Motion, all three tucked on screen (by test only), a small iPhone.
 
-**The branch's head is b52fe72.** On that exact commit: lint clean, 54 tests pass, the Simulator build and the iPhone build both pass. It is installed on the owner's iPhone, which reads back 0.1.0, build 5. I haven't seen it running there. Nothing is running on my side, and I will push nothing more to the branch.
+- **Settings and Liquid Glass:** no code change was needed. The sheet already has the system's glass at half height with home showing through, no background of ours, standard rows and the system's close button. Nothing sits near the rounded corners. The reason is in the decisions, in 130d37f.
+
+**The branch's head is 130d37f**, which only adds words to `docs/decisions/design.md` after b52fe72. On b52fe72: lint clean, 54 tests pass, the Simulator build and the iPhone build both pass. It is installed on the owner's iPhone, which reads back 0.1.0, build 5. I haven't seen it running there. Nothing is running on my side, and I will push nothing more to the branch.
 
 ## Before that: home A, "One number", to look at (30 Dec 2026, not committed)
 
