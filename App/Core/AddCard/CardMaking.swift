@@ -53,27 +53,19 @@ nonisolated enum CardMaking {
     private static func clamp(_ value: Double) -> Double { min(max(value, 0), 1) }
 }
 
-/// Where kaasu's own words go on the artwork: on places the bank's design leaves free, in parts of the card's size.
+/// Where CREDIT or DEBIT goes when the card doesn't print it: the top right corner, as on kaasu's other cards, or the
+/// next place the bank's design leaves free. In parts of the card's size.
 nonisolated struct FacePlan: Equatable, Sendable {
-    /// The last four digits.
-    var number: CGRect
-    /// CREDIT or DEBIT, where the card doesn't print it. Nil when it does, or when there is no room.
+    /// Nil when the card prints it, or when there is no room.
     var kind: CGRect?
 
-    init(_ reading: CardReading) {
-        let printed = reading.printed
-        func isFree(_ place: CGRect) -> Bool { !printed.contains { $0.intersects(place) } }
-        let size = CGSize(width: 0.32, height: 0.11)
-        // Low on the left, where the holder's name was; else where the number was; else anywhere down the left side.
-        var places = [CGPoint(x: 0.065, y: 0.8)]
-        if let box = reading.numberBox { places.append(CGPoint(x: 0.065, y: min(max(box.midY - 0.055, 0.05), 0.84))) }
-        places += [0.68, 0.56, 0.44].map { CGPoint(x: 0.065, y: $0) }
-        let frames = places.map { CGRect(origin: $0, size: size) }
-        number = frames.first(where: isFree) ?? frames[0]
-        if reading.kindBox == nil {
-            let corner = CGRect(x: 0.74, y: 0.07, width: 0.2, height: 0.08)
-            let low = CGRect(x: 0.74, y: 0.17, width: 0.2, height: 0.08)
-            kind = [corner, low].first(where: isFree)
-        }
+    /// `marks` are the chip, the contactless sign and Mastercard's circles.
+    init(_ reading: CardReading, marks: [CGRect]) {
+        guard reading.kindBox == nil else { return }
+        let taken = reading.printed + marks
+        let size = CGSize(width: 0.2, height: 0.08)
+        kind = [CGPoint(x: 0.74, y: 0.07), CGPoint(x: 0.065, y: 0.85), CGPoint(x: 0.74, y: 0.17)]
+            .map { CGRect(origin: $0, size: size) }
+            .first { place in !taken.contains { $0.intersects(place) } }
     }
 }

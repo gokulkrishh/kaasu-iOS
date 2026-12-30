@@ -72,13 +72,17 @@ Read this before any UI work, and add each new correction.
 60. **Home has the app's name at its top left**: "Name of app is missing here in title." (30 Dec 2026).
 61. **The plus isn't in one glass with the eye and the menu.** It is a button by itself: "plus should be diff button i mean not group". And not blue: "keep it like this", on the clear one (30 Dec 2026).
 62. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
-63. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
+63. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026). Correction 70 says how.
 64. **Every figure on home is in sight.** No pages, dots, swipes or taps to see one: "i dont like the Ui where i have to tap to see all data i already told you" (30 Dec 2026).
 65. **Home is three numbers: spent today, this week, this month.** Net worth and the rest are off it: "cI want a kassu app with three numbers" (30 Dec 2026).
 66. **The cards in the Settings wallet are a little out**, not shut away: "cards shold be little out." (30 Dec 2026).
 67. **Values in a list line up**, also where only one row has a sign after its value: "alignment is missing in apple account" (30 Dec 2026).
 68. **A hidden amount has no currency sign**, only its asterisks: "when hidden remove the currentcy as well" (30 Dec 2026).
 69. **No line between Settings and Sign out in the menu**: "and remove the line in setting butotn popover" (30 Dec 2026).
+70. **An added card looks like the example cards, built from its photo.** Not the photo itself: "the UI should be like the 3 example card, but it should use the image to construct that UI for the card" (30 Dec 2026).
+71. **A main button is always shown, and disabled until it can be used**: "button should always be shown but disable. But we hide the button" (30 Dec 2026).
+72. **Text above a button is one line**: "text above button should be 1 liner" (30 Dec 2026).
+73. **What a card is goes in a list of rows, not a grid of words**: "I dont like this ui, its bad i guess. i mean how e represt the values" (30 Dec 2026).
 
 ## Colours
 

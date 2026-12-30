@@ -16,7 +16,11 @@ struct FlippingCard: View {
             TwoSides(turn: isFlipped ? 1 : 0, fades: reduceMotion) {
                 CardFace(picture: card.art.picture, size: size, radius: radius, turn: .zero)
             } back: {
-                CardBack(card: card, size: size, radius: radius)
+                CardBack(
+                    draft: CardDraft(
+                        bank: card.bank, name: card.name, kind: card.kind, network: card.network,
+                        lastFour: card.lastFour),
+                    tone: card.art.backColor, ink: card.art.backInk, size: size, radius: radius)
             }
             .contentShape(.rect(cornerRadius: radius))
         }
@@ -27,7 +31,7 @@ struct FlippingCard: View {
 }
 
 /// Two pictures back to back. It is `Animatable`, so the side in sight changes as the card stands on its edge.
-private struct TwoSides<Front: View, Back: View>: View, Animatable {
+struct TwoSides<Front: View, Back: View>: View, Animatable {
     /// 0 is the front, 1 the back.
     var turn: Double
     /// With Reduce Motion one side fades into the other.
@@ -55,13 +59,15 @@ private struct TwoSides<Front: View, Back: View>: View, Animatable {
 
 /// The card's own details, under a stripe like a real card's. The app keeps only the last four digits, so the others
 /// are dots, and there is no expiry, name or CVV.
-private struct CardBack: View {
-    let card: CreditCard
+struct CardBack: View {
+    /// What it says. While a card is being added, a part of it may not be known yet.
+    let draft: CardDraft
+    let tone: Color
+    let ink: Color
     let size: CGSize
     let radius: CGFloat
 
     private var scale: CGFloat { size.width / WalletPose.card.width }
-    private var ink: Color { card.art.backInk }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -73,12 +79,12 @@ private struct CardBack: View {
                 Spacer(minLength: 0)
                 Grid(alignment: .leading, horizontalSpacing: 12 * scale, verticalSpacing: 10 * scale) {
                     GridRow {
-                        detail("Bank", card.bank)
-                        detail("Card", card.name)
+                        detail("Bank", draft.bank)
+                        detail("Card", draft.name ?? draft.bank)
                     }
                     GridRow {
-                        detail("Kind", card.kind.rawValue)
-                        detail("Network", card.network?.rawValue ?? "—")
+                        detail("Kind", draft.kind?.rawValue)
+                        detail("Network", draft.network?.rawValue)
                     }
                 }
             }
@@ -86,7 +92,7 @@ private struct CardBack: View {
             .padding(.vertical, 16 * scale)
         }
         .frame(width: size.width, height: size.height)
-        .background(card.art.backColor)
+        .background(tone)
         .clipShape(.rect(cornerRadius: radius))
         .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(.white.opacity(0.14), lineWidth: 1) }
     }
@@ -94,7 +100,7 @@ private struct CardBack: View {
     private var number: some View {
         HStack(spacing: 10 * scale) {
             ForEach(0..<3, id: \.self) { _ in Text(verbatim: "••••").opacity(0.55) }
-            Text(verbatim: card.lastFour).monospacedDigit()
+            Text(verbatim: draft.lastFour ?? "••••").monospacedDigit().opacity(draft.lastFour == nil ? 0.55 : 1)
         }
         .font(Typeface.medium.font(fixed: 19 * scale))
         .foregroundStyle(ink)
@@ -102,13 +108,13 @@ private struct CardBack: View {
     }
 
     /// Part of the card's drawing, so the words grow with the card and not with the text size.
-    private func detail(_ name: String, _ value: String) -> some View {
+    private func detail(_ name: String, _ value: String?) -> some View {
         VStack(alignment: .leading, spacing: 2 * scale) {
             Text(verbatim: name.uppercased())
                 .font(Typeface.semibold.font(fixed: 10.5 * scale))
                 .tracking(0.8 * scale)
                 .opacity(0.6)
-            Text(verbatim: value).font(Typeface.semibold.font(fixed: 16 * scale))
+            Text(verbatim: value ?? "—").font(Typeface.semibold.font(fixed: 16 * scale))
         }
         .foregroundStyle(ink)
         .lineLimit(1)

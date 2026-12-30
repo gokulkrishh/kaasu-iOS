@@ -1,14 +1,13 @@
 import SwiftUI
 
-/// The photo becomes the card (`CardMaking`), then the card is the owner's to check: a tap on anything it says changes
-/// it. The artwork is the bank's own, from the owner's picture.
+/// The photo becomes the card (`CardMaking`), then the card is the owner's to check. The card is drawn from the photo,
+/// in the style of kaasu's other cards, and a tap turns it over. What it is stands under it as a list, where a tap on a
+/// row changes it (owner, 30 Dec 2026).
 struct MakingPage: View {
     let front: CardSide
     let back: CardSide?
-    let again: () -> Void
     let finish: (FinishedCard) -> Void
 
-    @State private var read: CardMaker.Read?
     @State private var made: MadeCard?
     @State private var photo: CGImage?
     @State private var artwork: CGImage?
@@ -16,8 +15,7 @@ struct MakingPage: View {
     @State private var began = Date.now
     @State private var making: Date?
     @State private var isDone = false
-    /// Something private could still be read on the picture, so there is no card.
-    @State private var hasFailed = false
+    @State private var isFlipped = false
     @State private var draft = CardDraft()
     @State private var editing: Field?
     @State private var typed = ""
@@ -25,22 +23,23 @@ struct MakingPage: View {
 
     nonisolated enum Field: Sendable { case bank, name, kind, network, lastFour }
 
-    var body: some View {
-        if hasFailed { failure } else { page }
-    }
+    /// The space on each side. The card, the list, the note and the button all keep to it.
+    private static let margin: CGFloat = 24
 
-    private var page: some View {
+    var body: some View {
         GeometryReader { proxy in
-            let width = min(WalletPose.card.width, proxy.size.width - 48)
+            let width = min(proxy.size.width - Self.margin * 2, 460)
             let size = CGSize(width: width, height: width * WalletPose.card.height / WalletPose.card.width)
             ScrollView {
-                VStack(spacing: 0) {
-                    TimelineView(.animation(paused: isDone)) { context in
-                        card(size, at: context.date)
+                TimelineView(.animation(paused: isDone)) { context in
+                    let since = isDone ? CardMaking.length : (making.map { context.date.timeIntervalSince($0) } ?? -1)
+                    VStack(spacing: 32) {
+                        card(size, since: since, clock: context.date.timeIntervalSince(began))
+                        rows(since: since)
                     }
-                    caption.padding(.top, 34)
+                    .frame(width: width)
                 }
-                .padding(.top, max(76, proxy.size.height * 0.16))
+                .padding(.top, max(72, proxy.size.height * 0.1))
                 .padding(.bottom, 24)
                 .frame(maxWidth: .infinity)
             }
@@ -48,6 +47,7 @@ struct MakingPage: View {
         }
         .safeAreaInset(edge: .bottom) { keep }
         .sensoryFeedback(.success, trigger: isDone) { _, isDone in isDone }
+        .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: isFlipped)
         .alert(title, isPresented: isTyping, presenting: editing) { field in
             TextField(field == .lastFour ? "4 digits" : "Name", text: $typed)
                 .keyboardType(field == .lastFour ? .numberPad : .default)
@@ -68,15 +68,13 @@ struct MakingPage: View {
         guard !Task.isCancelled else { return }
         // Taken upside down, it is turned the right way up here, before the line has gone far.
         if read.front.face != front.face { withAnimation(.smooth(duration: 0.4)) { photo = read.front.face.image } }
-        let hint = await CardModel.hint(front: read.front.large, words: read.frontLines, back: read.backLines)
+        var hint: CardHint?
+        if let large = read.front.fine.image {
+            hint = await CardModel.hint(front: large, words: read.frontLines, back: read.backLines)
+        }
         guard !Task.isCancelled else { return }
         let made = await CardMaker.make(read, hint: hint)
         guard !Task.isCancelled else { return }
-        guard let made else {
-            photo = nil
-            withAnimation(.easeOut(duration: 0.3)) { hasFailed = true }
-            return
-        }
         self.made = made
         draft = made.draft
         artwork = made.artwork.image
@@ -95,68 +93,46 @@ struct MakingPage: View {
         photo = nil
     }
 
-    private var failure: some View {
-        VStack(spacing: 20) {
-            Text("The number or name couldn't be fully removed from the picture, so it wasn't kept.")
-                .font(Typeface.regular.font(19))
-                .foregroundStyle(Color(.ink))
-                .multilineTextAlignment(.center)
-            SmallButton("Scan again", action: again)
-        }
-        .padding(.horizontal, 32)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
     // MARK: The card
 
-    /// The card with its words under it, `time` being the clock. Every part's place is a function of it.
-    private func card(_ size: CGSize, at date: Date) -> some View {
-        let since = isDone ? CardMaking.length : (making.map { date.timeIntervalSince($0) } ?? -1)
-        let clock = date.timeIntervalSince(began)
+    /// A tap turns it over, as on its own page later.
+    private func card(_ size: CGSize, since: Double, clock: Double) -> some View {
         let radius = 13 * size.width / WalletPose.card.width
-        return ZStack(alignment: .topLeading) {
-            face(size, since: since, clock: clock)
-                .frame(width: size.width, height: size.height)
-                .clipShape(.rect(cornerRadius: radius))
-                .overlay {
-                    RoundedRectangle(cornerRadius: radius)
-                        .trim(from: 0, to: since < 0 ? 0 : CardMaking.edged(at: since))
-                        .stroke(.white.opacity(0.3), lineWidth: 1)
-                }
-                .shadow(color: .black.opacity(0.5), radius: 14, y: 10)
-            if let made {
-                if isDone {
-                    // The digits on the card, where a tap changes them.
-                    let place = made.plan.number
-                    Button {
-                        edit(.lastFour)
-                    } label: {
-                        Color.clear.contentShape(.rect)
+        return Button {
+            isFlipped.toggle()
+        } label: {
+            TwoSides(turn: isFlipped ? 1 : 0, fades: reduceMotion) {
+                face(size, since: since, clock: clock)
+                    .frame(width: size.width, height: size.height)
+                    .clipShape(.rect(cornerRadius: radius))
+                    .overlay {
+                        if !isDone {
+                            RoundedRectangle(cornerRadius: radius)
+                                .trim(from: 0, to: since < 0 ? 0 : CardMaking.edged(at: since))
+                                .stroke(.white.opacity(CardArtwork.edge), lineWidth: 1)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    .frame(width: place.width * size.width, height: max(44, place.height * size.height))
-                    .offset(
-                        x: place.minX * size.width,
-                        y: place.midY * size.height - max(44, place.height * size.height) / 2
-                    )
-                    .accessibilityLabel("Last four digits, \(draft.lastFour ?? "missing")")
-                    .accessibilityHint("Changes them")
-                }
-                ForEach(Self.words, id: \.self) { field in
-                    word(field, made: made, size: size, since: since)
-                }
+            } back: {
+                let tone = made?.backTone ?? .zero
+                CardBack(
+                    draft: draft, tone: Color(red: tone.x, green: tone.y, blue: tone.z), ink: .white, size: size,
+                    radius: radius)
             }
+            .contentShape(.rect(cornerRadius: radius))
         }
-        .frame(width: size.width, height: size.height + Self.underCard, alignment: .topLeading)
+        .buttonStyle(.plain)
+        .shadow(color: .black.opacity(0.5), radius: 14, y: 10)
+        .animation(reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.5), value: isFlipped)
+        .allowsHitTesting(isDone)
+        .accessibilityLabel([draft.bank, draft.name].compactMap(\.self).joined(separator: " "))
+        .accessibilityHint("Turns the card over")
+        .accessibilityHidden(!isDone)
     }
 
     @ViewBuilder private func face(_ size: CGSize, since: Double, clock: Double) -> some View {
-        if isDone || reduceMotion && artwork != nil {
-            if let made, let artwork {
-                CardArtwork(artwork: artwork, plan: made.plan, ink: ink(made), draft: draft, size: size, pressed: 1)
-            }
+        if let made, let artwork, isDone || reduceMotion {
+            CardArtwork(artwork: artwork, made: made, kind: draft.kind, size: size)
         } else if let photo {
-            let pressed = since < 0 ? 0 : CardMaking.pressed(at: since)
             Image(decorative: photo, scale: 3)
                 .resizable()
                 .frame(width: size.width, height: size.height)
@@ -168,43 +144,39 @@ struct MakingPage: View {
                     maxSampleOffset: CGSize(width: 24, height: 72), isEnabled: !reduceMotion
                 )
                 .overlay {
-                    if let made, pressed > 0 {
-                        CardWordsOnFace(plan: made.plan, ink: ink(made), draft: draft, size: size, pressed: pressed)
+                    if let made, since > 0 {
+                        CardWordsOnFace(
+                            made: made, kind: draft.kind, size: size, pressed: CardMaking.pressed(at: since))
                     }
                 }
         }
     }
 
-    private func ink(_ made: MadeCard) -> CardInk { CardInk(made) }
+    // MARK: What it is
 
-    // MARK: The words under it
-
-    private static let words: [Field] = [.bank, .name, .kind, .network]
-    private static let underCard: CGFloat = 158
-
-    /// A word rises off the card where the line of light finds it, and settles in its place under the card.
-    private func word(_ field: Field, made: MadeCard, size: CGSize, since: Double) -> some View {
-        let column = size.width / 2
-        let index = Self.words.firstIndex(of: field) ?? 0
-        let home = CGPoint(x: CGFloat(index % 2) * column, y: size.height + 32 + CGFloat(index / 2) * 66)
-        let box = box(field, in: made.reading)
-        // What wasn't read off the front comes up from the card's lower edge.
-        let from =
-            box.map { CGPoint(x: $0.minX * size.width, y: $0.midY * size.height - 32) }
-            ?? CGPoint(x: home.x, y: size.height - 40)
-        let start = Double(box?.midX ?? 0.5)
-        let part: CGFloat =
-            isDone || reduceMotion ? 1 : (since < 0 ? 0 : CardMaking.travelled(from: start, at: since))
-        let lift = sin(part * .pi)
-        return WordTile(
-            name: name(field), value: value(field), isSettled: part >= 1, lift: lift,
-            choices: choices(field), choose: { choose($0, for: field) }, edit: { edit(field) }
-        )
-        .frame(width: column - 8, alignment: .leading)
-        .scaleEffect(1 + 0.12 * lift, anchor: .leading)
-        .offset(x: from.x + (home.x - from.x) * part, y: from.y + (home.y - from.y) * part)
-        .opacity(min(1, part * 6))
+    /// All of them are there from the start, so nothing moves. A value comes in as the line of light finds it.
+    private func rows(since: Double) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Self.fields, id: \.self) { field in
+                CardRow(
+                    name: name(field), value: value(field), shown: shown(field, since: since), isAsked: isDone,
+                    choices: choices(field), choose: { choose($0, for: field) }, edit: { edit(field) })
+                if field != Self.fields.last {
+                    Color(.line).frame(height: 1).padding(.leading, CardRow.padding)
+                }
+            }
+        }
+        .background(Color(.card), in: .rect(cornerRadius: 26))
         .allowsHitTesting(isDone)
+    }
+
+    private static let fields: [Field] = [.bank, .name, .kind, .network, .lastFour]
+
+    /// How much of a row's value is in sight, 0 to 1.
+    private func shown(_ field: Field, since: Double) -> Double {
+        if isDone || reduceMotion && made != nil { return 1 }
+        guard let made, since >= 0 else { return 0 }
+        return CardMaking.travelled(from: Double(box(field, in: made.reading)?.midX ?? 0.5), at: since)
     }
 
     private func box(_ field: Field, in reading: CardReading) -> CGRect? {
@@ -289,25 +261,18 @@ struct MakingPage: View {
 
     // MARK: Under it all
 
-    private var caption: some View {
-        Text(
-            isDone
-                ? (draft.isComplete ? "Tap anything to change it." : "Add what's missing.")
-                : making == nil ? "Reading the card" : "Making your card"
-        )
-        .font(Typeface.regular.font(17))
-        .foregroundStyle(Color(.inkSoft))
-        .contentTransition(reduceMotion ? .opacity : .numericText())
-        .animation(.smooth(duration: 0.35), value: isDone)
-        .animation(.smooth(duration: 0.35), value: making)
-    }
-
+    /// The note is one line, and the button is always there, disabled until the card has all it needs (owner, 30 Dec
+    /// 2026).
     private var keep: some View {
-        VStack(spacing: 18) {
-            Label("The number, name and dates are wiped. If you still see one, scan again.", systemImage: "lock")
-                .font(Typeface.regular.font(14))
+        VStack(spacing: 14) {
+            Text(isDone ? "Photos are processed on device" : making == nil ? "Reading the card" : "Making your card")
+                .font(Typeface.regular.font(14, relativeTo: .footnote))
                 .foregroundStyle(Color(.inkSoft))
-                .multilineTextAlignment(.center)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .contentTransition(reduceMotion ? .opacity : .numericText())
+                .animation(.smooth(duration: 0.35), value: isDone)
+                .animation(.smooth(duration: 0.35), value: making)
             Button(action: add) {
                 Text("Add to wallet")
                     .font(Typeface.semibold.font(17, relativeTo: .headline))
@@ -315,22 +280,18 @@ struct MakingPage: View {
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
-            .disabled(!draft.isComplete)
+            .disabled(!isDone || !draft.isComplete)
         }
-        .padding(.horizontal, 24)
+        .frame(maxWidth: 460)
+        .padding(.horizontal, Self.margin)
         .padding(.bottom, 24)
-        .opacity(isDone ? 1 : 0)
-        .offset(y: isDone || reduceMotion ? 0 : 14)
-        .allowsHitTesting(isDone)
-        .accessibilityHidden(!isDone)
     }
 
     private func add() {
-        guard let made, let artwork, let card = AddedCard(draft: draft, backTone: made.artwork.backTone) else { return }
+        guard let made, let artwork, let card = AddedCard(draft: draft, backTone: made.backTone) else { return }
         // Drawn once at three pixels a point, words and all, and kept as a picture from then on.
         let picture = ImageRenderer(
-            content: CardArtwork(
-                artwork: artwork, plan: made.plan, ink: ink(made), draft: draft, size: WalletPose.card, pressed: 1))
+            content: CardArtwork(artwork: artwork, made: made, kind: draft.kind, size: WalletPose.card))
         picture.scale = 3
         picture.isOpaque = true
         guard let face = picture.uiImage else { return }
@@ -338,42 +299,33 @@ struct MakingPage: View {
     }
 }
 
-/// White or near black for kaasu's own words, by what is under each.
-private struct CardInk {
-    let number: Color
-    let kind: Color
-
-    init(_ made: MadeCard) {
-        func ink(_ place: CGRect) -> Color {
-            made.artwork.wantsDarkInk(in: place) ? Color(white: 0.09) : Color(white: 0.97)
-        }
-        number = ink(made.plan.number)
-        kind = made.plan.kind.map(ink) ?? .white
-    }
-}
-
-/// The finished face: the bank's artwork, with the last four digits and, where the card doesn't print it, its kind.
+/// The finished face, with the thin edge of light that kaasu's other cards have.
 private struct CardArtwork: View {
+    /// How strong the edge is.
+    static let edge = 0.26
+
     let artwork: CGImage
-    let plan: FacePlan
-    let ink: CardInk
-    let draft: CardDraft
+    let made: MadeCard
+    let kind: CreditCard.Kind?
     let size: CGSize
-    let pressed: Double
 
     var body: some View {
         Image(decorative: artwork, scale: 3)
             .resizable()
             .frame(width: size.width, height: size.height)
-            .overlay { CardWordsOnFace(plan: plan, ink: ink, draft: draft, size: size, pressed: pressed) }
+            .overlay { CardWordsOnFace(made: made, kind: kind, size: size, pressed: 1) }
+            .overlay {
+                RoundedRectangle(cornerRadius: 13 * size.width / WalletPose.card.width)
+                    .strokeBorder(.white.opacity(Self.edge), lineWidth: 1)
+            }
     }
 }
 
-/// Words pressed into the card: they come down onto it, and end with a hair of light under them.
+/// Words pressed into the card: CREDIT or DEBIT where the card doesn't print it, and any word of the bank's that couldn't
+/// be cut out of the photo.
 private struct CardWordsOnFace: View {
-    let plan: FacePlan
-    let ink: CardInk
-    let draft: CardDraft
+    let made: MadeCard
+    let kind: CreditCard.Kind?
     let size: CGSize
     let pressed: Double
 
@@ -381,26 +333,29 @@ private struct CardWordsOnFace: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            word("•••• \(draft.lastFour ?? "")", .medium, 17, ink.number, in: plan.number, .leading, tracking: 1)
-            if let kind = draft.kind, let place = plan.kind {
-                word(kind.rawValue.uppercased(), .semibold, 11, ink.kind, in: place, .trailing, tracking: 1.4)
+            if let kind, let place = made.plan.kind {
+                word(
+                    kind.rawValue.uppercased(), 11 * scale, in: place, place.midX > 0.5 ? .trailing : .leading,
+                    tracking: 1.4)
+            }
+            ForEach(made.typeset, id: \.text) { line in
+                // The letters of a line fill about four fifths of the box Vision gives it.
+                word(line.text, line.box.height * size.height * 1.1, in: line.box, .leading, tracking: 0.3)
             }
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .accessibilityHidden(true)
     }
 
-    private func word(
-        _ text: String, _ face: Typeface, _ points: CGFloat, _ colour: Color, in place: CGRect, _ side: Alignment,
-        tracking: CGFloat
-    ) -> some View {
+    private func word(_ text: String, _ points: CGFloat, in place: CGRect, _ side: Alignment, tracking: CGFloat)
+        -> some View
+    {
         Text(verbatim: text)
-            .font(face.font(fixed: points * scale))
+            .font(Typeface.semibold.font(fixed: points))
             .tracking(tracking * scale)
-            .monospacedDigit()
             .lineLimit(1)
-            .foregroundStyle(colour)
-            .shadow(color: .black.opacity(0.35 * pressed), radius: 0.5, y: 0.6 * scale)
+            .minimumScaleFactor(0.5)
+            .foregroundStyle(made.artwork.wantsDarkInk(in: place) ? Color(white: 0.09) : Color(white: 0.97))
             .scaleEffect(1.35 - 0.35 * pressed)
             .blur(radius: 3 * (1 - pressed))
             .opacity(pressed)
@@ -409,13 +364,18 @@ private struct CardWordsOnFace: View {
     }
 }
 
-/// A word under the card, with what it is over it. Until it is in its place it is only the word, on a dark pill.
-private struct WordTile: View {
+/// One thing the card is: its name on the left, what it is on the right, and Apple's sign that it can be changed. What
+/// is missing says "Add", in blue.
+private struct CardRow: View {
+    static let padding: CGFloat = 18
+
     let name: String
     let value: String?
-    let isSettled: Bool
-    let lift: Double
-    /// For a menu. Empty for a word that is typed.
+    /// How much of the value is in sight, 0 to 1.
+    let shown: Double
+    /// Whether a missing value is asked for yet.
+    let isAsked: Bool
+    /// For a menu. Empty for a value that is typed.
     let choices: [String]
     let choose: (String) -> Void
     let edit: () -> Void
@@ -438,22 +398,43 @@ private struct WordTile: View {
     }
 
     private var label: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(verbatim: name)
-                .font(Typeface.regular.font(14))
-                .foregroundStyle(Color(.inkSoft))
-                .opacity(isSettled ? 1 : 0)
-                .animation(.easeOut(duration: 0.25), value: isSettled)
-            Text(verbatim: value ?? "Add")
-                .font(Typeface.semibold.font(19))
-                .foregroundStyle(Color(value == nil ? .blueText : .ink))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .background {
-                    Capsule().fill(.black.opacity(0.62)).padding(.horizontal, -10).padding(.vertical, -5).opacity(lift)
-                }
+        // At the largest text sizes the value goes under the name.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 12) {
+                title
+                Spacer(minLength: 0)
+                answer
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                title
+                answer
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
+        .font(Typeface.regular.font(17))
+        .padding(.horizontal, Self.padding)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 54)
         .contentShape(.rect)
+    }
+
+    private var title: some View {
+        Text(verbatim: name).foregroundStyle(Color(.ink)).lineLimit(1)
+    }
+
+    private var answer: some View {
+        HStack(spacing: 7) {
+            if let value {
+                Text(verbatim: value).monospacedDigit().foregroundStyle(Color(.inkSoft)).lineLimit(1)
+                Image(systemName: choices.isEmpty ? "chevron.right" : "chevron.up.chevron.down")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color(.inkSoft).opacity(0.7))
+            } else {
+                Text("Add").foregroundStyle(Color(.blueText)).opacity(isAsked ? 1 : 0)
+            }
+        }
+        .opacity(shown)
+        .offset(y: 8 * (1 - shown))
+        .blur(radius: 4 * (1 - shown))
     }
 }

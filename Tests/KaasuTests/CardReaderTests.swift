@@ -72,7 +72,11 @@ struct CardReaderTests {
         #expect(half.draft.lastFour == nil)
         #expect(half.secrets.contains { $0.minX < 0.05 && $0.maxX > 0.95 })
         let none = CardReader.read(front: [line("SAMPLE BANK", 0.1, 0.1)], back: [])
-        #expect(none.secrets.contains { $0.contains(CGRect(x: 0.06, y: 0.58, width: 0.8, height: 0.08)) })
+        #expect(none.unsure.map { $0.minX < 0.06 && $0.maxX > 0.86 && $0.minY < 0.58 && $0.maxY > 0.66 } == true)
+        // A word the bank printed there is still the bank's.
+        let gold = CardReader.read(front: [line("REGALIA", 0.3, 0.46), line("GOLD", 0.31, 0.57)], back: [])
+        #expect(gold.printed.count == 2 && gold.secrets.isEmpty)
+        #expect(CardReader.leftovers(in: [line("GOLD", 0.31, 0.57)], after: gold).isEmpty)
     }
 
     /// The number is on the back of many newer cards. Then the front keeps all of its artwork.
@@ -156,14 +160,36 @@ struct CardReaderTests {
     }
 
     @Test func kaasusWordsKeepOffTheBanks() {
-        let plan = FacePlan(CardReader.read(front: front, back: []))
-        #expect(plan.kind == nil)
-        #expect(plan.number.minY > 0.75)
-        let busy = CardReader.read(
-            front: [line("REWARDS", 0.06, 0.8), line("5555 5555 5555 4444", 0.06, 0.6, 0.6)], back: [])
-        let moved = FacePlan(busy)
-        #expect(!busy.printed.contains { $0.intersects(moved.number) })
-        #expect(moved.kind != nil)
+        #expect(FacePlan(CardReader.read(front: front, back: []), marks: []).kind == nil)
+        let plain = CardReader.read(front: [line("HDFC BANK", 0.05, 0.08)], back: [])
+        #expect(FacePlan(plain, marks: []).kind?.minX == 0.74)
+        let busy = CardReader.read(front: [line("REWARDS", 0.7, 0.08)], back: [])
+        let mark = CGRect(x: 0.75, y: 0.16, width: 0.2, height: 0.2)
+        let moved = FacePlan(busy, marks: [mark])
+        #expect(moved.kind.map { !$0.intersects(mark) && !$0.intersects(busy.printed[0]) } == true)
+    }
+
+    /// Seen on a real Mastercard, which was called a Visa twice.
+    @Test func theNetworkIsTheOneSeenOnTheFront() {
+        let front = [line("HDFC BANK", 0.05, 0.08), line("WORLD", 0.8, 0.7)]
+        let back = [line("Visa and other marks belong to their owners", 0.1, 0.9)]
+        #expect(CardReader.read(front: front, back: back).draft.network == nil)
+        let seen = CardReader.read(front: front, back: back, hasMastercard: true)
+        #expect(seen.draft.network == .mastercardWorld)
+        // A number that can't be a Mastercard's was misread, and is asked for.
+        let misread = back + [line("4000 0000 1111 2220", 0.1, 0.3)]
+        let doubted = CardReader.read(front: front, back: misread, hasMastercard: true)
+        #expect(doubted.draft.network == .mastercardWorld && doubted.draft.lastFour == nil)
+    }
+
+    /// "0 1111 2220 ..." adds up by chance one time in ten, so a number starts and ends with a group of digits.
+    @Test func aNumberIsNotCutOutOfTheMiddleOfAGroup() {
+        // The customer care number stands before it, on the same line.
+        let line = line("18001600 5555 5555 5555 4444", 0.1, 0.3)
+        let reading = CardReader.read(front: [], back: [line])
+        #expect(reading.draft.lastFour == "4444" && reading.draft.network == .mastercard)
+        let shifted = CardReader.read(front: [], back: [self.line("9400 0000 1111 22204", 0.1, 0.3)])
+        #expect(shifted.draft.network == nil && shifted.draft.lastFour == nil)
     }
 
     @Test func onlyACompleteCardIsKept() throws {

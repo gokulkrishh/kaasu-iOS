@@ -512,7 +512,30 @@ From Connect Gmail to home nothing fell before either, and Reduce Motion is unch
 
 It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.
 
-## Add card is a scanner that keeps the bank's artwork (owner, 30 Dec 2026)
+## An added card is drawn from its photo, like the other cards (owner, 30 Dec 2026)
+
+After scanning a real card: "scannign u9 is good but i dont like after. UI is not aligned and button should always be shown but disable." "add it to wallet animation is good but card shold be same as other cads , i mean we should ubild card ui based on image. like in others cards". And: "when you are scanning a card, the UI should be like the 3 example card, but it should use the image to construct that UI for the card."
+
+- **The face is drawn, not photographed** (`CardDrawing`). The card's large shapes are found in the photo and filled again with their own colours, with clean edges (`Outline`). The bank's words are cut out of the photo as flat ink. The chip, the contactless sign and Mastercard's circles are kaasu's own drawings, put where the photo has them. The light and the thin edge are those of the example cards.
+- It works for any card. The drawings of the three example cards aren't used for a scanned one.
+- **What it is stands in a list** under the card: Bank, Card, Kind, Network, Last four digits. The loose grid is out: "I dont like this ui, its bad i guess. i mean how e represt the values". What is missing says "Add" in blue.
+- **One left edge** for the card, the list and the button.
+- **The button is always there**, and disabled until it can be used: "Add to wallet" here and "Skip the back" on the scanner.
+- **One line above the button**: "text above button should be 1 liner". It says "Photos are processed on device", in the owner's words.
+- **The back is used too.** A tap on the card turns it over, as on its own page. The back's colour is from the photo of the back, and a number printed there gives the last four digits.
+- The scanning and the drop into the wallet stay as they were: both were liked.
+
+Proposed:
+
+- The last four digits aren't on the face, as they aren't on the example cards. They are in the list and on the back.
+- CREDIT or DEBIT is at the top right when the card doesn't print it, or at the lower left when something is there (`FacePlan`).
+- A fine pattern over the whole card is kept, and a card covered by a picture keeps the picture. Where the number was, both are continued from what is round it, which can show as soft patches. Very faint lines are lost.
+- A word whose letters can't be told from a busy picture is set in Geist.
+- The network is what is seen on the front: its word, or Mastercard's circles. Only then does the number's first digits say it. The back's small print doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
+
+## Add card is a scanner for both sides (owner, 30 Dec 2026)
+
+"An added card is drawn from its photo" above replaces the face, the page after the scan and the skipping described here.
 
 "they should just take a picture of both the sides, right? Add card functionality, and the app should automatically make that card up." "Use the real-time image and Apple's foundational AI model, and come up with the design for the card." On the first drawing: "is this best we can do? we need to use metal api animation to construct the. card". And on being told the card would have the bank's colours and names but not an exact copy of its artwork: "it should".
 

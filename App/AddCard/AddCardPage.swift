@@ -56,7 +56,7 @@ struct AddCardPage: View {
         ZStack {
             Color(.page).ignoresSafeArea()
             if let sides {
-                MakingPage(front: sides.front, back: sides.back, again: scanAgain) { card in
+                MakingPage(front: sides.front, back: sides.back) { card in
                     finish(card)
                     dismiss()
                 }
