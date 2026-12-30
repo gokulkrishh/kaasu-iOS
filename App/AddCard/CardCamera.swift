@@ -43,7 +43,7 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
 
     /// A frame on its way from one queue to the other. Nothing changes it.
     private struct Frame: @unchecked Sendable {
-        let buffer: CVImageBuffer
+        let picture: CIImage
         let isFocused: Bool
         let time: Double
     }
@@ -160,6 +160,9 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
 
     /// On `queue`. Shows a frame, and has it looked at if the last one is done with.
     private func pass(_ sample: CMSampleBuffer, isFocused: Bool) {
+        // Made before the screen gets the frame. The screen writes notes on the same buffer, and making the picture reads
+        // them: done at the same time on `eyes`, that crashed.
+        let picture = isLooking ? nil : CMSampleBufferGetImageBuffer(sample).map { CIImage(cvPixelBuffer: $0) }
         if let screen {
             if screen.status == .failed || screen.requiresFlushToResumeDecoding { screen.flush() }
             // Now, not at the time it was taken.
@@ -173,14 +176,14 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
             }
             screen.enqueue(sample)
         }
-        guard !isLooking, let buffer = CMSampleBufferGetImageBuffer(sample) else { return }
+        guard let picture else { return }
         isLooking = true
         let frame = Frame(
-            buffer: buffer, isFocused: isFocused, time: CMSampleBufferGetPresentationTimeStamp(sample).seconds)
+            picture: picture, isFocused: isFocused, time: CMSampleBufferGetPresentationTimeStamp(sample).seconds)
         eyes.async { [self] in
             // Each frame's own memory is freed before the next one comes.
             autoreleasepool {
-                see(CIImage(cvPixelBuffer: frame.buffer), isFocused: frame.isFocused, at: frame.time)
+                see(frame.picture, isFocused: frame.isFocused, at: frame.time)
             }
             queue.async { [self] in isLooking = false }
         }
