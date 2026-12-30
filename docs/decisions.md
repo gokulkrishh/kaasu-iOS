@@ -116,6 +116,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Home opens with the cards in, and nothing falls (owner, 30 Dec 2026)
 - Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
 - An added card is drawn from its photo, like the other cards (owner, 30 Dec 2026)
+- A scanned card looks like the real one, in its real colours (owner, 30 Dec 2026)
 - The scanner is steady, and its button says what is happening (owner, 30 Dec 2026)
 - Add card is a scanner for both sides (owner, 30 Dec 2026)
 - Home's title is the app's name (owner, 30 Dec 2026)
