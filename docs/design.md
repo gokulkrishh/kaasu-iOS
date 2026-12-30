@@ -50,7 +50,7 @@ Read this before any UI work, and add each new correction.
 36. **Every card says CREDIT or DEBIT where it shows when the wallet is open**, not only the blue one: "right now i only see credit text in blue card" (29 Dec 2026).
 37. **காசு on the wallet's leather is small**, 30 points wide where it was about 44: "make this small", "i mena text sixze" (29 Dec 2026).
 38. **No band of light crosses the cards, ever.** "cards are glittering from left to right continuyous lest remove it pls" (29 Dec 2026).
-39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026). That is "Connecting" and "Connected". Since correction 71, "slide to connect" sits beside the knob, as "slide to power off" does.
+39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026). That is "Connecting" and "Connected". Since correction 75, "slide to connect" sits beside the knob, as "slide to power off" does.
 40. **No lock with Face ID for now**: "remvoe lock with face id for now" (30 Dec 2026). The eye still hides amounts.
 41. **The open wallet's leather isn't crowded**: three rows with room around them, and no total under them: "space is cramped here" (30 Dec 2026).
 42. **Home must be super simple.** The five lines under the wallet read as a list of settings: "Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo" (30 Dec 2026).
@@ -81,11 +81,15 @@ Read this before any UI work, and add each new correction.
 67. **Values in a list line up**, also where only one row has a sign after its value: "alignment is missing in apple account" (30 Dec 2026).
 68. **A hidden amount has no currency sign**, only its asterisks: "when hidden remove the currentcy as well" (30 Dec 2026).
 69. **No line between Settings and Sign out in the menu**: "and remove the line in setting butotn popover" (30 Dec 2026).
-70. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
-71. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
-72. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
-73. **The app's name is on the Connect Gmail page too**, at the top left, where home has it: "title of app is missing" (30 Dec 2026).
-74. **The line under "Connect Gmail" is one line**: "this should be one line." (30 Dec 2026). It reads "Finds what you spent in bank emails."
+70. **A card's page has today, this week and this month, a title, and a symbol on each row**: "This should also use today, this week, this month. And title is missing, activity, and the icon is also missing." (30 Dec 2026).
+71. **Going to the next card doesn't roll or cross-fade the text**: "the activity for the cards when I swipe to next card is not good" (30 Dec 2026). Each card's list moves with it.
+72. **Sort and filter are beside "Activity", and search is at the top right.** This replaces 51: "let's show the sort and filter on the right side of activity title", "and move the search to where sorting and filter is there" (30 Dec 2026).
+73. **Sort reads Newest, Oldest, Highest, Lowest**: "Sort should be newest, oldest, highest, lowest." (30 Dec 2026).
+74. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
+75. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
+76. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
+77. **The app's name is on the Connect Gmail page too**, at the top left, where home has it: "title of app is missing" (30 Dec 2026).
+78. **The line under "Connect Gmail" is one line**: "this should be one line." (30 Dec 2026). It reads "Finds what you spent in bank emails."
 
 ## Colours
 

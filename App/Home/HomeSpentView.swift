@@ -15,24 +15,13 @@ struct HomeSpentView: View {
             }
             .accessibilityElement(children: .combine)
             HStack(spacing: 0) {
-                half("This week", spent.week)
-                half("This month", spent.month)
+                SpentPart(title: "This week", amount: spent.week)
+                SpentPart(title: "This month", amount: spent.month)
             }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-    }
-
-    private func half(_ title: String, _ amount: Money) -> some View {
-        VStack(spacing: 3) {
-            name(title, size: 15)
-            figure(amount)
-                .font(Typeface.semibold.font(26, relativeTo: .title))
-                .tracking(-0.5)
-        }
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 
     private func name(_ title: String, size: CGFloat) -> some View {
@@ -43,5 +32,27 @@ struct HomeSpentView: View {
 
     private func figure(_ amount: Money) -> some View {
         PrivateText(amount.text).foregroundStyle(Color(.ink))
+    }
+}
+
+/// One of the sums that stand side by side, here and on a card's page: its name, and the figure under it.
+struct SpentPart: View {
+    let title: String
+    let amount: Money
+    var size: CGFloat = 26
+    var tracking: CGFloat = -0.5
+
+    var body: some View {
+        VStack(spacing: 3) {
+            Text(title)
+                .font(Typeface.regular.font(15))
+                .foregroundStyle(Color(.inkSoft))
+            PrivateText(amount.text)
+                .foregroundStyle(Color(.ink))
+                .font(Typeface.semibold.font(size, relativeTo: .title))
+                .tracking(tracking)
+        }
+        .frame(maxWidth: .infinity)
+        .accessibilityElement(children: .combine)
     }
 }

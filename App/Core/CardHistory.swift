@@ -3,10 +3,10 @@ import Foundation
 /// The expenses on one card, and what its page can do with them: search, sort and filter.
 nonisolated struct CardHistory: Sendable {
     enum Sort: String, CaseIterable, Sendable {
-        case newest = "Newest first"
-        case oldest = "Oldest first"
-        case largest = "Largest first"
-        case smallest = "Smallest first"
+        case newest = "Newest"
+        case oldest = "Oldest"
+        case highest = "Highest"
+        case lowest = "Lowest"
     }
 
     /// Newest first.
@@ -35,8 +35,8 @@ nonisolated struct CardHistory: Sendable {
         return switch sort {
         case .newest: found
         case .oldest: Self.sorted(found) { $0.date < $1.date }
-        case .largest: Self.sorted(found) { $0.amount.minorUnits > $1.amount.minorUnits }
-        case .smallest: Self.sorted(found) { $0.amount.minorUnits < $1.amount.minorUnits }
+        case .highest: Self.sorted(found) { $0.amount.minorUnits > $1.amount.minorUnits }
+        case .lowest: Self.sorted(found) { $0.amount.minorUnits < $1.amount.minorUnits }
         }
     }
 
