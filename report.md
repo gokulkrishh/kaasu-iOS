@@ -1,6 +1,28 @@
 # Report
 
-## Latest: the missed tap after a search, and Millennia's back (30 Dec 2026)
+## Latest: build 10 is on the iPhone, with home opening straight to the cards (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 10. In it: the Settings changes, home without the card fall, and "Confirm" under the sign out question. **Add card is not in it.**
+
+**Home at launch** (`launch-home-17pro.jpg`, `launch-home-small.jpg`: a picture every 0.05 seconds, from the launch picture on)
+
+- Nothing falls, leans or presses. The cards are in the wallet from the app's first frame, and the wallet moves to home's place in 0.42 seconds as home fades in. No jump at the hand-over on either size.
+- Home is complete about 0.9 seconds after the icon starts to open, most of it iOS's own opening. From the first sight of the cards it is about 0.35 to 0.4 seconds.
+- No fade was needed for the cards' tops: iOS already fades the launch picture into the app's first frame.
+- One thing beyond the brief: the net worth figure rolled in from stars at each launch, because amounts are hidden until the app is in front. It had been out of sight behind the fall. It is now there at once (App/RootView.swift). What is hidden, and when, is unchanged.
+- Signed out, the cards fall, stand and slide in as before (`launch-home-signed-out.jpg`, a picture every 0.2 seconds).
+
+**Sign out** (`settings3-sign-out.jpg`, `home-sign-out.jpg`): both questions have one red button, "Confirm". The row and the menu line still read "Sign out". Confirm in Settings goes to the first screen.
+
+**Settings** (`settings3-page.jpg`, taken before the build number changed, so it says 9).
+
+**Add card, held** (7fff937, eight tries): five straight, one upside down and one sideways came out clean (`addcard2-straight.jpg`, `addcard2-upside-down.jpg`, `addcard2-sideways.jpg`). With the name above the number it failed, twice: the made-up name stays on the picture and becomes the card's name (`addcard2-name-stays.jpg`). The bank's name also often gets a stray dot, "• Sample Bank".
+
+**Not checked:** the landing's feel being gone on a real iPhone, and the app switcher's picture, which this change doesn't touch.
+
+Head commit: ffd69c7. Build 10 was made from 1488ee6; the one commit after it changes a sentence in the docs. On 1488ee6: lint clean, 67 tests in 12 suites pass, the Simulator and iPhone builds pass. No existing test's expected value changed. On the iPhone: build 10. Nothing is running.
+
+## Before that: the missed tap after a search, and Millennia's back (30 Dec 2026)
 
 Looked at on 9d58347 (build 9), on the iPhone 17 Pro Simulator, iOS 26.4. **No code changed.** The fix is not plain.
 
