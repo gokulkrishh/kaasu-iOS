@@ -13,6 +13,20 @@ nonisolated enum Category: String, CaseIterable, Identifiable, Sendable {
 
     var id: Self { self }
 
+    /// The SF Symbol beside an expense of this kind.
+    var symbol: String {
+        switch self {
+        case .food: "fork.knife"
+        case .groceries: "cart"
+        case .travel: "car"
+        case .health: "cross.case"
+        case .shopping: "bag"
+        case .bills: "doc.text"
+        case .bigPurchase: "shippingbox"
+        case .other: "tag"
+        }
+    }
+
     /// From the first word of `text` that is on a short list, on the phone. `other` when none is.
     static func guess(for text: String) -> Category {
         for word in text.lowercased().split(whereSeparator: { !$0.isLetter }) {

@@ -36,11 +36,12 @@ struct CardHistoryTests {
     }
 
     @Test func itSortsFourWays() throws {
+        #expect(CardHistory.Sort.allCases.map(\.rawValue) == ["Newest", "Oldest", "Highest", "Lowest"])
         let regalia = try history("regalia")
         #expect(names(regalia.shown(sort: .newest)).first == "BigBasket")
         #expect(names(regalia.shown(sort: .oldest)).first == "Netflix")
-        #expect(names(regalia.shown(sort: .largest)).prefix(2) == ["Croma", "Decathlon"])
-        #expect(names(regalia.shown(sort: .smallest)).prefix(2) == ["Netflix", "Blinkit"])
+        #expect(names(regalia.shown(sort: .highest)).prefix(2) == ["Croma", "Decathlon"])
+        #expect(names(regalia.shown(sort: .lowest)).prefix(2) == ["Netflix", "Blinkit"])
     }
 
     @Test func tiesStayNewestFirstUnlessOldestIsAsked() {
@@ -48,8 +49,8 @@ struct CardHistoryTests {
             Expense(id: id, merchant: id, category: .food, date: Day(2026, 12, day), amount: .rupees(100))
         }
         let history = CardHistory(expenses: [expense("a", 1), expense("c", 3), expense("b", 2)])
-        #expect(names(history.shown(sort: .largest)) == ["c", "b", "a"])
-        #expect(names(history.shown(sort: .smallest)) == ["c", "b", "a"])
+        #expect(names(history.shown(sort: .highest)) == ["c", "b", "a"])
+        #expect(names(history.shown(sort: .lowest)) == ["c", "b", "a"])
         #expect(names(history.shown(sort: .oldest)) == ["a", "b", "c"])
     }
 
@@ -59,6 +60,6 @@ struct CardHistoryTests {
         #expect(try history("swiggy").categories == [.food])
         #expect(names(regalia.shown(only: .bills)) == ["ACT Fibernet", "Netflix"])
         #expect(names(regalia.shown(search: "croma", only: .food)) == [])
-        #expect(names(regalia.shown(sort: .smallest, only: .shopping)) == ["Amazon", "Myntra", "Decathlon", "Croma"])
+        #expect(names(regalia.shown(sort: .lowest, only: .shopping)) == ["Amazon", "Myntra", "Decathlon", "Croma"])
     }
 }
