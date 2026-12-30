@@ -1,6 +1,21 @@
 # Report
 
-## Latest: the card details page, first part (30 Dec 2026, b01a922)
+## Latest: search, sort and filter on the card page, build 6 (30 Dec 2026, 52ce07a)
+
+`card-page.jpg`, `card-turned.jpg`, `card-second.jpg`, `card-sort.jpg`, `card-filter.jpg`, `card-search.jpg` ("shopping"), `card-search-nothing.jpg`. All from the iPhone 17 Pro Simulator, on made-up data.
+
+- **Search:** Apple's field, alone at the bottom. Typing narrows the list by merchant ("cro") and by category ("shopping"). With nothing found the list's place says "Nothing matches."
+- **Sort and Filter:** one piece of glass at the top right, with the four orders, and All plus the card's own categories. They work together. The filter's symbol turns blue while one is on.
+- **Swiping to another card:** done in the middle of a search with a filter on. The search and the filter cleared and the order stayed. Swiggy's filter then offered only All and Food.
+- **The fade:** the system's soft edge under the field, so `FadesAtBottom.swift` from b8b70b0 is removed. It dims more than it blurs. On the iPhone 17 Pro the seven made-up rows end right above the field, so it shows there only while typing; on the small iPhone it shows at rest.
+
+**To decide: few results show while the keyboard is up.** The card and the due stay above the list, so the iPhone 17 Pro shows about one and a half results, and the small iPhone shows none clear of the field until the page is scrolled or the keyboard is closed. Apple also hides the top buttons while the field is in use, so Sort and Filter can't be reached then. I changed nothing, as it is a design choice. My suggestion: while searching, hide the card and the due so the results start at the top.
+
+- **Not checked:** the page running on the owner's iPhone, how anything feels, Dictate in the search field, and Reduce Motion with the new controls. No large-text or VoiceOver work was done.
+
+**The branch's head is 52ce07a.** On it: lint clean, 60 tests in 12 suites pass, the Simulator build and the iPhone build both pass. **Installed on the owner's iPhone, which reads back 0.1.0, build 6.** No build is running on my side, and I will push nothing more to the branch.
+
+## Before that: the card details page, first part (30 Dec 2026, b01a922)
 
 `details-page.jpg`, `details-turned.jpg`, `details-second-card.jpg` (iPhone 17 Pro) and `details-small-fade.jpg` (small iPhone, where the fade shows).
 
