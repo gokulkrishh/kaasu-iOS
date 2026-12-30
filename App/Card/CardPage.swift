@@ -58,10 +58,10 @@ struct CardPage: View {
                         ) {
                             isFlipped.toggle()
                             flips += 1
-                        } moved: {
-                            moved(to: $0)
-                        } rested: {
-                            rest()
+                        } go: { isOnward in
+                            let card = swipe.card + (isOnward ? 1 : -1)
+                            guard overview.cards.indices.contains(card) else { return }
+                            glide(to: card, speed: 0, width: proxy.size.width, row: place)
                         }
                         head
                     }
@@ -163,7 +163,7 @@ struct CardPage: View {
         }
     }
 
-    /// The movement from either place, frame by frame: the front card changes a little past half way.
+    /// The movement, frame by frame: the front card changes a little past half way.
     private func moved(to progress: Double) {
         swipe.progress = progress
         let cards = overview.cards
@@ -173,47 +173,52 @@ struct CardPage: View {
         current = cards[next].id
     }
 
-    /// A swipe on the activity (owner, 30 Dec 2026: "swiping activity shouls also swipe the cards to next one"). It begins
-    /// anywhere under the row, and a second one can begin while the first is landing.
+    /// The one swipe of the page, on the cards or anywhere under them (owner, 30 Dec 2026: "swiping activity shouls also
+    /// swipe the cards to next one"). It goes one card, however fast or long it is (owner, the same day: "one swipe shoudl
+    /// only swipe 1 card"). A second one can begin while the first is landing. What is swiped stays under the finger: a
+    /// card's activity is a page wide, and a card is narrower.
     private func swipesCards(in page: GeometryProxy, row: CardsRow.Place) -> SwipesCards {
         let count = overview.cards.count
         let width = page.size.width
         let bottom = page.frame(in: .global).minY + Self.top + row.size.height
         return SwipesCards { [swipe] at in
-            !isSearching && at.x > SwipesCards.edge && at.y > bottom - swipe.scrolled
+            swipe.isOnCards = at.y <= bottom - swipe.scrolled
+            return !isSearching && at.x > SwipesCards.edge
         } begins: { [swipe] speed in
-            !swipe.isRowHeld && ListSwipe.begins(x: speed.x, y: speed.y, card: swipe.card, count: count)
+            ListSwipe.begins(x: speed.x, y: speed.y, card: swipe.card, count: count)
         } moved: { [swipe] across in
             if swipe.drag == nil {
                 swipe.drag = (swipe.card, swipe.landing?.progress(at: .now) ?? swipe.progress)
                 swipe.landing = nil
-                swipe.isMoving = true
             }
             guard let drag = swipe.drag else { return }
             let progress = ListSwipe.progress(
-                start: drag.start, card: drag.card, moved: across, width: width, count: count)
+                start: drag.start, card: drag.card, moved: across, width: swipe.isOnCards ? row.pitch : width,
+                count: count)
             swipe.row.scrollTo(x: progress * row.pitch)
             moved(to: progress)
         } ended: { [swipe] speed in
             guard let drag = swipe.drag else { return }
             swipe.drag = nil
-            let from = swipe.progress
             let card = ListSwipe.target(
-                start: drag.start, card: drag.card, progress: from, speed: speed, count: count)
-            let landing = CardSwipe.Landing(
-                card: card, from: from, push: ListSwipe.push(from: from, to: card, speed: speed, width: width),
-                began: .now)
-            swipe.land(landing) { progress in
-                swipe.row.scrollTo(x: progress * row.pitch)
-                moved(to: progress)
-            } landed: {
-                rest()
-            }
+                start: drag.start, card: drag.card, progress: swipe.progress, speed: speed, count: count)
+            glide(to: card, speed: speed, width: swipe.isOnCards ? row.pitch : width, row: row)
+        }
+    }
+
+    private func glide(to card: Int, speed: Double, width: Double, row: CardsRow.Place) {
+        let from = swipe.progress
+        let landing = CardSwipe.Landing(
+            card: card, from: from, push: ListSwipe.push(from: from, to: card, speed: speed, width: width), began: .now)
+        swipe.land(landing) { [swipe] progress in
+            swipe.row.scrollTo(x: progress * row.pitch)
+            moved(to: progress)
+        } landed: {
+            rest()
         }
     }
 
     private func rest() {
-        swipe.isMoving = false
         swipe.landing = nil
         land()
     }

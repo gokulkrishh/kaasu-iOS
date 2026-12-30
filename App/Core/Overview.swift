@@ -83,6 +83,7 @@ nonisolated struct CreditCard: Identifiable, Sendable {
         case visaInfinite = "Visa Infinite"
         case mastercard = "Mastercard"
         case mastercardWorld = "Mastercard World"
+        case maestro = "Maestro"
         case rupay = "RuPay"
         case americanExpress = "American Express"
         case dinersClub = "Diners Club"

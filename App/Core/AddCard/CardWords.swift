@@ -59,10 +59,11 @@ nonisolated struct CardReading: Equatable, Sendable {
 /// Sorts a card's words into what the card is and what is private, by plain rules. When it can't tell, it is private.
 nonisolated enum CardReader {
     /// `hasMastercard` is whether Mastercard's circles were seen on the front (`Mastercard`), which most cards print
-    /// without a word. `said` are the words the owner typed for the bank and the card, which may be on it.
+    /// without a word. `mark` is the network whose mark was found on a closer look (`CardWords.mark`), for when nothing
+    /// else says it. `said` are the words the owner typed for the bank and the card, which may be on it.
     static func read(
         front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, hasMastercard: Bool = false,
-        said: Set<String> = []
+        mark: CreditCard.Network? = nil, said: Set<String> = []
     ) -> CardReading {
         let frontNumber = CardNumber.find(in: front)
         let backNumber = CardNumber.find(in: back)
@@ -83,7 +84,10 @@ nonisolated enum CardReader {
         let numbers = [frontNumber, backNumber].compactMap(\.self).filter { $0.fits(seen?.value) }
         let number = numbers.first { $0.isWhole } ?? numbers.first { $0.lastFour != nil }
         let network =
-            seen ?? number?.network.map { ($0.with(tier: kept.flatMap(\.words)), nil) }
+            seen
+            ?? (numbers.compactMap(\.network).first ?? mark ?? markAlone(on: back)).map {
+                ($0.with(tier: kept.flatMap(\.words)), nil)
+            }
         return CardReading(
             draft: CardDraft(
                 bank: bank?.value, name: name?.value, kind: kind?.value, network: network?.value,
@@ -195,6 +199,18 @@ nonisolated enum CardReader {
         return hasMastercard ? (CreditCard.Network.mastercard.with(tier: words), nil) : nil
     }
 
+    /// A network's mark by itself on the back, where some cards have it. Its name in a sentence of small print is not one.
+    private static func markAlone(on back: [PrintedLine]) -> CreditCard.Network? {
+        let marks = Set(back.compactMap { CardWords.mark(readAs: $0.text) })
+        return marks.count == 1 ? marks.first : nil
+    }
+
+    /// Whether the network is already plain from the front's words or from the number, so that nobody has to look closer.
+    static func knowsNetwork(front: [PrintedLine], back: [PrintedLine]) -> Bool {
+        front.contains { CardWords.network(in: $0.words, tier: []) != nil }
+            || [front, back].contains { CardNumber.find(in: $0)?.network != nil }
+    }
+
     /// "REGALIA GOLD" as "Regalia Gold". Words that aren't all capitals keep the bank's own spelling.
     static func tidy(_ text: String) -> String {
         // A logo beside the words is often read as a dot or a bar.
@@ -250,22 +266,33 @@ nonisolated struct CardNumber: Equatable {
         switch network {
         case .visa, .visaPlatinum, .visaSignature, .visaInfinite: return !"2356".contains(first)
         case .mastercard, .mastercardWorld: return !"346".contains(first)
-        default: return first != "4"
+        case .maestro: return "56".contains(first)
+        case .rupay: return "3568".contains(first)
+        case .americanExpress, .dinersClub: return first == "3"
         }
     }
 
-    /// By the digits each network's numbers start with.
+    /// By the digits each network's numbers start with. They need only be the first ones: the rest of a worn number can
+    /// be missing. Where RuPay and Discover share numbers it is RuPay, as the owner is in India.
     var network: CreditCard.Network? {
-        guard isWhole, let two = Int(digits.prefix(2)), let three = Int(digits.prefix(3)) else { return nil }
-        switch two {
-        case 34, 37: return .americanExpress
-        case 36, 38, 39: return .dinersClub
-        case 40...49: return .visa
-        case 51...55, 22...27: return .mastercard
-        case 60, 65, 81, 82: return .rupay
-        default: return three == 508 ? .rupay : nil
+        guard isWhole || (15...16).contains(digits.count) || startsAtTheLeft, let four = Int(digits.prefix(4)) else {
+            return nil
+        }
+        switch four {
+        case 3400...3499, 3700...3799: return .americanExpress
+        // Shared with JCB.
+        case 3530...3539, 3560...3569: return .rupay
+        case 3000...3099, 3600...3699, 3800...3999: return .dinersClub
+        case 4000...4999: return .visa
+        case 2221...2720, 5100...5599: return .mastercard
+        case 5080...5089, 6000...6099, 6500...6599, 8100...8299: return .rupay
+        case 5018, 5020, 5038, 5893, 6304, 6759, 6761...6763: return .maestro
+        default: return nil
         }
     }
+
+    /// Part of a number across the card, with its first four digits, which stand under the chip.
+    private var startsAtTheLeft: Bool { (8...14).contains(digits.count) && box.minX < 0.16 && box.width > 0.3 }
 
     static func find(in lines: [PrintedLine]) -> CardNumber? {
         let parts = lines.flatMap(parts)

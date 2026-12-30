@@ -192,6 +192,42 @@ struct CardReaderTests {
         #expect(doubted.draft.network == .mastercardWorld && doubted.draft.lastFour == nil)
     }
 
+    /// Made-up numbers with each network's first digits. The last digit makes them add up.
+    @Test(arguments: [
+        ("4000 0000 1111 2226", CreditCard.Network.visa), ("5555 5555 5555 4444", .mastercard),
+        ("2221 0000 0000 0009", .mastercard), ("6521 0000 0000 0007", .rupay), ("6073 0000 0000 0009", .rupay),
+        ("5085 0000 0000 0007", .rupay), ("8172 0000 0000 0005", .rupay), ("3536 0000 0000 0007", .rupay),
+        ("6759 0000 0000 0000", .maestro), ("5018 0000 0000 0009", .maestro), ("3782 822463 10005", .americanExpress),
+    ])
+    func theNumberSaysTheNetwork(number: String, network: CreditCard.Network) {
+        let back = [line(number, 0.1, 0.3)]
+        #expect(CardReader.read(front: [], back: back).draft.network == network)
+        #expect(CardReader.knowsNetwork(front: [], back: back))
+    }
+
+    /// A worn number of which only the start was read still says it, and one without its start doesn't.
+    @Test func theFirstDigitsAreEnough() {
+        func number(_ text: String, x: CGFloat) -> [PrintedLine] {
+            [PrintedLine(text: text, box: CGRect(x: x, y: 0.6, width: 0.45, height: 0.07))]
+        }
+        let start = CardReader.read(front: number("4000 0000 11", x: 0.07), back: [])
+        #expect(start.draft.network == .visa && start.draft.lastFour == nil)
+        #expect(CardReader.read(front: number("4000 0000 11", x: 0.4), back: []).draft.network == nil)
+    }
+
+    @Test func aMarkIsKnownWithALetterOff() {
+        let marks = ["VISA": CreditCard.Network.visa, "V1SA": .visa, "RuPay>": .rupay, "RuPoy": .rupay]
+        for (text, network) in marks { #expect(CardWords.mark(readAs: text) == network) }
+        for text in ["VISHA", "VISAKH RAO", "PAY", "Visa and other marks", "MASTER"] {
+            #expect(CardWords.mark(readAs: text) == nil)
+        }
+        // By itself on the back it counts. In a sentence, or beside another one, it doesn't.
+        #expect(CardReader.read(front: [], back: [line("RuPay", 0.8, 0.8)]).draft.network == .rupay)
+        let two = [line("RuPay", 0.8, 0.8), line("VISA", 0.1, 0.8)]
+        #expect(CardReader.read(front: [], back: two).draft.network == nil)
+        #expect(CardReader.read(front: [], back: two, mark: .visa).draft.network == .visa)
+    }
+
     /// "0 1111 2220 ..." adds up by chance one time in ten, so a number starts and ends with a group of digits.
     @Test func aNumberIsNotCutOutOfTheMiddleOfAGroup() {
         // The customer care number stands before it, on the same line.
