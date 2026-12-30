@@ -1,11 +1,14 @@
 import CoreGraphics
 
-/// The card kaasu made from two pictures: what it is, and the bank's own artwork with nothing private left in it.
+/// The card kaasu made from two pictures: what it is, and its face, drawn from what the front's photo shows.
 nonisolated struct MadeCard: Equatable, Sendable {
     var draft: CardDraft
     var artwork: CardPixels
     var reading: CardReading
     var plan: FacePlan
+    /// The bank's words whose letters couldn't be told from the picture behind them. They are set in kaasu's type.
+    var typeset: [PrintedLine]
+    var backTone: SIMD3<Double>
 }
 
 /// From two pictures to a card. The work is done away from the main thread, and the pictures are let go when it ends.
@@ -16,6 +19,8 @@ nonisolated enum CardMaker {
         var frontLines: [PrintedLine]
         var backLines: [PrintedLine]
         var turn: CardTurn
+        /// The card's own colour on its back, if a picture was taken of it.
+        var backTone: SIMD3<Double>?
     }
 
     @concurrent static func read(front: CardSide, back: CardSide?) async -> Read {
@@ -25,33 +30,48 @@ nonisolated enum CardMaker {
         if turn == .half {
             // Taken upside down. From here on it is the right way up.
             front.face = front.face.turnedOver
-            front.large = front.face.image ?? front.large
+            front.fine = front.fine.turnedOver
             turn = .none
         }
         let backLines = back.map { CardEyes.read($0).lines } ?? []
         return Read(
-            front: front, frontLines: seen.lines, backLines: backLines, turn: turn)
+            front: front, frontLines: seen.lines, backLines: backLines, turn: turn, backTone: back?.face.backTone)
     }
 
-    /// Nil when something private can still be read after every try. Then there is no picture to keep.
-    @concurrent static func make(_ read: Read, hint: CardHint?) async -> MadeCard? {
-        let reading = CardReader.read(front: read.frontLines, back: read.backLines, hint: hint)
-        var holes = reading.secrets
-        // Wiped, then read again as a stranger would. Whatever can still be read goes too. After three rounds the holes
-        // are filled with soft colour alone, in case it was the pattern copied into them that read as words.
-        for round in 0..<6 {
-            let artwork = PictureWipe.wipe(
-                read.front.face, holes: holes.map(read.turn.flat),
-                avoid: reading.printed.map(read.turn.flat) + read.turn.chips,
-                isPlain: round >= 3)
-            let lines = CardEyes.read(artwork, turn: read.turn)
-            let left = CardReader.leftovers(in: lines, after: reading)
-            if left.isEmpty {
-                let flat = reading.turned(by: read.turn)
-                return MadeCard(draft: reading.draft, artwork: artwork, reading: flat, plan: FacePlan(flat))
+    /// The drawn card is read again as a stranger would. Whatever could still be private is drawn without: first the
+    /// pattern, which is the only thing drawn without knowing what it is, then the words themselves.
+    @concurrent static func make(_ read: Read, hint: CardHint?) async -> MadeCard {
+        let front = read.front
+        let reading = CardReader.read(
+            front: read.frontLines, back: read.backLines, hint: hint,
+            hasMastercard: Mastercard.find(in: front.face) != nil)
+        let flat = reading.turned(by: read.turn)
+        // The upright boxes stay beside the flat ones, since the drawn card is read upright too.
+        var words = zip(reading.kept, flat.kept).map { (upright: $0, flat: $1) }
+        // A stray mark, such as the contactless sign read as ")))", isn't a word. kaasu has its own drawing of it.
+        words.removeAll { $0.flat.words.joined().count <= 2 }
+        var hasPattern = true
+        while true {
+            let drawn = CardDrawing.draw(
+                CardDrawing.Scan(
+                    photo: front.face, fine: front.fine, words: words.map(\.flat.box), bank: flat.bankBox,
+                    secrets: flat.secrets, unsure: flat.unsure),
+                hasPattern: hasPattern)
+            let left = CardReader.leftovers(in: CardEyes.read(drawn.face, turn: read.turn), after: reading)
+            if left.isEmpty || (!hasPattern && words.isEmpty) {
+                let typeset = read.turn == .none ? words.map(\.flat).filter { drawn.missing.contains($0.box) } : []
+                return MadeCard(
+                    draft: reading.draft, artwork: drawn.face, reading: flat,
+                    plan: FacePlan(flat, marks: drawn.marks), typeset: typeset,
+                    backTone: read.backTone ?? drawn.face.backTone)
             }
-            holes += left
+            if hasPattern {
+                hasPattern = false
+            } else {
+                let kept = words.filter { word in !left.contains { $0.intersects(word.upright.box) } }
+                // What was read is under none of the words: then none of them is drawn.
+                words = kept.count < words.count ? kept : []
+            }
         }
-        return nil
     }
 }

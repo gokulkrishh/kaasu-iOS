@@ -132,7 +132,7 @@ struct SettingsPage: View {
     private var mail: some View {
         if let disconnectMail {
             Menu {
-                Button("Disconnect Gmail", systemImage: "minus.circle", role: .destructive) {
+                Button("Disconnect Gmail", role: .destructive) {
                     disconnectMail()
                     dismiss()
                 }

@@ -38,8 +38,14 @@ struct SpentSumsTests {
     ])
     func oneCard(id: String, expected: [Int]) throws {
         let card = try #require(sample.cards.first { $0.id == id })
-        let sums = SpentSums(sample.history(of: card).expenses, today: sample.today, firstWeekday: sunday)
+        let sums = try #require(sample.spent(on: card, firstWeekday: sunday))
         #expect([sums.today, sums.week, sums.month].map { $0.minorUnits / 100 } == expected)
+    }
+
+    @Test func aCardWithNoExpensesHasNoSums() throws {
+        var bare = sample
+        bare.spending.expenses = []
+        #expect(bare.spent(on: try #require(bare.cards.first), firstWeekday: sunday) == nil)
     }
 
     @Test func tomorrowCountsNowhere() {

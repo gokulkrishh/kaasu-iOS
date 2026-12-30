@@ -6,8 +6,8 @@ import Vision
 nonisolated struct CardSide: @unchecked Sendable {
     /// At the size a card's face is kept.
     var face: CardPixels
-    /// Larger, for reading the small print.
-    var large: CGImage
+    /// Larger, for reading the small print and for the edges of the letters.
+    var fine: CardPixels
     let glance: CardGlance
 }
 
@@ -61,9 +61,9 @@ nonisolated enum CardEyes {
     static func side(_ picture: CIImage, _ quad: CardQuad, glance: CardGlance) -> CardSide? {
         let flat = flat(picture, quad)
         guard let face = pixels(flat, width: CardPixels.faceWidth, height: CardPixels.faceHeight),
-            let large = pixels(flat, width: CardPixels.faceWidth * 2, height: CardPixels.faceHeight * 2)?.image
+            let fine = pixels(flat, width: CardPixels.faceWidth * 2, height: CardPixels.faceHeight * 2)
         else { return nil }
-        return CardSide(face: face, large: large, glance: glance)
+        return CardSide(face: face, fine: fine, glance: glance)
     }
 
     private static func flat(_ picture: CIImage, _ quad: CardQuad) -> CIImage {
@@ -111,17 +111,27 @@ nonisolated enum CardEyes {
 
     /// The words on a side, and which way round they read.
     static func read(_ side: CardSide) -> (lines: [PrintedLine], turn: CardTurn) {
-        var ways = [CardTurn.none, .half].map { ($0, lines(in: side.large, turn: $0)) }
+        guard let large = side.fine.image else { return ([], .none) }
+        var ways = [CardTurn.none, .half].map { ($0, lines(in: large, turn: $0)) }
         if ways.allSatisfy({ $0.1.forward < 8 }) {
             // Some cards are printed to be held upright.
-            ways += [CardTurn.left, .right].map { ($0, lines(in: side.large, turn: $0)) }
+            ways += [CardTurn.left, .right].map { ($0, lines(in: large, turn: $0)) }
         }
         ways.sort { $0.1.forward > $1.1.forward }
         let (turn, best) = ways[0]
-        return (merged(best.lines, lines(in: sharpened(side.large), turn: turn).lines), turn)
+        let strong = sharpened(large)
+        var all = merged(best.lines, lines(in: strong, turn: turn).lines)
+        // Worn or raised digits are often missed among a card's larger words. A band at a time, Vision looks closer.
+        if CardNumber.find(in: all)?.lastFour == nil {
+            for top in [0.05, 0.25, 0.45, 0.65] {
+                let band = CGRect(x: 0, y: top, width: 1, height: 0.3)
+                for picture in [large, strong] { all = merged(all, lines(in: picture, turn: turn, band: band).lines) }
+            }
+        }
+        return (all, turn)
     }
 
-    /// The words on a face that has been wiped.
+    /// The words on a face that has been drawn.
     static func read(_ face: CardPixels, turn: CardTurn) -> [PrintedLine] {
         guard let image = face.image else { return [] }
         return merged(lines(in: image, turn: turn).lines, lines(in: sharpened(image), turn: turn).lines)
@@ -129,12 +139,16 @@ nonisolated enum CardEyes {
 
     /// The lines, and how many of their letters run from left to right this way round. Vision reads words that are upside
     /// down just as well, so how much it reads says nothing about which way up a card is.
-    private static func lines(in image: CGImage, turn: CardTurn) -> (lines: [PrintedLine], forward: Int) {
+    private static func lines(
+        in image: CGImage, turn: CardTurn, band: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+    ) -> (lines: [PrintedLine], forward: Int) {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         // Names and numbers aren't words to be corrected.
         request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
+        // Vision counts up from the bottom, and gives places in parts of the band.
+        request.regionOfInterest = CGRect(x: band.minX, y: 1 - band.maxY, width: band.width, height: band.height)
         let orientation: CGImagePropertyOrientation =
             switch turn {
             case .none: .up
@@ -151,7 +165,10 @@ nonisolated enum CardEyes {
             }
             let box = seen.boundingBox
             return PrintedLine(
-                text: text.string, box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
+                text: text.string,
+                box: CGRect(
+                    x: band.minX + box.minX * band.width, y: band.minY + (1 - box.maxY) * band.height,
+                    width: box.width * band.width, height: box.height * band.height))
         }
         return (lines, forward)
     }

@@ -38,10 +38,12 @@ nonisolated struct CardHint: Equatable, Sendable {
 /// places and are not in it.
 nonisolated struct CardReading: Equatable, Sendable {
     var draft: CardDraft
-    /// The parts of the front that are the owner's alone: number, name, dates, CVV. All of it is wiped.
+    /// The parts of the front that are the owner's alone: number, name, dates, CVV. Nothing is drawn from them.
     var secrets: [CGRect]
+    /// Where the number may stand when it wasn't read on either side.
+    var unsure: CGRect?
     /// The words that stay because they are the bank's design.
-    var printed: [CGRect]
+    var kept: [PrintedLine]
     /// Words that name the card, from its back, so they are told from the owner's when the picture is read again.
     var named: Set<String>
     /// Where on the front each part of the draft was read, for the words to rise from.
@@ -50,38 +52,47 @@ nonisolated struct CardReading: Equatable, Sendable {
     var kindBox: CGRect?
     var networkBox: CGRect?
     var numberBox: CGRect?
+
+    var printed: [CGRect] { kept.map(\.box) }
 }
 
 /// Sorts a card's words into what the card is and what is private, by plain rules. When it can't tell, it is private.
 nonisolated enum CardReader {
-    static func read(front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil) -> CardReading {
+    /// `hasMastercard` is whether Mastercard's circles were seen on the front (`Mastercard`), which most cards print
+    /// without a word.
+    static func read(
+        front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, hasMastercard: Bool = false
+    ) -> CardReading {
         let frontNumber = CardNumber.find(in: front)
         let backNumber = CardNumber.find(in: back)
-        let number = [frontNumber, backNumber].compactMap(\.self).first { $0.isWhole } ?? frontNumber ?? backNumber
         let named = CardWords.named(on: back)
         let sorting = Sorting(front: front, number: frontNumber?.box, named: named)
 
         var secrets = sorting.secrets.map(\.box)
         if let frontNumber { secrets.append(frontNumber.isWhole ? frontNumber.box : band(at: frontNumber.box)) }
-        // No number read on either side: it may be there unread, so the place the standard gives it (ISO 7811) is wiped.
-        if frontNumber == nil, backNumber?.isWhole != true {
-            secrets.append(CGRect(x: 0.04, y: 0.53, width: 0.92, height: 0.17))
-        }
+        // No number read on either side: it may be there unread, in the place the standard gives it (ISO 7811).
+        let isMissing = frontNumber == nil && backNumber?.isWhole != true
 
         let kept = sorting.kept
         let bank = findBank(kept, back, hint)
         let name = findName(kept, bank: bank?.value, hint: hint)
         let kind = findKind(kept, back)
-        let network = findNetwork(kept, back, number: number)
+        let seen = seenNetwork(kept, hasMastercard: hasMastercard)
+        // A number that can't be of the network printed on the card was misread, and so may its last four be.
+        let numbers = [frontNumber, backNumber].compactMap(\.self).filter { $0.fits(seen?.value) }
+        let number = numbers.first { $0.isWhole } ?? numbers.first { $0.lastFour != nil }
+        let network =
+            seen ?? number?.network.map { ($0.with(tier: kept.flatMap(\.words)), nil) }
         return CardReading(
             draft: CardDraft(
                 bank: bank?.value, name: name?.value, kind: kind?.value, network: network?.value,
                 lastFour: number?.lastFour),
-            secrets: secrets.map(grown), printed: kept.map(\.box), named: named, bankBox: bank?.box, nameBox: name?.box,
-            kindBox: kind?.box, networkBox: network?.box, numberBox: frontNumber?.box)
+            secrets: secrets.map(grown), unsure: isMissing ? CGRect(x: 0.04, y: 0.53, width: 0.92, height: 0.17) : nil,
+            kept: kept, named: named, bankBox: bank?.box, nameBox: name?.box, kindBox: kind?.box,
+            networkBox: network?.box, numberBox: frontNumber?.box)
     }
 
-    /// The parts of an already wiped picture that still hold something private. Anything read where a wipe was counts,
+    /// The parts of a drawn card that still hold something private. Anything read where a secret was counts,
     /// and so does any line the first reading missed and can't be told to be the bank's.
     static func leftovers(in lines: [PrintedLine], after reading: CardReading) -> [CGRect] {
         let left = lines.filter { line in
@@ -100,7 +111,7 @@ nonisolated enum CardReader {
         return !shared.isNull && shared.width * shared.height > box.width * box.height * part
     }
 
-    /// Raised digits throw a shadow and Vision's boxes are tight, so a wipe reaches past them on each side.
+    /// Raised digits throw a shadow and Vision's boxes are tight, so a secret reaches past them on each side.
     private static func grown(_ box: CGRect) -> CGRect {
         box.insetBy(dx: -max(0.012, box.height * 0.2), dy: -max(0.014, box.height * 0.28))
     }
@@ -174,19 +185,13 @@ nonisolated enum CardReader {
         return kinds.count == 1 ? kinds.first.map { ($0, nil) } : nil
     }
 
-    private static func findNetwork(
-        _ front: [PrintedLine], _ back: [PrintedLine], number: CardNumber?
-    ) -> Found<CreditCard.Network>? {
-        let frontWords = front.flatMap(\.words)
+    /// From the front alone. The back's small print names networks that the card isn't on.
+    private static func seenNetwork(_ front: [PrintedLine], hasMastercard: Bool) -> Found<CreditCard.Network>? {
+        let words = front.flatMap(\.words)
         for line in front {
-            if let network = CardWords.network(in: line.words, tier: frontWords) { return (network, line.box) }
+            if let network = CardWords.network(in: line.words, tier: words) { return (network, line.box) }
         }
-        // The number's first digits belong to one network, by the standard, so this is no guess.
-        if let network = number?.network { return (network.with(tier: frontWords), nil) }
-        for line in back {
-            if let network = CardWords.network(in: line.words, tier: frontWords) { return (network, nil) }
-        }
-        return nil
+        return hasMastercard ? (CreditCard.Network.mastercard.with(tier: words), nil) : nil
     }
 
     /// "REGALIA GOLD" as "Regalia Gold". Words that aren't all capitals keep the bank's own spelling.
@@ -238,6 +243,16 @@ nonisolated struct CardNumber: Equatable {
     /// Also when one digit was misread and the sum is off, as the owner checks it.
     var lastFour: String? { isWhole || (15...16).contains(digits.count) ? String(digits.suffix(4)) : nil }
 
+    /// Whether its first digit is one that network's numbers start with.
+    func fits(_ network: CreditCard.Network?) -> Bool {
+        guard let network, digits.count >= 13, let first = digits.first else { return true }
+        switch network {
+        case .visa, .visaPlatinum, .visaSignature, .visaInfinite: return !"2356".contains(first)
+        case .mastercard, .mastercardWorld: return !"346".contains(first)
+        default: return first != "4"
+        }
+    }
+
     /// By the digits each network's numbers start with.
     var network: CreditCard.Network? {
         guard isWhole, let two = Int(digits.prefix(2)), let three = Int(digits.prefix(3)) else { return nil }
@@ -256,17 +271,19 @@ nonisolated struct CardNumber: Equatable {
         var best: CardNumber?
         // Along a line, then down a column of four fours, as some banks set it.
         for group in rows(parts) + columns(parts) {
-            let digits = group.map(\.digits).joined()
+            let groups = group.flatMap(\.groups)
+            let digits = groups.joined()
             guard digits.count >= 8 else { continue }
             let box = group.map(\.box).reduce(CGRect.null) { $0.union($1) }
-            let number = whole(in: digits, box: box) ?? CardNumber(digits: digits, box: box, isWhole: false)
+            let number = whole(in: groups, box: box) ?? CardNumber(digits: digits, box: box, isWhole: false)
             if best == nil || (number.isWhole && best?.isWhole == false) { best = number }
         }
         return best
     }
 
     private struct Part {
-        let digits: String
+        /// As they are set apart on the card.
+        let groups: [String]
         let box: CGRect
     }
 
@@ -275,7 +292,7 @@ nonisolated struct CardNumber: Equatable {
         let digits = line.text.split(separator: " ").map { CardWords.digits(in: String($0)) }
         // A date or a CVV on the same line is not part of the number.
         let groups = digits.filter { $0.count >= 3 }
-        return groups.isEmpty ? [] : [Part(digits: groups.joined(), box: line.box)]
+        return groups.isEmpty ? [] : [Part(groups: groups, box: line.box)]
     }
 
     private static func rows(_ parts: [Part]) -> [[Part]] {
@@ -293,18 +310,21 @@ nonisolated struct CardNumber: Equatable {
     }
 
     private static func columns(_ parts: [Part]) -> [[Part]] {
-        let fours = parts.filter { $0.digits.count == 4 }.sorted { $0.box.minY < $1.box.minY }
+        let fours = parts.filter { $0.groups.joined().count == 4 }.sorted { $0.box.minY < $1.box.minY }
         return fours.map { first in
             Array(fours.filter { abs($0.box.minX - first.box.minX) < 0.03 && $0.box.minY >= first.box.minY }.prefix(4))
         }
         .filter { $0.count == 4 }
     }
 
-    private static func whole(in digits: String, box: CGRect) -> CardNumber? {
-        for count in [16, 15, 14, 19] where digits.count >= count {
-            for start in 0...(digits.count - count) {
-                let run = String(digits.dropFirst(start).prefix(count))
-                if addsUp(run) { return CardNumber(digits: run, box: box, isWhole: true) }
+    /// A number starts where a group of digits does and ends where one does. One run in ten adds up by chance, so a run
+    /// from the middle of a group is no number.
+    private static func whole(in groups: [String], box: CGRect) -> CardNumber? {
+        for count in [16, 15, 14, 19] {
+            for first in groups.indices {
+                var run = ""
+                for group in groups[first...] where run.count < count { run += group }
+                if run.count == count, addsUp(run) { return CardNumber(digits: run, box: box, isWhole: true) }
             }
         }
         return nil
@@ -350,7 +370,8 @@ nonisolated enum CardTurn: Sendable {
 nonisolated extension CardReading {
     func turned(by turn: CardTurn) -> CardReading {
         CardReading(
-            draft: draft, secrets: secrets.map(turn.flat), printed: printed.map(turn.flat), named: named,
+            draft: draft, secrets: secrets.map(turn.flat), unsure: unsure.map(turn.flat),
+            kept: kept.map { PrintedLine(text: $0.text, box: turn.flat($0.box)) }, named: named,
             bankBox: bankBox.map(turn.flat), nameBox: nameBox.map(turn.flat), kindBox: kindBox.map(turn.flat),
             networkBox: networkBox.map(turn.flat), numberBox: numberBox.map(turn.flat))
     }

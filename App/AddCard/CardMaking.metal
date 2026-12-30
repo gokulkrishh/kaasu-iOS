@@ -38,12 +38,12 @@ static float makingSurface(float2 p, float clock) {
         + 0.18 * makingSwell(p * 5.4 + pull * 1.4 + float2(-clock * 0.8, clock * 0.9));
 }
 
-/// The making of a card (`CardMaking`). `layer` is the photo as it was taken, and `art` is the same card with the number,
-/// the name and the dates wiped out of it. `size` is the card's in points, `clock` runs on, `line` is where the line of
+/// The making of a card (`CardMaking`). `layer` is the photo as it was taken, and `art` is the card kaasu drew from it,
+/// without the number, the name and the dates. `size` is the card's in points, `clock` runs on, `line` is where the line of
 /// light is, 0 to 1 across, and `since` is the seconds the making has run, or below 0 while the card is only being read.
 ///
-/// Behind the line the surface turns to liquid metal and sets again as the artwork. What differs between the two
-/// pictures, which is only what is private, comes off as dust and drifts up.
+/// Behind the line the surface turns to liquid metal and sets again as the artwork. What is written on the
+/// photo and not on the drawing, which is what is private, comes off as dust and drifts up.
 [[stitchable]] half4 cardMaking(
     float2 position, SwiftUI::Layer layer, float2 size, float clock, float line, float since, texture2d<half> art
 ) {
@@ -84,10 +84,15 @@ static float makingSurface(float2 p, float clock) {
         float2 cell = floor(from / grain);
         float seed = makingHash(cell + float(sheet) * 17.0);
         float2 middle = (cell + 0.5 + 0.5 * (float2(seed, fract(seed * 57.3)) - 0.5)) * grain;
-        if (middle.y >= size.y || middle.x <= 0.0 || middle.x >= size.x) { continue; }
+        // The photo's rim has some of the table in it, which the drawing has not.
+        if (middle.y >= size.y - 9.0 || middle.y < 9.0 || middle.x < 9.0 || middle.x >= size.x - 9.0) { continue; }
         half3 was = layer.sample(middle).rgb;
         half3 is = art.sample(smooth, middle / size).rgb;
-        float private_ = smoothstep(0.10, 0.32, float(length(was - is)));
+        // The drawing's colours are a little cleaner than the photo's everywhere. Only a mark differs from place to place.
+        float2 beside = float2(middle.x, middle.y - 9.0);
+        half3 wasBeside = layer.sample(beside).rgb;
+        half3 isBeside = art.sample(smooth, beside / size).rgb;
+        float private_ = smoothstep(0.14, 0.36, float(length((was - is) - (wasBeside - isBeside))));
         float life = smoothstep(0.08, 0.2, passed) * (1.0 - smoothstep(0.35 + seed * 0.3, 0.6 + seed * 0.5, passed));
         float dot_ = smoothstep(grain * 0.42, grain * 0.12, length(from - middle));
         colour += (mix(was, half3(1.0h), 0.55h)) * half(private_ * life * dot_ * step(0.45, seed) * 1.1);

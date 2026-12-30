@@ -18,7 +18,6 @@ struct ScannerPage: View {
     @State private var slots: [Side: CGRect] = [:]
     /// The camera's place on the screen, all of it.
     @State private var screen = CGSize.zero
-    @State private var canSkip = false
     @State private var takes = 0
     #if DEBUG
         @State private var sample: UIImage?
@@ -64,11 +63,6 @@ struct ScannerPage: View {
         .overlay(alignment: .bottom) { words }
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.8), trigger: takes)
         .task { await watch() }
-        .task(id: front == nil) {
-            guard front != nil else { return }
-            try? await Task.sleep(for: .seconds(8))
-            if !Task.isCancelled { withAnimation { canSkip = true } }
-        }
         .onChange(of: scenePhase) { _, phase in
             // Back from Settings, where the camera may have been allowed.
             if phase == .active, access == .denied { Task { await open() } }
@@ -232,22 +226,21 @@ struct ScannerPage: View {
         }
     }
 
-    /// One line in one place, so nothing moves when the button to skip comes.
+    /// The button is always there, and can be used once the front is taken (owner, 30 Dec 2026).
     private var bottom: some View {
-        ZStack {
-            if canSkip, let front, back == nil {
-                SmallButton("Skip the back") {
-                    camera.stop()
-                    done(front, nil)
-                }
-            } else {
-                Label("Stays on this iPhone.", systemImage: "lock")
-                    .font(Typeface.regular.font(15))
-                    .foregroundStyle(Color(.inkSoft))
+        VStack(spacing: 14) {
+            Label("Stays on this iPhone.", systemImage: "lock")
+                .font(Typeface.regular.font(15))
+                .foregroundStyle(Color(.inkSoft))
+                .lineLimit(1)
+            SmallButton("Skip the back") {
+                guard let front else { return }
+                camera.stop()
+                done(front, nil)
             }
+            .disabled(front == nil || back != nil || flying != nil)
         }
-        .frame(height: 50)
-        .padding(.top, 24)
+        .padding(.top, 22)
     }
 
     private var refused: some View {
