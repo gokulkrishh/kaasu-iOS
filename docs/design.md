@@ -110,6 +110,7 @@ Read this before any UI work, and add each new correction.
 96. **The camera is steady in a hand that shakes**: "Let's make the camera stable even if I shake, so that scanning is easy." (30 Dec 2026). Shaking makes a scan slower, never impossible.
 97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026).
 98. **The note about the photos is under the button, not above it**: "photos are processed on device. Should be below the add wallet button." (30 Dec 2026).
+100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
 
 ## Colours
 

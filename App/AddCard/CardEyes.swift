@@ -141,7 +141,35 @@ nonisolated enum CardEyes {
                 for picture in [large, strong] { all = merged(all, lines(in: picture, turn: turn, band: band).lines) }
             }
         }
+        // Another moment may show what a reflection hid in this one.
+        if looksClosely {
+            for frame in side.frames.dropFirst().prefix(2) where CardNumber.find(in: all)?.isWhole != true {
+                if let image = frame.image { all = merged(all, lines(in: image, turn: turn).lines) }
+            }
+        }
         return (all, turn)
+    }
+
+    /// The network's mark, looked for closely where cards have it: the right-hand corners first, then the left ones. It
+    /// is a drawing, which Vision often misses among the words of a whole card.
+    static func mark(on side: CardSide, turn: CardTurn) -> CreditCard.Network? {
+        guard let large = side.fine.image else { return nil }
+        let strong = sharpened(large)
+        for (x, y) in [(0.55, 0.55), (0.55, 0), (0, 0.55), (0, 0)] {
+            for image in [large, strong] {
+                let request = VNRecognizeTextRequest()
+                request.recognitionLevel = .accurate
+                request.recognitionLanguages = ["en-US"]
+                request.customWords = ["VISA", "RuPay", "Mastercard", "Maestro"]
+                request.regionOfInterest = CGRect(x: x, y: 1 - y - 0.45, width: 0.45, height: 0.45)
+                try? VNImageRequestHandler(cgImage: image, orientation: turn.orientation).perform([request])
+                for seen in request.results ?? [] {
+                    let marks = seen.topCandidates(5).compactMap { CardWords.mark(readAs: $0.string) }
+                    if let mark = marks.first { return mark }
+                }
+            }
+        }
+        return nil
     }
 
     /// The words on a face that has been drawn.
@@ -162,14 +190,7 @@ nonisolated enum CardEyes {
         request.recognitionLanguages = ["en-US"]
         // Vision counts up from the bottom, and gives places in parts of the band.
         request.regionOfInterest = CGRect(x: band.minX, y: 1 - band.maxY, width: band.width, height: band.height)
-        let orientation: CGImagePropertyOrientation =
-            switch turn {
-            case .none: .up
-            case .half: .down
-            case .left: .left
-            case .right: .right
-            }
-        try? VNImageRequestHandler(cgImage: image, orientation: orientation).perform([request])
+        try? VNImageRequestHandler(cgImage: image, orientation: turn.orientation).perform([request])
         var forward = 0
         let lines = (request.results ?? []).compactMap { seen -> PrintedLine? in
             guard let text = seen.topCandidates(1).first, text.confidence > 0.25 else { return nil }
@@ -213,6 +234,17 @@ nonisolated enum CardEyes {
             }
         }
         return lines
+    }
+}
+
+nonisolated extension CardTurn {
+    fileprivate var orientation: CGImagePropertyOrientation {
+        switch self {
+        case .none: .up
+        case .half: .down
+        case .left: .left
+        case .right: .right
+        }
     }
 }
 
