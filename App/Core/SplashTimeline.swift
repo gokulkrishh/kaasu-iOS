@@ -1,7 +1,8 @@
 import Foundation
 
 /// The splash as a function of time, with no drawing in it: three cards fall into the wallet one after another, the
-/// leather gives a little as each lands, then the wallet moves to its place on the first screen.
+/// leather gives a little as each lands, then the wallet moves to its place on the first screen. On the way to home there is
+/// only the move (`Motion`).
 /// Each card is on its way down only as the one before it lands, so each landing is seen. Seconds and design points
 /// (the wallet is 358 points wide).
 nonisolated enum SplashTimeline {
@@ -47,10 +48,29 @@ nonisolated enum SplashTimeline {
     }
 
     /// The move from the middle of the screen to the wallet's place on the main screen, 0 to 1, eased at both ends.
-    static func settled(at time: Double) -> Double {
-        let part = clamp((time - settleStart) / (length - settleStart))
+    static func settled(at time: Double) -> Double { eased((time - settleStart) / (length - settleStart)) }
+
+    private static func eased(_ value: Double) -> Double {
+        let part = clamp(value)
         return part * part * (3 - 2 * part)
     }
 
     private static func clamp(_ value: Double) -> Double { min(max(value, 0), 1) }
+
+    /// One launch's splash. The cards fall only on the way to the first screen. A launch that lands on home has them in
+    /// the wallet from its first frame, and the wallet only moves to its place (owner, 30 Dec 2026).
+    struct Motion: Equatable, Sendable {
+        let falls: Bool
+
+        /// When each card's landing is felt.
+        var landings: [Double] { falls ? (0..<cards).map(landing) : [] }
+        var settleStart: Double { falls ? SplashTimeline.settleStart : 0 }
+        /// The move takes as long either way.
+        var length: Double { falls ? SplashTimeline.length : SplashTimeline.length - SplashTimeline.settleStart }
+
+        func fallen(_ card: Int, at time: Double) -> Double { falls ? SplashTimeline.fallen(card, at: time) : 1 }
+        func tilt(_ card: Int, at time: Double) -> Double { falls ? SplashTimeline.tilt(card, at: time) : 0 }
+        func press(at time: Double) -> Double { falls ? SplashTimeline.press(at: time) : 0 }
+        func settled(at time: Double) -> Double { eased((time - settleStart) / (length - settleStart)) }
+    }
 }

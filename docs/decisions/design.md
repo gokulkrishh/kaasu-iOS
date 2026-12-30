@@ -157,7 +157,7 @@ Proposed: tipping the iPhone moves the light too. That reads the motion sensor, 
 
 "card falling is good but it should not hide inside wallet.", "it should stack". Before sign-in the cards fall one after another and stay standing out of the wallet: the back one lands first and each of the others a little lower, 48 points apart. The wallet then moves to its place on the first screen, which has it open from the start. A tap puts the cards in, and another brings them out.
 
-This replaces what the owner asked for earlier the same day, that the cards "should stay hidden, and then after a few seconds, like 1 to 3 seconds, it should pop out again", once they had seen it. Signed in, the splash still ends on the main page's closed wallet, with the cards' tops showing.
+This replaces what the owner asked for earlier the same day, that the cards "should stay hidden, and then after a few seconds, like 1 to 3 seconds, it should pop out again", once they had seen it. Signed in, the splash still ends on the main page's closed wallet, with the cards' tops showing. "Home opens with the cards in, and nothing falls" replaces that last part: signed in, no card falls.
 
 ## A tap is felt as each card lands (owner, 29 Dec 2026)
 
@@ -223,7 +223,7 @@ Asked to choose, the owner picked "No names before sign-in": the splash and the 
 
 The same day, on the Swiggy card: "remove this logo", of Swiggy's, and "move this logo on left", of HDFC BANK. That card now has HDFC BANK at its top left, like the other two.
 
-Proposed: signed in, the splash drops the owner's own cards, with their marks, since they are the ones that then sit in the wallet. The cards after sign-in still need permission or a plainer drawing before the App Store, as "Cards look like the bank's real cards" says.
+Proposed: signed in, the splash drops the owner's own cards, with their marks, since they are the ones that then sit in the wallet. (Replaced by "Home opens with the cards in, and nothing falls": they are in the wallet from the start.) The cards after sign-in still need permission or a plainer drawing before the App Store, as "Cards look like the bank's real cards" says.
 
 ## The open cards sit further down in the wallet (owner, 29 Dec 2026)
 
@@ -350,7 +350,7 @@ Proposed, for the way in:
 - **From Connected to the main page:** "Connected" stays for 0.9 seconds, then the main page fades in. The page moves on by itself, so "Start again" is gone. This replaces what "Slide to connect Gmail, a sample for now" says about it.
 - **How the slide feels:** letting go at the end is a firm tap, and the success haptic now comes with "Connected".
 - **It is asked once.** One switch saved on the iPhone says the page has been passed, so the next launch goes to the main page. Nothing else is saved. Signing out clears it and the lock, and so does Apple saying the owner no longer uses their sign-in here.
-- **The splash** ends on the main page's wallet, with the owner's own cards tucked in. For the Connect Gmail page it still only fades.
+- **The splash** ends on the main page's wallet, with the owner's own cards tucked in. For the Connect Gmail page it still only fades. "Home opens with the cards in, and nothing falls" replaces the fall on the way there.
 
 ## The slider's words are in the middle of the track (owner, 30 Dec 2026)
 
@@ -485,3 +485,17 @@ Proposed:
 - The rest is as before: a firm tap as it confirms, the success haptic with "Connected", and a soft tap as the knob lands back.
 
 This follows Apple's "Playing haptics" page: each one answers the finger. The Simulator plays no haptics, so the strengths are to be judged on the iPhone.
+
+## Home opens with the cards in, and nothing falls (owner, 30 Dec 2026)
+
+"Also, the animation whenever I open the home page after login should not happen every time. So it should happen only once in the splash screen. That's it. The card falling animation should not happen in the home page. Home page directly show me the cards".
+
+So the cards fall only on the way to the first screen, signed out. A launch that lands on home has the owner's cards in the wallet from its first frame: nothing falls or leans, the leather isn't pressed, and no landing is felt.
+
+Proposed:
+
+- The wallet still moves from the launch picture's place to home's, in 0.42 seconds, as home fades in. A tap skips it.
+- The launch picture is the empty wallet. iOS fades it into the app's first frame, which brings the cards' tops in softly, so they have no fade of their own.
+- Home's figures are there at once too. They are hidden until the app is in front, and used to roll in as they showed. After the launch they still roll when the eye is tapped.
+
+From Connect Gmail to home nothing fell before either, and Reduce Motion is unchanged.

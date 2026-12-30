@@ -67,6 +67,7 @@ Read this before any UI work, and add each new correction.
 55. **The wallet at the bottom of Settings is shut, sits at the bottom, and opens with a tap**: "wallet should be closed here and on top it should open", "should move down" (30 Dec 2026). It is small, 72 points wide where it was 112: "keep this small pls" (30 Dec 2026).
 56. **No Disconnect button in Gmail's row**: "i dont like this button here" (30 Dec 2026).
 57. **Sign out in Settings isn't a row among the accounts with a red icon**: "this is bad" (30 Dec 2026).
+58. **No entrance animation at every launch.** The cards fall only on the first screen, signed out: "The card falling animation should not happen in the home page. Home page directly show me the cards" (30 Dec 2026).
 
 ## Colours
 
