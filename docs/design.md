@@ -17,7 +17,7 @@ Read this before any UI work, and add each new correction.
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026). A month on a card's page shows 5: see 85 (30 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
-6. **Hidden amounts are asterisks**, `****`, not a blur (29 Dec 2026), and with no currency sign: "when hidden remove the currentcy as well" (30 Dec 2026).
+6. **Hidden amounts are asterisks**, `****`, not a blur (29 Dec 2026), and with no currency sign: "when hidden remove the currentcy as well" (30 Dec 2026). They are as big as the numbers: see 99.
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
 8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
 9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
@@ -110,6 +110,7 @@ Read this before any UI work, and add each new correction.
 96. **The camera is steady in a hand that shakes**: "Let's make the camera stable even if I shake, so that scanning is easy." (30 Dec 2026). Shaking makes a scan slower, never impossible.
 97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026).
 98. **The note about the photos is under the button, not above it**: "photos are processed on device. Should be below the add wallet button." (30 Dec 2026).
+99. **Hidden amounts are as big as the numbers, and nothing moves when they change**: "changing start start start  *** change forntt size. Keep the font size same when numbers are hidden. otherwise there is layout shift b/w  *** to numbers" (30 Dec 2026).
 100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
 
 ## Colours

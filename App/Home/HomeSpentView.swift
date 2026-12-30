@@ -40,7 +40,7 @@ struct SpentPart: View {
             Text(title)
                 .font(Typeface.regular.font(15))
                 .foregroundStyle(Color(.inkSoft))
-            PrivateText(amount?.text ?? "—")
+            PrivateText(amount?.text ?? "—", stars: .centre)
                 .foregroundStyle(amount == nil ? Color(.inkSoft) : Color(.ink))
                 .font(Typeface.semibold.font(size, relativeTo: .title))
                 .tracking(tracking)

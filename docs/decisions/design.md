@@ -861,3 +861,19 @@ Proposed:
 - The slider tells the page how far the knob is, so the wallet's cards move with it. What is felt is unchanged.
 - The knob doesn't have the glass's own answer to a finger. That turned it milky grey, logo and all, and swelled it to the track's height. Under a finger it only grows by 6%, which keeps it inside the track.
 - A debug build takes `-knobTint` with a number from 0 to 1, which darkens the glass, and `-knobSwells`, which brings the glass's own answer back, so knobs can be compared in the Simulator. A release build ignores both.
+
+## Hidden amounts are as big as the numbers (owner, 30 Dec 2026)
+
+"changing start start start  *** change forntt size. Keep the font size same when numbers are hidden. otherwise there is layout shift b/w  *** to numbers".
+
+The font size was the same already, but an asterisk's ink is half as tall as a figure's and hangs from the top of the line. So hidden amounts looked half as big and sat high. They were also narrower, so "due on 12 Jan" and a row's date moved.
+
+- **The amount keeps its own space.** It is laid out whether shown or hidden, so nothing around it can move. While hidden none of its digits is drawn, and VoiceOver says "Hidden".
+- **Four stars are drawn over that space** (`PrivateText`, `HiddenStars`), in the amount's own colour. They are the font's own asterisk.
+
+Proposed:
+
+- Each star is 0.70 of a capital's height, with its middle at half that height, and each has the width of a "0". At 0.80 they looked heavy, at 0.60 small.
+- They end where the amount's last figure ends. Under Today, This week and This month they are in the middle.
+- The eye and the switch in Settings fade figures and stars across in 0.15 seconds, with Reduce Motion too. When the app leaves the front they change at once, so the app switcher's picture can't catch a figure.
+- A text that isn't one amount, such as a sentence or one with "≈" or a minus in front, keeps typed asterisks. No page in the app has one now.

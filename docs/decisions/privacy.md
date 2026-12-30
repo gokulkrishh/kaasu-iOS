@@ -16,7 +16,7 @@ Replaced the same day for the default: the lock is now off until it is turned on
 
 ## What the lock hides (proposed, 29 Dec 2026)
 
-- **No real digit is drawn.** Every whole number becomes four asterisks (`HiddenText`), so the size of an amount doesn't show either.
+- **No real digit is drawn.** Every whole number becomes four asterisks (`HiddenText`), so the size of an amount doesn't show either. Since 30 Dec 2026 its width can hint at it: see "Asterisks, not a blur".
 - **A sentence with an amount in it is hidden too**, such as "$7,000 at ₹90.00" under US stocks. The first design left it showing. A test checks no visible note names an amount.
 - **The month bars are one height while locked.** Their heights would give the pattern away.
 - The app locks again whenever it goes to the background, and hides amounts in the app switcher.
@@ -37,6 +37,8 @@ The password for a locked statement isn't kept or sent. The made-up statement sa
 The owner's words: "Bluring is not good. It should be ** instead of blue." This replaces the blur the app first had.
 
 A hidden amount is only asterisks, with no currency sign: "when hidden remove the currentcy as well" (owner, 30 Dec 2026). A ≈ or a minus in front stays, and each whole number is exactly four asterisks: `≈ ****`. A small and a large amount look the same. VoiceOver says "Hidden". The month bars are one height and grey.
+
+Since "Hidden amounts are as big as the numbers" (owner, 30 Dec 2026, in `design.md`) an amount keeps its own width while hidden. It is still four stars for every amount, with no digit drawn. But what stands beside a longer amount can be a few points further away, which hints at its length (proposed: it is what keeps things from moving).
 
 ## The lock is a switch in settings (owner, 29 Dec 2026)
 
