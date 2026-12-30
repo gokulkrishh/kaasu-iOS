@@ -6,24 +6,20 @@ import SwiftUI
 final class CardSwipe {
     /// Where the row of cards stands: 0 with the first card in front, 1 with the second.
     var progress: Double
-    /// Moves the row when it is the activity that is swiped.
+    /// Moves the row.
     var row = ScrollPosition()
-    /// The row is being swiped, or is settling after it.
-    @ObservationIgnored var isMoving = false
-    /// The finger is on the row, or has just thrown it.
-    @ObservationIgnored var isRowHeld = false
-    /// The swipe on the activity, while the finger is down: the card it began on, and where the row was.
-    @ObservationIgnored var drag: (card: Int, start: Double)? { didSet { lead() } }
-    /// What follows such a swipe.
-    @ObservationIgnored var landing: Landing? { didSet { lead() } }
-    /// The activity leads and the row follows, until it has landed.
-    private(set) var isLed = false
+    /// The swipe, while the finger is down: the card it began on, and where the row was.
+    @ObservationIgnored var drag: (card: Int, start: Double)?
+    /// What follows it.
+    @ObservationIgnored var landing: Landing?
+    /// The finger came down on the cards, not under them.
+    @ObservationIgnored var isOnCards = false
     @ObservationIgnored private var frames: Frames?
 
     /// The card in front, or on its way there.
     var card: Int { landing?.card ?? Int(progress.rounded()) }
 
-    /// The glide to a card once the finger has let go of the activity.
+    /// The glide to a card once the finger has let go.
     struct Landing: Equatable {
         let card: Int
         let from: Double
@@ -42,16 +38,11 @@ final class CardSwipe {
         }
     }
 
-    private func lead() {
-        let leads = drag != nil || landing != nil
-        if isLed != leads { isLed = leads }
-    }
-
     /// Glides to a card, frame by frame, as the finger moved it. `step` is given where it is.
     func land(_ landing: Landing, step: @escaping (Double) -> Void, landed: @escaping () -> Void) {
         self.landing = landing
         frames = Frames { [weak self] in
-            // Caught on the way, by a finger on the activity or on the row.
+            // Caught on the way by a finger.
             guard let self, self.landing == landing else { return false }
             let progress = landing.progress(at: .now)
             step(progress)

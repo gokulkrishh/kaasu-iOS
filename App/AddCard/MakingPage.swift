@@ -298,10 +298,21 @@ struct MakingPage: View {
     private var keep: some View {
         VStack(spacing: AddCardFoot.spacing) {
             Button(action: add) {
-                RollingWords(words: words)
-                    .font(Typeface.semibold.font(17, relativeTo: .headline))
-                    .foregroundStyle(inkOnButton)
-                    .frame(maxWidth: .infinity, minHeight: 38)
+                HStack(spacing: 10) {
+                    // One spinner for all the work: it turns on as the words beside it change.
+                    if !isDone {
+                        ProgressView()
+                            .controlSize(.small)
+                            .tint(Self.inkOnColour)
+                            .transition(.scale(scale: 0.4).combined(with: .opacity))
+                            .accessibilityHidden(true)
+                    }
+                    RollingWords(words: words)
+                        .font(Typeface.semibold.font(17, relativeTo: .headline))
+                        .foregroundStyle(inkOnButton)
+                }
+                .frame(maxWidth: .infinity, minHeight: 38)
+                .animation(.smooth(duration: 0.4), value: words)
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
@@ -343,9 +354,11 @@ struct MakingPage: View {
         return Color(making != nil && draft.isComplete ? .gain : .busy)
     }
 
+    private static let inkOnColour = Color(white: 0.08)
+
     /// Dark on yellow and green. The system's own on blue, and on grey.
     private var inkOnButton: AnyShapeStyle {
-        isDone ? AnyShapeStyle(draft.isComplete ? Color.white : Color(.inkSoft)) : AnyShapeStyle(Color(white: 0.08))
+        isDone ? AnyShapeStyle(draft.isComplete ? Color.white : Color(.inkSoft)) : AnyShapeStyle(Self.inkOnColour)
     }
 
     private func add() {

@@ -770,7 +770,8 @@ nonisolated private struct Sheet {
     ///
     /// The drawing is held against the photo wherever neither words nor the owner's details are. A pattern, a picture or a
     /// blend of colours that flat shapes can't tell shows up as parts that differ. Then the photo is kept, in its own
-    /// colours, with the owner's details taken out and filled from what is round them (`PictureWipe`).
+    /// colours, with the owner's details taken out and filled from the rest of the card (`PatternRepair`,
+    /// `PictureWipe`).
     func artwork(scan: CardDrawing.Scan, mark: CGRect?, on face: inout Canvas) -> Print {
         let holes = scan.secrets.map { $0.insetBy(dx: -0.006, dy: -0.01) } + [scan.unsure].compactMap(\.self)
         let others =
@@ -796,19 +797,27 @@ nonisolated private struct Sheet {
         }
         let blends = shapes.indices.contains { parts[$0] * 33 > seen && !shapes[$0].isOneHue }
         guard blends || off * 100 > seen * 5 else { return .plain }
-        let whole = Canvas(PictureWipe.wipe(scan.photo, holes: holes), halved: false).calmed()
+        // A pattern is put back as it was. Anything else is filled from what is beside the hole.
+        let chip = scan.chip.map { [$0.insetBy(dx: -0.012, dy: -0.018)] } ?? []
+        let notPattern =
+            scan.words.map { $0.insetBy(dx: -0.008, dy: -0.012) } + chip
+            + (mark.map { [$0.insetBy(dx: -0.012, dy: -0.018)] } ?? [])
+        let repaired = PatternRepair.repaired(scan.photo, holes: holes, avoid: notPattern, edge: Self.rim + 1)
+        let whole = Canvas(repaired ?? PictureWipe.wipe(scan.photo, holes: holes), halved: false).calmed()
         for y in 0..<height {
             for x in 0..<width {
-                let (u, v) = inside(x, y)
+                let (u, v) = inside(x, y, rim: repaired == nil ? Self.rim : 0)
                 face.values[y * width + x] = whole.values[v * width + u]
             }
         }
         return .artwork
     }
 
+    /// How many pixels at the card's edge may show the table.
+    private static let rim = 9
+
     /// The place itself, or for the outermost pixels, where the table may show, the nearest one that is surely the card's.
-    private func inside(_ x: Int, _ y: Int) -> (Int, Int) {
-        let rim = 9
+    private func inside(_ x: Int, _ y: Int, rim: Int = rim) -> (Int, Int) {
         let round = 34
         let near = rim + round
         let (cx, cy) = (min(max(x, near), width - 1 - near), min(max(y, near), height - 1 - near))
