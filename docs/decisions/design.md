@@ -764,6 +764,8 @@ Proposed (30 Dec 2026):
 - The glide after letting go is worked out frame by frame, by the same path as the finger. Left to SwiftUI's own animation, the list that came back could stay where the finger had left it.
 - The app may now draw 120 frames a second on an iPhone that can (`CADisableMinimumFrameDurationOnPhone`), or the glide would run at half the rate of Apple's own scrolling.
 
+**One swipe moves one card** (owner, the same day): "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." It was so on the activity. The cards' own row had Apple's limit on how far a flick goes, which doesn't promise one card. It now has the one that does (`alwaysByOne`).
+
 ## Home's three sums stand in one line (owner, 30 Dec 2026)
 
 The owner, on the Today figure: "make them in same line pls". Today, This week and This month are side by side, as on a card's page, and none is larger.

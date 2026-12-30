@@ -73,13 +73,14 @@ struct CardsRow: View {
     }
 }
 
-/// Apple's landing on one card at a time. It would also round every step that a swipe on the activity asks for, so it
+/// Apple's landing, one card further at most however hard the flick (owner, 30 Dec 2026: "one swipe shoudl only swipe 1
+/// card"). It would also round every step that a swipe on the activity asks for, so it
 /// stands aside while that one leads.
 private struct LandsOnACard: ScrollTargetBehavior {
     let isLed: Bool
 
     func updateTarget(_ target: inout ScrollTarget, context: TargetContext) {
         guard !isLed else { return }
-        ViewAlignedScrollTargetBehavior(limitBehavior: .always).updateTarget(&target, context: context)
+        ViewAlignedScrollTargetBehavior(limitBehavior: .alwaysByOne).updateTarget(&target, context: context)
     }
 }

@@ -114,6 +114,7 @@ Read this before any UI work, and add each new correction.
 100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
 101. **On Connect Gmail the cards stay tucked in the wallet**: "keep the cards tucked in here" (30 Dec 2026), on a picture of the page with three blank cards standing out of it. The wallet is closed there, as the first screen leaves it and as home has it, and no card stands on that page.
 102. **Slid to the end, the Gmail knob stays at the far end**: "So after sliding to the right, do you think that Gmail, the circle should move to the right, like completely to right?" (30 Dec 2026). It does, from anywhere past 85% of the way, and stays there until home arrives.
+105. **One swipe moves one card**: "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." (30 Dec 2026). However fast or long the swipe, on the cards as on the activity.
 
 ## Colours
 
