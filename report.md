@@ -1,6 +1,36 @@
 # Report
 
-## Latest: build 17, the card page's still head, and the new add card (30 Dec 2026)
+## Latest: build 18, the blur at the bottom of a card's page (30 Dec 2026)
+
+Build 18 is on the iPhone, read back as 0.1.0 18. Head 528c2be, pushed. Lint clean, 119 tests in 20 suites pass, the Simulator and iPhone builds pass. Add card's second fixes are not in it, see below.
+
+**The blur**
+
+- The last 62 points of the page blur up to 8 points and dim to 15 percent. Black stays black. `card18-bottom-rest`, `-end`, `-search`, `-beside`.
+- It is our own Metal effect. An empty `safeAreaBar` draws nothing, and one with something unseen in it only dims, letters stay sharp.
+- At the end the oldest row is sharp, about 10 points above the band. A drag that starts on the band scrolls.
+- With the keyboard up, the band sits on its top: one soft row, not an empty strip. It rises and falls with the keyboard.
+- `-beside`: the left half is build 6's bottom, the nearest picture there is with the field. The field covered most of its fade, so the new blur shows more.
+- Hidden amounts checked on the final code. Millennia, the added card and a swipe from a scrolled page were looked at before the last keyboard change.
+- Not looked at: Reduce Transparency, and how smooth scrolling is on the iPhone.
+
+**Search opens and closes as one piece**
+
+- Card, due line and sums fold together, so nothing crosses. Build 17's report named only part of the crossing: the due line and sums also crossed each other. `card18-search-close`: top opening, bottom closing.
+- Filmed three times on Regalia Gold on the final code. Three on Millennia, before the blur went in.
+- After closing, the page is the same as before, pixel for pixel.
+- As in build 17, the page jumps about 54 points in one frame when the field takes the bar's place, and back.
+
+**Add card's second fixes (efb9aaf): private, but held back for its look**
+
+- Merged into 8ae465b it compiles with no changes, lint is clean, 120 tests in 20 suites pass.
+- Ten made-up cards: no number, name, date or CVV on any front or back. The app's folder holds only the drawing and `cards.json`. `addcard5-nine`, `addcard5-backs`.
+- The small iPhone fits without scrolling. NORTHSTAR typed as the bank shows on the card. 4.8 seconds a card, from 7.4, in the Simulator.
+- Off 1: the plain sample card now has near-black edges and corners. The photo is bright teal, and the last round drew it evenly.
+- Off 2: the card with its number in four lines (4716) lost its chip. It had it before.
+- Smaller: backs say "Card" when the card's name wasn't read (Kaveri, Meridian, zephyr). "Voyager" is wiped from the busy card. The note and button sit 8 to 10 points lower than last round.
+
+## Before that: build 17, the card page's still head, and the new add card (30 Dec 2026)
 
 Build 17 is on the iPhone, read back as 0.1.0 17. Head 8ae465b, with eb6f5b4 (add card's second round) in it. Lint clean, 119 tests in 20 suites pass, the Simulator and iPhone builds pass. Pictures: `card17-rest`, `-half`, `-hidden-half`, `-empty`, `-pull-down`, `-search-open`, `-roll` (eight frames of one roll), `card17-swipe.mp4`, `settings-gmail-menu2.jpg`
 
