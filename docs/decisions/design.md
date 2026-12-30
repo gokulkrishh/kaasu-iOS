@@ -551,6 +551,7 @@ After scanning with build 23: "The scanning is like bit of wobbly, even though t
 Proposed:
 
 - Shaking no longer takes the line back, it only waits. The sharpest frame from while the line closed is the picture, not the last one (`CardCatch.Verdict`). It waits 1.2 seconds at most for the camera to be in focus.
+- Up to five pictures of a side are taken, the sharpest of each fifth of the 0.9 seconds it is held, with the light and white balance locked meanwhile (`CardSide.frames`). A reflection is in another place in each, so the drawing can leave it out. Like the photo, they stay in memory only until the page closes.
 - An exposure is 1/60 second at most, against blur. In a dark room the picture has more grain.
 - The page shows the same frames the card is looked for in (`AVSampleBufferDisplayLayer`), not Apple's preview layer, so the line can't be beside the card. Stabilisation is "low latency" where the camera has it, else "standard", which Apple says adds some delay. The cinematic ones are left out for theirs.
 - A card with something missing goes from yellow to a grey "Add to wallet", without green, which would say all is well.

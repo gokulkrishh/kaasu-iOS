@@ -55,7 +55,7 @@ struct CardCatchTests {
             }
         }
         let time = try #require(took)
-        #expect((0.7...1).contains(time))
+        #expect((0.85...1.15).contains(time))
     }
 
     @Test func aMovingFarOrCutOffCardIsNot() throws {
@@ -183,6 +183,15 @@ struct CardCatchTests {
         #expect(watch.look(quad(width: 0.6, shift: 0.1), glance: face, isFocused: true, at: 8.0 / 15) == .skip)
         #expect(watch.progress == before)
         #expect(watch.look(quad(), glance: face, isFocused: true, at: 9.0 / 15) != .no)
+    }
+
+    /// Up to five, spread over the time the card is held, and a blurred one left out.
+    @Test func theSharpestOfEachMomentAreKept() {
+        var best = SharpestFrames<Int>()
+        for (index, sharpness) in [5.0, 9, 6, 1, 1, 8, 7, 7.5, 1, 6.5].enumerated() {
+            best.offer(sharpness, at: Double(index) / 9) { index }
+        }
+        #expect(best.sorted == [1, 5, 7, 9, 2])
     }
 
     @Test func aSharpPictureCountsForMoreThanABlurredOne() throws {

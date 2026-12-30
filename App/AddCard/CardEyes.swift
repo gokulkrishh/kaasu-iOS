@@ -9,6 +9,9 @@ nonisolated struct CardSide: @unchecked Sendable {
     /// Larger, for reading the small print and for the edges of the letters.
     var fine: CardPixels
     let glance: CardGlance
+    /// The same side at the size of `fine`, from up to five moments while the card was held, the sharpest first (that is
+    /// `fine` itself). Each is straightened by its own corners. A reflection is in another place in each.
+    var frames: [CardPixels] = []
 }
 
 /// What Vision does for add card, all of it on the iPhone: finds the card, lays it flat, and reads its words.

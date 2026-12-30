@@ -37,8 +37,9 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
     private let eyes = DispatchQueue(label: "kaasu.card-eyes", qos: .userInitiated)
     private var watch = CardCatch()
     private var isWatching = false
-    /// The sharpest picture since the card was found.
-    private var best: (side: CardSide, sharpness: Double)?
+    private var isHolding = false
+    /// The sharpest pictures since the card was found.
+    private var best = SharpestFrames<CardSide>()
 
     /// A frame on its way from one queue to the other. Nothing changes it.
     private struct Frame: @unchecked Sendable {
@@ -79,7 +80,8 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
     func stop() {
         eyes.async { [self] in
             isWatching = false
-            best = nil
+            hold(false)
+            best = SharpestFrames()
         }
         queue.async { [self] in
             if session.isRunning { session.stopRunning() }
@@ -90,7 +92,7 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
     func look(for taken: CardGlance?) {
         eyes.async { [self] in
             watch = CardCatch(taken: taken)
-            best = nil
+            best = SharpestFrames()
             isWatching = true
         }
     }
@@ -184,6 +186,20 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
         }
     }
 
+    /// On `eyes`. Keeps the light as it is while the pictures are taken, so that they agree, and lets it follow again.
+    private func hold(_ isHeld: Bool) {
+        guard isHeld != isHolding else { return }
+        isHolding = isHeld
+        queue.async { [self] in
+            guard let device, (try? device.lockForConfiguration()) != nil else { return }
+            defer { device.unlockForConfiguration() }
+            let exposure: AVCaptureDevice.ExposureMode = isHeld ? .locked : .continuousAutoExposure
+            if device.isExposureModeSupported(exposure) { device.exposureMode = exposure }
+            let white: AVCaptureDevice.WhiteBalanceMode = isHeld ? .locked : .continuousAutoWhiteBalance
+            if device.isWhiteBalanceModeSupported(white) { device.whiteBalanceMode = white }
+        }
+    }
+
     private func see(_ picture: CIImage, isFocused: Bool, at time: Double) {
         guard isWatching else { return }
         let quad = CardEyes.findCard(in: picture)
@@ -192,20 +208,20 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
         var sight = Sight(
             quad: watch.quad, size: picture.extent.size, progress: watch.progress, advice: watch.advice)
         switch verdict {
-        case .no: best = nil
+        case .no: best = SharpestFrames()
         case .skip: break
         case .keep, .take:
-            if let quad, let glance, let sharpness = CardEyes.sharpness(picture, quad),
-                sharpness > (best?.sharpness ?? 0),
-                let side = CardEyes.side(picture, quad, glance: glance)
-            {
-                best = (side, sharpness)
+            if let quad, let glance, let sharpness = CardEyes.sharpness(picture, quad) {
+                best.offer(sharpness, at: watch.progress) { CardEyes.side(picture, quad, glance: glance) }
             }
         }
-        if verdict == .take, let best {
-            sight.taken = best.side
+        hold(watch.progress > 0.1)
+        if verdict == .take, var side = best.sorted.first {
+            side.frames = best.sorted.map(\.fine)
+            sight.taken = side
             isWatching = false
-            self.best = nil
+            hold(false)
+            best = SharpestFrames()
         }
         send.yield(sight)
     }

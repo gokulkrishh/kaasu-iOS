@@ -91,6 +91,31 @@ nonisolated extension CardQuad {
     }
 }
 
+/// Chooses pictures from the time a card is held: the sharpest of each fifth of it, so that they are spread out and a
+/// reflection has had time to move.
+nonisolated struct SharpestFrames<Picture> {
+    static var count: Int { 5 }
+
+    private var parts: [Int: (picture: Picture, sharpness: Double)] = [:]
+
+    init() {}
+
+    var isEmpty: Bool { parts.isEmpty }
+
+    /// `progress` is how much of the time has passed, 0 to 1. The picture is only made when it is wanted.
+    mutating func offer(_ sharpness: Double, at progress: Double, _ picture: () -> Picture?) {
+        let part = min(max(Int(progress * Double(Self.count)), 0), Self.count - 1)
+        guard sharpness > (parts[part]?.sharpness ?? 0), let picture = picture() else { return }
+        parts[part] = (picture, sharpness)
+    }
+
+    /// The sharpest first. One much less sharp than that is left out.
+    var sorted: [Picture] {
+        let all = parts.values.sorted { $0.sharpness > $1.sharpness }
+        return all.filter { $0.sharpness > all[0].sharpness * 0.5 }.map(\.picture)
+    }
+}
+
 nonisolated extension CardPixels {
     /// How sharp a picture is: how much each pixel differs from the ones beside and under it. Only pictures of the same
     /// card at the same size can be compared.

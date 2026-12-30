@@ -31,6 +31,7 @@ nonisolated enum CardMaker {
             // Taken upside down. From here on it is the right way up.
             front.face = front.face.turnedOver
             front.fine = front.fine.turnedOver
+            front.frames = front.frames.map(\.turnedOver)
             turn = .none
         }
         // The number is looked for closely on the back only when the front hasn't given it.

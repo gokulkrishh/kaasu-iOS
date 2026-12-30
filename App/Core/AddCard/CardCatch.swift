@@ -144,7 +144,7 @@ nonisolated struct CardCatch: Sendable {
     private var blurredSince: Double?
 
     /// How long the card is held.
-    static let hold = 0.75
+    static let hold = 0.9
     /// How long it waits for a reflection to go before it takes the picture anyway: a white card looks the same.
     static let glarePatience = 3.0
     /// How long it waits for the camera to say it is in focus. In a hand that shakes it may never say so.
