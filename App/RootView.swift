@@ -4,7 +4,8 @@ import SwiftUI
 /// It is a demo on made-up data, with no server (owner, 30 Dec 2026). The page the splash ends on is laid out from the
 /// start, so the splash knows where its wallet has to end up. That page is never faded, only its parts (`isIn`): its
 /// wallet appears whole, in the frame the splash's own wallet goes. All three pages have the wallet in the same place
-/// (`WalletPlace`), so it stands still as one follows another.
+/// (`WalletPlace`), so it stands still as one follows another. From the Connect Gmail page to the main page nothing
+/// fades between the two either (`handsOver`).
 struct RootView: View {
     private enum Stage { case splash, arriving, done }
     private enum Place { case signUp, connect, home }
@@ -20,8 +21,18 @@ struct RootView: View {
     @State private var wasSkipped = false
     /// Amounts are hidden until the app is in front, so at a launch they show only then.
     @State private var hasBeenActive = false
+    /// On from when the Connect Gmail page starts to leave for the main page until that page is in. By then the first
+    /// is down to its wallet and the app's name, which the main page has in the same place. So the main page comes
+    /// whole, in one frame, with no fade: one wallet fading into another dims, and the main page's shows its cards
+    /// through the leather as it fades. Its other parts fade in after that.
+    @State private var handsOver = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// How the Connect Gmail page goes then: it stays a moment more, with the main page's same wallet and name over it,
+    /// so no frame is without a wallet and nothing of it is seen to go.
+    private static let staysAMoment = AnyTransition.asymmetric(
+        insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.15).delay(0.2)))
 
     /// The made-up cards, and in front of them the ones the owner has added.
     private var overview: Overview {
@@ -47,18 +58,19 @@ struct RootView: View {
                     )
                     .transition(.opacity)
                 case .connect:
-                    // It says itself how it leaves: for the main page it stays until that page is in, so the wallet
-                    // they share is never seen to fade.
                     ConnectGmailPage(
                         cards: overview.cards.map(\.art), connector: DebugLaunch.mailConnector,
-                        signOut: session.signOut, finish: connectMail
+                        signOut: session.signOut, leaving: { handsOver = true }, finish: connectMail
                     )
                     // The splash doesn't end on its wallet, so at a launch it fades in whole.
                     .opacity(isIn ? 1 : 0)
+                    // Written here: a transition in the page's own body isn't used as the page goes.
+                    .transition(handsOver ? Self.staysAMoment : .opacity)
                 case .home:
                     HomeView(
-                        overview: overview, lock: lock, isIn: isIn, showsWallet: showsWallet,
-                        walletFrame: $walletFrame, disconnectMail: disconnectMail, signOut: session.signOut
+                        overview: overview, lock: lock, isIn: isIn && !handsOver, showsWallet: showsWallet,
+                        nameIsThere: handsOver, walletFrame: $walletFrame, disconnectMail: disconnectMail,
+                        signOut: session.signOut
                     )
                     // Its figures are there at once at a launch, not rolling in as the app comes to the front.
                     .transaction {
@@ -66,7 +78,14 @@ struct RootView: View {
                         $0.animation = nil
                         $0.disablesAnimations = true
                     }
-                    .transition(.opacity)
+                    // After the Connect Gmail page it is in at once, its wallet and name whole. Its other parts fade
+                    // in a moment later, so that they are seen to.
+                    .task(id: handsOver) {
+                        guard handsOver else { return }
+                        try? await Task.sleep(for: .seconds(0.05))
+                        handsOver = false
+                    }
+                    .transition(handsOver ? AnyTransition.identity : .opacity)
                 }
             }
             // With no wallet to end on it only fades the launch picture out, which Reduce Motion allows.
@@ -79,8 +98,11 @@ struct RootView: View {
                 .transition(.opacity)
             }
         }
-        // `ConnectGmailPage` waits this long before it leaves for the main page.
         .animation(.easeOut(duration: 0.3), value: place)
+        // The Connect Gmail page went another way than to the main page: signed out by Apple as it left, for one.
+        .onChange(of: place) { _, place in
+            if place != .home { handsOver = false }
+        }
         .environment(shelf)
         // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
         .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)

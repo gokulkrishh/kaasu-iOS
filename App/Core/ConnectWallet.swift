@@ -34,12 +34,18 @@ nonisolated enum ConnectWallet {
     static let riseEvery = 0.22
     /// Seconds the owner's cards stand once the last has come up, before they tuck in.
     static let stands = 1.0
-    /// Seconds the cards take to tuck in, before the main page takes over.
-    static let tuck = 0.45
+    /// Seconds from when the cards start to tuck in until the main page takes over. That page's wallet has its cards at
+    /// rest and takes this one's place in a single frame, so the cards have to be at rest here first, or they would be
+    /// seen to jump. The wallet moves them on a spring of half a second with a little bounce, each card 0.03 seconds
+    /// after the one in front of it (`WalletArt`): 0.8 seconds into it a card is within a quarter of a point of its
+    /// place, and the card at the back sets off last.
+    static func tuck(cards count: Int) -> Double { 0.8 + 0.03 * Double(max(count - 1, 0)) }
 
-    /// The pocket is where the open wallet has it at every step, so the leather never moves.
-    static func pose(_ step: Step, cards count: Int) -> WalletPose {
-        let open = WalletPose.open(count)
+    /// The pocket is where the open wallet has it at every step, so the leather never moves. `tallest` is how tall the
+    /// wallet may stand, in design points, where something is above it: with many cards they then stand closer
+    /// together, as on the main page (`WalletPose.open(_:tallest:)`).
+    static func pose(_ step: Step, cards count: Int, tallest: CGFloat = .infinity) -> WalletPose {
+        let open = WalletPose.open(count, tallest: tallest)
         // As deep as the shut wallet has them: any lower and a card would show under the leather.
         let shut = WalletPose.shut(count)
         let inside = open.pocket + (shut.cards.first ?? shut.pocket) - shut.pocket

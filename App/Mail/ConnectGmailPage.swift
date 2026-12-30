@@ -6,13 +6,20 @@ import SwiftUI
 /// The first screen's wallet stays on it (owner, 30 Dec 2026, who found the page "super blank" and said "this is fine"
 /// to the drawing "The wallet stays"). Blank cards come up in it, the slider pushes them in, and once Gmail is connected
 /// the owner's own cards come up one by one (`ConnectWallet`). Then they tuck in and everything else fades, which
-/// leaves the main page's closed wallet where that page has it (`WalletPlace`), so the main page arrives around a
-/// wallet that never moves. That is all this page knows of the main page.
+/// leaves the main page's closed wallet where that page has it (`WalletPlace`) and the app's name where that page has
+/// it. That is all this page knows of the main page.
+///
+/// `RootView` then puts the main page in this one's place in a single frame, with no fade between the two: a wallet
+/// that fades into another dims, and can show its cards through the leather. So the wallet and the name are never seen
+/// to move or blink, and the main page's own parts come in around them.
 struct ConnectGmailPage: View {
     /// The owner's cards, from the back of the wallet to the front. They are blank until Gmail is connected.
     let cards: [CreditCard.Art]
     let connector: any MailConnecting
     let signOut: () -> Void
+    /// Told as the page starts to leave for the main page. From then on only the wallet and the name are left of it.
+    let leaving: () -> Void
+    /// Asked once those two are at rest, for the main page to take their place.
     let finish: () -> Void
 
     @State private var phase = SlideToConfirm.Phase.ready
@@ -25,12 +32,20 @@ struct ConnectGmailPage: View {
     @State private var hasOpened = false
     /// How many of the owner's own cards have come up, once connected.
     @State private var risen = 0
-    /// Connected, with the main page next: the cards tuck in and everything but the wallet fades.
+    /// Connected, with the main page next: the cards tuck in and everything but the wallet and the name fades.
     @State private var isLeaving = false
     @State private var turn = CGSize.zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let sides: CGFloat = 24
+    /// The top row is the main page's (`HomeView`), so the name is where that page has it: the space above the glass,
+    /// the glass's height, the name's size, and the space between the name and the button.
+    private static let aboveGlass: CGFloat = 4
+    private static let glass: CGFloat = 44
+    private static let name: CGFloat = 31
+    private static let gap: CGFloat = 10
+    /// The standing cards come no closer to that row, as on the main page.
+    private static let underTopRow: CGFloat = 12
     /// The space under the slider, as under the first screen's button. Always there, so nothing moves when a problem is written in it.
     private static let underSlider: CGFloat = 40
 
@@ -38,10 +53,8 @@ struct ConnectGmailPage: View {
         label: "slide to connect", working: "Connecting", done: "Connected", name: "Connect Gmail",
         spokenDone: "Connected, sample only")
 
-    /// With only the wallet left, the page stays until the main page is in around it, and the wallet is never seen to
-    /// fade: both pages draw the same wallet in the same place. `RootView` takes 0.3 seconds to bring a page in.
-    private static let staysForTheMainPage = AnyTransition.asymmetric(
-        insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.15).delay(0.3)))
+    /// How the page's own parts go: as long as `RootView` takes to change a page.
+    private static let fade = Animation.easeOut(duration: 0.3)
 
     var body: some View {
         // The whole page, as the main page measures it, so the wallet is where that page has it.
@@ -51,8 +64,13 @@ struct ConnectGmailPage: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        wallet(scale: place.width / WalletPose.width)
-                            .padding(.top, place.top)
+                        wallet(
+                            width: place.width,
+                            tallest: place.top + place.height - Self.aboveGlass - Self.glass - Self.underTopRow
+                        )
+                        // The room it has open, as on the main page, so the pocket is where that page has it.
+                        .frame(height: place.height, alignment: .bottom)
+                        .padding(.top, place.top)
                         Spacer(minLength: 20)
                         words
                     }
@@ -64,13 +82,8 @@ struct ConnectGmailPage: View {
             }
             .safeAreaInset(edge: .bottom) { bar }
         }
-        .overlay(alignment: .topTrailing) {
-            SmallButton("Sign out", action: signOut)
-                .padding(.trailing, Self.sides)
-                .opacity(isLeaving ? 0 : 1)
-        }
+        .overlay(alignment: .top) { topRow }
         .allowsHitTesting(!isLeaving)
-        .transition(isLeaving ? Self.staysForTheMainPage : .opacity)
         // As a card landing in the splash, and lighter: the slider has just said "Connected" with a haptic of its own.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.5), trigger: risen)
         .task { await open() }
@@ -91,15 +104,44 @@ struct ConnectGmailPage: View {
     /// As the wallet's cards move everywhere else.
     private var cardsMove: Animation? { reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22) }
 
-    /// The first screen's wallet, in the room it takes open at every step, so the leather stays where it is. It turns
-    /// with a finger as it does there. Taps do nothing: here the slider moves the cards.
-    private func wallet(scale: CGFloat) -> some View {
-        WalletArt(
-            cards: cards, pose: ConnectWallet.pose(step, cards: cards.count), plain: phase != .done, scale: scale,
-            isOpen: step.isOut, turn: turn
+    /// The first screen's wallet, with its pocket in one place at every step. It turns with a finger as it does there.
+    /// Taps do nothing: here the slider moves the cards. With many cards they stand closer, to stay under the top row.
+    private func wallet(width: CGFloat, tallest: CGFloat) -> some View {
+        let scale = width / WalletPose.width
+        return WalletArt(
+            cards: cards, pose: ConnectWallet.pose(step, cards: cards.count, tallest: tallest / scale),
+            plain: phase != .done, scale: scale, isOpen: step.isOut, turn: shownTurn.wrappedValue
         ) { EmptyView() }
-        .modifier(TurnsWithFinger(turn: $turn) {})
+        .modifier(TurnsWithFinger(turn: shownTurn) {})
+        // One picture, as on the other two pages, so that where a page fades the cards don't show through the leather.
+        .compositingGroup()
         .accessibilityHidden(true)
+    }
+
+    /// How far a finger has turned the wallet. On the way to the main page it faces front, as that page's wallet does,
+    /// whatever a finger still on it does.
+    private var shownTurn: Binding<CGSize> {
+        Binding {
+            isLeaving ? .zero : turn
+        } set: {
+            turn = $0
+        }
+    }
+
+    /// The main page's top row (owner, 30 Dec 2026: "title of app is missing"): the name where that page has it, and
+    /// Sign out where it has its glass. The name stays as the main page arrives, as the wallet does.
+    private var topRow: some View {
+        HStack(alignment: .top, spacing: Self.gap) {
+            AppName(isTamil: false, size: Self.name, alignment: .leading)
+                .frame(height: Self.glass)
+                .allowsHitTesting(false)
+            SmallButton("Sign out", action: signOut)
+                .frame(height: Self.glass)
+                .opacity(isLeaving ? 0 : 1)
+        }
+        .padding(.leading, Self.sides)
+        .padding(.trailing, 16)
+        .padding(.top, Self.aboveGlass)
     }
 
     private var words: some View {
@@ -108,9 +150,13 @@ struct ConnectGmailPage: View {
                 .font(Typeface.bold.font(34, relativeTo: .largeTitle))
                 .foregroundStyle(Color(.ink))
                 .accessibilityAddTraits(.isHeader)
-            Text("kaasu finds what you spent in your bank's emails.")
+            // On one line (owner, 30 Dec 2026: "this should be one line"), a little smaller where it has to be. The
+            // app's name is at the top of the page, so the line doesn't start with it.
+            Text("Finds what you spent in bank emails.")
                 .font(Typeface.regular.font(19))
                 .foregroundStyle(Color(.inkSoft))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .multilineTextAlignment(.center)
         .opacity(isLeaving ? 0 : 1)
@@ -178,7 +224,7 @@ struct ConnectGmailPage: View {
     }
 
     /// The owner's own cards come up one by one and stand a moment. Then they tuck in and all else fades, which
-    /// leaves the main page's wallet for that page to arrive around.
+    /// leaves the main page's wallet and name. That page takes their place once the cards are at rest.
     private func showCards() async throws {
         try await Task.sleep(for: .seconds(ConnectWallet.risesAfter))
         for card in cards.indices {
@@ -186,7 +232,9 @@ struct ConnectGmailPage: View {
             withAnimation(cardsMove) { risen = card + 1 }
         }
         try await Task.sleep(for: .seconds(ConnectWallet.stands))
-        withAnimation(.easeOut(duration: 0.3)) { isLeaving = true }
-        try await Task.sleep(for: .seconds(ConnectWallet.tuck))
+        withAnimation(Self.fade) { isLeaving = true }
+        leaving()
+        // With Reduce Motion the cards don't move, so only the fade is waited for.
+        try await Task.sleep(for: .seconds(reduceMotion ? 0.35 : ConnectWallet.tuck(cards: cards.count)))
     }
 }

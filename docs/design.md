@@ -84,6 +84,8 @@ Read this before any UI work, and add each new correction.
 70. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
 71. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
 72. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
+73. **The app's name is on the Connect Gmail page too**, at the top left, where home has it: "title of app is missing" (30 Dec 2026).
+74. **The line under "Connect Gmail" is one line**: "this should be one line." (30 Dec 2026). It reads "Finds what you spent in bank emails."
 
 ## Colours
 

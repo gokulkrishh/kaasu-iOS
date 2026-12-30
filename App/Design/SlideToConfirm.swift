@@ -7,6 +7,9 @@ import SwiftUI
 /// It has the size and the look of iOS 26's "slide to power off" (owner, 30 Dec 2026: "follow slide to power off latest
 /// ios style", "same size as in image"): a soft grey track 336 points by 84, a knob of clear glass 74 points across, and
 /// grey words that a band of light crosses. It keeps one size at every text size, as Apple's does.
+///
+/// A debug build takes two launch arguments, to compare knobs in the Simulator: `-knobTint` and a number from 0 to 1
+/// darkens its glass, and `-knobSwells` gives it the glass's own answer to a finger in place of ours.
 struct SlideToConfirm: View {
     enum Phase { case ready, working, done }
 
@@ -47,6 +50,8 @@ struct SlideToConfirm: View {
     private static let pictureSize: CGFloat = 40
     /// How far outside the knob a finger still takes hold of it.
     private static let reach: CGFloat = 8
+    /// How much the knob grows under a finger. It stays inside the track.
+    private static let held: CGFloat = 1.06
 
     var body: some View {
         GeometryReader { proxy in
@@ -55,6 +60,8 @@ struct SlideToConfirm: View {
                 label
                 picture
                     .opacity(knobOpacity)
+                    .scaleEffect(isHeld && !reduceMotion && !KnobGlass.swells ? Self.held : 1)
+                    .animation(.spring(duration: 0.3, bounce: 0.3), value: isHeld)
                     .padding(Self.reach)
                     .contentShape(.circle)
                     .gesture(slide(room: room), isEnabled: phase == .ready)
@@ -109,8 +116,10 @@ struct SlideToConfirm: View {
         }
     }
 
-    /// Clear glass with a light rim, a little darker than the track, as the power-off slider's knob. The picture keeps
-    /// its own colours on it.
+    /// Clear glass with a light rim, as the power-off slider's knob. Under the glass is the page's own colour and not
+    /// the track's, so the knob is a little darker than the track: glass lightens what is under it. The picture lies
+    /// over the glass in its own colours, and nothing washes over it. The glass's own answer to a finger did: it
+    /// turned the knob milky grey, logo and all, and swelled it past the track. So the knob only grows a little.
     private var picture: some View {
         Image(knob)
             .resizable()
@@ -118,7 +127,11 @@ struct SlideToConfirm: View {
             .scaledToFit()
             .frame(width: Self.pictureSize, height: Self.pictureSize)
             .frame(width: Self.knobSize, height: Self.knobSize)
-            .glassEffect(.clear.tint(.black.opacity(0.15)).interactive(), in: .circle)
+            .background {
+                Color.clear
+                    .glassEffect(KnobGlass.glass, in: .circle)
+                    .background(Color(.page), in: .circle)
+            }
     }
 
     /// What is going on is said in the middle of the whole track, whichever end the knob is at (owner, 30 Dec 2026:
@@ -212,6 +225,37 @@ struct SlideToConfirm: View {
     private func set(_ value: Double) {
         progress = value
         slid?.wrappedValue = value
+    }
+}
+
+/// The knob's glass. Plain clear glass, unless a debug build is launched to try another (`SlideToConfirm`).
+private enum KnobGlass {
+    static let tint = number(after: "-knobTint") ?? 0
+    static let swells = has("-knobSwells")
+
+    static var glass: Glass {
+        let glass: Glass = tint > 0 ? .clear.tint(.black.opacity(tint)) : .clear
+        return swells ? glass.interactive() : glass
+    }
+
+    private static func number(after argument: String) -> Double? {
+        #if DEBUG
+            let arguments = ProcessInfo.processInfo.arguments
+            guard let flag = arguments.firstIndex(of: argument), arguments.indices.contains(flag + 1) else {
+                return nil
+            }
+            return Double(arguments[flag + 1])
+        #else
+            return nil
+        #endif
+    }
+
+    private static func has(_ argument: String) -> Bool {
+        #if DEBUG
+            ProcessInfo.processInfo.arguments.contains(argument)
+        #else
+            false
+        #endif
     }
 }
 

@@ -307,7 +307,7 @@ So the page after sign-in, which was empty but for Sign out, is now "Connect Gma
 
 Proposed:
 
-- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below).
+- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below). The line under the title is shorter since the owner asked for one line ("The wallet stays on the Connect Gmail page", below).
 - **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button, until the owner asked for the power-off slider's ("The slider follows slide to power off", below). Sign out is at the top trailing corner.
 - **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. What is felt on the way is in "The slider is felt while it slides", below.
 - **After it:** "Connecting" for about 1.2 seconds, then "Connected" and a small "Start again". If it doesn't connect, the knob goes back and the line under the slider says why until the knob is next touched.
@@ -610,10 +610,10 @@ At a launch home used to fade in as a whole, wallet and all. On a slow launch it
 
 - Home stands unfaded from the first frame, with its wallet hidden. The wallet appears whole, in the frame the splash's own wallet goes, in the same pose and place.
 - Only the other parts fade in: the name, the glass and the three numbers (`arrives`, driven by `isIn` in `RootView`).
-- After a page that has the name in the same place, `nameIsThere` keeps the name whole too, or it would blink. Nothing sets it yet: it is for Connect Gmail.
+- After a page that has the name in the same place, `nameIsThere` keeps the name whole too, or it would blink. `RootView` sets it as the Connect Gmail page hands over.
 - The first screen does the same: its name, its line and the Apple button fade in, and its wallet doesn't.
 
-Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so do Sign out and the way from Connect Gmail to home.
+Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so does Sign out. The way from Connect Gmail to home no longer does: "The wallet stays on the Connect Gmail page", below.
 
 ## The wallet stays on the Connect Gmail page (owner, 30 Dec 2026)
 
@@ -625,11 +625,26 @@ So the first screen's wallet is on this page too, in the same place (`WalletPlac
 - The slider pushes them down together, as one stack, and each stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob.
 - While Gmail connects, the wallet is shut.
 - Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words, the slider and Sign out fade.
-- What is left is the main page's closed wallet, where the main page has it. That page arrives around it, and this page goes only once the main page is in, so the wallet is never seen to fade.
+- What is left is the main page's closed wallet and the app's name, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its glass and its three numbers fade in around them.
+
+**The app's name is on this page too, and the line under the title is one line** (owner, 30 Dec 2026): "title of app is missing" and "this should be one line.", both written on the drawing of the page as built.
+
+- "kaasu" is at the top left, where the main page has it, at the same size. Sign out is at the other end of that row, where the main page has its glass. The name stays as the main page arrives.
+- The line reads "Finds what you spent in bank emails." These words are proposed: the owner asked for one line, not for them. It was "kaasu finds what you spent in your bank's emails.", which took two lines on every iPhone. The name is at the top of the page now, so the line doesn't start with it. Where even this is too wide, it gets a little smaller before it would break.
+
+**How the main page takes over** (proposed, 30 Dec 2026). The first compile showed that the hand-over didn't hold. This page went all at once and home faded in whole, so the wallet dropped to almost black and came back, with the cards showing through the leather on the way. A transition written in the page's own body isn't used as the page goes, so it is written in `RootView`.
+
+- As it starts to leave, the page says so (`leaving`). When its cards are at rest it asks for the main page (`finish`).
+- The main page then comes whole, in one frame and with no fade (`handsOver`): its wallet and its name are where this page's are. This page stays a moment more, with the main page's same wallet and name over it, so no frame is without a wallet and nothing of it is seen to go.
+- The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, so with three cards the page waits 0.86 seconds, where it waited 0.45 (`ConnectWallet.tuck`). At 0.45 the card at the back was still nearly 2 points from its place, and would have jumped.
+- By then the wallet faces front, whatever a finger still on it does.
+- The main page's glass and numbers fade in right after ("Home never fades its wallet", above).
+
+Left as they are: the page still comes in with a fade of the whole page, after the first screen, after Disconnect Gmail in Settings and at a launch, and goes with one after Sign out. Two wallets fade into each other then, so the wallet dims for a moment. Here it is one picture (a compositing group, with no `NavigationStack` around it), so its cards shouldn't show through. The first screen and home fade their own side of those.
 
 Proposed:
 
-- The title, the line and the slider stay where they were, with the same words.
+- The title and the slider stay where they were.
 - The wallet turns with a finger and takes the light, as on the first screen. A tap on it does nothing: here the slider moves the cards.
 - On the drawing the title rolled over into the net worth. As built, the words fade and home's own figures come in with home. So this page knows only where home's wallet is, and home's look, which is still being chosen, can change without a change here.
 - A launch that lands on this page fades the launch picture out, as before. Nothing falls.
@@ -644,7 +659,7 @@ This follows Apple's "Onboarding" page: teach through interactivity, and show wh
 Measured on that picture, for an iPhone 402 points wide (`SlideToConfirm`):
 
 - **The track** is 336 points by 84, a soft grey: the system's tertiary fill. It was Liquid Glass, 64 tall and up to 375 wide.
-- **The knob** is clear glass 74 points across with a light rim, 5 points in from the track's edge. It was a white disc of 56. Gmail's logo is on it in its own colours, 40 points across. Apple's power symbol is 30.
+- **The knob** is clear glass 74 points across with a light rim, 5 points in from the track's edge. It was a white disc of 56. Gmail's logo is on it in its own colours, 40 points across. Apple's power symbol is 30. Under the glass is the page's own colour, so the knob is darker than the track, as on the picture. Straight on the track it came out lighter, #2A2A2C on #1C1C1F: glass lightens what is under it. The logo lies over the glass.
 - **The words** are 20 points and grey, with a band of light crossing them every 2.5 seconds. They are half as bright as the band, as Apple's are: 140 of 250 on the picture. They were two thirds as bright, so the band was hard to see.
 - **"slide to connect" sits beside the knob**, as "slide to power off" does: its middle is 31 points past the track's. "Connecting" and "Connected" stay in the middle of the track, which is what the owner asked for ("The slider's words are in the middle of the track", above). The first words have faded out before the others come.
 
@@ -653,3 +668,5 @@ Proposed:
 - Only the knob is glass. Apple's guidance is not to lay glass on glass, and the track on the picture is a plain fill.
 - It keeps one size at every text size, as Apple's does. It used to grow from 64 points to 88.
 - The slider tells the page how far the knob is, so the wallet's cards move with it. What is felt is unchanged.
+- The knob doesn't have the glass's own answer to a finger. That turned it milky grey, logo and all, and swelled it to the track's height. Under a finger it only grows by 6%, which keeps it inside the track.
+- A debug build takes `-knobTint` with a number from 0 to 1, which darkens the glass, and `-knobSwells`, which brings the glass's own answer back, so knobs can be compared in the Simulator. A release build ignores both.
