@@ -1,6 +1,18 @@
 # Report
 
-## Latest: build 20, three sums in one line, 5 a month, no lines (30 Dec 2026)
+## Latest: build 21, Connect Gmail with the Settings button (30 Dec 2026)
+
+Build 21 is on the iPhone, read back as 0.1.0 21. It is build 20 with 940814d merged. Lint clean, 144 tests in 22 suites pass, the Simulator and iPhone builds pass. Nothing is running.
+
+- Home below the top bar, its name, plus and eye are the same as build 20 pixel for pixel. Only the three dots became the gear. `gmail6-home`.
+- The gear is on the same pixels on both pages, and matches the eye in size and weight. `gmail6-rest`.
+- One tap opens Settings on both. From Connect Gmail, Gmail reads "Not connected". Sign out asks with Confirm and signs out, from home and from Connect Gmail. `gmail6-settings`.
+- The hand-over, filmed on the 17 Pro and the small iPhone: the gear stands still while the glass opens for the eye and the plus, and the wallet doesn't move. `gmail6-hand-over`.
+- A sideways drag that starts on the top card still turns the wallet.
+
+Not looked at: the first screen going to this page, as that needs a real Apple Account.
+
+## Before that: build 20, three sums in one line, 5 a month, no lines (30 Dec 2026)
 
 Build 20 is on the iPhone, read back as 0.1.0 20. Head ea3c5ca, pushed. Lint clean, 125 tests in 20 suites pass, the Simulator and iPhone builds pass. Nothing is running.
 
