@@ -15,7 +15,7 @@ Read this before any UI work, and add each new correction.
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026). A card's history on its details page isn't folded (30 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
-6. **Hidden amounts are asterisks**, `₹****`, not a blur (29 Dec 2026).
+6. **Hidden amounts are asterisks**, `****`, not a blur (29 Dec 2026), and with no currency sign: "when hidden remove the currentcy as well" (30 Dec 2026).
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
 8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
 9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
@@ -77,6 +77,8 @@ Read this before any UI work, and add each new correction.
 65. **Home is three numbers: spent today, this week, this month.** Net worth and the rest are off it: "cI want a kassu app with three numbers" (30 Dec 2026).
 66. **The cards in the Settings wallet are a little out**, not shut away: "cards shold be little out." (30 Dec 2026).
 67. **Values in a list line up**, also where only one row has a sign after its value: "alignment is missing in apple account" (30 Dec 2026).
+68. **A hidden amount has no currency sign**, only its asterisks: "when hidden remove the currentcy as well" (30 Dec 2026).
+69. **No line between Settings and Sign out in the menu**: "and remove the line in setting butotn popover" (30 Dec 2026).
 
 ## Colours
 

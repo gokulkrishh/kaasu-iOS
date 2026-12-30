@@ -7,6 +7,8 @@ import SwiftUI
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
+    /// Off until the splash's wallet sets off for its place. Then the words and the button fade in.
+    let isIn: Bool
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     /// Seconds from then until the cards slide in.
@@ -46,6 +48,7 @@ struct SignUpView: View {
                         .padding(.top, spare * Self.lowered)
                         .frame(height: room)
                     words
+                        .opacity(isIn ? 1 : 0)
                         .onGeometryChange(for: CGFloat.self) {
                             $0.size.height
                         } action: {
@@ -76,6 +79,7 @@ struct SignUpView: View {
             .padding(.bottom, Self.underButton)
             .overlay(alignment: .bottom) { problem }
             .padding(.horizontal, Self.sides)
+            .opacity(isIn ? 1 : 0)
         }
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: taps)
         .sensoryFeedback(.error, trigger: session.problem) { _, problem in problem != nil }

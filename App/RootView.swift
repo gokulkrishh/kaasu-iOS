@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The splash over the first screen, the sample page to connect Gmail, and the main page, with the lock over its amounts.
 /// It is a demo on made-up data, with no server (owner, 30 Dec 2026). The page the splash ends on is laid out from the
-/// start, unseen, so the splash knows where its wallet has to end up.
+/// start, so the splash knows where its wallet has to end up. That page is never faded, only its parts (`isIn`): its
+/// wallet appears whole, in the frame the splash's own wallet goes.
 struct RootView: View {
     private enum Stage { case splash, arriving, done }
     private enum Place { case signUp, connect, home }
@@ -40,15 +41,18 @@ struct RootView: View {
                 switch place {
                 case .signUp:
                     SignUpView(
-                        session: session, cards: overview.cards, showsWallet: showsWallet, rest: rest,
+                        session: session, cards: overview.cards, isIn: isIn, showsWallet: showsWallet, rest: rest,
                         walletFrame: $walletFrame, hasSettled: $walletHasSettled)
                 case .connect:
                     ConnectGmailPage(
-                        connector: DebugLaunch.mailConnector, signOut: session.signOut, finish: connectMail)
+                        connector: DebugLaunch.mailConnector, signOut: session.signOut, finish: connectMail
+                    )
+                    // It has no wallet for the splash to end on, so it can fade whole.
+                    .opacity(isIn ? 1 : 0)
                 case .home:
                     HomeView(
-                        overview: overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
-                        disconnectMail: disconnectMail, signOut: session.signOut
+                        overview: overview, lock: lock, isIn: isIn, showsWallet: showsWallet,
+                        walletFrame: $walletFrame, disconnectMail: disconnectMail, signOut: session.signOut
                     )
                     // Its figures are there at once at a launch, not rolling in as the app comes to the front.
                     .transaction {
@@ -59,7 +63,6 @@ struct RootView: View {
                 }
             }
             .transition(.opacity)
-            .opacity(stage == .splash ? 0 : 1)
             // With no wallet to end on it only fades the launch picture out, which Reduce Motion allows.
             if stage != .done, place == .connect || !reduceMotion {
                 SplashView(
@@ -99,6 +102,9 @@ struct RootView: View {
             }
         }
     }
+
+    /// Whether everything on the page but its wallet has come in, or is coming in.
+    private var isIn: Bool { stage != .splash }
 
     private var showsWallet: Bool { stage == .done || reduceMotion }
 

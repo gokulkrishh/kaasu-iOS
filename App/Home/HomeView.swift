@@ -13,7 +13,9 @@ nonisolated enum HomeRoute: Hashable, Sendable {
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
-    /// Off while the splash's own wallet stands in for this one.
+    /// Off until the splash's wallet sets off for its place. Then everything here but the wallet fades in.
+    let isIn: Bool
+    /// Off while the splash's own wallet stands in for this one. The wallet is never faded.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
     let disconnectMail: () -> Void
@@ -64,14 +66,15 @@ struct HomeView: View {
                     .padding(.top, place.top)
                 HomeSpentView(spent: spent)
                     .padding(.horizontal, Self.sides)
+                    .arrives(isIn)
             }
             .frame(maxWidth: .infinity)
         }
-        .overlay(alignment: .top) { topBar }
+        .overlay(alignment: .top) { topBar.arrives(isIn) }
         // As on the first screen.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: nameTaps)
         .safeAreaInset(edge: .bottom) {
-            if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock) }
+            if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock).arrives(isIn) }
         }
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
             Button("Confirm", role: .destructive, action: signOut)
@@ -154,7 +157,6 @@ struct HomeView: View {
             .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
             Menu {
                 Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                Divider()
                 Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
                     asksToSignOut = true
                 }

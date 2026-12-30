@@ -4,7 +4,7 @@ import SwiftUI
 /// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as that screen's own
 /// wallet, so neither hand-over shows. The cards land as a stack standing out of the wallet, each a little lower than
 /// the last (owner, 29 Dec 2026), and slide in later. On the way to home nothing falls: the owner's cards are in the
-/// wallet from the first frame (owner, 30 Dec 2026). A tap skips it.
+/// wallet from the first frame (owner, 30 Dec 2026). A tap skips it, but not that short move.
 struct SplashView: View {
     enum Ending {
         /// The first screen: plain cards, with no bank's mark, standing out of the wallet.
@@ -38,7 +38,12 @@ struct SplashView: View {
         .ignoresSafeArea()
         .contentShape(.rect)
         // The wallet is not yet where the first screen has it, so after a skip that screen fades in.
-        .onTapGesture { withAnimation(.easeOut(duration: 0.25)) { finish() } }
+        // On the way to home there is nothing to skip: the move is under half a second, and home's wallet can only take
+        // over once this one is in its place.
+        .onTapGesture {
+            guard ending != .closed else { return }
+            withAnimation(.easeOut(duration: 0.25)) { finish() }
+        }
         .accessibilityHidden(true)
         .sensoryFeedback(trigger: landed) { _, count in
             .impact(flexibility: .solid, intensity: SplashTimeline.strength(count - 1))
