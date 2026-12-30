@@ -1,6 +1,20 @@
 # Report
 
-## Latest: build 18, the blur at the bottom of a card's page (30 Dec 2026)
+## Latest: build 19, a card's activity by month (30 Dec 2026)
+
+Build 19 is on the iPhone, read back as 0.1.0 19. Head fd78538, pushed. Lint clean, 123 tests in 20 suites pass, the Simulator and iPhone builds pass.
+
+- Newest: December with its rows, then November. Oldest: November first, its rows oldest first. `card19-months`, `-months-scrolled`, `-oldest`.
+- Highest and Lowest: one list, no headings. `card19-highest`.
+- A filter or a search shows only the months that have rows. Shopping: December and November. "am": November alone. `card19-filter`, `card19-search`.
+- Millennia has December over its one row. Swiggy has December and November.
+- In a swipe the headings travel with the rows, and Activity, sort and filter stay put. Filmed over two swipes. `card19-swipe-half`.
+- The last row of a month has no line under it. The list's end is sharp, above the blur.
+- Hidden amounts are hidden on the page and in search.
+- The year on a heading is only tested, not seen: the made-up data has no other year.
+- Not looked at: the small iPhone, Reduce Transparency, a swipe from a scrolled page, an added card.
+
+## Before that: build 18, the blur at the bottom of a card's page (30 Dec 2026)
 
 Build 18 is on the iPhone, read back as 0.1.0 18. Head 528c2be, pushed. Lint clean, 119 tests in 20 suites pass, the Simulator and iPhone builds pass. Add card's second fixes are not in it, see below.
 
