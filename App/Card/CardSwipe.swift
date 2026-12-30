@@ -62,6 +62,26 @@ final class CardSwipe {
     }
     /// How far down the page is.
     @ObservationIgnored var scrolled: CGFloat = 0
+    @ObservationIgnored private var glide: Frames?
+
+    /// Takes the page from where it is to its top, frame by frame. The system's own animated scroll starts a frame or two
+    /// away from what goes by the page's place (`staysBelow`), and the list hopped.
+    func glideToTop(step: @escaping (CGFloat) -> Void, done: @escaping () -> Void) {
+        let from = scrolled
+        let began = Date.now
+        let spring = Spring.smooth(duration: ListSwipe.landing)
+        glide?.stop()
+        glide = Frames {
+            let time = Date.now.timeIntervalSince(began)
+            let left = from - spring.value(target: from, initialVelocity: 0, time: time)
+            guard left > 0.5, time < ListSwipe.landing * 2 else {
+                done()
+                return false
+            }
+            step(left)
+            return true
+        }
+    }
 
     init(progress: Double) { self.progress = progress }
 }
@@ -69,6 +89,7 @@ final class CardSwipe {
 /// Calls `step` before every frame, until it says false.
 private final class Frames: NSObject {
     private let step: () -> Bool
+    private var isStopped = false
 
     init(step: @escaping () -> Bool) {
         self.step = step
@@ -79,8 +100,10 @@ private final class Frames: NSObject {
     }
 
     @objc private func next(_ link: CADisplayLink) {
-        if !step() { link.invalidate() }
+        if isStopped || !step() { link.invalidate() }
     }
+
+    func stop() { isStopped = true }
 }
 
 extension View {
@@ -88,6 +111,15 @@ extension View {
     /// rows are never on top of each other. With Reduce Motion it stays in place, and is gone before the next one shows.
     func travels(with index: Int, in swipe: CardSwipe, width: CGFloat, reduceMotion: Bool) -> some View {
         modifier(TravelsWithCard(index: index, swipe: swipe, width: width, reduceMotion: reduceMotion))
+    }
+
+    /// Never higher than `line` on the screen, so on a page that is scrolled down a list that comes in is in sight from its
+    /// first row. Read from where the page is in every frame, so it goes down with the page as that glides to its top. Nil
+    /// leaves it in its place.
+    func staysBelow(_ line: CGFloat?) -> some View {
+        visualEffect { content, proxy in
+            content.offset(y: line.map { max(0, $0 - proxy.frame(in: .global).minY) } ?? 0)
+        }
     }
 }
 

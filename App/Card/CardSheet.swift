@@ -9,6 +9,8 @@ struct CardSheet: View {
     let typed: String
     /// The search field is in use.
     let isSearching: Bool
+    /// The page has this card's place and height. Until then its list is drawn away from its own place (`staysBelow`).
+    let isLanded: Bool
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
@@ -25,6 +27,8 @@ struct CardSheet: View {
 
     /// The space on each side, of the head too.
     static let sides: CGFloat = 24
+    /// More rows than any iPhone shows at once.
+    private static let inSight = 24
 
     var body: some View {
         Group {
@@ -48,11 +52,13 @@ struct CardSheet: View {
                     let fold = CardHistory.fold(
                         group, isOpen: openMonths.contains(group.id), search: typed, only: category)
                     // Each month's rows soften by themselves: glass doesn't draw inside that effect, and the button is glass.
-                    RowStack(isLazy: fold == nil) {
+                    // A list that is drawn away from its place can't be lazy, or the rows in sight wouldn't be made.
+                    RowStack(isLazy: fold == nil && isLanded) {
                         if let title = group.title(today: today) {
                             MonthTitle(title: title, isFirst: group.id == groups.first?.id)
                         }
-                        ForEach(group.expenses.prefix(fold?.shown ?? group.expenses.count)) { expense in
+                        ForEach(group.expenses.prefix(fold?.shown ?? (isLanded ? group.expenses.count : Self.inSight)))
+                        { expense in
                             ActivityRow(expense: expense, today: today)
                         }
                     }
@@ -167,6 +173,8 @@ private struct ActivityRow: View {
                 .accessibilityHidden(true)
             Text(verbatim: expense.merchant)
                 .foregroundStyle(Color(.ink))
+                // A name that nearly fits gets a little smaller before it is cut.
+                .minimumScaleFactor(0.85)
             Spacer(minLength: 0)
             Text(verbatim: expense.date.text(today: today))
                 .font(Typeface.regular.font(15))

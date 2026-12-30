@@ -23,6 +23,8 @@ struct CardPage: View {
     /// Where the page was when the search began, to go back there.
     @State private var wasAt: CGFloat = 0
     @State private var scroll = ScrollPosition(edge: .top)
+    /// The page is on its way to its top after a swipe. A finger can't scroll it meanwhile.
+    @State private var isGliding = false
     @State private var sort = CardHistory.Sort.newest
     /// Nil shows every category.
     @State private var category: Category?
@@ -70,13 +72,14 @@ struct CardPage: View {
                         categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
                             ?? [],
                         sort: $sort, category: $category)
-                    sheets(width: proxy.size.width)
+                    sheets(width: proxy.size.width, top: proxy.frame(in: .global).minY)
                 }
                 .padding(.top, Self.top)
                 // The last row clears the soft edge.
                 .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
             .scrollPosition($scroll)
+            .scrollDisabled(isGliding)
             .gesture(swipesCards(in: proxy, row: place))
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
@@ -124,17 +127,19 @@ struct CardPage: View {
         }
     }
 
-    /// The front card's sheet and the ones beside it. The rest aren't made.
-    private func sheets(width: CGFloat) -> some View {
+    /// The front card's sheet and the ones beside it. The rest aren't made. `top` is where the top bar ends on the screen.
+    private func sheets(width: CGFloat, top: CGFloat) -> some View {
         let front = overview.cards.firstIndex { $0.id == current } ?? 0
         return SheetStack {
             ForEach(Array(overview.cards.enumerated()), id: \.element.id) { index, card in
                 if abs(index - front) <= 1 || card.id == landed {
                     CardSheet(
                         card: card, history: overview.history(of: card), today: overview.today,
-                        typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
+                        typed: card.id == landed ? typed : "", isSearching: isSearching, isLanded: card.id == landed,
+                        sort: sort,
                         category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
                     ) { remove(card.id) }
+                    .staysBelow(card.id == landed ? nil : top)
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)
                     .accessibilityHidden(card.id != current)
@@ -156,9 +161,12 @@ struct CardPage: View {
             category = nil
         }
         guard swipe.scrolled >= 1 else { return settle() }
-        withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.35)) {
+        isGliding = true
+        swipe.glideToTop {
+            scroll.scrollTo(y: $0)
+        } done: {
             scroll.scrollTo(edge: .top)
-        } completion: {
+            isGliding = false
             settle()
         }
     }
