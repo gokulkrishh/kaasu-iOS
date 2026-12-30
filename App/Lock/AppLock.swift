@@ -1,6 +1,7 @@
 import Foundation
 import LocalAuthentication
 import Observation
+import SwiftUI
 
 /// Whether amounts are locked. Face ID isn't offered for now (owner, 30 Dec 2026), so only the eye hides amounts, until
 /// it is tapped again. What follows is how the lock works once it is offered (`isOffered`).
@@ -29,6 +30,10 @@ final class AppLock {
     /// Amounts hidden by the eye, or by the switch in Settings, stay hidden until one of them shows them again.
     private static let hiddenKey = "amountsAreHidden"
 
+    /// Figures and stars fade across in place, with Reduce Motion too. Only here: when the app leaves the front amounts are
+    /// hidden at once, so the app switcher's picture can't catch a figure.
+    private static let fade = Animation.easeOut(duration: 0.15)
+
     init() {
         let isOn = DebugLaunch.locked || (Self.isOffered && UserDefaults.standard.bool(forKey: Self.onKey))
         isEnabled = isOn
@@ -45,7 +50,7 @@ final class AppLock {
 
     /// The eye button and the switch in Settings, which are one setting: hides amounts even with the lock off.
     func hide() {
-        isLocked = true
+        withAnimation(Self.fade) { isLocked = true }
         UserDefaults.standard.set(true, forKey: Self.hiddenKey)
     }
 
@@ -58,7 +63,7 @@ final class AppLock {
     func unlock() async {
         guard isLocked else { return }
         guard await passes("Show your amounts") else { return }
-        isLocked = false
+        withAnimation(Self.fade) { isLocked = false }
         UserDefaults.standard.removeObject(forKey: Self.hiddenKey)
     }
 

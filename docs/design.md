@@ -17,7 +17,7 @@ Read this before any UI work, and add each new correction.
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
 4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026). A month on a card's page shows 5: see 85 (30 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
-6. **Hidden amounts are asterisks**, `****`, not a blur (29 Dec 2026), and with no currency sign: "when hidden remove the currentcy as well" (30 Dec 2026).
+6. **Hidden amounts are asterisks**, `****`, not a blur (29 Dec 2026), and with no currency sign: "when hidden remove the currentcy as well" (30 Dec 2026). They are as big as the numbers: see 99.
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
 8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
 9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
@@ -106,6 +106,7 @@ Read this before any UI work, and add each new correction.
 92. **Connect Gmail has the three dots, with Settings and Sign out**, where its Sign out button was: "show dot doot and settings and sigout here pls" (30 Dec 2026). They are home's, in the same place. Since correction 93 they are a Settings button.
 93. **The top right is a Settings button, with no menu**: "remove signout from dddot ddot dot meny and keep only settings icon" (30 Dec 2026). A gear, on home and on Connect Gmail. A tap opens Settings, and Sign out is only in Settings.
 94. **A swipe on the activity goes to the next card too**, as one on the cards does: "swiping activity shouls also swipe the cards to next one" (30 Dec 2026).
+99. **Hidden amounts are as big as the numbers, and nothing moves when they change**: "changing start start start  *** change forntt size. Keep the font size same when numbers are hidden. otherwise there is layout shift b/w  *** to numbers" (30 Dec 2026).
 
 ## Colours
 
