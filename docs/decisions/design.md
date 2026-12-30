@@ -499,3 +499,9 @@ Proposed:
 - Home's figures are there at once too. They are hidden until the app is in front, and used to roll in as they showed. After the launch they still roll when the eye is tapped.
 
 From Connect Gmail to home nothing fell before either, and Reduce Motion is unchanged.
+
+## Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
+
+"confirm button not signout again", on the question "Sign out of kaasu?" with a red "Sign out" under it. The question stays, and its one button reads "Confirm", still in red. So does the question from home's menu. The row in Settings and the line in the menu that lead to it still read "Sign out".
+
+It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.

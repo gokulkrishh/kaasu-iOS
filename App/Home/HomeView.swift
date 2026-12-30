@@ -60,7 +60,7 @@ struct HomeView: View {
             if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock) }
         }
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive, action: signOut)
+            Button("Confirm", role: .destructive, action: signOut)
         }
         .sheet(isPresented: $showsSettings, onDismiss: { afterSettings?() }) {
             SettingsPage(

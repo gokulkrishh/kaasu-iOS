@@ -113,6 +113,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The details page is the card, what is due, and its history (owner, 30 Dec 2026)
 - The slider is felt while it slides (owner, 30 Dec 2026)
 - Home opens with the cards in, and nothing falls (owner, 30 Dec 2026)
+- Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

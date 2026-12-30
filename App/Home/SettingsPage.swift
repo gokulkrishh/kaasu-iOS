@@ -102,7 +102,7 @@ struct SettingsPage: View {
         }
         .foregroundStyle(.red)
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive) {
+            Button("Confirm", role: .destructive) {
                 signOut()
                 dismiss()
             }
