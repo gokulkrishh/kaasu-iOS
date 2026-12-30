@@ -1,5 +1,32 @@
 # Report
 
+## Connect Gmail, first compile: it builds, but the hand-over into home doesn't hold (30 Dec 2026)
+
+26be1e4 is **not merged and not on the iPhone**. It needed no compile fix: lint clean, 82 tests pass, the Simulator build passes. Merged in my own copy with home's three numbers, only docs conflict and 121 tests pass. That merge was thrown away, and the pictures of the hand-over are from it.
+
+**What doesn't hold** (`gmail2-hand-over.jpg`, a frame every 0.05 seconds; `gmail2-run.mp4`)
+
+1. **The wallet blinks.** Gmail's page goes all at once instead of staying for 0.3 seconds, so the wallet drops to almost black and fades in again with home.
+2. **The cards show through the leather** while home fades in, for about 0.2 seconds. A launch into home has a fainter, shorter one, in build 13 too.
+
+The wallet doesn't shift and nothing falls. The name, the glass, "Today" and the two sums come in together, and the figures don't roll.
+
+**What I tried for the cause, on 26be1e4, and put back**
+
+- The page's own `.transition(isLeaving ? ... : .opacity)` isn't used as it leaves. The same transition written in `RootView`, on `ConnectGmailPage(...)`, does hold the page, and the drop to black is gone. As I wrote it, it also holds the page after Sign out, which needs its own answer.
+- `.zIndex(1)` beside it did not bring the page over home, so the cards still showed through.
+- `.compositingGroup()` on `HomeView` in `RootView` did not stop that either. My guess, not tested: home's `NavigationStack` fades each layer by itself. Showing home at once, unfaded, under the page that stays may avoid it.
+
+**Against "slide to power off"** (`gmail2-rest.jpg`, `gmail2-mid-slide.jpg`, `gmail2-connected.jpg`)
+
+- It reads as Apple's slider: a track of about 336 by 84, a round glass knob of 74, and a band of light crossing the words.
+- **The knob is a little lighter than the track, not darker:** #2A2A2C on #1C1C1F. It has the light rim.
+- **While held, the knob turns milky grey, swells to about the track's height, and the Gmail logo washes out.** That is the glass's own response to a finger.
+
+**Also checked:** let go early, the knob goes back and the cards come up again. At the end it connects. The accessibility tree has one button, "Connect Gmail". With Reduce Motion the words don't shimmer, the knob fades from one end to the other and the cards change place without moving, but the wallet blinks there too.
+
+**Not checked:** the slider's haptics (nobody has felt them on a phone), the small iPhone, Sign out from this page, a failed connect, VoiceOver itself, large text.
+
 ## Latest: build 14 is on the iPhone: Settings' two fixes, and the open wallet stays under the top row (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 14. Build 13, with the three numbers, was already on it when the Settings notes came.
