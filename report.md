@@ -20,11 +20,11 @@ Build 17 is on the iPhone, read back as 0.1.0 17. Head 8ae465b, with eb6f5b4 (ad
 - (b) One roll per change, ends clean, nothing cut. For a few frames of a roll digits can touch (the 6 and 0 of ₹18,460 as it shortens). "No statement yet" and the due line first overlapped. They now take turns.
 - (c) Two cards' rows never overlap, and none cover the title row.
 - (d) At landing only the rows' height changes, and a page that was scrolled down glides to its top. Coming from or to a card with no spending, sort and filter also turn on or off then.
-- (e) Regalia Gold at rest is identical to build 16, the status bar left out. This was measured before the last two small edits (the fold when scrolled, the due line's turn-taking).
+- (e) Regalia Gold at rest is identical to build 16, the status bar left out. Measured on the final build.
 - Wobbling at half way: one roll.
 - Hidden: stars stay, only the date's digit rolls. Reduce Motion: figures fade, rows stay in place.
 
-**Search checks.** Pull down slowly and fast on Regalia Gold, and on Millennia after a search: no field. Seven opens in the final version, at the top, scrolled down and after a swipe: field and keyboard each time on the first tap. The X returns to the same card and place. "Nothing matches." shows.
+**Search checks.** Pull down slowly and fast on Regalia Gold, and on Millennia after a search: no field. Five opens in the final version, at the top, scrolled down and after a swipe: field and keyboard each time on the first tap. The X returns to the same card and place. "Nothing matches." shows.
 
 Two things seen: closing from the top of the page, "Activity" passes over the sums for about 0.1 s while the cards come back. From a scrolled page the change is a cut, with no fold, as folding there flashed the card over the rows.
 
