@@ -29,6 +29,10 @@ struct WalletView: View {
     let changed: (Bool) -> Void
 
     @State private var isOpen: Bool
+    /// The cards put down in the open wallet, to see the ones behind them. Closing it forgets them.
+    @State private var tucked: Set<CreditCard.ID> = []
+    /// Goes up with each card put down or brought back.
+    @State private var tucks = 0
     @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -53,7 +57,10 @@ struct WalletView: View {
     }
 
     private var scale: CGFloat { (isOpen ? openWidth ?? width : width) / WalletPose.width }
-    private var pose: WalletPose { isOpen ? .open(cards.count) : .closed(cards.count) }
+    private var pose: WalletPose {
+        guard isOpen else { return .closed(cards.count) }
+        return .open(cards.count).tucking(Set(cards.indices.filter { tucked.contains(cards[$0].id) }))
+    }
 
     var body: some View {
         WalletArt(
@@ -65,6 +72,8 @@ struct WalletView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Wallet")
         .sensoryFeedback(.impact(weight: .light), trigger: isOpen)
+        // As a card landing in the splash.
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: tucks)
         .task(id: isShown) { await settle() }
     }
 
@@ -102,20 +111,29 @@ struct WalletView: View {
         hasSettled = true
         withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) {
             isOpen.toggle()
+            tucked = []
         }
         changed(isOpen)
     }
 
+    private func tuck(_ card: CreditCard.ID) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) {
+            if tucked.remove(card) == nil { tucked.insert(card) }
+        }
+        tucks += 1
+    }
+
     private var face: some View {
         ZStack {
-            if showsDues {
-                openFace.opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
-            }
             Button(action: toggle) {
                 Color.clear.contentShape(.rect)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(isOpen ? "Close wallet" : "Open wallet, \(cards.count) cards")
+            // Over the button, so a row takes its own tap and the leather around the rows still closes the wallet.
+            if showsDues {
+                openFace.opacity(isOpen ? 1 : 0).allowsHitTesting(isOpen).accessibilityHidden(!isOpen)
+            }
             if let tapsWord {
                 WordTap(scale: scale) {
                     hasSettled = true
@@ -130,32 +148,44 @@ struct WalletView: View {
     }
 
     /// Each card's due, and no total: the leather is small, and the rows need room around them (owner, 30 Dec 2026).
+    /// A tap on a row tucks its card into the pocket, or brings it back up (owner, the same day).
     private var openFace: some View {
         VStack(spacing: 0) {
             ForEach(cards) { card in
-                HStack(spacing: 8 * scale) {
-                    Image(card.art.image)
-                        .resizable()
-                        .frame(width: 27 * scale, height: 17 * scale)
-                        .clipShape(.rect(cornerRadius: 2 * scale))
-                        .accessibilityHidden(true)
-                    Text("\(Text(card.name).font(font(15, .semibold))) \(card.lastFour)")
-                    Spacer(minLength: 4)
-                    Text(card.dueDate.short).font(font(13))
-                    PrivateText(card.due.text)
-                        .font(font(15, .semibold))
-                        .frame(minWidth: 62 * scale, alignment: .trailing)
+                Button {
+                    tuck(card.id)
+                } label: {
+                    dueRow(card)
                 }
-                .frame(height: 34 * scale)
-                .accessibilityElement(children: .combine)
+                .buttonStyle(.plain)
             }
         }
         .font(font(15))
         .lineLimit(1)
-        .padding(.horizontal, 27 * scale)
         // Midway between the mouth's dip and காசு.
         .padding(.top, 50 * scale)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private func dueRow(_ card: CreditCard) -> some View {
+        HStack(spacing: 8 * scale) {
+            Image(card.art.image)
+                .resizable()
+                .frame(width: 27 * scale, height: 17 * scale)
+                .clipShape(.rect(cornerRadius: 2 * scale))
+                .accessibilityHidden(true)
+            Text("\(Text(card.name).font(font(15, .semibold))) \(card.lastFour)")
+            Spacer(minLength: 4)
+            Text(card.dueDate.short).font(font(13))
+            PrivateText(card.due.text)
+                .font(font(15, .semibold))
+                .frame(minWidth: 62 * scale, alignment: .trailing)
+        }
+        .opacity(tucked.contains(card.id) ? 0.4 : 1)
+        .padding(.horizontal, 27 * scale)
+        .frame(height: 34 * scale)
+        .contentShape(.rect)
+        .accessibilityElement(children: .combine)
     }
 
     private func font(_ size: CGFloat, _ face: Typeface = .regular) -> Font {

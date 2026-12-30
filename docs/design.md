@@ -4,7 +4,7 @@ kaasu follows Apple's [Human Interface Guidelines](https://developer.apple.com/d
 
 The designs are on [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy). A new screen goes there first and is built once the owner approves it.
 
-The app is being rebuilt in direction A, Quiet, one page at a time (owner, 29 Dec 2026). Its drawings, next to the two directions not picked, are on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3). The first screen and the Connect Gmail page are done, and a simpler main page is being tried; the other pages keep their earlier look until their turn.
+The app is being rebuilt in direction A, Quiet, one page at a time (owner, 29 Dec 2026). Its drawings, next to the two directions not picked, are on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3). The first screen, the Connect Gmail page and the main page are done; the other pages keep their earlier look until their turn.
 
 ## What the owner has corrected
 
@@ -39,7 +39,7 @@ Read this before any UI work, and add each new correction.
 27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
 28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
 29. **The open cards sit down in the wallet.** The front one shows 44 points above the pocket, less than the 48 between the others: "card is too far up" (29 Dec 2026).
-30. **Only pages that have been built again are shown.** "keep only icon and spash screen" (29 Dec 2026). Since the demo (30 Dec 2026) those are the first screen, the sample page to connect Gmail, and the main page. The card page, Search and Needs review stay out of reach until each is built again, and the rules for them stand for then.
+30. **Only pages that have been built again are shown.** "keep only icon and spash screen" (29 Dec 2026). Since the demo (30 Dec 2026) those are the first screen, the sample page to connect Gmail, and the main page. The card page, Search and Needs review are out of reach.
 31. **After standing in sight, the cards slide into the wallet by themselves**, 1 second after the last one lands: "make 1 sec", "reduce 0.5", from 1.5. Their tops still show, and a touch before then stops it: "slide it back in", "after 1 or 2 secs" (29 Dec 2026).
 32. **The wallet's leather is a little worn, not new:** darker where it is handled, a few fine scratches, soft folds at the mouth: "wallet needs to be little worn out pls" (29 Dec 2026). The icon's wallet stays new.
 33. **The name is "kaasu". A tap on காசு in the wallet's leather changes it to Tamil, and another tap changes it back.** Nothing else does: "word change should only happen if itap tmila waord in wallet and revert back to endgish on tap of it again" (29 Dec 2026). Not a hold, not by itself, and not by a tap on the name.
@@ -53,6 +53,10 @@ Read this before any UI work, and add each new correction.
 41. **The open wallet's leather isn't crowded**: three rows with room around them, and no total under them: "space is cramped here" (30 Dec 2026).
 42. **Home must be super simple.** The five lines under the wallet read as a list of settings: "Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo" (30 Dec 2026).
 43. **Settings is a line in the menu, above Sign out, and the button keeps its three dots**, with no gear on it: "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout" (30 Dec 2026).
+44. **A tap on a card's name on the leather tucks that card into the wallet**, and another brings it back: "i should be able to hide a card here by tapping on n ame and that card should tuck below in wallet too", "so i can see each card seperately" (30 Dec 2026).
+45. **Every icon is one of Apple's symbols**: "make sure to use apple symbols ioncs everywhere" (30 Dec 2026).
+46. **No "Sample only" line on the Gmail page**: "remove this text" (30 Dec 2026).
+47. **Few screens**: sign-in, Connect Gmail, home, one details page, and maybe Settings. "We don't want too many screens. Uh, Login, connecting, home page, details page. That's it. Maybe settings." (30 Dec 2026).
 
 ## Colours
 

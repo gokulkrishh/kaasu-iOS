@@ -26,6 +26,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - No company for now (owner, 29 Dec 2026)
 - What adding by hand does (proposed, 29 Dec 2026)
 - No Add for now (owner, 29 Dec 2026)
+- Few screens (owner, 30 Dec 2026)
 
 ## [Getting the data](decisions/data.md)
 
@@ -103,8 +104,11 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - No Face ID lock for now (owner, 30 Dec 2026)
 - The open wallet's leather has room (owner, 30 Dec 2026)
 - The look first, large text and VoiceOver later (owner, 30 Dec 2026)
-- Home is one number under the wallet (proposed, 30 Dec 2026)
+- Home is one number under the wallet (owner, 30 Dec 2026)
 - Settings sits above Sign out in the menu (owner, 30 Dec 2026)
+- A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
+- Apple's symbols for every icon (owner, 30 Dec 2026)
+- No 'Sample only' line (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

@@ -57,3 +57,9 @@ Open: an expense added by hand and then read from an email would count twice. Th
 ## No Add for now (owner, 29 Dec 2026)
 
 "No need for add screeens for now", "remove it". The Add button, its sheet and the rules behind it are out of the app. They are in git history, up to commit 24a5640. So cash, cash expenses, and new cars, land and loans can't be entered yet. The review question whose answer was "Add by hand" is gone too.
+
+## Few screens (owner, 30 Dec 2026)
+
+"We don't want too many screens. Uh, Login, connecting, home page, details page. That's it. Maybe settings."
+
+So kaasu is sign-in, Connect Gmail, home, one details page, and maybe Settings. There are no separate Search and Needs review pages. Their files stay in the project, unused. The details page is drawn for the owner to approve before it is built, and until then a tap on a card opens nothing.

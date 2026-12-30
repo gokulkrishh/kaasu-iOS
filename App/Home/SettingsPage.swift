@@ -11,8 +11,6 @@ struct SettingsPage: View {
             Form {
                 Section {
                     row("Gmail", value: "Connected")
-                } footer: {
-                    note("Sample only. No mail is read.")
                 }
                 if AppLock.isOffered {
                     Section {
@@ -28,7 +26,8 @@ struct SettingsPage: View {
                 Section {
                     row("Version", value: Self.version)
                 } footer: {
-                    note("Every amount here is made up.")
+                    Text("Every amount here is made up.")
+                        .font(Typeface.regular.font(13, relativeTo: .footnote))
                 }
             }
             .font(Typeface.regular.font(17))
@@ -49,10 +48,6 @@ struct SettingsPage: View {
         } label: {
             Text(verbatim: name).foregroundStyle(Color(.ink))
         }
-    }
-
-    private func note(_ words: String) -> some View {
-        Text(verbatim: words).font(Typeface.regular.font(13, relativeTo: .footnote))
     }
 
     /// Such as "0.1.0 (5)", so a build on the iPhone can be told from the one before.

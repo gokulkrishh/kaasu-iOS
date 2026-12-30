@@ -1,0 +1,43 @@
+import Foundation
+
+/// Where each part of the wallet is, in design points: the wallet is 358 wide, a card 330 by 208.
+nonisolated struct WalletPose: Equatable {
+    static let width: CGFloat = 358
+    static let card = CGSize(width: 330, height: 208)
+    static let pocket = CGSize(width: 358, height: 208)
+    static let back = CGSize(width: 358, height: 120)
+
+    /// How much of each card shows when the wallet is open: the bank's name and little more, and still enough to tap.
+    static let openStep: CGFloat = 48
+    /// How much of the front card shows above the pocket then. Less than the others, so the stack sits down in the wallet
+    /// (owner, 29 Dec 2026).
+    static let openRise: CGFloat = 44
+    /// The leather's thickness: how much of the back layer shows under the front one.
+    static let lip: CGFloat = 2.6
+
+    var cards: [CGFloat]
+    var pocket: CGFloat
+
+    var back: CGFloat { pocket - 9 }
+    var height: CGFloat { pocket + Self.pocket.height }
+
+    /// The cards tucked in, their tops showing.
+    static func closed(_ count: Int) -> WalletPose { stacked(count, step: 14) }
+    /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
+    static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openRise) }
+
+    /// With these cards down in the pocket, each as far as when the wallet is closed. The others and the pocket stay.
+    func tucking(_ tucked: Set<Int>) -> WalletPose {
+        let closed = Self.closed(cards.count)
+        var pose = self
+        for index in tucked where cards.indices.contains(index) {
+            pose.cards[index] = pocket - closed.pocket + closed.cards[index]
+        }
+        return pose
+    }
+
+    private static func stacked(_ count: Int, step: CGFloat, pocketGap: CGFloat = 16) -> WalletPose {
+        let cards = (0..<count).map { CGFloat($0) * step }
+        return WalletPose(cards: cards, pocket: (cards.last ?? 0) + pocketGap)
+    }
+}

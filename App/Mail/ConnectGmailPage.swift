@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The page after sign-in for now: slide to connect Gmail (owner, 29 Dec 2026). It is a sample. `connector` makes its
-/// answer up, and the line under the slider says so. Once it says Connected, the main page follows by itself.
+/// The page after sign-in for now: slide to connect Gmail (owner, 29 Dec 2026). It is a sample: `connector`
+/// makes its answer up. Once it says Connected, the main page follows by itself.
 struct ConnectGmailPage: View {
     let connector: any MailConnecting
     let signOut: () -> Void
@@ -13,7 +13,7 @@ struct ConnectGmailPage: View {
     @State private var attempt = 0
 
     private static let sides: CGFloat = 24
-    /// The space under the slider, as under the first screen's button. One line is always in it, so nothing moves.
+    /// The space under the slider, as under the first screen's button. Always there, so nothing moves when a problem is written in it.
     private static let underSlider: CGFloat = 40
     /// How long "Connected" is read before the page moves on.
     private static let readable = Duration.seconds(0.9)
@@ -66,15 +66,16 @@ struct ConnectGmailPage: View {
 
     private var note: some View {
         ZStack(alignment: .top) {
-            Text(problem ?? "Sample only. No mail is read.")
-                .font(Typeface.regular.font(13, relativeTo: .footnote))
-                .foregroundStyle(Color(problem == nil ? .inkSoft : .ink))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.5)
-                .padding(.top, 8)
-                .id(problem)
-                .transition(.opacity)
+            if let problem {
+                Text(problem)
+                    .font(Typeface.regular.font(13, relativeTo: .footnote))
+                    .foregroundStyle(Color(.ink))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.5)
+                    .padding(.top, 8)
+                    .transition(.opacity)
+            }
         }
         .frame(maxWidth: .infinity)
         .frame(height: Self.underSlider, alignment: .top)

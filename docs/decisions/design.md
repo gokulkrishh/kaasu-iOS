@@ -307,7 +307,7 @@ So the page after sign-in, which was empty but for Sign out, is now "Connect Gma
 
 Proposed:
 
-- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect" and, under the slider, "Sample only. No mail is read.", which keeps the page from looking like a real connection.
+- **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below).
 - **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button. Sign out is at the top trailing corner.
 - **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. A light tick says it is far enough, and letting go there gives the success haptic.
 - **After it:** "Connecting" for about 1.2 seconds, then "Connected" and a small "Start again". If it doesn't connect, the knob goes back and the line under the slider says why until the knob is next touched.
@@ -331,7 +331,7 @@ Proposed, for before a public release: ask Google, or put a plain envelope on th
 
 So kaasu works from the first screen to the main page on the made-up data, page by page as before. There is no server, no database and no Gmail. After Sign in with Apple comes the Connect Gmail page, and after its slide the main page. This replaces "Only the icon and the first screen, for now".
 
-The five lines are replaced by "Home is one number under the wallet", being tried.
+The five lines are replaced by "Home is one number under the wallet".
 
 The main page is in direction A, Quiet, which the owner picked from the canvas: one number, the wallet, and five lines that open. It is dark only and in Geist, the words on the leather too.
 
@@ -370,11 +370,11 @@ Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are 
 
 "forget about accessbility or big text. Just focus on UI for now". What is already there for large text and VoiceOver stays, but nothing is added or checked for them until the look is settled.
 
-## Home is one number under the wallet (proposed, 30 Dec 2026)
+## Home is one number under the wallet (owner, 30 Dec 2026)
 
 "Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo".
 
-Three were drawn: A, one number under the wallet; B, the number and then the wallet; C, three answers. A is Claude's pick, built for the owner to try on the iPhone. The owner has not picked yet, and B or C replaces it if they choose so.
+Three were drawn: A, one number under the wallet; B, the number and then the wallet; C, three answers. The owner picked "A · One number" (30 Dec 2026).
 
 What A is:
 
@@ -389,4 +389,25 @@ The five lines that open are gone from home. Their file, `LedgerList.swift`, is 
 
 "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout". So the button keeps its three dots, and its menu has Settings and then Sign out, which still asks first.
 
-Proposed, what Settings holds: a sheet at half height that can be pulled to full, so the wallet stays in sight. It has Gmail ("Connected", with "Sample only. No mail is read.") and the version with its build number, with "Every amount here is made up." under it, which was the menu's header. The Face ID switch moves here from the menu, for when the lock is offered again. Sign out is only in the menu.
+Proposed, what Settings holds: a sheet at half height that can be pulled to full, so the wallet stays in sight. It has Gmail ("Connected") and the version with its build number, with "Every amount here is made up." under it, which was the menu's header. The Face ID switch moves here from the menu, for when the lock is offered again. Sign out is only in the menu.
+
+## A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
+
+"i should be able to hide a card here by tapping on n ame and that card should tuck below in wallet too", "so i can see each card seperately". With the wallet open, a tap on a card's row on the leather puts that card down in the pocket, where it rests when the wallet is closed, so the card behind is seen. Another tap brings it back up.
+
+Proposed:
+
+- The other cards and the wallet stay where they are. Any number can be down, all three too. A row whose card is down is dimmed to 40%.
+- It moves with the same spring as the slide into the wallet, and is felt as a card landing is.
+- Closing the wallet puts them all back. The number under it stays the total of all the cards, as this is for looking and not a sum.
+- The leather outside the rows still closes the wallet.
+
+Where it departs from Apple's guidelines: a row is 34 points tall, under their 44, because the leather has no room for more. The whole width of the row takes the tap.
+
+## Apple's symbols for every icon (owner, 30 Dec 2026)
+
+"make sure to use apple symbols ioncs everywhere", about the tick in "Connected". Every icon is an SF Symbol: no typed character and no drawn shape stands in for one. The app was looked through that day, and the tick and the others already were. Pictures are not icons and stay: Gmail's logo, the cards and the wallet. "≈" and "₹" are part of a figure's text.
+
+## No 'Sample only' line (owner, 30 Dec 2026)
+
+"remove this text", about "Sample only. No mail is read." under the Gmail slider. Nothing takes its place, and the rest of the page stays where it was. A problem with connecting is still written there. Settings doesn't say it either. "Every amount here is made up." stays, in Settings under the version.
