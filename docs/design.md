@@ -98,7 +98,7 @@ Read this before any UI work, and add each new correction.
 84. **Home's three sums stand in one line**: "make them in same line pls" (30 Dec 2026).
 85. **A month on a card's page shows 5, with a small Show more in the centre**: "show 5 items by default and add small show more button in cetter to show more items per month" (30 Dec 2026).
 86. **No lines between the rows on a card's page**: "acvtivituy after sowing is showing lines on 1st and last item but not in middle. Reove lines pls or maek sure considetnetli nes are shown for itesm" (30 Dec 2026).
-87. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
+87. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026). Since correction 101 its cards stay tucked in.
 88. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
 89. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
 90. **The app's name is on the Connect Gmail page too**, at the top left, where home has it: "title of app is missing" (30 Dec 2026).
@@ -106,7 +106,17 @@ Read this before any UI work, and add each new correction.
 92. **Connect Gmail has the three dots, with Settings and Sign out**, where its Sign out button was: "show dot doot and settings and sigout here pls" (30 Dec 2026). They are home's, in the same place. Since correction 93 they are a Settings button.
 93. **The top right is a Settings button, with no menu**: "remove signout from dddot ddot dot meny and keep only settings icon" (30 Dec 2026). A gear, on home and on Connect Gmail. A tap opens Settings, and Sign out is only in Settings.
 94. **A swipe on the activity goes to the next card too**, as one on the cards does: "swiping activity shouls also swipe the cards to next one" (30 Dec 2026).
+95. **The line round a card being scanned stands still, and is thick**: "The scanning is like bit of wobbly, even though the camera is pointed and not shaking. The lines forming the card is very thin." (30 Dec 2026). White, turning green as it closes.
+96. **The camera is steady in a hand that shakes**: "Let's make the camera stable even if I shake, so that scanning is easy." (30 Dec 2026). Shaking makes a scan slower, never impossible.
+97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026).
+98. **The note about the photos is under the button, not above it**: "photos are processed on device. Should be below the add wallet button." (30 Dec 2026).
 99. **Hidden amounts are as big as the numbers, and nothing moves when they change**: "changing start start start  *** change forntt size. Keep the font size same when numbers are hidden. otherwise there is layout shift b/w  *** to numbers" (30 Dec 2026).
+100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
+101. **On Connect Gmail the cards stay tucked in the wallet**: "keep the cards tucked in here" (30 Dec 2026), on a picture of the page with three blank cards standing out of it. The wallet is closed there, as the first screen leaves it and as home has it, and no card stands on that page.
+102. **Slid to the end, the Gmail knob stays at the far end**: "So after sliding to the right, do you think that Gmail, the circle should move to the right, like completely to right?" (30 Dec 2026). It does, from anywhere past 85% of the way, and stays there until home arrives.
+105. **One swipe moves one card**: "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." (30 Dec 2026). However fast or long the swipe, on the cards as on the activity.
+106. **The button has a spinner while it works**: "reading cad progrecessing there is spinner missing" (30 Dec 2026). The system's own, beside "Reading card" and "Processing", gone with "Add to wallet".
+107. **Skipping the back isn't a button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." (30 Dec 2026). A small "Skip" in glass at the top right, there only once the front is taken.
 
 ## Colours
 

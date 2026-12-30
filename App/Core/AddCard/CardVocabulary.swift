@@ -157,17 +157,28 @@ nonisolated enum CardWords {
 
     static func network(in words: [String], tier: [String]) -> CreditCard.Network? {
         let all = words.joined()
-        let found: CreditCard.Network? =
-            if all.contains("RUPAY") { .rupay } else if words.contains("VISA") || all.contains("PAYWAVE") {
-                .visa
-            } else if all
-                .contains("MASTERCARD") || words.contains("MAESTRO")
-            { .mastercard } else if all.contains("AMERICANEXPRESS") {
-                .americanExpress
-            } else if all.contains("DINERSCLUB") {
-                .dinersClub
-            } else { nil }
-        return found?.with(tier: tier)
+        let marks: [(isThere: Bool, network: CreditCard.Network)] = [
+            (all.contains("RUPAY"), .rupay), (words.contains("VISA") || all.contains("PAYWAVE"), .visa),
+            (all.contains("MASTERCARD"), .mastercard), (words.contains("MAESTRO"), .maestro),
+            (all.contains("AMERICANEXPRESS"), .americanExpress), (all.contains("DINERSCLUB"), .dinersClub),
+        ]
+        return marks.first(where: \.isThere)?.network.with(tier: tier)
+    }
+
+    /// A network's mark, from what Vision makes of it. They are drawings more than words, so a letter may be off: "V1SA",
+    /// "RuPay>", "RuPoy". Only when there is nothing else in it, as a name can hold the same letters.
+    static func mark(readAs text: String) -> CreditCard.Network? {
+        let likely: [Character: Character] = ["1": "I", "|": "I", "!": "I", "5": "S", "$": "S", "0": "O", "4": "A"]
+        let letters = text.uppercased().map { likely[$0] ?? $0 }.filter(\.isLetter)
+        if ["VISA", "VLSA", "VISAPLATINUM", "VISASIGNATURE", "VISAINFINITE"].contains(String(letters)) { return .visa }
+        let marks: [(String, CreditCard.Network)] = [
+            ("RUPAY", .rupay), ("MASTERCARD", .mastercard), ("MAESTRO", .maestro),
+            ("AMERICANEXPRESS", .americanExpress), ("DINERSCLUB", .dinersClub),
+            ("DINERSCLUBINTERNATIONAL", .dinersClub),
+        ]
+        return marks.first { mark, _ in
+            mark.count == letters.count && zip(mark, letters).count { $0 != $1 } <= 1
+        }?.1
     }
 
     /// Whether every word of `part` is in `text`.

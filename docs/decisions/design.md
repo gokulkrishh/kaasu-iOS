@@ -524,8 +524,8 @@ After scanning a real card: "scannign u9 is good but i dont like after. UI is no
 - It works for any card. The drawings of the three example cards aren't used for a scanned one.
 - **What it is stands in a list** under the card: Bank, Card, Kind, Network, Last four digits. The loose grid is out: "I dont like this ui, its bad i guess. i mean how e represt the values". What is missing says "Add" in blue.
 - **One left edge** for the card, the list and the button.
-- **The button is always there**, and disabled until it can be used: "Add to wallet" here and "Skip the back" on the scanner.
-- **One line above the button**: "text above button should be 1 liner". It says "Photos are processed on device", in the owner's words.
+- **The button is always there**, and disabled until it can be used: "Add to wallet". "Skip the back" on the scanner was one too, and is now a small "Skip" at the top right ("skip back should be shown diff imo there butotn in ottom its not good", below).
+- **One line, under the button** (above it at first; "The scanner is steady, and its button says what is happening", below): "text above button should be 1 liner". It says "Photos are processed on device", in the owner's words.
 - **The back is used too.** A tap on the card turns it over, as on its own page. The back's colour is from the photo of the back, and a number printed there gives the last four digits.
 - The scanning and the drop into the wallet stay as they were: both were liked.
 
@@ -536,7 +536,26 @@ Proposed:
 - A fine pattern over the whole card is kept, and fades out where the number, the words and the chip are: continued through them, its icons and rings came out broken. A card covered by a picture keeps the picture, continued from what is round the number, which can show as soft patches. Very faint lines are lost.
 - A bank or a card name kaasu doesn't know is left off the face, as it can't be told from a person's name. When the owner types it in the list, the card is drawn again with it. The photos stay in memory until the page closes, for this.
 - A word whose letters can't be told from a busy picture is set in Geist.
-- The network is what is seen on the front: its word, or Mastercard's circles. Only then does the number's first digits say it. The back's small print doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
+- The network is found from the scan, not asked for: "asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning" (owner, 30 Dec 2026). First what is plain on the front: its word, or Mastercard's circles. Then the number's first digits, on either side, also of a worn number of which only the start was read (`CardNumber.network`). Then the mark, looked for closely in the corners of both sides, with a letter allowed to be off (`CardWords.mark`). It is asked for only when all of these fail. Small print on the back doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
+
+## The scanner is steady, and its button says what is happening (owner, 30 Dec 2026)
+
+After scanning with build 23: "The scanning is like bit of wobbly, even though the camera is pointed and not shaking. The lines forming the card is very thin. Maybe we can make it thick or different color." "Let's make the camera stable even if I shake, so that scanning is easy." And on the page after it: "Add to wallet should be reading card and proiessing and change to add to wallet it shoudl counter like sniamaiton to move up or down". "Maybe somewhat yellowish to green once it's processed, and then it changes to blue. And photos are processed on device. Should be below the add wallet button."
+
+- **The line stands still on the card** (`SteadyQuad`): it takes the middle of the last five frames, hardly moves for a small change, follows a real one, and ignores a frame that shows something else or nothing.
+- **It is thick**: white, turning green as it closes, with a dark edge so it shows on a white card.
+- **The camera's picture is held steady** by the system's own video stabilisation.
+- **One button says how far the card is**: "Reading card" and "Processing" in yellow, green as the finished card appears, then "Add to wallet" in blue. The system's spinner turns beside the words until then. The old words roll up and out as the new ones come from below.
+- **The note is under the button.** On the scanner it is the last line too.
+- **The scanner has no button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." "Skip" is at the top right, small, and only once the front is taken. Skipping is the lesser choice, as the back often has the number.
+
+Proposed:
+
+- Shaking no longer takes the line back, it only waits. The sharpest frame from while the line closed is the picture, not the last one (`CardCatch.Verdict`). It waits 1.2 seconds at most for the camera to be in focus.
+- Up to five pictures of a side are taken, the sharpest of each fifth of the 0.9 seconds it is held, with the light and white balance locked meanwhile (`CardSide.frames`). A reflection is in another place in each, so the drawing can leave it out. Like the photo, they stay in memory only until the page closes.
+- An exposure is 1/60 second at most, against blur. In a dark room the picture has more grain.
+- The page shows the same frames the card is looked for in (`AVSampleBufferDisplayLayer`), not Apple's preview layer, so the line can't be beside the card. Stabilisation is "low latency" where the camera has it, else "standard", which Apple says adds some delay. The cinematic ones are left out for theirs.
+- A card with something missing goes from yellow to a grey "Add to wallet", without green, which would say all is well.
 
 ## Add card is a scanner for both sides (owner, 30 Dec 2026)
 
@@ -746,6 +765,8 @@ Proposed (30 Dec 2026):
 - The glide after letting go is worked out frame by frame, by the same path as the finger. Left to SwiftUI's own animation, the list that came back could stay where the finger had left it.
 - The app may now draw 120 frames a second on an iPhone that can (`CADisableMinimumFrameDurationOnPhone`), or the glide would run at half the rate of Apple's own scrolling.
 
+**One swipe moves one card** (owner, the same day): "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." It was so on the activity. The cards' own row was Apple's scrolling, and a hard flick on the first card went to the fourth and took a second to settle, also with Apple's limit of one (`alwaysByOne`). So the page has one swipe now, on the cards as under them: the row no longer scrolls by itself, and lands as the activity does, in about a third of a second. On the cards it is the card that stays under the finger, and with VoiceOver a three-finger swipe still goes one card.
+
 ## Home's three sums stand in one line (owner, 30 Dec 2026)
 
 The owner, on the Today figure: "make them in same line pls". Today, This week and This month are side by side, as on a card's page, and none is larger.
@@ -760,13 +781,11 @@ Proposed (30 Dec 2026): equal thirds, at the card page's 23 points, so a six fig
 
 "cpnnect gmail looks super blank page. can we rethink and make it better?" The page had a title, one line and the slider, with nothing above them. Three ideas were drawn, each beside the apps it comes from, on [a canvas](https://claude.ai/artifact/HDEJzkcVsvXPtLPEVh4nPR): the wallet stays, emails become lines, and Apple's welcome page. On the first the owner wrote "this is fine".
 
-So the first screen's wallet is on this page too, in the same place (`WalletPlace`), and it never moves. Only its cards do (`ConnectWallet`):
+So the first screen's wallet is on this page too, in the same place (`WalletPlace`), and it never moves. Only its cards do (`ConnectWallet`).
 
-- The page arrives with the cards tucked in, as the first screen leaves them. Then three blank cards come up.
-- The slider pushes them down together, as one stack, and each stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob.
-- While Gmail connects, the wallet is shut.
-- Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words and the slider fade.
-- What is left is the main page's closed wallet, the app's name and the Settings button, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its plus, its eye and its three numbers come in around them.
+As first built, and as build 21 had it: the page arrived with the cards tucked in, then three blank cards came up and stood in the wallet. The slider pushed them down together. Connected, the owner's own cards came up one by one, stood for a second, and tucked in while the words and the slider faded. The owner then asked for the cards to stay tucked in. What they do now is in "The cards stay tucked in on the Connect Gmail page", below.
+
+Either way, what is left at the end is the main page's closed wallet, the app's name and the Settings button, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its plus, its eye and its three numbers come in around them.
 
 **The app's name is on this page too, and the line under the title is one line** (owner, 30 Dec 2026): "title of app is missing" and "this should be one line.", both written on the drawing of the page as built.
 
@@ -777,8 +796,8 @@ So the first screen's wallet is on this page too, in the same place (`WalletPlac
 
 - As it starts to leave, the page says so (`leaving`). When its cards are at rest it asks for the main page (`finish`).
 - The main page then comes whole, in one frame and with no fade (`handsOver`): its wallet, its name and its Settings button are where this page's are. This page stays a moment more, with the main page's same three over it, so no frame is without a wallet and nothing of it is seen to go.
-- The wallet is laid out as tall as the main page's closed one at every step, with the cards standing out above it (`WalletPose.moved(toPocket:)`). Tucked, it is that very wallet. Filmed on the Mac, the wallet went up one pixel in the frame the main page took over: the open wallet is about 91 points taller than the closed one, each is drawn as a layer of its own because it turns with a finger, and the system puts a layer's top on a whole pixel. So two heights gave two roundings of the same place. Rounding in `WalletPlace` or in `WalletArt` didn't cure it. With one height nothing moves, on the iPhone 17 Pro and on the small iPhone.
-- The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, so with three cards the page waits 0.86 seconds, where it waited 0.45 (`ConnectWallet.tuck`). At 0.45 the card at the back was still nearly 2 points from its place, and would have jumped.
+- The wallet is as tall as the main page's closed one at every step. Filmed on the Mac, the wallet went up one pixel in the frame the main page took over: the open wallet is about 91 points taller than the closed one, each is drawn as a layer of its own because it turns with a finger, and the system puts a layer's top on a whole pixel. So two heights gave two roundings of the same place. Rounding in `WalletPlace` or in `WalletArt` didn't cure it. With one height nothing moves, on the iPhone 17 Pro and on the small iPhone. While cards stood on this page they were drawn standing out above a wallet of that height. Now that they stay tucked in, the wallet is the closed one and needs nothing for it.
+- The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, and 0.8 seconds into it a card is within a quarter of a point of its place. At 0.45, which the page waited at first, the card at the back was still nearly 2 points from its place, and would have jumped. How long the page waits now is in "The cards stay tucked in on the Connect Gmail page", below.
 - By then the wallet faces front, whatever a finger still on it does.
 - The main page's plus, eye and numbers come in right after ("Home never fades its wallet", above).
 
@@ -793,6 +812,25 @@ Proposed:
 - With Reduce Motion the cards change place without moving, as in the wallet everywhere else.
 
 This follows Apple's "Onboarding" page: teach through interactivity, and show what people get for what is asked of them.
+
+## The cards stay tucked in on the Connect Gmail page (owner, 30 Dec 2026)
+
+"keep the cards tucked in here", written on a picture of the page in build 21, on its wallet, where three blank cards stood out of it. So the wallet on this page is closed, with only the cards' tops showing: as the first screen leaves it, and as the main page has it. Nothing comes up as the page arrives.
+
+Proposed, for what the slide and "Connected" do now that no card stands:
+
+- The slider pushes the tops the rest of the way in, together, and each card stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob. It is the move the standing cards made, over 45 points for the card at the back, where it was about 140.
+- While Gmail connects, the wallet is shut.
+- Connected, the owner's own cards come back up to where the blank ones were tucked, the back one first, each with a light tap. They come no further out.
+- Half a second after the last one the words and the slider start to fade, and the main page takes over 0.35 seconds after that (`ConnectWallet.rests`, `ConnectWallet.fades`). The last card is at rest by then. From "Connected" to the main page is about 1.6 seconds with three cards, where it was about 2.7.
+- At rest, and with every card up again, it is the main page's closed wallet itself, to the last digit (`ConnectWallet.pose`). So that page takes its place with nothing to tuck in first, and with nothing to round another way.
+- With Reduce Motion the cards change place without moving.
+
+The other choice was a wallet that stays still while the knob slides. The sinking tops are kept: they are what the slide does on this page, and they are small. This follows Apple's "Motion" page: "Add motion purposefully, supporting the experience without overshadowing it" and "Aim for brevity and precision in feedback animations". It still departs from that page in one place, as it did before: Apple asks to "let people cancel motion", and from "Connected" the owner waits for the cards and the fade before the main page can be used. It is once for each sign-in, and it is a second shorter than it was.
+
+**A tap on this wallet does nothing** (proposed, 30 Dec 2026), as before. That goes against correction 13, "The wallet responds to touch wherever it is shown: a tap opens it", and the closed wallet here now looks like the one a tap opens on the first screen and on the main page. A sideways drag turns it here as there. It is kept because the owner asked for the cards to stay tucked in here and the page has one thing to do, the slide. The owner has not answered this: a question about it was put to them on 30 Dec 2026 and taken back within a minute, so that they can try the page first. They are told of the difference when the build with this page is on the iPhone. If a tap should open the wallet here too, it is a small change: a tap stands the cards up as on the first screen, and a second tap or the slide tucks them back in.
+
+**The knob rests at the far end** (owner, 30 Dec 2026): "So after sliding to the right, do you think that Gmail, the circle should move to the right, like completely to right?" It does, and did before this was asked. Let go anywhere from 85% of the way and the knob springs on to the end, 5 points inside the track as at the start. It stays there while the track says "Connecting" and "Connected", until the slider fades as the main page arrives. If Gmail doesn't connect it goes back. This is read in the code (`SlideToConfirm`: a let-go that counts calls `confirm`, which moves the knob to the end, and only a phase back at ready moves it away), and the knob is at the end on the Mac's picture of the track saying "Connected" and in the first frame of build 21's hand-over. A let-go just past 85% had not been tried by hand when this was written.
 
 ## The three dots are on the Connect Gmail page too (owner, 30 Dec 2026)
 
