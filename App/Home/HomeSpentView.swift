@@ -38,7 +38,8 @@ struct HomeSpentView: View {
 /// One of the sums that stand side by side, here and on a card's page: its name, and the figure under it.
 struct SpentPart: View {
     let title: String
-    let amount: Money
+    /// Nil isn't known, and shows a dash.
+    let amount: Money?
     var size: CGFloat = 26
     var tracking: CGFloat = -0.5
 
@@ -47,8 +48,8 @@ struct SpentPart: View {
             Text(title)
                 .font(Typeface.regular.font(15))
                 .foregroundStyle(Color(.inkSoft))
-            PrivateText(amount.text)
-                .foregroundStyle(Color(.ink))
+            PrivateText(amount?.text ?? "—")
+                .foregroundStyle(amount == nil ? Color(.inkSoft) : Color(.ink))
                 .font(Typeface.semibold.font(size, relativeTo: .title))
                 .tracking(tracking)
         }

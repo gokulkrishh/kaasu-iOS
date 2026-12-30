@@ -124,6 +124,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The open wallet never passes under the top row (proposed, 30 Dec 2026)
 - Home never fades its wallet (proposed, 30 Dec 2026)
 - A card's page has the three sums and its activity (owner, 30 Dec 2026)
+- On a card's page only the rows move, and the figures roll. The search field is the app's own (owner, 30 Dec 2026)
+- Disconnect Gmail has no icon (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

@@ -129,7 +129,7 @@ struct SettingsPage: View {
     /// A row like the one above it. Disconnecting is rare, so it waits in a menu behind the row (owner, 30 Dec 2026).
     private var mail: some View {
         Menu {
-            Button("Disconnect Gmail", systemImage: "minus.circle", role: .destructive) {
+            Button("Disconnect Gmail", role: .destructive) {
                 disconnectMail()
                 dismiss()
             }
