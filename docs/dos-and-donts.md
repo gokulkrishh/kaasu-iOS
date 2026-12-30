@@ -7,7 +7,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 
 **Do**
 - Keep your financial data away from cloud AI. **[You]**
-- Read bank emails and statements with fixed rules, one parser per bank and email type. No AI. **[Proposed]**
+- Read bank emails with fixed rules first, one per bank and email type. Apple's on-device model helps with wording the rules don't know. **[You]** Plain code reads every amount, and what isn't certain is asked about. **[Proposed]**
 - Sort expenses with your own corrections first, then a merchant list, then rules. **[Proposed]**
 - If a merchant is still unknown, use Apple's on-device model where the iPhone supports it. Otherwise ask with one tap. **[Proposed]**
 - Put emails the parser can't read in a "needs review" list. **[Proposed]**

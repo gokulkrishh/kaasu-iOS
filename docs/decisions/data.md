@@ -22,7 +22,7 @@ One Gmail filter forwards bank and investment emails to a private address. The a
 
 ## Reading an email (proposed, 29 Dec 2026)
 
-Fixed parsers, one per bank and email type. What can't be read goes to "Needs review".
+Fixed parsers, one per bank and email type. What can't be read goes to "Needs review". The on-device model was added the next day: "Apple's on-device model helps read bank emails", below.
 
 ## PDF statements (proposed, 29 Dec 2026)
 
@@ -31,3 +31,9 @@ Unlocked and read on the iPhone, so passwords never reach the server. Ask once p
 ## Later sources (proposed, 29 Dec 2026)
 
 INDmoney's MCP first, Account Aggregator second.
+
+## Apple's on-device model helps read bank emails (owner, 30 Dec 2026)
+
+"Lets do it", to "Reading amounts, shops and dates from bank emails, once we connect Gmail for real". Gmail stays unconnected for now, so this is built and tested on made-up emails.
+
+Proposed: rules read the wording they know, and the model is asked only about the rest. It names the shop and the kind of email. Plain code reads every amount, date and number. What isn't certain is asked about and never counted. How, and the results: `docs/research/reading-emails.md`.
