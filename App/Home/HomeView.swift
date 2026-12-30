@@ -7,8 +7,9 @@ nonisolated enum HomeRoute: Hashable, Sendable {
     case review
 }
 
-/// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet where the first screen has it, and one
-/// number under it. Nothing scrolls.
+/// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet where the first screen has it, the app's
+/// name at the top left, and three numbers under the wallet: spent today, this week and this month. Nothing scrolls, and
+/// nothing is swiped or tapped to see a figure.
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
@@ -18,14 +19,25 @@ struct HomeView: View {
     let disconnectMail: () -> Void
     let signOut: () -> Void
 
-    @State private var caption = HomeCaption()
+    /// The name at the top is காசு, from a tap on that word on the leather to the next one.
+    @State private var isNameTamil = false
+    @State private var nameTaps = 0
     @State private var asksToSignOut = false
     @State private var showsSettings = false
+    @State private var isAddingCard = DebugLaunch.samplesCard
     /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
     @State private var afterSettings: (() -> Void)?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let sides: CGFloat = 24
     private static let glass: CGFloat = 44
+    private static let name: CGFloat = 31
+    private static let gap: CGFloat = 10
+    /// The space above the glass, and the row down to the glass's bottom edge.
+    private static let aboveGlass: CGFloat = 4
+    private static let topRow = aboveGlass + glass
+    /// The open wallet's top card comes no closer to that row, however many cards there are.
+    private static let underTopRow: CGFloat = 12
 
     var body: some View {
         NavigationStack {
@@ -46,16 +58,18 @@ struct HomeView: View {
         GeometryReader { proxy in
             let place = WalletPlace(in: proxy.size, sides: Self.sides, cards: overview.cards.count)
             VStack(spacing: 0) {
-                wallet(width: place.width)
+                wallet(width: place.width, tallest: place.top + place.height - Self.topRow - Self.underTopRow)
                     // The room it has open, so the pocket stays where it is as the cards come up.
                     .frame(height: place.height, alignment: .bottom)
                     .padding(.top, place.top)
-                HomeCaptionView(pages: overview.homePages, caption: $caption)
+                HomeSpentView(spent: spent)
                     .padding(.horizontal, Self.sides)
             }
             .frame(maxWidth: .infinity)
         }
-        .overlay(alignment: .topTrailing) { topButtons }
+        .overlay(alignment: .top) { topBar }
+        // As on the first screen.
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: nameTaps)
         .safeAreaInset(edge: .bottom) {
             if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock) }
         }
@@ -66,12 +80,17 @@ struct HomeView: View {
             SettingsPage(
                 lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
         }
+        .addsCard(isPresented: $isAddingCard)
     }
 
-    private func wallet(width: CGFloat) -> some View {
+    private var spent: SpentSums {
+        SpentSums(overview.spending.expenses, today: overview.today, firstWeekday: Calendar.current.firstWeekday)
+    }
+
+    private func wallet(width: CGFloat, tallest: CGFloat) -> some View {
         WalletView(
-            cards: overview.cards, showsDues: true, width: width, opensCards: true,
-            changed: { caption.walletChanged(isOpen: $0) }
+            cards: overview.cards, showsDues: true, width: width, tallest: tallest, opensCards: true,
+            tapsWord: changeName
         )
         .compositingGroup()
         .opacity(showsWallet ? 1 : 0)
@@ -80,6 +99,46 @@ struct HomeView: View {
         } action: {
             walletFrame = $0
         }
+    }
+
+    /// The name, and the buttons at the other end. The name has all the room up to them, and never goes past it.
+    private var topBar: some View {
+        HStack(spacing: Self.gap) {
+            AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
+                .frame(height: Self.glass)
+                .allowsHitTesting(false)
+            // Closer than the gap, so the two pieces of glass don't run together.
+            GlassEffectContainer(spacing: Self.gap / 2) {
+                HStack(spacing: Self.gap) {
+                    plus
+                    topButtons
+                }
+            }
+        }
+        .padding(.leading, Self.sides)
+        .padding(.trailing, 16)
+        .padding(.top, Self.aboveGlass)
+    }
+
+    private func changeName() {
+        nameTaps += 1
+        withAnimation(AppName.change(reduceMotion: reduceMotion)) { isNameTamil.toggle() }
+    }
+
+    /// By itself, in the same clear glass as the eye and the menu (owner, 30 Dec 2026).
+    private var plus: some View {
+        Button {
+            isAddingCard = true
+        } label: {
+            Image(systemName: "plus")
+                .frame(width: Self.glass, height: Self.glass)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(Color(.ink))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel("Add a card")
     }
 
     /// The eye and the menu, side by side in one piece of glass.
@@ -111,7 +170,5 @@ struct HomeView: View {
         // As in Apple's own toolbars, the icons stop growing where they would leave the glass.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .glassEffect(.regular.interactive(), in: .capsule)
-        .padding(.trailing, 16)
-        .padding(.top, 4)
     }
 }

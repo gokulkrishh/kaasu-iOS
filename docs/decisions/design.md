@@ -376,6 +376,8 @@ Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are 
 
 Three were drawn: A, one number under the wallet; B, the number and then the wallet; C, three answers. The owner picked "A · One number" (30 Dec 2026).
 
+Its paging is replaced by "Home is three numbers": the pages, the dots and the change when the wallet opens are gone. The wallet's place stays.
+
 What A is:
 
 - The wallet where the first screen has it, with nothing written on it while closed, and one number under it with a line that says what it is. Nothing scrolls.
@@ -403,7 +405,7 @@ This replaces the half height above, and two drawings made the same day, a short
 
 Proposed, what it holds, in Apple's own grouped form:
 
-- **Account:** Apple Account, "Signed in", as kaasu asks Apple for no name or email. Gmail, "Connected".
+- **Account:** Apple Account, "Connected" (owner: "connected not signed in"), as kaasu asks Apple for no name or email. Gmail, "Connected".
 - **Privacy:** Hide amounts.
 - **About:** Privacy Policy and Terms and Conditions. Neither is written, so each opens a page that says "Not written yet".
 - **At the bottom:** the wallet, "kaasu", its line, and the version with the build number. "Every amount here is made up." is gone.
@@ -412,7 +414,9 @@ At full height the system makes the sheet solid instead of clear glass. The X on
 
 **The owner's corrections to its picture** (owner, 30 Dec 2026):
 
-- "wallet should be closed here and on top it should open", on the logo, read as "on tap". The logo was the app's icon, whose cards stand out. Now it is the wallet itself (`LogoWallet`), shut, with only the mouth's dip showing a card. A tap brings the cards up and, proposed, another puts them back. Its cards are the icon's, with no bank's mark. The picture made for it, `AppLogo`, is no longer used.
+- "wallet should be closed here and on top it should open", on the logo, read as "on tap". The logo was the app's icon, whose cards stand out. Now it is the wallet itself (`LogoWallet`), shut, with only the mouth's dip showing a card. A tap brings the cards up and, proposed, another puts them back. Its cards are the icon's, with no bank's mark. The picture made for it, `AppLogo`, is no longer used. That it rests shut is replaced by the next line.
+- "cards shold be little out.", on that wallet. It rests closed as on the main page, with the cards' tops showing. A tap still brings them up.
+- "alignment is missing in apple account", on the arrows in Gmail's row. The two rows' "Connected" end at the same point: Apple Account keeps the arrows' width, with nothing drawn there and nothing to tap.
 - "keep this small pls", on that wallet once it was built, 112 points wide. Proposed: 72, the width the icon had there.
 - "this is bad", pinned on the red Sign out row, which sat under Gmail with an icon. Proposed: it is a group of its own after About, in plain red words in the middle, with no icon. Apple Fitness's account sheet has its actions in groups of their own like this, in coloured words with no icon. It still asks first, and it is in the menu on the main page too.
 - "should move down", on the logo. It sits at the bottom of the page, with the space above it. On a small iPhone it comes after the rows and scrolls with them.
@@ -505,6 +509,98 @@ From Connect Gmail to home nothing fell before either, and Reduce Motion is unch
 "confirm button not signout again", on the question "Sign out of kaasu?" with a red "Sign out" under it. The question stays, and its one button reads "Confirm", still in red. So does the question from home's menu. The row in Settings and the line in the menu that lead to it still read "Sign out".
 
 It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.
+
+## Add card is a scanner that keeps the bank's artwork (owner, 30 Dec 2026)
+
+"they should just take a picture of both the sides, right? Add card functionality, and the app should automatically make that card up." "Use the real-time image and Apple's foundational AI model, and come up with the design for the card." On the first drawing: "is this best we can do? we need to use metal api animation to construct the. card". And on being told the card would have the bank's colours and names but not an exact copy of its artwork: "it should".
+
+So this brings back adding a card, which was out for now (29 Dec 2026), as a camera and not a form:
+
+- **The camera fills the screen and takes both sides by itself.** A line closes round the card while it is held still. The front's picture goes to its slot, then it asks for the back.
+- **kaasu makes the card** while the owner watches: a line of light reads the photo, and behind it the surface turns to liquid metal and sets as the finished card. One Metal shader (`CardMaking.metal`).
+- **The card's face is the bank's own artwork**, taken from the owner's photo and laid flat. No bank's picture is shipped in the app. What is private is wiped out of it (`privacy.md`, "What is kept of a scanned card").
+- **The owner checks it.** Bank, card, kind and network are under the card, and the last four digits are on it. A tap on any of them changes it.
+- **Then it drops into the wallet**, in front of the others.
+
+Proposed:
+
+- The way in is a plus at the top right of the main page, by itself ("The plus is a button by itself"). `View.addsCard(isPresented:)` opens it from anywhere.
+- The last four digits are set low on the left, where the holder's name was, or on another place the bank's design leaves free (`FacePlan`). CREDIT or DEBIT is added at the top right only when the card doesn't print it.
+- What can't be read says "Add" in blue, and "Add to wallet" waits for the bank, the kind and the last four digits. Nothing is guessed: the kind is taken only as printed, and the network as printed or from the number's first digits.
+- The back can be skipped, 8 seconds after the front.
+- An added card has no statement yet, so what is due is "—" and its page says "No spending yet.", with "Remove card" under it.
+- The line of light is only in the making. No band of light crosses the finished card.
+- With Reduce Motion the picture doesn't fly, the shader is off, and the finished card fades in.
+
+Where it departs from Apple's guidelines: there is no shutter button, and the card itself is the form instead of a list of rows.
+
+## Home's title is the app's name (owner, 30 Dec 2026)
+
+"Name of app is missing here in title.", pinned at the top left of the home drawing. So "kaasu" stands at the top left of home, level with the eye and the menu at the right.
+
+It departs from Apple's guidelines. Toolbars: "Don't title windows with your app name. Your app's name doesn't provide useful information about your content hierarchy or any window or area in your app, so it doesn't work well as a title." Here the owner asked for it, kaasu has one page, and Apple's own Wallet titles its main page "Wallet" in this same spot.
+
+Proposed:
+
+- Geist Bold at 31 points, a fixed size for now, drawn by the same view as the first screen's name (`AppName`), so the two can't drift apart.
+- A tap on காசு on the wallet's leather rolls the name to காசு, and another brings it back, as on the first screen. The owner asked for that there, not here. It rests as "kaasu" at every launch.
+- At a launch it fades in with home. It doesn't roll or move.
+
+## The plus is a button by itself, in the same clear glass as the eye and menu (owner, 30 Dec 2026)
+
+First, pinned on the plus in the home drawing: "plus should be diff button i mean not group and add it primary button like blue liquid glass? ?". Then, shown blue and clear side by side: "keep it like this", on the clear one.
+
+So the button that adds a card stands apart from the eye and the menu, and home has no tinted button. This is Apple Wallet's own top bar: its name at the left, the plus by itself, then two buttons in one glass.
+
+Proposed:
+
+- A circle of 44 points, 10 points to the left of the other glass. While it is held it grows and may touch that glass for a moment, as Apple's glass does.
+
+## Home shows every figure at once: no swiping or tapping to see figures (owner, 30 Dec 2026)
+
+The tiles below were in build 12 only. "Home is three numbers" replaces them. That no figure waits behind a swipe or a tap still holds.
+
+"we have slides to see more data (showing dot dot beow), it feels too many interations to see data which is not good.", and again, pinned on the page dots: "i dont like the Ui where i have to tap to see all data i already told you". So no figure on home waits behind a swipe, a tap or a page.
+
+How home looks in the end is not decided: three new drawings were turned down the same day ("None, think again").
+
+Proposed, a plain stand-in until the owner picks a look:
+
+- Net worth and its change this month stay under the wallet. Under them are six outlined tiles in two columns: Card dues, Spent in the month, Bank, Invested, Things, Loans. They are not buttons.
+- Opening the wallet changes nothing under it.
+- All of it is in sight on an iPhone 17 Pro with three cards. Where it doesn't fit, the page scrolls, and the type stays the same size.
+
+What the stand-in leaves out, to be settled with the final look:
+
+- The tiles don't say where each figure came from or when, which every figure should. One line under them would have said it for bank and prices, but there is no room for it.
+- The next due date shows only on the open wallet.
+- "below November" is not shown.
+
+`HomeCaptionView`, `HomePage` and `HomeCaption` are kept.
+
+## Home is three numbers: spent today, this week, this month (owner, 30 Dec 2026)
+
+"cI want a kassu app with three numbers * what I spent today * what I spent this week * what I spent this month", then "think along this pls".
+
+So home is the wallet and those three figures, all in sight, with no swiping or tapping to see figures: "we have slides to see more data (showing dot dot beow), it feels too many interations to see data which is not good.", and "i dont like the Ui where i have to tap to see all data i already told you". This replaces the pages of "Home is one number under the wallet" and the tiles above. Opening the wallet changes nothing under it.
+
+Net worth, card dues, bank, investments, things and loans are off home. Their code, data and tests are kept.
+
+Proposed:
+
+- Today leads, large, and the week and the month stand under it side by side. The names say when.
+- What counts as spent is every expense the app knows: cards, UPI and payments from the bank. A transfer to the owner's own account and a card bill payment don't count. The owner has been asked about these and has not answered.
+- The week starts on the day the phone's calendar has it start.
+- At the start of a month the week can be more than the month, as it began in the month before. That is correct.
+
+Left out for now, to settle with the owner:
+
+- The three figures don't say where they came from, which every figure should.
+- UPI and bank payments count in the sums, but no page lists them.
+
+## The open wallet never passes under the top row (proposed, 30 Dec 2026)
+
+On a small iPhone with four cards, the open wallet's top card ran under the plus and the eye. Now it comes no closer than 12 points to the bottom of that row, on any iPhone and with any number of cards. Where it would, the cards stand closer together, each step shortened by the same amount. The pocket and the closed wallet stay where they are. With three cards nothing changes.
 
 ## The wallet stays on the Connect Gmail page (owner, 30 Dec 2026)
 

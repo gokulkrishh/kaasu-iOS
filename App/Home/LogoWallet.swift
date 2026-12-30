@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The wallet at the bottom of Settings, as the app's logo (owner, 30 Dec 2026): shut, and a tap brings its cards up.
-/// Another tap puts them back. Its cards are the icon's, with no bank's mark.
+/// The wallet at the bottom of Settings, as the app's logo (owner, 30 Dec 2026): closed, with its cards a little out as
+/// on the main page, and a tap brings them up. Another tap puts them back. Its cards are the icon's, with no bank's mark.
 struct LogoWallet: View {
     @State private var isOpen = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -15,7 +15,7 @@ struct LogoWallet: View {
             withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) { isOpen.toggle() }
         } label: {
             WalletArt(
-                cards: Self.cards, pose: isOpen ? .open(Self.cards.count) : .shut(Self.cards.count), plain: true,
+                cards: Self.cards, pose: isOpen ? .open(Self.cards.count) : .closed(Self.cards.count), plain: true,
                 scale: Self.scale, isOpen: isOpen
             ) { EmptyView() }
             // The room it has open, so nothing moves as the cards come up.

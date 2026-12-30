@@ -129,31 +129,10 @@ struct SignUpView: View {
 
     private var words: some View {
         VStack(spacing: 2) {
-            title
+            AppName(isTamil: !showsEnglish, size: titleSize)
             subtitle
         }
         .frame(maxWidth: .infinity)
-    }
-
-    /// The letters roll from one word to the other like a counter's figures, and back the other way. Both words stand
-    /// on the same line: Anek's letters are given more room below their line than Geist's, so the Tamil word is moved
-    /// down by the difference.
-    private var title: some View {
-        Text(showsEnglish ? "kaasu" : "காசு")
-            .font((showsEnglish ? Typeface.bold : .tamil).font(fixed: titleSize))
-            .tracking(showsEnglish ? -0.034 * titleSize : -0.5)
-            .contentTransition(roll)
-            .offset(y: showsEnglish ? 0 : 0.13 * titleSize)
-            .lineLimit(1)
-            .foregroundStyle(Color(.ink))
-            .frame(height: 1.22 * titleSize, alignment: .bottom)
-            // As wide as the page, so the box doesn't cut the end of the wider word as one changes to the other.
-            .frame(maxWidth: .infinity)
-            .clipped()
-            // Both words are read as "kaasu".
-            .accessibilityElement()
-            .accessibilityLabel("kaasu")
-            .accessibilityAddTraits(.isHeader)
     }
 
     /// The line under the name, in the name's language. It keeps room for the longer of the two, at a size where both
@@ -193,11 +172,9 @@ struct SignUpView: View {
             .multilineTextAlignment(.center)
     }
 
-    private var change: Animation {
-        reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.6)
-    }
+    private var change: Animation { AppName.change(reduceMotion: reduceMotion) }
 
-    private var roll: ContentTransition { reduceMotion ? .opacity : .numericText(countsDown: !showsEnglish) }
+    private var roll: ContentTransition { AppName.roll(toTamil: !showsEnglish, reduceMotion: reduceMotion) }
 
     private func changeTitle() {
         taps += 1

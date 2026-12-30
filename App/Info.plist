@@ -24,6 +24,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>kaasu uses the camera to scan a card you add. The pictures stay on this iPhone.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>kaasu keeps your amounts hidden until Face ID knows it's you.</string>
 	<!-- Geist, and Anek Tamil for the Tamil word (App/Design/Typeface.swift). Both are under the SIL Open Font License,

@@ -22,12 +22,19 @@ struct SettingsPage: View {
 
     private static let least: CGFloat = 8
 
+    private var menuSign: some View { Image(systemName: "chevron.up.chevron.down").font(.footnote) }
+
     var body: some View {
         NavigationStack {
             Form {
                 Section {
                     LabeledContent {
-                        Text("Signed in").foregroundStyle(Color(.inkSoft))
+                        HStack(spacing: 6) {
+                            Text("Connected")
+                            // Gmail's sign for a menu, unseen, so the two words end at the same point.
+                            menuSign.hidden()
+                        }
+                        .foregroundStyle(Color(.inkSoft))
                     } label: {
                         label("Apple Account") { Image(systemName: "apple.logo") }
                     }
@@ -130,7 +137,7 @@ struct SettingsPage: View {
             LabeledContent {
                 HStack(spacing: 6) {
                     Text("Connected")
-                    Image(systemName: "chevron.up.chevron.down").font(.footnote)
+                    menuSign
                 }
                 .foregroundStyle(Color(.inkSoft))
             } label: {

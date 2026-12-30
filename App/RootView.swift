@@ -11,6 +11,7 @@ struct RootView: View {
     @State private var lock = AppLock()
     @State private var isMailConnected = MailFlag.isConnected
     @State private var session = Session()
+    @State private var shelf = CardShelf()
     @State private var stage = Stage.splash
     @State private var walletFrame = CGRect.zero
     /// Kept here so the cards slide into the first screen's wallet once a launch, not again after Sign out.
@@ -21,7 +22,12 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let overview = Overview.sample
+    /// The made-up cards, and in front of them the ones the owner has added.
+    private var overview: Overview {
+        var overview = Overview.sample
+        if session.isSignedIn { overview.cards += shelf.cards }
+        return overview
+    }
 
     private var place: Place {
         guard session.isSignedIn else { return .signUp }
@@ -72,6 +78,7 @@ struct RootView: View {
         }
         // `ConnectGmailPage` waits this long before it leaves for the main page.
         .animation(.easeOut(duration: 0.3), value: place)
+        .environment(shelf)
         // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
         .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
         // Here and not on the first screen, which is gone by then.
@@ -84,8 +91,10 @@ struct RootView: View {
             if phase == .background { lock.leave() }
         }
         // Also when Apple says the owner has stopped using their sign-in, and at a launch signed out.
-        .onChange(of: session.isSignedIn, initial: true) { _, isSignedIn in
+        .onChange(of: session.isSignedIn, initial: true) { wasSignedIn, isSignedIn in
             if !isSignedIn { forget() }
+            // Only when the owner signs out here, never at a launch that couldn't read who is signed in.
+            if wasSignedIn, !isSignedIn { shelf.removeAll() }
         }
         .task { await session.check() }
         .task {
@@ -162,7 +171,8 @@ private enum MailFlag {
 
 /// Launch arguments for screenshots: `-signedIn`, which shows the Connect Gmail page, or with `-mailConnected` the main
 /// page, `-locked`, `-openWallet`, `-skipSplash`, and `-turned`, which shows
-/// the wallet turned 20 degrees with the light where that puts it. `-mailOutcome` followed by `cancelled`,
+/// the wallet turned 20 degrees with the light where that puts it. `-sampleCard` opens add card on a made-up card, for the
+/// Simulator, which has no camera. `-mailOutcome` followed by `cancelled`,
 /// `permissionMissing` or `failed` picks how connecting Gmail ends. A release build ignores them, and the data is made up
 /// either way.
 enum DebugLaunch {
@@ -172,6 +182,8 @@ enum DebugLaunch {
     static let walletOpen = has("-openWallet")
     static let skipsSplash = has("-skipSplash")
     static let turned = has("-turned")
+    /// Opens add card with a made-up card in place of the camera.
+    static let samplesCard = has("-sampleCard")
 
     static var mailConnector: SampleMailConnector {
         #if DEBUG
