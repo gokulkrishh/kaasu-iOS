@@ -91,6 +91,56 @@ struct CardReaderTests {
         )
     }
 
+    // MARK: Credit or debit
+
+    /// However it is set and wherever it stands, the card's own word for its kind is taken.
+    @Test(arguments: [
+        ("CREDIT", CreditCard.Kind.credit), ("C R E D I T", .credit), ("CreditCard", .credit), ("CREDlT", .credit),
+        ("CRED1T", .credit), ("World Credit", .credit), ("DEBIT", .debit), ("DEB1T", .debit), ("DEBlT", .debit),
+        ("DebitCard", .debit), ("ForexPlus", .prepaid),
+    ])
+    func theKindIsReadHoweverItIsSet(printed: String, kind: CreditCard.Kind) {
+        #expect(CardReader.read(front: [line(printed, 0.8, 0.1)], back: []).draft.kind == kind)
+    }
+
+    @Test(arguments: ["EDIT", "DEBUT", "CREDO", "ORBIT", "DEBIT CREDIT", "ACCREDITED"])
+    func otherWordsAreNoKind(printed: String) {
+        #expect(CardReader.read(front: [line(printed, 0.8, 0.1)], back: []).draft.kind == nil)
+    }
+
+    /// Read in one line with something private, which stays private.
+    @Test func theKindBesideADateCounts() {
+        let reading = CardReader.read(front: [line("VALID THRU 08/31 CREDIT", 0.1, 0.7, 0.6)], back: [])
+        #expect(reading.draft.kind == .credit)
+        #expect(reading.kindBox == nil && reading.printed.isEmpty && !reading.secrets.isEmpty)
+    }
+
+    /// The small print on the back names other kinds of card too.
+    @Test func theBackNamesItsOwnKind() {
+        let print = line("This debit card is not a credit card and must be returned to the bank", 0.1, 0.8)
+        let use = line("Use of this credit card is subject to the terms", 0.1, 0.85)
+        let help = line("For lost debit cards call the bank at any hour", 0.1, 0.9)
+        #expect(CardReader.read(front: [], back: [print]).draft.kind == nil)
+        #expect(CardReader.read(front: [], back: [use, help]).draft.kind == .credit)
+        #expect(CardReader.read(front: [], back: [help, line("Zephyr Credit Card", 0.1, 0.7)]).draft.kind == .credit)
+        #expect(CardReader.read(front: [], back: [use, line("this debit card", 0.1, 0.7)]).draft.kind == .debit)
+    }
+
+    /// Nothing says it, but the bank gives this card out as one kind only. A name on both kinds leaves it open.
+    @Test func aNameCanSettleTheKind() {
+        func kind(_ front: String..., back: [PrintedLine] = [], seen: CreditCard.Kind? = nil) -> CreditCard.Kind? {
+            let lines = front.enumerated().map { line($1, 0.1, 0.1 + 0.2 * Double($0)) }
+            return CardReader.read(front: lines, back: back, seenKind: seen).draft.kind
+        }
+        #expect(kind("HDFC BANK", "REGALIA", "GOLD") == .credit)
+        #expect(kind("HDFC BANK", "REGALIA", "ForexPlus") == .prepaid)
+        #expect(kind("HDFC BANK", "MILLENNIA") == nil)
+        #expect(kind("HDFC BANK", "MILLENNIA", seen: .debit) == .debit)
+        #expect(kind("SAMPLE BANK", "REGALIA") == nil)
+        // What is printed comes before what the name says.
+        #expect(kind("AXIS BANK", "ATLAS", back: [line("Debit Card", 0.1, 0.9)]) == .debit)
+    }
+
     @Test func theModelOnlyNamesWhatIsPrinted() {
         let words = [line("ZEPHYR", 0.3, 0.3), line("J DOE", 0.06, 0.3), line("5555 5555 5555 4444", 0.06, 0.6, 0.6)]
         let hint = CardHint(bank: "Axis", name: "Zephyr")

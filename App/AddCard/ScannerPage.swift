@@ -46,7 +46,8 @@ struct ScannerPage: View {
                     ], startPoint: .top, endPoint: .bottom
                 )
                 .allowsHitTesting(false)
-                if flying == nil, let quad = placed(in: proxy.size) {
+                // No line while the front still shows: nothing is being taken until the card is turned.
+                if flying == nil, !isWaitingForTurn, let quad = placed(in: proxy.size) {
                     CardLine(quad: quad, progress: sight?.progress ?? 0)
                         .transition(.opacity)
                 }
@@ -82,7 +83,7 @@ struct ScannerPage: View {
         access = await CardCamera.access()
         if access == .allowed {
             camera.start()
-            camera.look(for: front?.glance)
+            camera.look(for: front)
         }
     }
 
@@ -105,7 +106,7 @@ struct ScannerPage: View {
         await fly(taken, to: side)
         if side == .front {
             withAnimation(.easeOut(duration: 0.25)) { front = taken }
-            camera.look(for: taken.glance)
+            camera.look(for: taken)
             #if DEBUG
                 if DebugLaunch.samplesCard { pretend(.back) }
             #endif
@@ -172,7 +173,7 @@ struct ScannerPage: View {
                 refused
             } else {
                 VStack(spacing: 6) {
-                    Text(side == .front ? "Front of the card" : "Now the back")
+                    Text(title)
                         .font(Typeface.bold.font(28, relativeTo: .title))
                         .foregroundStyle(Color(.ink))
                     Text(advice)
@@ -181,7 +182,7 @@ struct ScannerPage: View {
                 }
                 .contentTransition(reduceMotion ? .opacity : .numericText())
                 .animation(.smooth(duration: 0.35), value: advice)
-                .animation(.smooth(duration: 0.4), value: side)
+                .animation(.smooth(duration: 0.4), value: title)
                 .accessibilityElement(children: .combine)
                 HStack(spacing: 20) {
                     slot(.front)
@@ -199,14 +200,24 @@ struct ScannerPage: View {
 
     private var isStuck: Bool { access == .noCamera }
 
+    /// The front is taken, and the back isn't in sight yet.
+    private var isWaitingForTurn: Bool {
+        side == .back && (sight?.quad == nil || sight?.advice == .otherSide)
+    }
+
+    private var title: String {
+        if side == .front { return "Front of the card" }
+        return isWaitingForTurn ? "Turn the card over" : "Now the back"
+    }
+
     private var advice: String {
         switch sight?.advice ?? .none {
         case .closer: "Move closer."
         case .further: "Move back a little."
         case .glare: "Tilt it away from the light."
         case .darkerPlace: "Try it on a plain, darker surface."
-        case .otherSide: "Turn the card over."
-        case .none: side == .front || sight?.quad != nil ? "Hold it steady." : "Turn the card over."
+        case .otherSide: "kaasu waits for the back."
+        case .none: isWaitingForTurn ? "kaasu waits for the back." : "Hold it steady."
         }
     }
 

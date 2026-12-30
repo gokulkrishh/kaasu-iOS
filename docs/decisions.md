@@ -117,6 +117,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
 - An added card is drawn from its photo, like the other cards (owner, 30 Dec 2026)
 - The scanner is steady, and its button says what is happening (owner, 30 Dec 2026)
+- The back is the other side, and the card says its kind (owner, 30 Dec 2026)
 - Add card is a scanner for both sides (owner, 30 Dec 2026)
 - Home's title is the app's name (owner, 30 Dec 2026)
 - The plus is a button by itself, in the same clear glass as the eye and menu (owner, 30 Dec 2026)

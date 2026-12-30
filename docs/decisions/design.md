@@ -557,6 +557,18 @@ Proposed:
 - The page shows the same frames the card is looked for in (`AVSampleBufferDisplayLayer`), not Apple's preview layer, so the line can't be beside the card. Stabilisation is "low latency" where the camera has it, else "standard", which Apple says adds some delay. The cinematic ones are left out for theirs.
 - A card with something missing ends with a grey "Add to wallet", which can't be pressed.
 
+## The back is the other side, and the card says its kind (owner, 30 Dec 2026)
+
+From the owner's first scan with build 25: "The scanning is so fast it scanned the same card twice for front and back." And: "the card says whether it's credit or debit in the image itself, so it should try to autofill from there."
+
+- **What went wrong.** The front was told from the back by its average colours. A reflection or a change of light made the front different enough, and it was taken again. A pause wouldn't help: a card held still would be taken after it.
+- **The drawing is compared, not the light** (`CardGlance.likeness`): small squares of the card, each with its own light taken out, either way up. The middle one of the last five looks decides. A card that never left the camera's sight can't have been turned over, so it has to look more different.
+- **Then the words.** Before a picture is kept as the back, its words are read. Most of the front's words in the same places means it is the front, and the scanner looks on (`CardWords.isOneSide`). The bank's name alone in one corner of both sides doesn't count.
+- **It says so.** "Turn the card over", with no line round the card, until the other side is in sight. Then "Now the back". Skip stays for a back that can't be told from the front.
+- **The kind is read more closely** (`CardWords.kind`, `CardEyes.kind`): letters set apart, "CreditCard" as one word, a letter misread, and beside a date, which used to hide it. If neither side has said it, both are searched for smaller print, also up the side: Vision passes over anything lower than a thirty-second of the picture unless it is asked.
+- **A back that names both kinds** goes by its own name ("HDFC Bank Credit Card"), then "this credit card".
+- **Then the card's name**, only when the bank gives that card out as one kind: Regalia Gold is credit. Millennia is both, so it is asked for. The list is short on purpose, and the on-device model has no say.
+
 ## Add card is a scanner for both sides (owner, 30 Dec 2026)
 
 "An added card is drawn from its photo" above replaces the face, the page after the scan and the skipping described here.

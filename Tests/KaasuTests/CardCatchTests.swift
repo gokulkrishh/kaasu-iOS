@@ -76,7 +76,7 @@ struct CardCatchTests {
 
     /// The front, still under the camera, isn't taken again as the back, either way up.
     @Test func theSameSideIsNotTakenTwice() throws {
-        let front = try glance(80)
+        let front = try CardFace(seed: 1).glance()
         var watch = CardCatch(taken: front)
         var took = false
         for frame in 0..<30 {
@@ -84,7 +84,7 @@ struct CardCatchTests {
         }
         #expect(!took)
         #expect(watch.advice == .otherSide)
-        let back = try glance(250)
+        let back = try CardFace(seed: 9).glance()
         for frame in 30..<60 where !took {
             took = watch.look(quad(), glance: back, isFocused: true, at: Double(frame) / 15) == .take
         }
