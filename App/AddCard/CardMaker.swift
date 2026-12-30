@@ -19,6 +19,10 @@ nonisolated enum CardMaker {
         var frontLines: [PrintedLine]
         var backLines: [PrintedLine]
         var turn: CardTurn
+        /// Mastercard's circles are on the front.
+        var hasMastercard: Bool
+        /// The network's mark, found on a closer look when nothing else says which it is.
+        var mark: CreditCard.Network?
         /// The card's own colour on its back, if a picture was taken of it.
         var backTone: SIMD3<Double>?
     }
@@ -31,13 +35,20 @@ nonisolated enum CardMaker {
             // Taken upside down. From here on it is the right way up.
             front.face = front.face.turnedOver
             front.fine = front.fine.turnedOver
+            front.frames = front.frames.map(\.turnedOver)
             turn = .none
         }
         // The number is looked for closely on the back only when the front hasn't given it.
         let isMissing = CardNumber.find(in: seen.lines)?.lastFour == nil
         let backLines = back.map { CardEyes.read($0, looksClosely: isMissing).lines } ?? []
+        let hasMastercard = Mastercard.find(in: front.face) != nil
+        var mark: CreditCard.Network?
+        if !hasMastercard, !CardReader.knowsNetwork(front: seen.lines, back: backLines) {
+            mark = CardEyes.mark(on: front, turn: turn) ?? back.flatMap { CardEyes.mark(on: $0, turn: .none) }
+        }
         return Read(
-            front: front, frontLines: seen.lines, backLines: backLines, turn: turn, backTone: back?.face.backTone)
+            front: front, frontLines: seen.lines, backLines: backLines, turn: turn, hasMastercard: hasMastercard,
+            mark: mark, backTone: back?.face.backTone)
     }
 
     /// The drawn card is read again as a stranger would. Whatever could still be private is drawn without: first the
@@ -49,7 +60,7 @@ nonisolated enum CardMaker {
         let front = read.front
         let reading = CardReader.read(
             front: read.frontLines, back: read.backLines, hint: hint,
-            hasMastercard: Mastercard.find(in: front.face) != nil, said: said)
+            hasMastercard: read.hasMastercard, mark: read.mark, said: said)
         let flat = reading.turned(by: read.turn)
         // The upright boxes stay beside the flat ones, since the drawn card is read upright too.
         var words = zip(reading.kept, flat.kept).map { (upright: $0, flat: $1) }
