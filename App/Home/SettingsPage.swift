@@ -93,7 +93,7 @@ struct SettingsPage: View {
         .padding(.top, space)
     }
 
-    /// Last and on its own, in plain red words with no icon, as in Apple's own settings.
+    /// Last and on its own, in plain red words with no icon, as Apple Fitness has its actions.
     private var signOutRow: some View {
         Button(role: .destructive) {
             asksToSignOut = true
