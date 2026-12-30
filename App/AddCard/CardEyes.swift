@@ -110,9 +110,14 @@ nonisolated enum CardEyes {
     // MARK: Reading
 
     /// The words on a side, and which way round they read.
-    static func read(_ side: CardSide) -> (lines: [PrintedLine], turn: CardTurn) {
+    static func read(_ side: CardSide, looksClosely: Bool = true) -> (lines: [PrintedLine], turn: CardTurn) {
         guard let large = side.fine.image else { return ([], .none) }
-        var ways = [CardTurn.none, .half].map { ($0, lines(in: large, turn: $0)) }
+        var ways = [(CardTurn.none, lines(in: large, turn: .none))]
+        // Most cards are held the right way up, and then one look is enough.
+        let letters = ways[0].1.lines.reduce(0) { $0 + $1.words.joined().count }
+        if ways[0].1.forward < 8 || ways[0].1.forward * 2 < letters {
+            ways.append((.half, lines(in: large, turn: .half)))
+        }
         if ways.allSatisfy({ $0.1.forward < 8 }) {
             // Some cards are printed to be held upright.
             ways += [CardTurn.left, .right].map { ($0, lines(in: large, turn: $0)) }
@@ -122,7 +127,7 @@ nonisolated enum CardEyes {
         let strong = sharpened(large)
         var all = merged(best.lines, lines(in: strong, turn: turn).lines)
         // Worn or raised digits are often missed among a card's larger words. A band at a time, Vision looks closer.
-        if CardNumber.find(in: all)?.lastFour == nil {
+        if looksClosely, CardNumber.find(in: all)?.lastFour == nil {
             for top in [0.05, 0.25, 0.45, 0.65] {
                 let band = CGRect(x: 0, y: top, width: 1, height: 0.3)
                 for picture in [large, strong] { all = merged(all, lines(in: picture, turn: turn, band: band).lines) }

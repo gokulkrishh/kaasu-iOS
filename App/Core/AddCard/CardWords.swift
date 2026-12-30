@@ -59,13 +59,14 @@ nonisolated struct CardReading: Equatable, Sendable {
 /// Sorts a card's words into what the card is and what is private, by plain rules. When it can't tell, it is private.
 nonisolated enum CardReader {
     /// `hasMastercard` is whether Mastercard's circles were seen on the front (`Mastercard`), which most cards print
-    /// without a word.
+    /// without a word. `said` are the words the owner typed for the bank and the card, which may be on it.
     static func read(
-        front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, hasMastercard: Bool = false
+        front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, hasMastercard: Bool = false,
+        said: Set<String> = []
     ) -> CardReading {
         let frontNumber = CardNumber.find(in: front)
         let backNumber = CardNumber.find(in: back)
-        let named = CardWords.named(on: back)
+        let named = CardWords.named(on: back).union(said)
         let sorting = Sorting(front: front, number: frontNumber?.box, named: named)
 
         var secrets = sorting.secrets.map(\.box)

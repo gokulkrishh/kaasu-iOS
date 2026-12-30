@@ -33,18 +33,23 @@ nonisolated enum CardMaker {
             front.fine = front.fine.turnedOver
             turn = .none
         }
-        let backLines = back.map { CardEyes.read($0).lines } ?? []
+        // The number is looked for closely on the back only when the front hasn't given it.
+        let isMissing = CardNumber.find(in: seen.lines)?.lastFour == nil
+        let backLines = back.map { CardEyes.read($0, looksClosely: isMissing).lines } ?? []
         return Read(
             front: front, frontLines: seen.lines, backLines: backLines, turn: turn, backTone: back?.face.backTone)
     }
 
     /// The drawn card is read again as a stranger would. Whatever could still be private is drawn without: first the
     /// pattern, which is the only thing drawn without knowing what it is, then the words themselves.
-    @concurrent static func make(_ read: Read, hint: CardHint?) async -> MadeCard {
+    ///
+    /// `said` are words the owner typed for the bank and the card. A bank kaasu doesn't know looks like a person's name
+    /// until then, and is left out.
+    @concurrent static func make(_ read: Read, hint: CardHint?, said: Set<String> = []) async -> MadeCard {
         let front = read.front
         let reading = CardReader.read(
             front: read.frontLines, back: read.backLines, hint: hint,
-            hasMastercard: Mastercard.find(in: front.face) != nil)
+            hasMastercard: Mastercard.find(in: front.face) != nil, said: said)
         let flat = reading.turned(by: read.turn)
         // The upright boxes stay beside the flat ones, since the drawn card is read upright too.
         var words = zip(reading.kept, flat.kept).map { (upright: $0, flat: $1) }
