@@ -303,28 +303,27 @@ struct MakingPage: View {
                     if !isDone {
                         ProgressView()
                             .controlSize(.small)
-                            .tint(Self.inkOnColour)
+                            .tint(Color(.page))
                             .transition(.scale(scale: 0.4).combined(with: .opacity))
                             .accessibilityHidden(true)
                     }
                     RollingWords(words: words)
                         .font(Typeface.semibold.font(17, relativeTo: .headline))
-                        .foregroundStyle(inkOnButton)
+                        .foregroundStyle(Color(isDone && !draft.isComplete ? .inkSoft : .page))
                 }
                 .frame(maxWidth: .infinity, minHeight: 38)
                 .animation(.smooth(duration: 0.4), value: words)
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
-            .tint(tint)
-            // Grey only when something is missing. While it works it keeps its colour, and does nothing.
+            // White from start to end, with dark words (owner, 30 Dec 2026). Grey only when something is missing: while
+            // it works it stays white, and does nothing.
+            .tint(Color(.ink))
             .disabled(isDone && !draft.isComplete)
             .allowsHitTesting(isDone)
             .accessibilityRemoveTraits(isDone ? [] : .isButton)
             .animation(.smooth(duration: 0.5), value: isDone)
             .animation(.smooth(duration: 0.5), value: draft.isComplete)
-            // Green comes slowly, as the card does.
-            .animation(.easeInOut(duration: reduceMotion ? 0.3 : CardMaking.length * 0.8), value: making)
             AddCardNote("Photos are processed on device")
         }
         .frame(maxWidth: 460)
@@ -346,20 +345,6 @@ struct MakingPage: View {
     }
 
     private var words: String { isDone ? "Add to wallet" : isProcessing ? "Processing" : "Reading card" }
-
-    /// Yellow while it works, green as the finished card appears, and blue when it can be added. A card with something
-    /// missing stays yellow until the end, as green would say that all is well.
-    private var tint: Color {
-        if isDone { return .accentColor }
-        return Color(making != nil && draft.isComplete ? .gain : .busy)
-    }
-
-    private static let inkOnColour = Color(white: 0.08)
-
-    /// Dark on yellow and green. The system's own on blue, and on grey.
-    private var inkOnButton: AnyShapeStyle {
-        isDone ? AnyShapeStyle(draft.isComplete ? Color.white : Color(.inkSoft)) : AnyShapeStyle(Self.inkOnColour)
-    }
 
     private func add() {
         guard isDone, draft.isComplete else { return }

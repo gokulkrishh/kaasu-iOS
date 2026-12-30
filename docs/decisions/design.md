@@ -545,7 +545,7 @@ After scanning with build 23: "The scanning is like bit of wobbly, even though t
 - **The line stands still on the card** (`SteadyQuad`): it takes the middle of the last five frames, hardly moves for a small change, follows a real one, and ignores a frame that shows something else or nothing.
 - **It is thick**: white, turning green as it closes, with a dark edge so it shows on a white card.
 - **The camera's picture is held steady** by the system's own video stabilisation.
-- **One button says how far the card is**: "Reading card" and "Processing" in yellow, green as the finished card appears, then "Add to wallet" in blue. The system's spinner turns beside the words until then. The old words roll up and out as the new ones come from below.
+- **One button says how far the card is**: "Reading card", "Processing", then "Add to wallet". It is white all the way, with dark words: "lets keep it as whyite only no other colors". It was yellow, green and blue in build 25, as first asked. The colour `Busy` is no longer used. The system's spinner turns beside the words until then. The old words roll up and out as the new ones come from below.
 - **The note is under the button.** On the scanner it is the last line too.
 - **The scanner has no button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." "Skip" is at the top right, small, and only once the front is taken. Skipping is the lesser choice, as the back often has the number.
 
@@ -555,7 +555,7 @@ Proposed:
 - Up to five pictures of a side are taken, the sharpest of each fifth of the 0.9 seconds it is held, with the light and white balance locked meanwhile (`CardSide.frames`). A reflection is in another place in each, so the drawing can leave it out. Like the photo, they stay in memory only until the page closes.
 - An exposure is 1/60 second at most, against blur. In a dark room the picture has more grain.
 - The page shows the same frames the card is looked for in (`AVSampleBufferDisplayLayer`), not Apple's preview layer, so the line can't be beside the card. Stabilisation is "low latency" where the camera has it, else "standard", which Apple says adds some delay. The cinematic ones are left out for theirs.
-- A card with something missing goes from yellow to a grey "Add to wallet", without green, which would say all is well.
+- A card with something missing ends with a grey "Add to wallet", which can't be pressed.
 
 ## Add card is a scanner for both sides (owner, 30 Dec 2026)
 
