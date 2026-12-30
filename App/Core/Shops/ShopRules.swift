@@ -68,7 +68,7 @@ nonisolated enum ShopRules {
                 uber, uber india, olacabs, ola cabs, ola, ani technologies, rapido, roppen, namma yatri, blusmart, irctc, \
                 indian railways, redbus, abhibus, makemytrip, make my trip, goibibo, cleartrip, yatra, yatra online, \
                 ixigo, easemytrip, easy trip planners, indigo, interglobe aviation, air india, akasa air, spicejet, \
-                vistara, oyo, oravel stays, airbnb, booking com, agoda, treebo, fabhotels, zoomcar, fastag, chennai \
+                vistara, oyo, oravel stays, airbnb, booking com, agoda, treebo, fabhotels, zoomcar, fastag recharge, chennai \
                 metro, cmrl, delhi metro, dmrc, namma metro, bmrcl, metro rail, tnstc, ksrtc, setc, msrtc, apsrtc, uts, \
                 park plus, ihcl, taj hotels, cleartrip flights
                 """
@@ -101,7 +101,7 @@ nonisolated enum ShopRules {
                 """
                 airtel, bharti airtel, jio, reliance jio, jio prepaid, jio recharge, vi, vodafone, vodafone idea, bsnl, act \
                 fibernet, atria convergence, hathway, tata play, tata sky, dish tv, sun direct, tangedco, tneb, bescom, \
-                msedcl, mahavitaran, adani electricity, tata power, bses, torrent power, tsspdcl, kseb, indane, hp gas, \
+                msedcl, mahavitaran, adani electricity, tata power, bses, torrent power, tsspdcl, kseb, indane, chennai metro water, hp gas, \
                 bharat gas, mahanagar gas, indraprastha gas, lic, life insurance corporation, acko, digit insurance, \
                 go digit, policybazaar, star health, hdfc ergo, hdfc life, icici lombard, icici prudential life, sbi \
                 life, tata aig, bajaj allianz, niva bupa, care health, max life, nobroker, metrowater, icloud, google \
@@ -148,7 +148,7 @@ nonisolated enum ShopRules {
                 .travel,
                 """
                 auto cab cabs taxi taxis bus train metro parking toll tollway plaza flight flights airlines airways airport \
-                railway railways travels tours tourism resort resorts lodge homestay
+                railway railways fastag travels tours tourism resort resorts lodge homestay
                 """
             ),
             (

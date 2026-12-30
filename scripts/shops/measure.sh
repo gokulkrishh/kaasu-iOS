@@ -1,5 +1,5 @@
 #!/bin/sh
-# Measures the shop categories on this Mac. No Simulator and no xcodebuild. About two minutes.
+# Measures the shop categories on this Mac. No Simulator and no xcodebuild. About a minute.
 set -e
 cd "$(dirname "$0")/../.."
 out="$(mktemp -d)/measure"

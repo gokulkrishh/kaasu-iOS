@@ -21,6 +21,7 @@ struct ShopTests {
         ("RELIANCE SMART POINT", .groceries), ("RELIANCE JIO INFOCOMM", .bills), ("H&M", .shopping),
         ("SRI BALAJI AUTO FUELS", .fuel), ("KAVERI MEDICALS", .health), ("INDIAN OIL CORP LTD", .fuel),
         ("BHARAT GAS AGENCY", .bills), ("ROYAL BIRYANI HOTEL", .food), ("Vi", .bills),
+        ("CHENNAI METRO WATER SUPPLY", .bills), ("NETC FASTAG RECHARGE", .travel),
     ])
     func theRulesKnow(name: String, category: Category) {
         #expect(ShopRules.match(name)?.category == category)

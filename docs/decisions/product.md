@@ -33,6 +33,15 @@ Card bill payments and transfers between the owner's own accounts.
 
 Proposed order: the owner's own corrections, a merchant list, rules, Apple's on-device model, then one tap.
 
+Built on 30 Dec 2026 ("Lets do it", owner, on "Sorting spends into food, fuel, shopping and so on"):
+
+- **The categories:** Food, Groceries, Fuel, Travel, Health, Shopping, Bills, Entertainment, Big purchase and Other. Fuel is the owner's word. Entertainment is proposed: films and streaming were under Other and Bills. A big purchase goes by its amount, so no shop is one.
+- **Rules first** (`ShopRules`): known names, then a word such as "medicals". Instant, and the same on every iPhone.
+- **Apple's on-device model** (`ShopSorter`) only for a shop the rules don't know. It can answer only with a category or "Unsure", which is Other. It is asked once a shop, and the answer is kept.
+- **The owner's word** wins from then on, for every spend at that shop.
+- **Kept** in one small file, like the added cards: locked with the iPhone, not in its backup, gone at Sign out (`ShopShelf`). It holds shop names, so it is treated as the owner's data.
+- The model never adds up. Totals come from plain code.
+
 ## Family later (owner, 29 Dec 2026)
 
 Not in version 1. The data model must allow for it.
