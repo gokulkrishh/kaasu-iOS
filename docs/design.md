@@ -108,7 +108,7 @@ Read this before any UI work, and add each new correction.
 94. **A swipe on the activity goes to the next card too**, as one on the cards does: "swiping activity shouls also swipe the cards to next one" (30 Dec 2026).
 95. **The line round a card being scanned stands still, and is thick**: "The scanning is like bit of wobbly, even though the camera is pointed and not shaking. The lines forming the card is very thin." (30 Dec 2026). White, turning green as it closes.
 96. **The camera is steady in a hand that shakes**: "Let's make the camera stable even if I shake, so that scanning is easy." (30 Dec 2026). Shaking makes a scan slower, never impossible.
-97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026). Since then the button is white all the way, with dark words: "lets keep it as whyite only no other colors" (30 Dec 2026). The words still roll.
+97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026). The colours are out since correction 111.
 98. **The note about the photos is under the button, not above it**: "photos are processed on device. Should be below the add wallet button." (30 Dec 2026).
 99. **Hidden amounts are as big as the numbers, and nothing moves when they change**: "changing start start start  *** change forntt size. Keep the font size same when numbers are hidden. otherwise there is layout shift b/w  *** to numbers" (30 Dec 2026).
 100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
@@ -117,6 +117,7 @@ Read this before any UI work, and add each new correction.
 105. **One swipe moves one card**: "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." (30 Dec 2026). However fast or long the swipe, on the cards as on the activity.
 106. **The button has a spinner while it works**: "reading cad progrecessing there is spinner missing" (30 Dec 2026). The system's own, beside "Reading card" and "Processing", gone with "Add to wallet".
 107. **Skipping the back isn't a button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." (30 Dec 2026). A small "Skip" in glass at the top right, there only once the front is taken.
+111. **Add card's button is white in every state**, with dark words and a dark spinner: "lets keep it as whyite only no other colors" (30 Dec 2026). Grey only when something is missing at the end.
 
 ## Colours
 
