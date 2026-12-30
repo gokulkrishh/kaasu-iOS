@@ -87,6 +87,11 @@ Read this before any UI work, and add each new correction.
 75. **A main button is always shown, and disabled until it can be used**: "button should always be shown but disable. But we hide the button" (30 Dec 2026).
 76. **Text above a button is one line**: "text above button should be 1 liner" (30 Dec 2026).
 77. **What a card is goes in a list of rows, not a grid of words**: "I dont like this ui, its bad i guess. i mean how e represt the values" (30 Dec 2026).
+78. **On a card's page only the rows move with a swipe**: "actiity and soret and filters hould not move only items in acvtivity should move" (30 Dec 2026). This narrows 71: the title, sort, filter and the figures stand still.
+79. **Figures roll to their new value with Apple's counter**: "numbers should use apple coutner animations to move to new numbesr" (30 Dec 2026).
+80. **Pulling a card's page down doesn't show a search field**: "we already have the search on the top. Let's remove the one which is there." (30 Dec 2026).
+81. **Disconnect Gmail has no icon**: "remove icon in disconnect gmail in settings when its open" (30 Dec 2026).
+82. **A list blurs into the bottom of the screen**: "In details page, the blurb in the bottom is missing." (30 Dec 2026). Read as the progressive blur of 52. A fade that leaves the words sharp isn't enough.
 
 ## Colours
 

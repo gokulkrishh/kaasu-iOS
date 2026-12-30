@@ -1,13 +1,16 @@
 import SwiftUI
 
-/// The details page (owner, 30 Dec 2026): the cards side by side, and under each its sheet (`CardSheet`), with what is
-/// due, what was spent and every expense. A swipe goes to the next card, and its sheet comes with it, under the finger. A
-/// tap turns the card over.
+/// The details page (owner, 30 Dec 2026): the cards side by side, what is due and what was spent on the front one
+/// (`CardHead`), and its expenses (`CardSheet`). A swipe goes to the next card. Its expenses come with it, under the
+/// finger, and the figures roll to its own. A tap turns the card over.
 struct CardPage: View {
     let overview: Overview
     /// The card nearest the front, also during a swipe.
+    /// For the blur at the bottom.
+    @State private var screen: CGFloat = 0
+    @State private var keyboard: CGFloat = 0
     @State private var current: CreditCard.ID
-    /// The card the last swipe ended on. The page is as tall as its sheet, and the search and the filter are for it, so
+    /// The card the last swipe ended on. The page is as tall as its list, and the search and the filter are for it, so
     /// neither changes in the middle of a swipe.
     @State private var landed: CreditCard.ID
     @State private var swipe: CardSwipe
@@ -17,6 +20,8 @@ struct CardPage: View {
     @State private var typed = ""
     /// The search field is in use. The cards fold away, so the results start at the top.
     @State private var isSearching = false
+    /// Where the page was when the search began, to go back there.
+    @State private var wasAt: CGFloat = 0
     @State private var scroll = ScrollPosition(edge: .top)
     @State private var sort = CardHistory.Sort.newest
     /// Nil shows every category.
@@ -45,39 +50,67 @@ struct CardPage: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    row(width: max(0, proxy.size.width - Self.aside * 2))
-                        .foldsAway(isSearching, reduceMotion: reduceMotion)
+                    // They fold away as one piece, so nothing in it passes over the rest.
+                    VStack(spacing: 0) {
+                        row(width: max(0, proxy.size.width - Self.aside * 2))
+                        head
+                    }
+                    .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
+                    ActivityTitle(
+                        categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
+                            ?? [],
+                        sort: $sort, category: $category)
                     sheets(width: proxy.size.width)
                 }
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                // The last row clears the soft edge.
+                .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
             .scrollPosition($scroll)
-            .onScrollGeometryChange(for: Bool.self) {
-                $0.contentOffset.y + $0.contentInsets.top < 1
+            .onScrollGeometryChange(for: CGFloat.self) {
+                $0.contentOffset.y + $0.contentInsets.top
             } action: {
-                swipe.isAtTop = $1
+                swipe.scrolled = $1
             }
-            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: isSearching)
-            .onChange(of: isSearching) { scroll.scrollTo(edge: .top) }
+            // The cards fold away from the top of the page. Further down they are out of sight, so the results are just there.
+            .animation(reduceMotion || wasAt >= 1 ? nil : .easeOut(duration: 0.25), value: isSearching)
+            .onChange(of: isSearching) {
+                guard !isSearching else { return scroll.scrollTo(edge: .top) }
+                // Once the page has its full height again, or it would stop where the results end.
+                Task { wasAt < 1 ? scroll.scrollTo(edge: .top) : scroll.scrollTo(y: wasAt) }
+            }
         }
         .background(Color(.page))
         .navigationBarTitleDisplayMode(.inline)
-        // Apple's own field, under the top bar and out of sight until it is asked for. The system's own search button
-        // (`DefaultToolbarItem`) stays at the bottom on iPhone wherever it is put, so the way in is a button here.
-        .searchable(
-            text: $typed, isPresented: $isSearching, placement: .navigationBarDrawer(displayMode: .automatic),
-            prompt: "Search"
-        )
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Search", systemImage: "magnifyingglass") { isSearching = true }
+                Button("Search", systemImage: "magnifyingglass") {
+                    wasAt = max(0, swipe.scrolled)
+                    isSearching = true
+                }
+            }
+        }
+        // The page's own field, in the top bar's place and as tall. Apple's (`searchable`) also comes with a pull on the
+        // page, which the owner doesn't want (30 Dec 2026), and one added only for a search goes to the bottom.
+        .toolbarVisibility(isSearching ? .hidden : .automatic, for: .navigationBar)
+        .readsEdge(screen: $screen, keyboard: $keyboard)
+        .safeAreaBar(edge: .top, spacing: 0) {
+            if isSearching {
+                SearchBar(text: $typed) {
+                    typed = ""
+                    isSearching = false
+                }
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: flips)
         .sensoryFeedback(.selection, trigger: current)
         .onChange(of: current) { isFlipped = false }
+    }
+
+    @ViewBuilder private var head: some View {
+        if let front = overview.cards.first(where: { $0.id == current }) {
+            CardHead(card: front, spent: overview.spent(on: front, firstWeekday: Calendar.current.firstWeekday))
+        }
     }
 
     /// The front card's sheet and the ones beside it. The rest aren't made.
@@ -87,12 +120,13 @@ struct CardPage: View {
             ForEach(Array(overview.cards.enumerated()), id: \.element.id) { index, card in
                 if abs(index - front) <= 1 || card.id == landed {
                     CardSheet(
-                        card: card, overview: overview, typed: card.id == landed ? typed : "", isSearching: isSearching,
-                        isFront: card.id == current, sort: $sort,
-                        category: card.id == landed ? $category : .constant(nil)
+                        card: card, history: overview.history(of: card), today: overview.today,
+                        typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
+                        category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
                     ) { remove(card.id) }
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)
+                    .accessibilityHidden(card.id != current)
                     .layoutValue(key: SheetStack.SetsHeight.self, value: card.id == landed)
                 }
             }
@@ -110,7 +144,7 @@ struct CardPage: View {
             typed = ""
             category = nil
         }
-        guard !swipe.isAtTop else { return settle() }
+        guard swipe.scrolled >= 1 else { return settle() }
         withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.35)) {
             scroll.scrollTo(edge: .top)
         } completion: {
@@ -144,10 +178,11 @@ struct CardPage: View {
             // The system says 0 just after it has opened the row on another card, so only a swipe is listened to.
             guard let progress, swipe.isMoving else { return }
             swipe.progress = progress
-            let nearest = min(max(Int(progress.rounded()), 0), overview.cards.count - 1)
-            if overview.cards.indices.contains(nearest), overview.cards[nearest].id != current {
-                current = overview.cards[nearest].id
-            }
+            let cards = overview.cards
+            guard let front = cards.firstIndex(where: { $0.id == current }),
+                let next = FrontCard.next(after: front, progress: progress, count: cards.count), next != front
+            else { return }
+            current = cards[next].id
         }
         .onScrollPhaseChange { _, phase in
             swipe.isMoving = phase != .idle
@@ -168,5 +203,53 @@ struct CardPage: View {
                 shelf.remove(card)
             }
         }
+    }
+}
+
+/// The search field while it is in use, and the button that ends the search. The keyboard is up at once.
+private struct SearchBar: View {
+    @Binding var text: String
+    let close: () -> Void
+    @FocusState private var isTyping: Bool
+
+    var body: some View {
+        HStack(spacing: 10) {
+            HStack(spacing: 8) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(Color(.inkSoft))
+                    .accessibilityHidden(true)
+                TextField("Search", text: $text)
+                    .focused($isTyping)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+                    .accessibilityAddTraits(.isSearchField)
+                if !text.isEmpty {
+                    Button("Clear", systemImage: "xmark.circle.fill") { text = "" }
+                        .labelStyle(.iconOnly)
+                        .buttonStyle(.plain)
+                        .foregroundStyle(Color(.inkSoft))
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(height: 44)
+            .contentShape(.capsule)
+            .onTapGesture { isTyping = true }
+            .glassEffect(.regular.interactive(), in: .capsule)
+            Button(action: close) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(Color(.ink))
+                    .frame(width: 44, height: 44)
+                    .contentShape(.circle)
+            }
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .circle)
+            .accessibilityLabel("Close")
+        }
+        .font(.body)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .padding(.horizontal, 16)
+        .padding(.bottom, 10)
+        .onAppear { isTyping = true }
     }
 }

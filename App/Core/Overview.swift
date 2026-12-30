@@ -41,6 +41,13 @@ nonisolated struct Overview: Sendable {
         CardHistory(expenses: spending.expenses.filter { $0.cardID == card.id })
     }
 
+    /// Nil for a card with no expenses. The app doesn't know that nothing was spent on one just added, so it doesn't
+    /// say ₹0.
+    func spent(on card: CreditCard, firstWeekday: Int) -> SpentSums? {
+        let expenses = history(of: card).expenses
+        return expenses.isEmpty ? nil : SpentSums(expenses, today: today, firstWeekday: firstWeekday)
+    }
+
     /// Spent on a card since its last statement.
     func nextBill(for card: CreditCard) -> Money {
         guard let statementDate = card.statementDate else { return .rupees(0) }

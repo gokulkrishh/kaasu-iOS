@@ -662,8 +662,43 @@ Proposed:
 - What is due is one quiet line, "₹18,460 due on 12 Jan", in place of the large figure.
 - The three sums are equal thirds, as a card's today is often ₹0 and shouldn't lead.
 - No line says where the sums come from: the rows under them are their source.
-- What stands under a card is its sheet, and it travels with the card, under the finger. It fades by how far its card is from the front, so two cards' words are never on top of each other. Nothing rolls or cross-fades. A light tick is felt as the front card changes.
+- A card's rows travel with the card, under the finger. They fade by how far the card is from the front, so two cards' words are never on top of each other. A light tick is felt as the front card changes. What is over the rows stood on this sheet too in build 16, and stands still since build 17: the next section.
 - With Reduce Motion the sheets stay in place: the old one is gone before the new one shows.
 - A swipe that ends with the page scrolled down brings it to the top, so a shorter list doesn't make it jump.
-- A card with no spending keeps "No spending yet.", with no sums and no title.
-- The search field is Apple's own, under the top bar. Pulling the page down shows it too. The system keeps its own search button at the bottom on iPhone, so the button at the top is the app's.
+- A card with no spending says "No spending yet." where its rows would be.
+- The system keeps its own search button at the bottom on iPhone, so the button at the top is the app's.
+
+## On a card's page only the rows move, and the figures roll (owner, 30 Dec 2026)
+
+The owner's words on build 16:
+
+- 13:48 UTC, on the "Activity" that came in with the next card: "actiity and soret and filters hould not move only items in acvtivity should move"
+- 13:48 UTC, on the Today figure: "where also numbers should use apple coutner animations to move to new numbesr"
+- 13:51 UTC: "Swiping down on details page is revealing the search, but we already have the search on the top. Let's remove the one which is there."
+
+So there is one head for all the cards: the due line, the three sums and the title row with sort and filter. In a swipe it stays where it is, and only the rows go with the card. The figures roll to the next card's with Apple's own counter (`numericText`). The button at the top right is the only way to search.
+
+Proposed:
+
+- The figures roll as the next card comes to the front, a little past half way, together with the tick. At the landing they would come late, after the rows are already there. While the finger moves they would never stand still to be read.
+- "A little past half way" is 0.55 of a card, going and coming back (`FrontCard`). A finger resting at half way would else roll them back and forth.
+- The words around the figures stay. The due line is centred, so its words shift by a few points when the amount is longer or shorter.
+- Hidden amounts stay stars, and nothing rolls. With Reduce Motion the figures fade.
+- Sort and filter belong to the card the swipe ended on, so they change at the landing.
+- A card with no spending keeps the head: "No statement yet", a grey "—" for each sum, and sort and filter turned off. The two due lines take turns, so they aren't read over each other.
+- **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
+- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
+
+## A card's activity blurs into the bottom of the screen (owner, 30 Dec 2026)
+
+The owner on build 17: "In details page, the blurb in the bottom is missing." Read as the progressive blur they had liked there. It was the system's, and came with the search field. When the field moved to the top it went too, and the rows ran sharp to the edge.
+
+So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softensAtBottom`), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard, and rises and falls with it.
+
+- **It is the app's own, drawn with Metal.** The system's soft edge was tried first, with an empty bar at the bottom. A clear bar gets no edge at all, and one with something unseen in it only dims the words, and leaves them sharp.
+- **This departs from Apple's guidelines, by the owner's choice.** Scroll views says to use a scroll edge effect only behind floating controls, and that it isn't decoration.
+- With Reduce Transparency the rows only dim.
+
+## Disconnect Gmail has no icon (owner, 30 Dec 2026)
+
+13:49 UTC: "remove icon in disconnect gmail in settings when its open". The menu item in Settings is the words alone, still red.

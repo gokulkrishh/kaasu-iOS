@@ -7,15 +7,15 @@ final class CardSwipe {
     var progress: Double
     /// The row is being swiped, or is settling after it.
     @ObservationIgnored var isMoving = false
-    /// The page isn't scrolled down.
-    @ObservationIgnored var isAtTop = true
+    /// How far down the page is.
+    @ObservationIgnored var scrolled: CGFloat = 0
 
     init(progress: Double) { self.progress = progress }
 }
 
 extension View {
     /// Moves with the card at `index`, under the finger, and fades by how far that card is from the front. So two cards'
-    /// words are never on top of each other. With Reduce Motion it stays in place, and is gone before the next one shows.
+    /// rows are never on top of each other. With Reduce Motion it stays in place, and is gone before the next one shows.
     func travels(with index: Int, in swipe: CardSwipe, width: CGFloat, reduceMotion: Bool) -> some View {
         modifier(TravelsWithCard(index: index, swipe: swipe, width: width, reduceMotion: reduceMotion))
     }
