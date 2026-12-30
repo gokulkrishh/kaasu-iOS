@@ -1,6 +1,14 @@
 # Report
 
-## Latest: the main page, on made-up data (30 Dec 2026, 6ce7849)
+## Latest: the slider's words in the middle (30 Dec 2026, a184d70)
+
+The owner, 07:51 UTC: "connecting etc in gmail page is not center aligned". "slide to connect", "Connecting" and "Connected" are now in the middle of the whole track (`centre.jpg`). Noted in the decisions, the index and as correction 39.
+
+**The branch's head was a184d70 when I pushed.** On that exact commit's files: lint clean, 45 tests pass, the iPhone build and the Simulator build both pass. The largest text size was not looked at again.
+
+**Not on the owner's iPhone:** it still can't be reached. I keep trying for about half an hour. Nothing else runs on my side.
+
+## Before that: the main page, on made-up data (30 Dec 2026, 6ce7849)
 
 `home.jpg`: home, a line open, the wallet open, amounts hidden, and the largest text size.
 
