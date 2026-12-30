@@ -524,7 +524,7 @@ After scanning a real card: "scannign u9 is good but i dont like after. UI is no
 - It works for any card. The drawings of the three example cards aren't used for a scanned one.
 - **What it is stands in a list** under the card: Bank, Card, Kind, Network, Last four digits. The loose grid is out: "I dont like this ui, its bad i guess. i mean how e represt the values". What is missing says "Add" in blue.
 - **One left edge** for the card, the list and the button.
-- **The button is always there**, and disabled until it can be used: "Add to wallet" here and "Skip the back" on the scanner.
+- **The button is always there**, and disabled until it can be used: "Add to wallet". "Skip the back" on the scanner was one too, and is now a small "Skip" at the top right ("skip back should be shown diff imo there butotn in ottom its not good", below).
 - **One line, under the button** (above it at first; "The scanner is steady, and its button says what is happening", below): "text above button should be 1 liner". It says "Photos are processed on device", in the owner's words.
 - **The back is used too.** A tap on the card turns it over, as on its own page. The back's colour is from the photo of the back, and a number printed there gives the last four digits.
 - The scanning and the drop into the wallet stay as they were: both were liked.
@@ -546,7 +546,8 @@ After scanning with build 23: "The scanning is like bit of wobbly, even though t
 - **It is thick**: white, turning green as it closes, with a dark edge so it shows on a white card.
 - **The camera's picture is held steady** by the system's own video stabilisation.
 - **One button says how far the card is**: "Reading card" and "Processing" in yellow, green as the finished card appears, then "Add to wallet" in blue. The system's spinner turns beside the words until then. The old words roll up and out as the new ones come from below.
-- **The note is under the button**, on the scanner too, so that the button is in one place on both.
+- **The note is under the button.** On the scanner it is the last line too.
+- **The scanner has no button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." "Skip" is at the top right, small, and only once the front is taken. Skipping is the lesser choice, as the back often has the number.
 
 Proposed:
 

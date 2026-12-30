@@ -58,6 +58,7 @@ struct ScannerPage: View {
         }
         .ignoresSafeArea()
         .overlay(alignment: .bottom) { words }
+        .overlay(alignment: .topTrailing) { skip.animation(.easeOut(duration: 0.25), value: flying == nil) }
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.8), trigger: takes)
         .task { await watch() }
         .onChange(of: scenePhase) { _, phase in
@@ -187,7 +188,7 @@ struct ScannerPage: View {
                     slot(.back)
                 }
                 .padding(.top, 28)
-                bottom
+                AddCardNote("Stays on this iPhone").padding(.top, 24)
             }
         }
         .multilineTextAlignment(.center)
@@ -209,18 +210,29 @@ struct ScannerPage: View {
         }
     }
 
-    /// The button is always there, and can be used once the front is taken (owner, 30 Dec 2026).
-    private var bottom: some View {
-        VStack(spacing: AddCardFoot.spacing) {
-            SmallButton("Skip the back") {
+    /// At the top, small, and only once the front is taken: the back often has the number, so skipping it is the lesser
+    /// choice, and nothing at the bottom competes with the camera (owner, 30 Dec 2026).
+    @ViewBuilder private var skip: some View {
+        if front != nil, back == nil, flying == nil {
+            Button {
                 guard let front else { return }
                 camera.stop()
                 done(front, nil)
+            } label: {
+                Text("Skip")
+                    .font(Typeface.semibold.font(fixed: 17))
+                    .foregroundStyle(Color(.ink))
+                    .padding(.horizontal, 18)
+                    .frame(height: 44)
+                    .contentShape(.capsule)
             }
-            .disabled(front == nil || back != nil || flying != nil)
-            AddCardNote("Stays on this iPhone")
+            .buttonStyle(.plain)
+            .glassEffect(.regular.interactive(), in: .capsule)
+            .accessibilityLabel("Skip the back")
+            .padding(.horizontal, 16)
+            .padding(.top, 4)
+            .transition(.opacity)
         }
-        .padding(.top, 22)
     }
 
     private var refused: some View {
