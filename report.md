@@ -1,6 +1,22 @@
 # Report
 
-## Latest: search, sort and filter on the card page, build 6 (30 Dec 2026, 52ce07a)
+## Latest: the slider's haptics and the card page, build 7 (30 Dec 2026, 732e7e1)
+
+`card7-list.jpg` (the long list at rest, with the soft edge), `card7-turned.jpg`, `card7-search.jpg`. All from the iPhone 17 Pro Simulator, on made-up data.
+
+**Build 7 is not on the owner's iPhone yet.** The new spends changed expected values in four tests, and the brief said to stop before installing if so. The iPhone still has build 6.
+
+- **The tests:** no home test changed, and net worth looks the same on screen. What changed is the search that isn't shown ("november" 1 to 9 expenses, "Regalia" 7 to 15) and the card's own history (Health and Other as new categories, and new entries in oldest, smallest, Shopping and Bills). I updated those values, and added a test that the spends from 24 Nov to 23 Dec add up to the due.
+- **The slider:** the haptics are written as asked, with tests for where the ticks fall and how strong they are. In the Simulator the knob still goes back when let go early, and still connects at the end. **No haptic has been felt: that needs the iPhone.**
+- **The card's back:** as in the brief, seen on Regalia Gold in gold and on Swiggy in white. Millennia's was not looked at.
+- **Search:** the card and the due fold away upwards and come back when it is closed, still on the same card. With Reduce Motion they fade where they are. Seen on the iPhone 17 Pro and, with Reduce Motion on, the small iPhone.
+- **A tap straight after closing a search does nothing** on the card, for about the first moment while the page settles. Seen once; the next tap turned it.
+- **The long list:** 15 expenses, and the soft edge shows at rest on the iPhone 17 Pro.
+- **Not checked:** anything on the iPhone itself. No large-text or VoiceOver work was done.
+
+**The branch's head is 732e7e1.** On it: lint clean, 63 tests in 12 suites pass, the Simulator build and the iPhone build both pass. No build is running on my side.
+
+## Before that: search, sort and filter on the card page, build 6 (30 Dec 2026, 52ce07a)
 
 `card-page.jpg`, `card-turned.jpg`, `card-second.jpg`, `card-sort.jpg`, `card-filter.jpg`, `card-search.jpg` ("shopping"), `card-search-nothing.jpg`. All from the iPhone 17 Pro Simulator, on made-up data.
 
