@@ -21,6 +21,8 @@ struct MakingPage: View {
     @State private var making: Date?
     @State private var isDone = false
     @State private var isFlipped = false
+    /// An iPhone SE has no room to spare. Drawn a little closer it all fits, without scrolling.
+    @State private var isShort = false
     @State private var draft = CardDraft()
     @State private var editing: Field?
     @State private var typed = ""
@@ -35,8 +37,6 @@ struct MakingPage: View {
         GeometryReader { proxy in
             let width = min(proxy.size.width - Self.margin * 2, 460)
             let size = CGSize(width: width, height: width * WalletPose.card.height / WalletPose.card.width)
-            // An iPhone SE has no room to spare. With these it all fits, without scrolling.
-            let isShort = proxy.size.height < 610
             ScrollView {
                 TimelineView(.animation(paused: isDone)) { context in
                     let since = isDone ? CardMaking.length : (making.map { context.date.timeIntervalSince($0) } ?? -1)
@@ -53,6 +53,11 @@ struct MakingPage: View {
             .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom) { keep }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.height < 700
+        } action: {
+            isShort = $0
+        }
         .sensoryFeedback(.success, trigger: isDone) { _, isDone in isDone }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: isFlipped)
         .alert(title, isPresented: isTyping, presenting: editing) { field in
@@ -288,7 +293,7 @@ struct MakingPage: View {
     /// The note is one line, and the button is always there, disabled until the card has all it needs (owner, 30 Dec
     /// 2026).
     private var keep: some View {
-        VStack(spacing: 12) {
+        VStack(spacing: isShort ? 12 : 14) {
             Text(isDone ? "Photos are processed on device" : making == nil ? "Reading the card" : "Making your card")
                 .font(Typeface.regular.font(14, relativeTo: .footnote))
                 .foregroundStyle(Color(.inkSoft))
@@ -309,7 +314,7 @@ struct MakingPage: View {
         .frame(maxWidth: 460)
         .padding(.horizontal, Self.margin)
         .padding(.top, 8)
-        .padding(.bottom, 16)
+        .padding(.bottom, isShort ? 16 : 24)
         .frame(maxWidth: .infinity)
         // With large text the list scrolls, and goes out of sight under this.
         .background(alignment: .top) {

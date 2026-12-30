@@ -326,6 +326,17 @@ nonisolated struct Outline {
         // The ends are where something hides the edge, and bend towards it.
         let line = smoothed(isLoop ? chain : Array(chain.dropFirst(2).dropLast(2)), reach: 2, isLoop: isLoop)
         guard line.count > 8 else { return nil }
+        // As good as straight from end to end, whatever its rough places say.
+        if !isLoop, let from = line.first, let to = line.last {
+            let along = CGPoint(x: to.x - from.x, y: to.y - from.y)
+            var far: CGFloat = 0
+            for point in line {
+                let across = (point.x - from.x) * along.y - (point.y - from.y) * along.x
+                far = max(far, abs(across))
+            }
+            let length = max(away(from, to), 0.001)
+            if far / length < max(2.5, length * 0.014) { return Edge(line: [from, to]) }
+        }
         var corners: [CGPoint]
         if isLoop, let far = line.indices.max(by: { away(line[$0], line[0]) < away(line[$1], line[0]) }), far > 1 {
             corners = simplified(line[0...far]) + simplified(line[far...]).dropFirst()
