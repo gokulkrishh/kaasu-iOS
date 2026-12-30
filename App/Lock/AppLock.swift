@@ -17,11 +17,6 @@ final class AppLock {
     private(set) var problem: String?
     /// Off, amounts show without asking.
     private(set) var isEnabled: Bool
-    /// The other switch in Settings: amounts are hidden each time kaasu opens, until the eye is tapped. It asks for no
-    /// Face ID.
-    var hidesAtStart: Bool {
-        didSet { UserDefaults.standard.set(hidesAtStart, forKey: Self.hidesKey) }
-    }
     /// What this iPhone unlocks with.
     let method: Method
 
@@ -31,14 +26,13 @@ final class AppLock {
     static let isOffered = false
 
     private static let onKey = "lockIsOn"
-    private static let hidesKey = "hidesAtStart"
+    /// Amounts hidden by the eye, or by the switch in Settings, stay hidden until one of them shows them again.
+    private static let hiddenKey = "amountsAreHidden"
 
     init() {
         let isOn = DebugLaunch.locked || (Self.isOffered && UserDefaults.standard.bool(forKey: Self.onKey))
-        let hides = UserDefaults.standard.bool(forKey: Self.hidesKey)
         isEnabled = isOn
-        hidesAtStart = hides
-        isLocked = isOn || hides
+        isLocked = isOn || UserDefaults.standard.bool(forKey: Self.hiddenKey)
         let context = LAContext()
         // `biometryType` is only set once the policy has been asked about.
         _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
@@ -49,18 +43,23 @@ final class AppLock {
         }
     }
 
-    /// The eye button: hides amounts even with the lock off.
-    func hide() { isLocked = true }
+    /// The eye button and the switch in Settings, which are one setting: hides amounts even with the lock off.
+    func hide() {
+        isLocked = true
+        UserDefaults.standard.set(true, forKey: Self.hiddenKey)
+    }
 
     /// The app went to the background.
-    func leave() { if isEnabled || hidesAtStart { isLocked = true } }
+    func leave() { if isEnabled { isLocked = true } }
 
     /// The main page has come up: a lock asks for Face ID by itself. Amounts that are only hidden wait for the eye.
     func arrive() async { if isEnabled { await unlock() } }
 
     func unlock() async {
         guard isLocked else { return }
-        if await passes("Show your amounts") { isLocked = false }
+        guard await passes("Show your amounts") else { return }
+        isLocked = false
+        UserDefaults.standard.removeObject(forKey: Self.hiddenKey)
     }
 
     /// The switch in Settings. Turning the lock off asks for Face ID first, or anyone holding the phone could.
@@ -73,7 +72,7 @@ final class AppLock {
         isLocked = false
         problem = nil
         isEnabled = false
-        hidesAtStart = false
+        UserDefaults.standard.removeObject(forKey: Self.hiddenKey)
         UserDefaults.standard.removeObject(forKey: Self.onKey)
     }
 

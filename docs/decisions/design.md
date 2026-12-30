@@ -403,12 +403,19 @@ This replaces the half height above, and two drawings made the same day, a short
 
 Proposed, what it holds, in Apple's own grouped form:
 
-- **Account:** Apple Account, "Signed in", as kaasu asks Apple for no name or email. Gmail, "Connected", with a small glass Disconnect that asks once and goes back to the Connect Gmail page. As a sample, it disconnects nothing real. Sign out, which asks first and is still in the menu too.
-- **Privacy:** Hide amounts at start hides every amount each time kaasu opens, or comes back from the background, until the eye is tapped. It asks for no Face ID and is off until switched on. Signing out turns it off.
+- **Account:** Apple Account, "Signed in", as kaasu asks Apple for no name or email. Gmail, "Connected". Sign out, which asks first and is still in the menu too.
+- **Privacy:** Hide amounts.
 - **About:** Privacy Policy and Terms and Conditions. Neither is written, so each opens a page that says "Not written yet".
-- **At the bottom:** the app's icon, "kaasu", its line, and the version with the build number. "Every amount here is made up." is gone.
+- **At the bottom:** the wallet, "kaasu", its line, and the version with the build number. "Every amount here is made up." is gone.
 
-At full height the system makes the sheet solid instead of clear glass. The buttons on it are still Liquid Glass.
+At full height the system makes the sheet solid instead of clear glass. The X on it is still Liquid Glass.
+
+**The owner's corrections to its picture** (owner, 30 Dec 2026):
+
+- "wallet should be closed here and on top it should open", on the logo, read as "on tap". The logo was the app's icon, whose cards stand out. Now it is the wallet itself (`LogoWallet`), shut, with only the mouth's dip showing a card. A tap brings the cards up and, proposed, another puts them back. Its cards are the icon's, with no bank's mark. The picture made for it, `AppLogo`, is no longer used.
+- "should move down", on the logo. It sits at the bottom of the page, with the space above it. On a small iPhone it comes after the rows and scrolls with them.
+- "Hide amounts", on the switch that said "Hide amounts at start". Proposed: it is one setting with the eye on the main page. What either does, the other shows, and it is remembered when kaasu closes. It asks for no Face ID, and signing out clears it.
+- "i dont like this button here. how can we make it better?", on Disconnect. Proposed: there is no button. Gmail is a row like Apple Account, with Apple's sign for a menu after "Connected". A tap on the row opens the menu, which has Disconnect Gmail in red. It doesn't ask again: opening the menu is already a step, and a slide connects Gmail again. As a sample, it disconnects nothing real.
 
 ## A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 

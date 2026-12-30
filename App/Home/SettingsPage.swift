@@ -10,14 +10,17 @@ struct SettingsPage: View {
         case terms = "Terms and Conditions"
     }
 
-    @Bindable var lock: AppLock
+    let lock: AppLock
     /// Both are called just before the sheet closes, once the owner has said yes.
     let disconnectMail: () -> Void
     let signOut: () -> Void
 
-    @State private var asksToDisconnect = false
+    /// Above the logo.
+    @State private var space = Self.least
     @State private var asksToSignOut = false
     @Environment(\.dismiss) private var dismiss
+
+    private static let least: CGFloat = 8
 
     var body: some View {
         NavigationStack {
@@ -34,8 +37,8 @@ struct SettingsPage: View {
                     header("Account")
                 }
                 Section {
-                    Toggle(isOn: $lock.hidesAtStart) {
-                        label("Hide amounts at start") { Image(systemName: "eye.slash") }
+                    Toggle(isOn: hidesAmounts) {
+                        label("Hide amounts") { Image(systemName: "eye.slash") }
                     }
                     if AppLock.isOffered { faceID }
                 } header: {
@@ -51,6 +54,11 @@ struct SettingsPage: View {
                 }
             }
             .font(Typeface.regular.font(17))
+            .onScrollGeometryChange(for: CGFloat.self) {
+                $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom - $0.contentSize.height
+            } action: { _, spare in
+                settle(spare)
+            }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Unwritten.self) { page in
@@ -67,13 +75,10 @@ struct SettingsPage: View {
         .presentationDetents([.large])
     }
 
-    /// The app's own icon, its name and its line, and which build this is.
+    /// The app's wallet, its name and its line, and which build this is.
     private var logo: some View {
         VStack(spacing: 4) {
-            Image(.appLogo)
-                .clipShape(.rect(cornerRadius: 16, style: .continuous))
-                .padding(.bottom, 8)
-                .accessibilityHidden(true)
+            LogoWallet().padding(.bottom, 10)
             Text(verbatim: "kaasu")
                 .font(Typeface.semibold.font(17))
                 .foregroundStyle(Color(.ink))
@@ -83,7 +88,7 @@ struct SettingsPage: View {
         .font(Typeface.regular.font(13, relativeTo: .footnote))
         .foregroundStyle(Color(.inkSoft))
         .frame(maxWidth: .infinity)
-        .padding(.top, 36)
+        .padding(.top, space)
     }
 
     private var signOutRow: some View {
@@ -111,27 +116,44 @@ struct SettingsPage: View {
         }
     }
 
+    /// A row like the one above it. Disconnecting is rare, so it waits in a menu behind the row (owner, 30 Dec 2026).
     private var mail: some View {
-        HStack {
-            label("Gmail", note: "Connected") {
-                Image(.gmailLogo).resizable().scaledToFit().frame(width: 26, height: 26)
+        Menu {
+            Button("Disconnect Gmail", systemImage: "minus.circle", role: .destructive) {
+                disconnectMail()
+                dismiss()
             }
-            Spacer()
-            Button {
-                asksToDisconnect = true
-            } label: {
-                Text("Disconnect").font(.subheadline.bold()).foregroundStyle(Color(.blueText))
-            }
-            .smallGlass()
-            .confirmationDialog("Disconnect Gmail?", isPresented: $asksToDisconnect, titleVisibility: .visible) {
-                Button("Disconnect", role: .destructive) {
-                    disconnectMail()
-                    dismiss()
+        } label: {
+            LabeledContent {
+                HStack(spacing: 6) {
+                    Text("Connected")
+                    Image(systemName: "chevron.up.chevron.down").font(.footnote)
                 }
-            } message: {
-                Text("kaasu goes back to the Connect Gmail page.")
+                .foregroundStyle(Color(.inkSoft))
+            } label: {
+                label("Gmail") {
+                    Image(.gmailLogo).resizable().scaledToFit().frame(width: 26, height: 26)
+                }
             }
+            .contentShape(.rect)
         }
+        .buttonStyle(.plain)
+    }
+
+    /// One setting with the eye on the main page.
+    private var hidesAmounts: Binding<Bool> {
+        Binding {
+            lock.isLocked
+        } set: { hides in
+            if hides { lock.hide() } else { Task { await lock.unlock() } }
+        }
+    }
+
+    /// Fills the space left on the page, so the logo ends at its bottom. Where the page is short, the logo comes after
+    /// the rows and scrolls with them.
+    private func settle(_ spare: CGFloat) {
+        let space = max(Self.least, space + spare)
+        if abs(space - self.space) > 0.5 { self.space = space }
     }
 
     private var faceID: some View {
@@ -146,16 +168,9 @@ struct SettingsPage: View {
         }
     }
 
-    private func label(_ name: String, note: String? = nil, @ViewBuilder icon: () -> some View) -> some View {
+    private func label(_ name: String, @ViewBuilder icon: () -> some View) -> some View {
         Label {
-            VStack(alignment: .leading, spacing: 1) {
-                Text(verbatim: name).foregroundStyle(Color(.ink))
-                if let note {
-                    Text(verbatim: note)
-                        .font(Typeface.regular.font(13, relativeTo: .footnote))
-                        .foregroundStyle(Color(.inkSoft))
-                }
-            }
+            Text(verbatim: name).foregroundStyle(Color(.ink))
         } icon: {
             icon().foregroundStyle(Color(.ink))
         }

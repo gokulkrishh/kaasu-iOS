@@ -64,6 +64,8 @@ Read this before any UI work, and add each new correction.
 52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
 53. **The Gmail slider is felt while it slides**, not only at its end: "I do like slide to conenct but haptis is missing for sliding" (30 Dec 2026).
 54. **Settings is a full sheet, and looks like a proper app's settings**: the account, privacy and terms, and the app's logo with its build number at the bottom. "Settings will be a full sheet drawer, right?", "Make it proper settings for app" (30 Dec 2026).
+55. **The wallet at the bottom of Settings is shut, sits at the bottom, and opens with a tap**: "wallet should be closed here and on top it should open", "should move down" (30 Dec 2026).
+56. **No Disconnect button in Gmail's row**: "i dont like this button here" (30 Dec 2026).
 
 ## Colours
 

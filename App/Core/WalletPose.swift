@@ -26,6 +26,13 @@ nonisolated struct WalletPose: Equatable {
     /// The cards up in a stack, the wallet below them. The last card stays in the pocket.
     static func open(_ count: Int) -> WalletPose { stacked(count, step: openStep, pocketGap: openRise) }
 
+    /// The cards all the way in: only the mouth's dip shows the front one. For the logo in Settings (owner, 30 Dec 2026).
+    /// A card is as tall as the pocket, so any lower and it would show under the leather.
+    static func shut(_ count: Int) -> WalletPose {
+        let pocket: CGFloat = 9
+        return WalletPose(cards: Array(repeating: pocket + 1, count: count), pocket: pocket)
+    }
+
     /// With these cards down in the pocket, each as far as when the wallet is closed. The others and the pocket stay.
     func tucking(_ tucked: Set<Int>) -> WalletPose {
         let closed = Self.closed(cards.count)
