@@ -126,7 +126,9 @@ nonisolated private struct Tone {
             }
         }
         lights.sort()
-        haze = min(lights[lights.count / 25], 0.3) * 0.45
+        // On a light card the darkest part is ink, and only a true black says how much haze there is.
+        let isLight = lights[lights.count / 2] > 0.5
+        haze = min(lights[isLight ? lights.count / 200 : lights.count / 25], 0.3) * (isLight ? 0.3 : 0.32)
     }
 
     func set(_ colour: SIMD3<Float>) -> SIMD3<Float> {
@@ -244,8 +246,9 @@ nonisolated extension CardPixels {
 /// One of the card's large shapes, and its colour at each place. Most are one hue in a light that changes slowly across
 /// them, and are drawn so, which leaves the photo's glare out. One whose hue changes too is drawn as it changes.
 nonisolated private struct Shape {
-    /// The powers of x and y in the two fits: a slope, and a surface that can curve.
+    /// The powers of x and y in the fits: a slope, a soft bend, and a surface that can curve more than once.
     private static let slope = 3
+    private static let bend = 6
     private static let curve = 15
 
     private var light: [Float] = []
@@ -253,7 +256,10 @@ nonisolated private struct Shape {
     private var range: ClosedRange<Float> = 0...1
     /// The photo's own colour, to tell what is printed on top.
     private var seen: [SIMD3<Float>] = []
-    private var isOneHue = true
+    /// What is drawn when one hue isn't enough, and how light and dark each colour gets in the photo.
+    private var drawn: [SIMD3<Float>]?
+    private var least = SIMD3<Float>(repeating: 0)
+    private var most = SIMD3<Float>(repeating: 1)
 
     /// By least squares over the shape's own pixels.
     init(_ canvas: Canvas, _ places: [Int]) {
@@ -272,12 +278,23 @@ nonisolated private struct Shape {
         var lights = points.map { Self.lightness($0.value) }
         lights.sort()
         range = lights[lights.count / 12]...lights[lights.count - 1 - lights.count / 12]
-        var off: Float = 0
-        for point in points {
-            let step = point.value - flat(at: point.at)
-            off += (step * step).sum()
+        func off(_ colour: (SIMD2<Float>) -> SIMD3<Float>) -> Float {
+            points.reduce(Float(0)) { sum, point in
+                let step = point.value - colour(point.at)
+                return sum + (step * step).sum()
+            } / Float(points.count)
         }
-        isOneHue = off / Float(points.count) < 0.006 || !isLarge
+        let isOneHue = !isLarge || off(flat) < 0.0025
+        guard !isOneHue else { return }
+        // The gentlest surface that will do: one that bends more runs wild where words and the rim hide the card.
+        let soft = Self.fit(points, Self.bend)
+        let softOff = off { Self.value(soft, $0) }
+        drawn = softOff < max(0.004, off { Self.value(seen, $0) } * 1.8) ? soft : seen
+        for channel in 0..<3 {
+            let values = points.map { $0.value[channel] }.sorted()
+            least[channel] = values[values.count / 33]
+            most[channel] = values[values.count - 1 - values.count / 33]
+        }
     }
 
     static func lightness(_ value: SIMD3<Float>) -> Float { 0.299 * value.x + 0.587 * value.y + 0.114 * value.z }
@@ -292,13 +309,18 @@ nonisolated private struct Shape {
         return place.clamped(lowerBound: SIMD2(-0.96, -0.94), upperBound: SIMD2(0.96, 0.94))
     }
 
-    func seen(at place: SIMD2<Float>) -> SIMD3<Float> {
-        var sum = SIMD3<Float>.zero
-        Self.powers(place, seen.count) { sum += seen[$0] * $1 }
-        return sum
+    func seen(at place: SIMD2<Float>) -> SIMD3<Float> { Self.value(seen, place) }
+
+    func painted(at place: SIMD2<Float>) -> SIMD3<Float> {
+        guard let drawn else { return flat(at: place) }
+        return Self.value(drawn, place).clamped(lowerBound: least, upperBound: most)
     }
 
-    func painted(at place: SIMD2<Float>) -> SIMD3<Float> { isOneHue ? flat(at: place) : seen(at: place) }
+    private static func value(_ terms: [SIMD3<Float>], _ place: SIMD2<Float>) -> SIMD3<Float> {
+        var sum = SIMD3<Float>.zero
+        powers(place, terms.count) { sum += terms[$0] * $1 }
+        return sum
+    }
 
     private func flat(at place: SIMD2<Float>) -> SIMD3<Float> {
         guard light.count == Self.slope else { return hue }
@@ -635,7 +657,11 @@ nonisolated private struct Sheet {
                 }
                 part /= Float(scale * scale)
                 guard part > 0 else { continue }
-                let colour: SIMD3<Float> = tone.set(behind(x, y) + ink * 1.12)
+                let ground = behind(x, y)
+                // Taking the haze off coloured ink on a light card would leave it almost black.
+                let colour: SIMD3<Float> =
+                    Shape.lightness(ground) > 0.5
+                    ? (ground + ink * 1.04).clamped(lowerBound: .zero, upperBound: .one) : tone.set(ground + ink * 1.12)
                 let at = y * width + x
                 face.values[at] = face.values[at] * (1 - part) + colour * part
             }
@@ -696,7 +722,8 @@ nonisolated private struct Sheet {
     enum Print { case plain, pattern, picture }
 
     /// A fine pattern printed all over the card, such as icons or thin lines, in its own colours, or a picture that fills it.
-    /// Where words, the chip and the owner's details were, it is continued from what is round them (`PictureWipe`).
+    /// Where words, the chip and the owner's details were, a pattern fades out, and a picture is continued from what is
+    /// round them (`PictureWipe`).
     func pattern(scan: CardDrawing.Scan, light: Light, mark: CGRect?, on face: inout Canvas) -> Print {
         let photo = Canvas(scan.photo, light: light, halved: false)
         let holes =
@@ -733,23 +760,46 @@ nonisolated private struct Sheet {
         guard cells > 0, full * 100 > cells * 45 else { return .plain }
         // Icons and lines leave most of the card's own colour in sight. A picture doesn't.
         let isPicture = printed * 4 * 100 > cells * cell * cell * 60
-        let rim = [
-            CGRect(x: 0, y: 0, width: 1, height: 0.04), CGRect(x: 0, y: 0.96, width: 1, height: 0.04),
-            CGRect(x: 0, y: 0, width: 0.026, height: 1), CGRect(x: 0.974, y: 0, width: 0.026, height: 1),
-        ]
-        let whole = Canvas(PictureWipe.wipe(scan.photo, holes: holes + rim), light: light, halved: false)
+        let whole =
+            isPicture ? Canvas(PictureWipe.wipe(scan.photo, holes: holes), light: light, halved: false) : photo
         for y in 0..<height {
             for x in 0..<width {
+                let (u, v) = inside(x, y)
                 if isPicture {
-                    face.values[y * width + x] = tone.set(whole.values[y * width + x])
+                    face.values[y * width + x] = tone.set(whole.values[v * width + u])
                     continue
                 }
-                let step = whole.values[y * width + x] - behind(x, y)
-                let part = min(max(((step * step).sum().squareRoot() - 0.035) / 0.05, 0), 1)
+                // Continued through the number's place its icons and rings came out broken. It fades out there instead,
+                // so nothing of the photo inside a hole is used.
+                let spot = CGPoint(x: CGFloat(u) / CGFloat(width), y: CGFloat(v) / CGFloat(height))
+                let clear = holes.reduce(Float(1)) { min($0, Self.clearance(of: spot, from: $1)) }
+                guard clear > 0 else { continue }
+                let step = whole.values[v * width + u] - behind(u, v)
+                let part = clear * min(max(((step * step).sum().squareRoot() - 0.035) / 0.05, 0), 1)
                 if part > 0 { face.values[y * width + x] += step * part }
             }
         }
         return isPicture ? .picture : .pattern
+    }
+
+    /// The place itself, or for the outermost pixels, where the table may show, the nearest one that is surely the card's.
+    private func inside(_ x: Int, _ y: Int) -> (Int, Int) {
+        let rim = 9
+        let round = 34
+        let near = rim + round
+        let (cx, cy) = (min(max(x, near), width - 1 - near), min(max(y, near), height - 1 - near))
+        let far = hypot(Double(x - cx), Double(y - cy))
+        guard far > Double(round) else { return (x, y) }
+        let part = Double(round) / far
+        return (cx + Int(Double(x - cx) * part), cy + Int(Double(y - cy) * part))
+    }
+
+    /// 0 in a hole, rising to 1 a little way from it.
+    private static func clearance(of spot: CGPoint, from hole: CGRect) -> Float {
+        let dx = max(hole.minX - spot.x, spot.x - hole.maxX, 0) * 1.59
+        let dy = max(hole.minY - spot.y, spot.y - hole.maxY, 0)
+        let part = min(Float(hypot(dx, dy)) / 0.07, 1)
+        return part * part * (3 - 2 * part)
     }
 
     private static func smooth(_ values: [Float], across: Int, radius: Int) -> [Float] {
@@ -780,13 +830,31 @@ nonisolated private struct Sheet {
     func marks(_ canvas: Canvas, avoiding words: [CGRect], mark: CGRect?) -> Marks {
         let (w, h) = (canvas.width, canvas.height)
         var isPrinted = [Bool](repeating: false, count: w * h)
+        // A gold chip on an orange card is hardly there.
+        var isFaint = isPrinted
         for y in 12..<(h - 12) {
             for x in 12..<(w - 12) {
                 let step = canvas.values[y * w + x] - behind(x * 2, y * 2)
-                isPrinted[y * w + x] = (step * step).sum() > 0.012
+                let size = (step * step).sum()
+                isPrinted[y * w + x] = size > 0.012
+                isFaint[y * w + x] = size > 0.003
             }
         }
-        return Marks(isPrinted, canvas: canvas, words: words + (mark.map { [$0] } ?? []))
+        let isAny = isPrinted
+        // A name printed beside the chip isn't part of it. The chip's own lines, read as a word, are.
+        for word in words {
+            let middle = CGPoint(x: word.midX, y: word.midY)
+            if Marks.chip.contains(middle), word.width < 0.15, word.height > 0.08 { continue }
+            guard let area = canvas.pixels(in: word.insetBy(dx: -0.004, dy: -0.006)) else { continue }
+            for y in area.y {
+                for x in area.x {
+                    isFaint[y * w + x] = false
+                    isPrinted[y * w + x] = false
+                }
+            }
+        }
+        return Marks(
+            isPrinted, isFaint: isFaint, isAny: isAny, canvas: canvas, words: words + (mark.map { [$0] } ?? []))
     }
 }
 
@@ -804,28 +872,41 @@ nonisolated private struct Marks {
     var chip: CGRect?
     var waves: (box: CGRect, ink: SIMD3<Float>, isTurned: Bool)?
 
-    init(_ isPrinted: [Bool], canvas: Canvas, words: [CGRect]) {
+    private static let usual = CGPoint(x: 0.182, y: 0.43)
+
+    private static func chip(at middle: CGPoint) -> CGRect {
+        CGRect(x: middle.x - 0.063, y: middle.y - 0.076, width: 0.126, height: 0.152)
+    }
+
+    /// The columns and rows of its place that are mostly something else than the card.
+    private static func chip(_ isPrinted: [Bool], canvas: Canvas) -> CGRect? {
         let (w, h) = (canvas.width, canvas.height)
-        // The chip: the columns and rows of its place that are mostly something else than the card.
-        if let area = canvas.pixels(in: Self.chip) {
-            let columns = area.x.filter { x in
-                area.y.count { isPrinted[$0 * w + x] } > area.y.count * 2 / 5
-            }
-            let rows = area.y.filter { y in
-                area.x.count { isPrinted[y * w + $0] } > area.x.count * 2 / 5
-            }
-            if let left = columns.first, let right = columns.last, let top = rows.first, let bottom = rows.last,
-                right - left > w / 12, bottom - top > h / 10
-            {
-                // Its size is the same on every card. Its place is not quite.
-                var middle = CGPoint(
-                    x: CGFloat(left + right + 1) / 2 / CGFloat(w), y: CGFloat(top + bottom + 1) / 2 / CGFloat(h))
-                // Found with something else beside it, it says nothing, and the usual place is taken.
-                let isAlone = CGFloat(right - left) < CGFloat(w) * 0.16 && CGFloat(bottom - top) < CGFloat(h) * 0.2
-                if !isAlone { middle = CGPoint(x: 0.182, y: 0.43) }
-                chip = CGRect(x: middle.x - 0.063, y: middle.y - 0.076, width: 0.126, height: 0.152)
-            }
+        guard let area = canvas.pixels(in: chip) else { return nil }
+
+        let columns = area.x.filter { x in
+            area.y.count { isPrinted[$0 * w + x] } > area.y.count * 2 / 5
         }
+        let rows = area.y.filter { y in
+            area.x.count { isPrinted[y * w + $0] } > area.x.count * 2 / 5
+        }
+        if let left = columns.first, let right = columns.last, let top = rows.first, let bottom = rows.last,
+            right - left > w / 12, bottom - top > h / 10
+        {
+            // Its size is the same on every card. Its place is not quite.
+            let middle = CGPoint(
+                x: CGFloat(left + right + 1) / 2 / CGFloat(w), y: CGFloat(top + bottom + 1) / 2 / CGFloat(h))
+            // Found with something else beside it, it says nothing, and the usual place is taken.
+            let isAlone = CGFloat(right - left) < CGFloat(w) * 0.16 && CGFloat(bottom - top) < CGFloat(h) * 0.2
+            return chip(at: isAlone ? middle : usual)
+        }
+        return nil
+    }
+
+    init(_ isPrinted: [Bool], isFaint: [Bool], isAny: [Bool], canvas: Canvas, words: [CGRect]) {
+        let (w, h) = (canvas.width, canvas.height)
+        chip = Self.chip(isPrinted, canvas: canvas) ?? Self.chip(isFaint, canvas: canvas)
+        // With a word read over it, only that it is there can be told, and it gets the usual place.
+        if chip == nil, Self.chip(isAny, canvas: canvas) != nil { chip = Self.chip(at: Self.usual) }
         // The contactless sign: three or four strokes side by side, each taller than the one before.
         var free = isPrinted
         let taken = chip?.insetBy(dx: -0.008, dy: -0.012)

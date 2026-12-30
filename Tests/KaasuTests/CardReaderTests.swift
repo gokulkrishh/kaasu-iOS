@@ -131,6 +131,16 @@ struct CardReaderTests {
         #expect(CardReader.read(front: [line(text, 0.4, 0.3)], back: []).printed.count == 1)
     }
 
+    /// A bank kaasu doesn't know is left out like a person's name, until the owner says it is the bank.
+    @Test func aBankTheOwnerTypesIsKept() {
+        let card = [line("NORTHSTAR", 0.05, 0.08), line("PRIYA RAMAN", 0.06, 0.85)]
+        #expect(CardReader.read(front: card, back: []).printed.isEmpty)
+        let reading = CardReader.read(front: card, back: [], said: ["NORTHSTAR"])
+        #expect(reading.printed == [card[0].box])
+        #expect(reading.secrets.contains { covers($0, card[1].box) })
+        #expect(CardReader.leftovers(in: [card[0]], after: reading).isEmpty)
+    }
+
     @Test func aLogoReadAsADotIsNotInTheBanksName() {
         #expect(CardReader.read(front: [line("• SAMPLE BANK", 0.1, 0.1)], back: []).draft.bank == "Sample Bank")
     }

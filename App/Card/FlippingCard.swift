@@ -18,7 +18,9 @@ struct FlippingCard: View {
             } back: {
                 CardBack(
                     draft: CardDraft(
-                        bank: card.bank, name: card.name, kind: card.kind, network: card.network,
+                        // With no name of its own, a card is kept under its bank's.
+                        bank: card.bank, name: card.name == card.bank ? nil : card.name, kind: card.kind,
+                        network: card.network,
                         lastFour: card.lastFour),
                     tone: card.art.backColor, ink: card.art.backInk, size: size, radius: radius)
             }
@@ -80,7 +82,7 @@ struct CardBack: View {
                 Grid(alignment: .leading, horizontalSpacing: 12 * scale, verticalSpacing: 10 * scale) {
                     GridRow {
                         detail("Bank", draft.bank)
-                        detail("Card", draft.name ?? draft.bank)
+                        detail("Card", draft.name)
                     }
                     GridRow {
                         detail("Kind", draft.kind?.rawValue)

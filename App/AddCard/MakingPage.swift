@@ -9,6 +9,11 @@ struct MakingPage: View {
     let finish: (FinishedCard) -> Void
 
     @State private var made: MadeCard?
+    /// What the pictures showed, for as long as the page is open: the card is drawn again when its bank is typed.
+    @State private var read: CardMaker.Read?
+    @State private var hint: CardHint?
+    /// Goes up with each redraw, so only the last one counts.
+    @State private var redraws = 0
     @State private var photo: CGImage?
     @State private var artwork: CGImage?
     /// When the reading began, and when the making does.
@@ -16,6 +21,8 @@ struct MakingPage: View {
     @State private var making: Date?
     @State private var isDone = false
     @State private var isFlipped = false
+    /// An iPhone SE has no room to spare. Drawn a little closer it all fits, without scrolling.
+    @State private var isShort = false
     @State private var draft = CardDraft()
     @State private var editing: Field?
     @State private var typed = ""
@@ -33,19 +40,24 @@ struct MakingPage: View {
             ScrollView {
                 TimelineView(.animation(paused: isDone)) { context in
                     let since = isDone ? CardMaking.length : (making.map { context.date.timeIntervalSince($0) } ?? -1)
-                    VStack(spacing: 32) {
+                    VStack(spacing: isShort ? 18 : 32) {
                         card(size, since: since, clock: context.date.timeIntervalSince(began))
-                        rows(since: since)
+                        rows(since: since, height: isShort ? 47 : 54)
                     }
                     .frame(width: width)
                 }
-                .padding(.top, max(72, proxy.size.height * 0.1))
-                .padding(.bottom, 24)
+                .padding(.top, isShort ? 60 : max(72, proxy.size.height * 0.1))
+                .padding(.bottom, isShort ? 10 : 24)
                 .frame(maxWidth: .infinity)
             }
             .scrollBounceBehavior(.basedOnSize)
         }
         .safeAreaInset(edge: .bottom) { keep }
+        .onGeometryChange(for: Bool.self) {
+            $0.size.height < 700
+        } action: {
+            isShort = $0
+        }
         .sensoryFeedback(.success, trigger: isDone) { _, isDone in isDone }
         .sensoryFeedback(.impact(flexibility: .soft, intensity: 0.6), trigger: isFlipped)
         .alert(title, isPresented: isTyping, presenting: editing) { field in
@@ -57,6 +69,7 @@ struct MakingPage: View {
             Button("Done") { set(field) }
         }
         .task { await make() }
+        .task(id: redraws) { await redraw() }
     }
 
     // MARK: The work
@@ -68,7 +81,7 @@ struct MakingPage: View {
         guard !Task.isCancelled else { return }
         // Taken upside down, it is turned the right way up here, before the line has gone far.
         if read.front.face != front.face { withAnimation(.smooth(duration: 0.4)) { photo = read.front.face.image } }
-        var hint: CardHint?
+        self.read = read
         if let large = read.front.fine.image {
             hint = await CardModel.hint(front: large, words: read.frontLines, back: read.backLines)
         }
@@ -91,6 +104,20 @@ struct MakingPage: View {
         withAnimation(.easeOut(duration: 0.35)) { isDone = true }
         // The photo has the number on it, and is no longer needed.
         photo = nil
+    }
+
+    /// A bank or a card that kaasu doesn't know can't be told from a person's name, so its words are left off the card.
+    /// Once the owner has typed them, the card is drawn again with them.
+    private func redraw() async {
+        guard redraws > 0, isDone, let read else { return }
+        let said = Set(
+            PrintedLine(text: [draft.bank, draft.name].compactMap(\.self).joined(separator: " "), box: .zero).words)
+        let again = await CardMaker.make(read, hint: hint, said: said)
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.35)) {
+            made = again
+            artwork = again.artwork.image
+        }
     }
 
     // MARK: The card
@@ -155,11 +182,12 @@ struct MakingPage: View {
     // MARK: What it is
 
     /// All of them are there from the start, so nothing moves. A value comes in as the line of light finds it.
-    private func rows(since: Double) -> some View {
+    private func rows(since: Double, height: CGFloat) -> some View {
         VStack(spacing: 0) {
             ForEach(Self.fields, id: \.self) { field in
                 CardRow(
                     name: name(field), value: value(field), shown: shown(field, since: since), isAsked: isDone,
+                    height: height,
                     choices: choices(field), choose: { choose($0, for: field) }, edit: { edit(field) })
                 if field != Self.fields.last {
                     Color(.line).frame(height: 1).padding(.leading, CardRow.padding)
@@ -241,6 +269,7 @@ struct MakingPage: View {
         case .kind, .network: break
         }
         typed = ""
+        if field == .bank || field == .name { redraws += 1 }
     }
 
     private var title: String {
@@ -264,7 +293,7 @@ struct MakingPage: View {
     /// The note is one line, and the button is always there, disabled until the card has all it needs (owner, 30 Dec
     /// 2026).
     private var keep: some View {
-        VStack(spacing: 14) {
+        VStack(spacing: isShort ? 12 : 14) {
             Text(isDone ? "Photos are processed on device" : making == nil ? "Reading the card" : "Making your card")
                 .font(Typeface.regular.font(14, relativeTo: .footnote))
                 .foregroundStyle(Color(.inkSoft))
@@ -284,7 +313,20 @@ struct MakingPage: View {
         }
         .frame(maxWidth: 460)
         .padding(.horizontal, Self.margin)
-        .padding(.bottom, 24)
+        .padding(.top, 8)
+        .padding(.bottom, isShort ? 16 : 24)
+        .frame(maxWidth: .infinity)
+        // With large text the list scrolls, and goes out of sight under this.
+        .background(alignment: .top) {
+            VStack(spacing: 0) {
+                LinearGradient(colors: [Color(.page).opacity(0), Color(.page)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 16)
+                Color(.page)
+            }
+            .padding(.top, -16)
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+        }
     }
 
     private func add() {
@@ -375,6 +417,7 @@ private struct CardRow: View {
     let shown: Double
     /// Whether a missing value is asked for yet.
     let isAsked: Bool
+    let height: CGFloat
     /// For a menu. Empty for a value that is typed.
     let choices: [String]
     let choose: (String) -> Void
@@ -413,8 +456,8 @@ private struct CardRow: View {
         }
         .font(Typeface.regular.font(17))
         .padding(.horizontal, Self.padding)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity, minHeight: 54)
+        .padding(.vertical, 6)
+        .frame(maxWidth: .infinity, minHeight: height)
         .contentShape(.rect)
     }
 

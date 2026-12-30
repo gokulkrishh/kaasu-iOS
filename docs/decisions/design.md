@@ -533,7 +533,8 @@ Proposed:
 
 - The last four digits aren't on the face, as they aren't on the example cards. They are in the list and on the back.
 - CREDIT or DEBIT is at the top right when the card doesn't print it, or at the lower left when something is there (`FacePlan`).
-- A fine pattern over the whole card is kept, and a card covered by a picture keeps the picture. Where the number was, both are continued from what is round it, which can show as soft patches. Very faint lines are lost.
+- A fine pattern over the whole card is kept, and fades out where the number, the words and the chip are: continued through them, its icons and rings came out broken. A card covered by a picture keeps the picture, continued from what is round the number, which can show as soft patches. Very faint lines are lost.
+- A bank or a card name kaasu doesn't know is left off the face, as it can't be told from a person's name. When the owner types it in the list, the card is drawn again with it. The photos stay in memory until the page closes, for this.
 - A word whose letters can't be told from a busy picture is set in Geist.
 - The network is what is seen on the front: its word, or Mastercard's circles. Only then does the number's first digits say it. The back's small print doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
 

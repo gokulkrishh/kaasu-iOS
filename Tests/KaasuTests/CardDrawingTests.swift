@@ -12,7 +12,10 @@ struct CardDrawingTests {
     private let secret = CGRect(x: 0.06, y: 0.64, width: 0.5, height: 0.08)
 
     /// Navy on the left of a slanted edge and orange on its right, with a little grain, as a photo has.
-    private func photo(scale: Int = 1, hasMark: Bool = false, secret isOn: (Int, Int) -> Bool = { _, _ in false })
+    private func photo(
+        scale: Int = 1, hasMark: Bool = false, hasChip: Bool = false,
+        secret isOn: (Int, Int) -> Bool = { _, _ in false }
+    )
         throws -> CardPixels
     {
         let (w, h) = (CardPixels.faceWidth * scale, CardPixels.faceHeight * scale)
@@ -24,6 +27,9 @@ struct CardDrawingTests {
                 let spot = CGPoint(x: u, y: v)
                 if word.contains(spot), Int((u - word.minX) * 100) % 3 == 0 { colour = Colour(250, 250, 250) }
                 if secret.contains(spot), isOn(x / scale, y / scale) { colour = Colour(250, 250, 250) }
+                if hasChip, CGRect(x: 0.08, y: 0.35, width: 0.12, height: 0.15).contains(spot) {
+                    colour = Colour(216, 184, 99)
+                }
                 if hasMark {
                     let down = (v - 0.8) * Double(CardPixels.faceHeight)
                     let red = hypot((u - 0.8) * Double(CardPixels.faceWidth), down) < 50
@@ -72,6 +78,47 @@ struct CardDrawingTests {
         let place = try #require(Mastercard.find(in: try photo(hasMark: true)))
         #expect(abs(place.minX - 0.75) < 0.02 && abs(place.midY - 0.8) < 0.02)
         #expect(Mastercard.find(in: try photo()) == nil)
+    }
+
+    /// The lines on a chip can be read as a word, small or with what is beside it. The chip is still drawn.
+    @Test func aChipReadAsAWordIsStillDrawn() throws {
+        let seen = [
+            CGRect(x: 0.08, y: 0.36, width: 0.12, height: 0.13), CGRect(x: 0.05, y: 0.33, width: 0.3, height: 0.2),
+        ]
+        for box in seen {
+            let drawn = CardDrawing.draw(
+                CardDrawing.Scan(
+                    photo: try photo(hasChip: true), fine: try photo(scale: 2, hasChip: true), words: [], bank: nil,
+                    secrets: [box]))
+            #expect(drawn.marks.contains { abs($0.midY - 0.43) < 0.03 && $0.midX < 0.2 })
+        }
+        #expect(CardDrawing.draw(try scan()).marks.isEmpty)
+    }
+
+    /// A card whose hue changes across it keeps to its own colours out to the rim.
+    @Test func aChangingHueDoesNotRunWildAtTheRim() throws {
+        func photo(_ scale: Int) throws -> CardPixels {
+            let (w, h) = (CardPixels.faceWidth * scale, CardPixels.faceHeight * scale)
+            var bytes = [UInt8](repeating: 255, count: w * h * 4)
+            for y in 0..<h {
+                for x in 0..<w {
+                    let (u, v) = (Double(x) / Double(w), Double(y) / Double(h))
+                    let colour = Colour(90 + 120 * u, 70 + 40 * v, 190 - 110 * u)
+                    for channel in 0..<3 { bytes[(y * w + x) * 4 + channel] = UInt8(colour[channel]) }
+                }
+            }
+            return try #require(CardPixels(width: w, height: h, bytes: bytes))
+        }
+        let face = CardDrawing.draw(
+            CardDrawing.Scan(photo: try photo(1), fine: try photo(2), words: [], bank: nil, secrets: [secret])
+        ).face
+        for (x, inner) in [(0.005, 0.1), (0.97, 0.88)] {
+            for y in [0.01, 0.5, 0.96] {
+                let rim = face.average(in: CGRect(x: x, y: y, width: 0.02, height: 0.03))
+                let near = face.average(in: CGRect(x: inner, y: min(max(y, 0.1), 0.85), width: 0.02, height: 0.03))
+                #expect(CardPixels.brightness(rim) > CardPixels.brightness(near) * 0.75)
+            }
+        }
     }
 
     /// An edge in two pieces, with a word over its middle, is one straight edge again.
