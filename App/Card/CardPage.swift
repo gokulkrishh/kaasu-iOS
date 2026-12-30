@@ -56,6 +56,8 @@ struct CardPage: View {
             HStack(spacing: Self.gap) {
                 ForEach(overview.cards) { card in
                     FlippingCard(card: card, size: size, isFlipped: isFlipped && card.id == current) {
+                        // The edge of a card beside it does nothing: a swipe is what brings that one here.
+                        guard card.id == current else { return }
                         isFlipped.toggle()
                         flips += 1
                     }

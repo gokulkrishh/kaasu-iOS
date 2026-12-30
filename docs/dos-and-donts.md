@@ -61,7 +61,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Show both purchase price and estimated value for land. **[You]** Count the purchase price in net worth. **[Proposed]**
 - Count a car or land purchase in that month's spending. **[You]**
 - Include loans and card dues. **[You]**
-- Show 3 items in every list, with Show more and Show less. **[You]**
+- Show 3 items in every list, with Show more and Show less. A card's history on its details page is the exception. **[You]**
 - Show where each figure came from and when it was last updated. **[Proposed]**
 - Design for family accounts later. **[You]**
 - Use Apple's Metal for a few really good animations, including on cards and banks. **[You]** See "Animation plan" below.
