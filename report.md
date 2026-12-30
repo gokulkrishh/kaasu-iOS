@@ -1,6 +1,25 @@
 # Report
 
-## Latest: build 8, with the Settings page (30 Dec 2026, aa25605)
+## Latest: build 9, with the Settings changes (30 Dec 2026, 9d58347)
+
+`settings2-open.jpg`, `settings2-gmail-menu.jpg`, `settings2-wallet-open.jpg`, `settings2-small-iphone.jpg` (at the top, and scrolled). Made-up data, no real account.
+
+**Installed on the owner's iPhone, which reads back 0.1.0, build 9.** Not seen running there.
+
+**8bf4454 compiled as written, and I changed nothing in it**, so nothing was pushed to claude/project-thread-tiw0uv. It came in as a fast-forward. One commit on top, 9d58347, sets the build number to 9 and updates the Settings line in `docs/progress.md`, which still said "not yet compiled". On it: lint clean, 64 tests in 12 suites pass (one new, no expected value changed), the Simulator build and the iPhone build both pass.
+
+The four points, on the iPhone 17 Pro Simulator:
+
+- **The wallet** rests shut, a tap brings the cards up, a second tap closes it. The positions of everything else on the page were the same before, during and after.
+- **The logo block** ends at the bottom of the page. In a recording of the sheet opening it did not jump, and the app was idle afterwards (0.3% of a processor), so it doesn't loop. On the small iPhone the page scrolls to the version, and the app was idle there too.
+- **Gmail's row** opens the menu from a tap in the middle of the row, away from the words. Disconnect Gmail leads straight to the Connect Gmail page, with no second question.
+- **Hide amounts and the eye** are one setting: the eye turned the switch on, and the switch turned off showed the amounts at home. Switched on, it was still on after a relaunch. After signing out, the amounts showed again.
+
+The cards that come up have CREDIT and DEBIT on them, and no bank's mark.
+
+**Not checked:** the wallet's tap haptic, Reduce Motion, large text or VoiceOver.
+
+## Before that: build 8, with the Settings page (30 Dec 2026, aa25605)
 
 **Installed on the owner's iPhone, which reads back 0.1.0, build 8.** Not seen running there.
 
