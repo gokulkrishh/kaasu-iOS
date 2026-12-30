@@ -33,9 +33,14 @@ nonisolated enum CardWords {
         "MASTERCARD", "MASTER", "RUPAY", "MAESTRO", "CIRRUS", "DISCOVER", "DINERS", "CLUB", "INTERNATIONAL", "DOMESTIC",
         "GLOBAL", "CONTACTLESS", "PAY", "WAVE", "TAP", "CHIP", "INDIA", "THE", "OF", "AND", "VALID", "ONLY", "PAYWAVE",
         "PAYPASS", "NCMC", "UPI", "FINANCE", "SMALL",
+        // The banks' own lines, such as "We understand your world".
+        "WE", "UNDERSTAND", "YOUR", "BANKING", "FIRST", "TO", "FOR", "A", "IN", "BY", "WITH", "POWERED", "HUM", "HAI",
+        "NA",
+        "KHAYAAL", "AAPKA", "DIL", "SE", "OPEN", "LET", "MAKE", "MONEY", "SIMPLE", "ALWAYS", "ON", "ELECTRONIC", "USE",
     ]
 
-    /// Card names seen often enough to be sure they are not a person's.
+    /// Words of card names. A word that isn't on these lists is wiped off the card's picture unless the back prints it too,
+    /// so add to them freely, but never a word that is someone's first name.
     private static let products: Set<String> = [
         "MILLENNIA", "REGALIA", "INFINIA", "MONEYBACK", "FREEDOM", "DINERS", "SWIGGY", "TATA", "NEU", "PLUS",
         "SAPPHIRO",
@@ -43,11 +48,59 @@ nonisolated enum CardWords {
         "CASHBACK", "SIMPLYCLICK", "SIMPLYSAVE", "SIMPLY", "CLICK", "SAVE", "PRIME", "AURUM", "WEALTH", "MILLENNIUM",
         "MILES", "REWARDS", "REWARD", "TRAVEL", "BUSINESS", "CORPORATE", "PRIVILEGE", "SAVINGS", "SALARY", "WOMEN",
         "PIXEL", "PLAY", "EASYSHOP", "INDIANOIL", "HPCL", "BPCL", "OCTANE", "IRCTC", "LEAGUE", "ZEN", "MOJO", "WHITE",
-        "LIVE", "LEGEND", "PINNACLE", "TIMES", "MAKEMYTRIP", "AIRTEL", "SAMSUNG", "811",
+        "LIVE", "LEGEND", "PINNACLE", "TIMES", "MAKEMYTRIP", "AIRTEL", "SAMSUNG", "811", "MAHINDRA", "BIZ", "BIZBLACK",
+        "BIZGROW", "BIZPOWER", "MARRIOTT", "BONVOY", "INDIGO", "BLUCHIP", "6E", "XL", "PRIVILEGE", "SHOPPERS", "STOP",
+        "PHARMEASY", "PAYZAPP", "TITANIUM", "TEENS", "SPECIAL", "GIGA", "MONEY", "BACK", "SAPPHIRE", "RUBYX",
+        "PARAKRAM",
+        "MANCHESTER", "UNITED", "CHENNAI", "SUPER", "KINGS", "EXPRESSIONS", "HPCL", "ELITE", "APAY", "EMIRATES",
+        "SKYWARDS", "CASHBACK", "CLUB", "BPCL", "YATRA", "RAILWAY", "UNNATI", "APOLLO", "RELIANCE", "PHONEPE", "TITAN",
+        "ETIHAD", "GUEST", "KRISFLYER", "LANDMARK", "FABINDIA", "PULSE", "GOOGLE", "FLEX", "HORIZON", "OLYMPUS",
+        "BURGUNDY", "PRIVATE", "NEO", "REWARDS", "LIC", "SHRIRAM", "FREECHARGE", "SAMSUNG", "PRIORITY", "EASY",
+        "ROYALE",
+        "ROYAL", "LEAF", "INFINITY", "INDULGE", "VEERA", "SOLITAIRE", "ESSENTIA", "SAVOUR", "PVR", "INOX", "ZOMATO",
+        "MOJO", "URBANE", "FORTUNE", "FEAST", "GOLD", "MILLENNIA", "MAYURA", "ASHVA", "WOW", "SWYP", "POWER", "WEALTH",
+        "DIAMOND", "EDGE", "MARQUEE", "KIWI", "YES", "RESERV", "KLICK", "BYOC", "ALTURA", "ZENITH", "LIT", "VETTA",
+        "IXIGO",
+        "NOMO", "SPONT", "SHOPRITE", "WORLDSAFARI", "SAFARI", "NOVIO", "COOKIES", "MONTHLY", "TREATS", "INSIGNIA",
+        "MASTER", "FUEL", "SAVER", "ADVANTAGE", "ETERNA", "PREMIER", "EMPOWER", "CMA", "ICAI", "VIKRAM", "YODDHA",
+        "EXCLUSIVE", "CASH", "ULTIMATE", "RAPID", "SMART", "DIGI", "DIGITAL", "VIRTUAL", "METAL", "ONE", "PRO", "MAX",
+        "ULTRA", "MINI", "LITE", "ACCOUNT", "CURRENT", "FAMILY", "SENIOR", "CITIZEN", "STUDENT", "YOUTH", "JUNIOR",
+        "EXPLORER", "VOYAGE", "GLOBE", "TROTTER", "MULTI", "CURRENCY", "MULTICURRENCY", "FOREXPLUS", "REGALIAGOLD",
+        "MEMBERSHIP", "GREEN", "CENTURION", "SMARTEARN", "BLUE", "RED", "IMPERIA", "PREFERRED", "CLASSIC",
     ]
 
     static let known: Set<String> = tiers.union(plain).union(products)
         .union(banks.flatMap { $0.printed.split(separator: " ").map(String.init) }).union(["FIRST"])
+
+    /// Whether banks print this word on cards. Long ones may have one letter misread, and two may be read as one.
+    static func isKnown(_ word: String) -> Bool {
+        if known.contains(word) { return true }
+        if word.count >= 7, known.contains(where: { $0.count >= 7 && isOneOff($0, word) }) { return true }
+        return word.indices.contains { cut in
+            let (first, second) = (word[..<cut], word[cut...])
+            return first.count >= 3 && second.count >= 3 && known.contains(String(first))
+                && known.contains(String(second))
+        }
+    }
+
+    /// Whether one letter changed, added or left out makes one word the other.
+    private static func isOneOff(_ one: String, _ other: String) -> Bool {
+        guard abs(one.count - other.count) <= 1 else { return false }
+        let start = zip(one, other).prefix { $0 == $1 }.count
+        let (first, second) = (one.dropFirst(start), other.dropFirst(start))
+        if first.count == second.count { return first.dropFirst() == second.dropFirst() }
+        return first.count > second.count ? first.dropFirst() == second : first == second.dropFirst()
+    }
+
+    /// The words on the back that name the card, such as "Zephyr credit card". Only a short line that says it is a card
+    /// counts, never the holder's name, which newer cards have on the back.
+    static func named(on back: [PrintedLine]) -> Set<String> {
+        let lines = back.filter { line in
+            (2...5).contains(line.words.count) && !isPrivate(line.text)
+                && !Set(line.words).isDisjoint(with: ["CARD", "CREDITCARD", "DEBITCARD"])
+        }
+        return Set(lines.flatMap(\.words))
+    }
 
     /// Words printed beside a date, a CVV or a customer number.
     private static let marks: Set<String> = [

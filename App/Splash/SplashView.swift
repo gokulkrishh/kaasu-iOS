@@ -3,12 +3,13 @@ import SwiftUI
 /// Three cards drop into the leather wallet, then the wallet moves to its place on the first screen (`SplashTimeline`).
 /// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as that screen's own
 /// wallet, so neither hand-over shows. The cards land as a stack standing out of the wallet, each a little lower than
-/// the last (owner, 29 Dec 2026), and slide in later; on the main page only their tops show. A tap skips it.
+/// the last (owner, 29 Dec 2026), and slide in later. On the way to home nothing falls: the owner's cards are in the
+/// wallet from the first frame (owner, 30 Dec 2026). A tap skips it.
 struct SplashView: View {
     enum Ending {
         /// The first screen: plain cards, with no bank's mark, standing out of the wallet.
         case open
-        /// The main page: the owner's own cards, tucked in.
+        /// Home: the owner's own cards, tucked in from the start. The wallet only moves to its place.
         case closed
         /// A page with no wallet to end on. No card falls: the launch picture's empty wallet fades out.
         case fade
@@ -25,6 +26,8 @@ struct SplashView: View {
     /// How many cards are in the wallet, for the tap that is felt as each one lands.
     @State private var landed = 0
 
+    private var motion: SplashTimeline.Motion { .init(falls: ending == .open) }
+
     var body: some View {
         GeometryReader { proxy in
             TimelineView(.animation) { context in
@@ -38,7 +41,7 @@ struct SplashView: View {
         .onTapGesture { withAnimation(.easeOut(duration: 0.25)) { finish() } }
         .accessibilityHidden(true)
         .sensoryFeedback(trigger: landed) { _, count in
-            .impact(flexibility: .solid, intensity: SplashTimeline.strength(count - 1, of: cards.count))
+            .impact(flexibility: .solid, intensity: SplashTimeline.strength(count - 1))
         }
         .task {
             guard ending != .fade else {
@@ -49,13 +52,13 @@ struct SplashView: View {
             let clock = ContinuousClock()
             let began = clock.now
             do {
-                for card in cards.indices {
-                    try await clock.sleep(until: began + .seconds(SplashTimeline.landing(card, of: cards.count)))
+                for (card, landing) in motion.landings.enumerated() {
+                    try await clock.sleep(until: began + .seconds(landing))
                     landed = card + 1
                 }
-                try await clock.sleep(until: began + .seconds(SplashTimeline.settleStart))
+                try await clock.sleep(until: began + .seconds(motion.settleStart))
                 settle()
-                try await clock.sleep(until: began + .seconds(SplashTimeline.length))
+                try await clock.sleep(until: began + .seconds(motion.length))
                 finish()
             } catch {
                 // Skipped: the view is gone.
@@ -72,21 +75,21 @@ struct SplashView: View {
         let middle = CGRect(
             x: (screen.width - WalletPose.width) / 2, y: pocket - end.pocket,
             width: WalletPose.width, height: end.height)
-        let part = SplashTimeline.settled(at: time)
+        let part = motion.settled(at: time)
         let target = home == .zero ? middle : home
         let scale = mix(1, target.width / WalletPose.width, part)
-        let press = SplashTimeline.press(of: cards.count, at: time)
+        let press = motion.press(at: time)
 
         // From just above the top of the screen.
         let above = -(middle.minY + WalletPose.card.height + 20)
         var pose = end
         for index in pose.cards.indices {
             pose.cards[index] =
-                mix(above, end.cards[index], SplashTimeline.fallen(index, of: cards.count, at: time)) + press * 0.6
+                mix(above, end.cards[index], motion.fallen(index, at: time)) + press * 0.6
         }
         return WalletArt(
             cards: cards, pose: pose, plain: ending == .open, scale: scale,
-            tilt: cards.indices.map { SplashTimeline.tilt($0, of: cards.count, at: time) }, press: press, shadow: part
+            tilt: cards.indices.map { motion.tilt($0, at: time) }, press: press, shadow: part
         ) { EmptyView() }
         .offset(x: mix(middle.minX, target.minX, part), y: mix(middle.minY, target.minY, part))
     }

@@ -19,7 +19,7 @@ Read this before any UI work, and add each new correction.
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
 8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
 9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
-10. **No Add for now** (29 Dec 2026). Since 30 Dec 2026 a card is added by scanning it, correction 57.
+10. **No Add for now** (29 Dec 2026). Since 30 Dec 2026 a card is added by scanning it, correction 60.
 11. **Sign-up says only the name and one short line**, "kaasu" and "Your money, at a glance.", with no list of features (29 Dec 2026).
 12. **The Apple button isn't low on the screen**: 40 points above the bottom safe area, with the words just above it (29 Dec 2026).
 13. **The wallet responds to touch wherever it is shown**: a tap opens it, a sideways drag turns it (29 Dec 2026).
@@ -64,10 +64,13 @@ Read this before any UI work, and add each new correction.
 52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
 53. **The Gmail slider is felt while it slides**, not only at its end: "I do like slide to conenct but haptis is missing for sliding" (30 Dec 2026).
 54. **Settings is a full sheet, and looks like a proper app's settings**: the account, privacy and terms, and the app's logo with its build number at the bottom. "Settings will be a full sheet drawer, right?", "Make it proper settings for app" (30 Dec 2026).
-55. **The wallet at the bottom of Settings is shut, sits at the bottom, and opens with a tap**: "wallet should be closed here and on top it should open", "should move down" (30 Dec 2026).
+55. **The wallet at the bottom of Settings is shut, sits at the bottom, and opens with a tap**: "wallet should be closed here and on top it should open", "should move down" (30 Dec 2026). It is small, 72 points wide where it was 112: "keep this small pls" (30 Dec 2026).
 56. **No Disconnect button in Gmail's row**: "i dont like this button here" (30 Dec 2026).
-57. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
-58. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
+57. **Sign out in Settings isn't a row among the accounts with a red icon**: "this is bad" (30 Dec 2026).
+58. **No entrance animation at every launch.** The cards fall only on the first screen, signed out: "The card falling animation should not happen in the home page. Home page directly show me the cards" (30 Dec 2026).
+59. **The button under "Sign out of kaasu?" reads "Confirm"**: "confirm button not signout again" (30 Dec 2026).
+60. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
+61. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
 
 ## Colours
 

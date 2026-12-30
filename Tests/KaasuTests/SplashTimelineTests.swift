@@ -45,7 +45,7 @@ struct SplashTimelineTests {
 
     /// The shader may only read 14 points away from a pixel (`LeatherPress.reach`), so the dent stays well inside that.
     @Test func theLeatherStaysWithinReach() {
-        let depths = stride(from: 0, through: SplashTimeline.length, by: 1.0 / 240).map { SplashTimeline.press(at: $0) }
+        let depths = stride(from: 0, through: SplashTimeline.length, by: 1.0 / 240).map(SplashTimeline.press(at:))
         #expect((depths.max() ?? 0) > 3)
         #expect(depths.allSatisfy { abs($0) < 12 })
     }
@@ -60,5 +60,38 @@ struct SplashTimelineTests {
 
     @Test func staysShort() {
         #expect(SplashTimeline.length <= 1.5)
+    }
+
+    /// Home shows the cards at once (owner, 30 Dec 2026).
+    @Test func nothingFallsOnTheWayToHome() {
+        let motion = SplashTimeline.Motion(falls: false)
+        #expect(motion.landings.isEmpty)
+        for time in stride(from: 0, through: motion.length, by: 1.0 / 120) {
+            #expect(motion.press(at: time) == 0)
+            for card in 0..<SplashTimeline.cards {
+                #expect(motion.fallen(card, at: time) == 1)
+                #expect(motion.tilt(card, at: time) == 0)
+            }
+        }
+    }
+
+    @Test func theWalletOnlyMovesOnTheWayToHome() {
+        let motion = SplashTimeline.Motion(falls: false)
+        #expect(motion.settleStart == 0)
+        #expect((0.35...0.45).contains(motion.length))
+        #expect(motion.settled(at: 0) == 0)
+        #expect(abs(motion.settled(at: motion.length / 2) - 0.5) < 0.001)
+        #expect(motion.settled(at: motion.length) == 1)
+    }
+
+    @Test func theFirstScreenKeepsItsFall() {
+        let motion = SplashTimeline.Motion(falls: true)
+        #expect(motion.landings == (0..<SplashTimeline.cards).map(SplashTimeline.landing))
+        #expect(motion.settleStart == SplashTimeline.settleStart)
+        #expect(motion.length == SplashTimeline.length)
+        for time in stride(from: 0, through: motion.length, by: 1.0 / 120) {
+            #expect(motion.settled(at: time) == SplashTimeline.settled(at: time))
+            #expect(motion.press(at: time) == SplashTimeline.press(at: time))
+        }
     }
 }

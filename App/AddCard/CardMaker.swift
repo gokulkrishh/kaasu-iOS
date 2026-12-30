@@ -15,10 +15,7 @@ nonisolated enum CardMaker {
         var front: CardSide
         var frontLines: [PrintedLine]
         var backLines: [PrintedLine]
-        var people: Set<String>
         var turn: CardTurn
-        /// Whether it is clear which way up the front was.
-        var isSure: Bool
     }
 
     @concurrent static func read(front: CardSide, back: CardSide?) async -> Read {
@@ -33,24 +30,22 @@ nonisolated enum CardMaker {
         }
         let backLines = back.map { CardEyes.read($0).lines } ?? []
         return Read(
-            front: front, frontLines: seen.lines, backLines: backLines, people: CardEyes.people(in: seen.lines),
-            turn: turn, isSure: seen.isSure)
+            front: front, frontLines: seen.lines, backLines: backLines, turn: turn)
     }
 
     /// Nil when something private can still be read after every try. Then there is no picture to keep.
     @concurrent static func make(_ read: Read, hint: CardHint?) async -> MadeCard? {
-        let reading = CardReader.read(
-            front: read.frontLines, back: read.backLines, hint: hint, people: read.people, isSure: read.isSure)
+        let reading = CardReader.read(front: read.frontLines, back: read.backLines, hint: hint)
         var holes = reading.secrets
         // Wiped, then read again as a stranger would. Whatever can still be read goes too. After three rounds the holes
         // are filled with soft colour alone, in case it was the pattern copied into them that read as words.
         for round in 0..<6 {
             let artwork = PictureWipe.wipe(
-                read.front.face, holes: holes.map(read.turn.flat), avoid: reading.printed.map(read.turn.flat),
+                read.front.face, holes: holes.map(read.turn.flat),
+                avoid: reading.printed.map(read.turn.flat) + read.turn.chips,
                 isPlain: round >= 3)
             let lines = CardEyes.read(artwork, turn: read.turn)
-            let left = CardReader.leftovers(
-                in: lines, after: reading, hint: hint, people: CardEyes.people(in: lines), isSure: read.isSure)
+            let left = CardReader.leftovers(in: lines, after: reading)
             if left.isEmpty {
                 let flat = reading.turned(by: read.turn)
                 return MadeCard(draft: reading.draft, artwork: artwork, reading: flat, plan: FacePlan(flat))

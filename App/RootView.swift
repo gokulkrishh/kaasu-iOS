@@ -16,6 +16,8 @@ struct RootView: View {
     /// Kept here so the cards slide into the first screen's wallet once a launch, not again after Sign out.
     @State private var walletHasSettled = false
     @State private var wasSkipped = false
+    /// Amounts are hidden until the app is in front, so at a launch they show only then.
+    @State private var hasBeenActive = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -46,7 +48,14 @@ struct RootView: View {
                 case .home:
                     HomeView(
                         overview: overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
-                        disconnectMail: disconnectMail, signOut: session.signOut)
+                        disconnectMail: disconnectMail, signOut: session.signOut
+                    )
+                    // Its figures are there at once at a launch, not rolling in as the app comes to the front.
+                    .transaction {
+                        guard stage != .done || !hasBeenActive else { return }
+                        $0.animation = nil
+                        $0.disablesAnimations = true
+                    }
                 }
             }
             .transition(.opacity)
@@ -70,7 +79,8 @@ struct RootView: View {
         .onChange(of: followsTilt, initial: true) { _, follows in
             if follows { Tilt.shared.start() } else { Tilt.shared.stop() }
         }
-        .onChange(of: scenePhase) { _, phase in
+        .onChange(of: scenePhase, initial: true) { _, phase in
+            if phase == .active { hasBeenActive = true }
             if phase == .background { lock.leave() }
         }
         // Also when Apple says the owner has stopped using their sign-in, and at a launch signed out.

@@ -260,7 +260,7 @@ nonisolated private enum Pattern {
             if !blocked.contains(false) { blocked = holes[level].touching(reach) }
             guard blocked.contains(false) else { continue }
             if level == planes.count - 1 {
-                matches = close(&filled, hole: holes[level], blocked: blocked)
+                matches = close(&filled, hole: holes[level], avoid: avoids[level], blocked: blocked)
             } else {
                 search(&filled, &matches, hole: holes[level], blocked: blocked, rounds: level + 1)
             }
@@ -269,7 +269,7 @@ nonisolated private enum Pattern {
     }
 
     /// Closes the hole in the smallest copy. Returns where each of its pixels was copied from, or -1.
-    private static func close(_ plane: inout Plane, hole: Mask, blocked: [Bool]) -> [Int32] {
+    private static func close(_ plane: inout Plane, hole: Mask, avoid: Mask, blocked: [Bool]) -> [Int32] {
         let width = plane.width
         let height = plane.height
         var matches = Array(repeating: Int32(-1), count: plane.values.count)
@@ -281,6 +281,8 @@ nonisolated private enum Pattern {
             ($0, strongest(plane, around: $0, reach, open: open))
         }
         guard let calmest = sources.min(by: { $0.1 < $1.1 }) else { return matches }
+        // A logo or the chip beside the hole says nothing about how strong the pattern is.
+        var loud = zip(open, avoid.flags).map { $0 || $1 }
         var left = open.count(where: \.self)
         while left > 0 {
             guard let place = next(plane, open: open, trust: trust) else { break }
@@ -302,7 +304,7 @@ nonisolated private enum Pattern {
             }
             // A square can match what is known and still bring in a mark that nothing nearby has, such as the edge of a
             // logo. So its strongest mark can't be much stronger than the ones round the hole here.
-            let calm = strongest(plane, around: centre, reach * 4, open: open) * 1.6 + 60
+            let calm = strongest(plane, around: centre, reach * 4, open: loud) * 1.6 + 60
             var best = calmest.0
             var least = Float.infinity
             plane.values.withUnsafeBufferPointer { values in
@@ -321,6 +323,7 @@ nonisolated private enum Pattern {
                 matches[centre + offset] = Int32(best + offset)
                 trust[centre + offset] = sure
                 open[centre + offset] = false
+                loud[centre + offset] = avoid.flags[centre + offset]
             }
             left -= missing.count
         }

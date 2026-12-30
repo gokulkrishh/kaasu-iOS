@@ -1,6 +1,5 @@
 import CoreImage
 import CoreImage.CIFilterBuiltins
-import NaturalLanguage
 import Vision
 
 /// One side of a card, cut out of the camera's picture and laid flat. It lives only until the card is made.
@@ -110,8 +109,8 @@ nonisolated enum CardEyes {
 
     // MARK: Reading
 
-    /// The words on a side, which way round they read, and whether that is beyond doubt.
-    static func read(_ side: CardSide) -> (lines: [PrintedLine], turn: CardTurn, isSure: Bool) {
+    /// The words on a side, and which way round they read.
+    static func read(_ side: CardSide) -> (lines: [PrintedLine], turn: CardTurn) {
         var ways = [CardTurn.none, .half].map { ($0, lines(in: side.large, turn: $0)) }
         if ways.allSatisfy({ $0.1.forward < 8 }) {
             // Some cards are printed to be held upright.
@@ -119,10 +118,7 @@ nonisolated enum CardEyes {
         }
         ways.sort { $0.1.forward > $1.1.forward }
         let (turn, best) = ways[0]
-        return (
-            merged(best.lines, lines(in: sharpened(side.large), turn: turn).lines), turn,
-            best.forward >= 8 && best.forward >= ways[1].1.forward * 3
-        )
+        return (merged(best.lines, lines(in: sharpened(side.large), turn: turn).lines), turn)
     }
 
     /// The words on a face that has been wiped.
@@ -187,19 +183,6 @@ nonisolated enum CardEyes {
             }
         }
         return lines
-    }
-
-    /// The lines that iOS takes for a person's name.
-    static func people(in lines: [PrintedLine]) -> Set<String> {
-        let tagger = NLTagger(tagSchemes: [.nameType])
-        return Set(
-            lines.map(\.text).filter { text in
-                // Names are found by their capitals, so "A SAMPLE" is looked at as "A Sample".
-                let name = text.capitalized
-                tagger.string = name
-                let (tag, _) = tagger.tag(at: name.startIndex, unit: .word, scheme: .nameType)
-                return tag == .personalName
-            })
     }
 }
 

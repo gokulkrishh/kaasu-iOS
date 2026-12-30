@@ -32,8 +32,6 @@ nonisolated struct CardDraft: Equatable, Sendable {
 nonisolated struct CardHint: Equatable, Sendable {
     var bank: String?
     var name: String?
-    /// The owner's name as printed, only so that it is wiped.
-    var holder: String?
 }
 
 /// Everything taken from the two pictures. The full number, the dates and the holder's name are used here to find their
@@ -44,6 +42,8 @@ nonisolated struct CardReading: Equatable, Sendable {
     var secrets: [CGRect]
     /// The words that stay because they are the bank's design.
     var printed: [CGRect]
+    /// Words that name the card, from its back, so they are told from the owner's when the picture is read again.
+    var named: Set<String>
     /// Where on the front each part of the draft was read, for the words to rise from.
     var bankBox: CGRect?
     var nameBox: CGRect?
@@ -54,16 +54,12 @@ nonisolated struct CardReading: Equatable, Sendable {
 
 /// Sorts a card's words into what the card is and what is private, by plain rules. When it can't tell, it is private.
 nonisolated enum CardReader {
-    /// `people` are lines that iOS takes for a person's name. `isSure` is false when it isn't clear which way up the card
-    /// was. Then where a line stands says nothing, and only words that banks print are kept.
-    static func read(
-        front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, people: Set<String> = [], isSure: Bool = true
-    ) -> CardReading {
+    static func read(front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil) -> CardReading {
         let frontNumber = CardNumber.find(in: front)
         let backNumber = CardNumber.find(in: back)
         let number = [frontNumber, backNumber].compactMap(\.self).first { $0.isWhole } ?? frontNumber ?? backNumber
-        let sorting = Sorting(
-            front: front, number: frontNumber?.box, hint: hint, people: people, isSure: isSure)
+        let named = CardWords.named(on: back)
+        let sorting = Sorting(front: front, number: frontNumber?.box, named: named)
 
         var secrets = sorting.secrets.map(\.box)
         if let frontNumber { secrets.append(frontNumber.isWhole ? frontNumber.box : band(at: frontNumber.box)) }
@@ -81,22 +77,19 @@ nonisolated enum CardReader {
             draft: CardDraft(
                 bank: bank?.value, name: name?.value, kind: kind?.value, network: network?.value,
                 lastFour: number?.lastFour),
-            secrets: secrets.map(grown), printed: kept.map(\.box), bankBox: bank?.box, nameBox: name?.box,
+            secrets: secrets.map(grown), printed: kept.map(\.box), named: named, bankBox: bank?.box, nameBox: name?.box,
             kindBox: kind?.box, networkBox: network?.box, numberBox: frontNumber?.box)
     }
 
     /// The parts of an already wiped picture that still hold something private. Anything read where a wipe was counts,
     /// and so does any line the first reading missed and can't be told to be the bank's.
-    static func leftovers(
-        in lines: [PrintedLine], after reading: CardReading, hint: CardHint? = nil, people: Set<String> = [],
-        isSure: Bool = true
-    ) -> [CGRect] {
+    static func leftovers(in lines: [PrintedLine], after reading: CardReading) -> [CGRect] {
         let left = lines.filter { line in
             if CardWords.isPrivate(line.text) || reading.secrets.contains(where: { covers($0, line.box, 0.3) }) {
                 return true
             }
             if reading.printed.contains(where: { covers($0, line.box, 0.5) }) { return false }
-            return !Sorting.isDesign(line, number: reading.numberBox, hint: hint, people: people, isSure: isSure)
+            return !Sorting.isDesign(line, number: reading.numberBox, named: reading.named)
         }
         return left.map { grown($0.box) }
     }
@@ -198,7 +191,8 @@ nonisolated enum CardReader {
 
     /// "REGALIA GOLD" as "Regalia Gold". Words that aren't all capitals keep the bank's own spelling.
     static func tidy(_ text: String) -> String {
-        text.split(separator: " ").map { word in
+        // A logo beside the words is often read as a dot or a bar.
+        text.split(separator: " ").filter { $0.contains { $0.isLetter || $0.isNumber } }.map { word in
             guard word.count > 3 || CardWords.tiers.contains(String(word)), word == word.uppercased() else {
                 return String(word)
             }
@@ -208,36 +202,28 @@ nonisolated enum CardReader {
 }
 
 /// The front's lines, sorted into the bank's design and the owner's own details.
+///
+/// A line is the bank's only when its words are ones banks print, or ones the back uses to name the card. Everything else
+/// goes. Neither where a line stands nor iOS's own idea of a person's name is enough to go by: a made-up "PRIYA RAMAN"
+/// above the number got past both.
 nonisolated private struct Sorting {
     var kept: [PrintedLine] = []
     var secrets: [PrintedLine] = []
 
-    init(front: [PrintedLine], number: CGRect?, hint: CardHint?, people: Set<String>, isSure: Bool) {
+    init(front: [PrintedLine], number: CGRect?, named: Set<String>) {
         for line in front {
-            if Self.isDesign(line, number: number, hint: hint, people: people, isSure: isSure) {
-                kept.append(line)
-            } else {
-                secrets.append(line)
-            }
+            if Self.isDesign(line, number: number, named: named) { kept.append(line) } else { secrets.append(line) }
         }
     }
 
-    static func isDesign(
-        _ line: PrintedLine, number: CGRect?, hint: CardHint?, people: Set<String>, isSure: Bool
-    ) -> Bool {
+    static func isDesign(_ line: PrintedLine, number: CGRect?, named: Set<String>) -> Bool {
         if CardWords.isPrivate(line.text) { return false }
-        let words = line.words.filter { $0.count > 1 }
-        // A stray mark or single letter: part of the picture, unless it sits on the number.
-        if words.isEmpty { return number.map { !$0.intersects(line.box) } ?? true }
-        if words.allSatisfy(CardWords.known.contains) { return true }
-        if let holder = hint?.holder, CardWords.shares(line.text, with: holder) { return false }
-        if people.contains(line.text) { return false }
-        if CardWords.bank(in: line.text) != nil { return true }
-        guard isSure else { return line.words.contains("BANK") }
-        // The holder's name is under the number, or low on a card with its number on the back.
-        if let number { return line.box.midY < number.midY }
-        if let name = hint?.name, CardWords.says(name, line.text) { return true }
-        return line.box.midY < 0.5
+        let words = line.words
+        // A stray mark or two, such as the waves of the contactless sign: part of the picture, unless on the number.
+        if words.joined().count <= 2 { return number.map { !$0.intersects(line.box) } ?? true }
+        if words.allSatisfy({ CardWords.isKnown($0) || named.contains($0) }) { return true }
+        // A bank that isn't on kaasu's list.
+        return (2...4).contains(words.count) && words.last == "BANK"
     }
 }
 
@@ -342,6 +328,14 @@ nonisolated enum CardTurn: Sendable {
     /// orientation: its top row is on the left or on the right.
     case left, right
 
+    /// Where the chip is on the card as it lies (ISO 7816 gives its place), so that nothing of it is copied into a hole.
+    /// A card held upright may lie with its chip at either end.
+    var chips: [CGRect] {
+        let chip = CGRect(x: 0.1, y: 0.31, width: 0.19, height: 0.27)
+        let across = CGRect(x: 1 - chip.maxX, y: 1 - chip.maxY, width: chip.width, height: chip.height)
+        return self == .left || self == .right ? [chip, across] : [chip]
+    }
+
     /// Where a place found in the words' own direction is on the card as it lies. A `half` turn is made to the picture
     /// itself, so nothing is left to work out for it.
     func flat(_ box: CGRect) -> CGRect {
@@ -356,7 +350,7 @@ nonisolated enum CardTurn: Sendable {
 nonisolated extension CardReading {
     func turned(by turn: CardTurn) -> CardReading {
         CardReading(
-            draft: draft, secrets: secrets.map(turn.flat), printed: printed.map(turn.flat),
+            draft: draft, secrets: secrets.map(turn.flat), printed: printed.map(turn.flat), named: named,
             bankBox: bankBox.map(turn.flat), nameBox: nameBox.map(turn.flat), kindBox: kindBox.map(turn.flat),
             networkBox: networkBox.map(turn.flat), numberBox: numberBox.map(turn.flat))
     }
