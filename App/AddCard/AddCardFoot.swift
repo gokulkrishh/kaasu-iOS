@@ -1,13 +1,13 @@
 import SwiftUI
 
-/// What the scanner and the page after it have at the bottom, in one place on both, so nothing jumps between them: a
-/// button, and one line under it.
+/// The bottom of the scanner and of the page after it. Both end on one line in the same place, and the page after has
+/// its button over it.
 enum AddCardFoot {
     static let spacing: CGFloat = 12
     static let bottom: CGFloat = 10
 }
 
-/// The line under the button.
+/// That line.
 struct AddCardNote: View {
     let words: String
 
