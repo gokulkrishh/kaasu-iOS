@@ -1,6 +1,40 @@
 # Report
 
-## Latest: add card's second round, held back from the iPhone (30 Dec 2026)
+## Latest: build 17, the card page's still head, and the new add card (30 Dec 2026)
+
+Build 17 is on the iPhone, read back as 0.1.0 17. Head 8ae465b, with eb6f5b4 (add card's second round) in it. Lint clean, 119 tests in 20 suites pass, the Simulator and iPhone builds pass. Pictures: `card17-rest`, `-half`, `-hidden-half`, `-empty`, `-pull-down`, `-search-open`, `-roll` (eight frames of one roll), `card17-swipe.mp4`, `settings-gmail-menu2.jpg`
+
+**What changed**
+
+- One head for all cards: due line, three sums, "Activity" with sort and filter. Only the rows travel.
+- Figures roll with Apple's counter, snappy at 0.35 s as briefed.
+- The front card changes at 0.55 of a card, both ways, as asked. It is `FrontCard` in `App/Core`, with tests.
+- Disconnect Gmail has no icon, still red.
+- Pulling the page down shows no search field.
+
+**Search is option 3, the app's own field, a departure.** Option 1 put Apple's field at the bottom of the screen. Option 2, the UIKit bridge, had it at the top, but no keyboard came up and it slid over the card when closing. The app's own is Liquid Glass in the top bar's place, with an X. Recorded in the docs.
+
+**What the film showed**
+
+- (a) The title row, names and sums keep their place through drags, flicks and landings. Title row against the first frame, all frames: PSNR 47.9 or better, which is video compression. **"due on" does shift by a few points**, because the line is centred and the amounts differ in length.
+- (b) One roll per change, ends clean, nothing cut. For a few frames of a roll digits can touch (the 6 and 0 of ₹18,460 as it shortens). "No statement yet" and the due line first overlapped. They now take turns.
+- (c) Two cards' rows never overlap, and none cover the title row.
+- (d) At landing only the rows' height changes, and a page that was scrolled down glides to its top. Coming from or to a card with no spending, sort and filter also turn on or off then.
+- (e) Regalia Gold at rest is identical to build 16, the status bar left out. This was measured before the last two small edits (the fold when scrolled, the due line's turn-taking).
+- Wobbling at half way: one roll.
+- Hidden: stars stay, only the date's digit rolls. Reduce Motion: figures fade, rows stay in place.
+
+**Search checks.** Pull down slowly and fast on Regalia Gold, and on Millennia after a search: no field. Seven opens in the final version, at the top, scrolled down and after a swipe: field and keyboard each time on the first tap. The X returns to the same card and place. "Nothing matches." shows.
+
+Two things seen: closing from the top of the page, "Activity" passes over the sums for about 0.1 s while the cards come back. From a scrolled page the change is a cut, with no fold, as folding there flashed the card over the rows.
+
+**Add card's folder, build 17.** After adding the sample card: one drawing (jpg) and `cards.json` (bank, name, kind, last four, back tone, id). No photo. The rest is the system's own files.
+
+**Not checked:** the tick and how the roll feels in the hand, VoiceOver itself, large text, the small iPhone with this build, dropped frames, a pull on Millennia before any search. Add card's known flaws from the last report are in this build, the note over the last row on a small iPhone among them.
+
+Nothing of mine is running.
+
+## Before that: add card's second round, held back from the iPhone (30 Dec 2026)
 
 The iPhone still has build 16. Nothing private shows on any card, but the small iPhone has a flaw, and brief 30 says to leave it out then. Pictures: `addcard4-nine.jpg` (each photo beside its drawing), `-page-front`, `-page-back`, `-scanner`, `-kind-menu`, `-in-wallet`, `-card-page`, `-small-iphone`.
 
