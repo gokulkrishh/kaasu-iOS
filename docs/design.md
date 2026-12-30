@@ -117,9 +117,9 @@ Read this before any UI work, and add each new correction.
 105. **One swipe moves one card**: "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." (30 Dec 2026). However fast or long the swipe, on the cards as on the activity.
 106. **The button has a spinner while it works**: "reading cad progrecessing there is spinner missing" (30 Dec 2026). The system's own, beside "Reading card" and "Processing", gone with "Add to wallet".
 107. **Skipping the back isn't a button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." (30 Dec 2026). A small "Skip" in glass at the top right, there only once the front is taken.
+111. **Add card's button is white in every state**, with dark words and a dark spinner: "lets keep it as whyite only no other colors" (30 Dec 2026). Grey only when something is missing at the end.
 114. **One side is never taken as both.** "The scanning is so fast it scanned the same card twice for front and back." (30 Dec 2026). Once the front is taken, the title says "Turn the card over", no line is drawn, and nothing is taken until the card shows another side.
 115. **Credit or debit is filled in from the card**: "the card says whether it's credit or debit in the image itself, so it should try to autofill from there" (30 Dec 2026). The owner picks it only when nothing on the card settles it.
-111. **Add card's button is white in every state**, with dark words and a dark spinner: "lets keep it as whyite only no other colors" (30 Dec 2026). Grey only when something is missing at the end.
 
 ## Colours
 
