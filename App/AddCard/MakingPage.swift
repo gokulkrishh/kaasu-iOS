@@ -20,7 +20,7 @@ struct MakingPage: View {
     @State private var typed = ""
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    enum Field: CaseIterable { case bank, name, kind, network, lastFour }
+    nonisolated enum Field: Sendable { case bank, name, kind, network, lastFour }
 
     var body: some View {
         GeometryReader { proxy in

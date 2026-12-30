@@ -50,7 +50,7 @@ enum CardModel {
 }
 
 @Generable
-struct CardAnswer {
+nonisolated struct CardAnswer {
     @Guide(description: "The bank or company that issued the card, from its name or its logo")
     var bank: String
     @Guide(

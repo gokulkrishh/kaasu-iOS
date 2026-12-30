@@ -27,7 +27,7 @@ struct ScannerPage: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    fileprivate enum Side { case front, back }
+    nonisolated fileprivate enum Side: Sendable { case front, back }
 
     private struct Flight {
         let side: Side

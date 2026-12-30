@@ -62,8 +62,8 @@ struct RootView: View {
             }
         }
         .animation(.easeOut(duration: 0.3), value: place)
-        // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
         .environment(shelf)
+        // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
         .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
         // Here and not on the first screen, which is gone by then.
         .sensoryFeedback(.success, trigger: session.isSignedIn) { _, isSignedIn in isSignedIn }
