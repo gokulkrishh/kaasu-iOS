@@ -1,6 +1,35 @@
 # Report
 
-## Latest: build 15 is on the iPhone: hidden amounts without the ₹, a solid wallet at launch, no line in the menu (30 Dec 2026)
+## Latest: build 16 is on the iPhone: the card page (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 16. Pictures: `card-page.jpg`, `card-page-millennia.jpg`, `card-page-hidden.jpg`, `card-page-small.jpg`, `card-sort-menu.jpg`, `card-filter-menu.jpg`, `card-search-open.jpg`.
+
+**The page** is as described, with the measures given. A card's sums are tested: Regalia Gold 1,932, 1,932 and 21,340, Millennia 0, 1,179 and 1,179, Swiggy 0, 0 and 1,695. All eight symbols exist. Home and the page share one view for a name with its figure (`SpentPart`), and home with the wallet open is the same as build 14 pixel for pixel.
+
+**Search**
+
+- The system's own search button won't go to the top bar on iPhone. `DefaultToolbarItem(kind: .search)` with `.topBarTrailing` or `.primaryAction`, and `searchToolbarBehavior(.minimize)`, all leave it at the bottom.
+- So the button is a `ToolbarItem` that sets `isSearching`, and the field is Apple's, with `.navigationBarDrawer(displayMode: .automatic)`. It opens at the top, in place of the top bar, with its X beside it. At rest nothing is at the bottom.
+- That placement also shows the field when the page is pulled down, as in Apple's own apps.
+- The cards, the due line and the sums fold away, and "Activity" with sort and filter comes first under the field.
+
+**The change between cards** (`card-swipe.mp4`, `card-swipe.jpg` every 0.05 seconds)
+
+- Each sheet moves with its card, under the finger, with the fade as given. I changed nothing in it: half way reads well.
+- In the frames: no two cards' words on top of each other, no pop, no jump. Let go before half way and all of it goes back.
+- With the page scrolled down, it glides to the top after landing, and only then takes the new sheet's height (`card-swipe-scrolled.jpg`).
+- The search and the filter are let go at landing, not half way, or a filtered list would change under the finger.
+- Reduce Motion: the old sheet is gone before the new one shows (`card-swipe-reduce-motion.jpg`).
+- The sheets read the row's position by themselves (`CardSwipe`), so the rows aren't built again in each frame.
+- One trap: just after the page opens on the second or third card, the system reports the row at the first. The position is only listened to during a swipe.
+
+**Seen on the way, not changed:** on the small iPhone a long name is cut, "Saravana Bhav…", as the symbol takes 48 points of the line.
+
+**Not checked:** the tick, which only the iPhone can play, VoiceOver itself, large text, a card with no spending, dropped frames on the iPhone. `card-search-open.jpg` is from a try-out just before the last build; what is read out while searching was looked at in the last one.
+
+Head commit: c702779 on claude/project-thread-egqr1m. On it: lint clean, 110 tests in 18 suites pass, the Simulator and iPhone builds pass. On the iPhone: build 16.
+
+## Before that: build 15 is on the iPhone: hidden amounts without the ₹, a solid wallet at launch, no line in the menu (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 15.
 
