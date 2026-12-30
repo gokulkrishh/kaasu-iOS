@@ -32,8 +32,6 @@ nonisolated struct CardDraft: Equatable, Sendable {
 nonisolated struct CardHint: Equatable, Sendable {
     var bank: String?
     var name: String?
-    var kind: CreditCard.Kind?
-    var network: CreditCard.Network?
     /// The owner's name as printed, only so that it is wiped.
     var holder: String?
 }
@@ -56,14 +54,16 @@ nonisolated struct CardReading: Equatable, Sendable {
 
 /// Sorts a card's words into what the card is and what is private, by plain rules. When it can't tell, it is private.
 nonisolated enum CardReader {
-    /// `people` are lines that iOS takes for a person's name.
+    /// `people` are lines that iOS takes for a person's name. `isSure` is false when it isn't clear which way up the card
+    /// was. Then where a line stands says nothing, and only words that banks print are kept.
     static func read(
-        front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, people: Set<String> = []
+        front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, people: Set<String> = [], isSure: Bool = true
     ) -> CardReading {
         let frontNumber = CardNumber.find(in: front)
         let backNumber = CardNumber.find(in: back)
         let number = [frontNumber, backNumber].compactMap(\.self).first { $0.isWhole } ?? frontNumber ?? backNumber
-        let sorting = Sorting(front: front, number: frontNumber, hint: hint, people: people)
+        let sorting = Sorting(
+            front: front, number: frontNumber?.box, hint: hint, people: people, isSure: isSure)
 
         var secrets = sorting.secrets.map(\.box)
         if let frontNumber { secrets.append(frontNumber.isWhole ? frontNumber.box : band(at: frontNumber.box)) }
@@ -75,8 +75,8 @@ nonisolated enum CardReader {
         let kept = sorting.kept
         let bank = findBank(kept, back, hint)
         let name = findName(kept, bank: bank?.value, hint: hint)
-        let kind = findKind(kept, back, hint)
-        let network = findNetwork(kept, back, hint, number: number)
+        let kind = findKind(kept, back)
+        let network = findNetwork(kept, back, number: number)
         return CardReading(
             draft: CardDraft(
                 bank: bank?.value, name: name?.value, kind: kind?.value, network: network?.value,
@@ -85,16 +85,26 @@ nonisolated enum CardReader {
             kindBox: kind?.box, networkBox: network?.box, numberBox: frontNumber?.box)
     }
 
-    /// The parts of an already wiped picture that still hold something private. Anything read where a wipe was counts.
-    static func leftovers(in lines: [PrintedLine], after reading: CardReading) -> [CGRect] {
+    /// The parts of an already wiped picture that still hold something private. Anything read where a wipe was counts,
+    /// and so does any line the first reading missed and can't be told to be the bank's.
+    static func leftovers(
+        in lines: [PrintedLine], after reading: CardReading, hint: CardHint? = nil, people: Set<String> = [],
+        isSure: Bool = true
+    ) -> [CGRect] {
         let left = lines.filter { line in
-            CardWords.isPrivate(line.text)
-                || reading.secrets.contains { secret in
-                    let shared = secret.intersection(line.box)
-                    return !shared.isNull && shared.width * shared.height > line.box.width * line.box.height * 0.3
-                }
+            if CardWords.isPrivate(line.text) || reading.secrets.contains(where: { covers($0, line.box, 0.3) }) {
+                return true
+            }
+            if reading.printed.contains(where: { covers($0, line.box, 0.5) }) { return false }
+            return !Sorting.isDesign(line, number: reading.numberBox, hint: hint, people: people, isSure: isSure)
         }
         return left.map { grown($0.box) }
+    }
+
+    /// Whether `place` has more than `part` of `box` in it.
+    private static func covers(_ place: CGRect, _ box: CGRect, _ part: Double) -> Bool {
+        let shared = place.intersection(box)
+        return !shared.isNull && shared.width * shared.height > box.width * box.height * part
     }
 
     /// Raised digits throw a shadow and Vision's boxes are tight, so a wipe reaches past them on each side.
@@ -116,14 +126,13 @@ nonisolated enum CardReader {
             if let bank = CardWords.bank(in: line.text) { return (bank, line.box) }
         }
         if let named = hint?.bank {
-            // A logo has no words for Vision to read, so a bank kaasu knows is taken from the picture alone.
-            if let bank = CardWords.bank(in: named) { return (bank, nil) }
             if let line = front.first(where: { CardWords.says($0.text, named) }) { return (tidy(named), line.box) }
         }
         // "SAMPLE BANK": a bank that isn't on kaasu's list.
         if let line = front.first(where: { $0.words.count > 1 && $0.words.contains("BANK") }) {
             return (tidy(line.text), line.box)
         }
+        // A logo has no words for Vision to read, but the back names its bank. The model's own guess at a logo isn't taken.
         for line in back {
             if let bank = CardWords.bank(in: line.text) { return (bank, nil) }
         }
@@ -162,28 +171,25 @@ nonisolated enum CardReader {
         )
     }
 
-    private static func findKind(
-        _ front: [PrintedLine], _ back: [PrintedLine], _ hint: CardHint?
-    ) -> Found<CreditCard.Kind>? {
+    /// Only as printed: the model named kinds and networks that were nowhere on the card.
+    private static func findKind(_ front: [PrintedLine], _ back: [PrintedLine]) -> Found<CreditCard.Kind>? {
         for line in front {
             if let kind = CardWords.kind(in: line.words) { return (kind, line.box) }
         }
-        if let kind = hint?.kind { return (kind, nil) }
         // The small print names it, but may name the other kind too: only when it is of one mind.
         let kinds = Set(back.compactMap { CardWords.kind(in: $0.words) })
         return kinds.count == 1 ? kinds.first.map { ($0, nil) } : nil
     }
 
     private static func findNetwork(
-        _ front: [PrintedLine], _ back: [PrintedLine], _ hint: CardHint?, number: CardNumber?
+        _ front: [PrintedLine], _ back: [PrintedLine], number: CardNumber?
     ) -> Found<CreditCard.Network>? {
         let frontWords = front.flatMap(\.words)
         for line in front {
             if let network = CardWords.network(in: line.words, tier: frontWords) { return (network, line.box) }
         }
-        // The number's first digits belong to one network, so they beat a guess from the picture.
+        // The number's first digits belong to one network, by the standard, so this is no guess.
         if let network = number?.network { return (network.with(tier: frontWords), nil) }
-        if let network = hint?.network { return (network.with(tier: frontWords), nil) }
         for line in back {
             if let network = CardWords.network(in: line.words, tier: frontWords) { return (network, nil) }
         }
@@ -206,9 +212,9 @@ nonisolated private struct Sorting {
     var kept: [PrintedLine] = []
     var secrets: [PrintedLine] = []
 
-    init(front: [PrintedLine], number: CardNumber?, hint: CardHint?, people: Set<String>) {
+    init(front: [PrintedLine], number: CGRect?, hint: CardHint?, people: Set<String>, isSure: Bool) {
         for line in front {
-            if Self.isDesign(line, number: number, hint: hint, people: people) {
+            if Self.isDesign(line, number: number, hint: hint, people: people, isSure: isSure) {
                 kept.append(line)
             } else {
                 secrets.append(line)
@@ -216,19 +222,20 @@ nonisolated private struct Sorting {
         }
     }
 
-    private static func isDesign(
-        _ line: PrintedLine, number: CardNumber?, hint: CardHint?, people: Set<String>
+    static func isDesign(
+        _ line: PrintedLine, number: CGRect?, hint: CardHint?, people: Set<String>, isSure: Bool
     ) -> Bool {
         if CardWords.isPrivate(line.text) { return false }
         let words = line.words.filter { $0.count > 1 }
         // A stray mark or single letter: part of the picture, unless it sits on the number.
-        if words.isEmpty { return number.map { !$0.box.intersects(line.box) } ?? true }
+        if words.isEmpty { return number.map { !$0.intersects(line.box) } ?? true }
         if words.allSatisfy(CardWords.known.contains) { return true }
         if let holder = hint?.holder, CardWords.shares(line.text, with: holder) { return false }
         if people.contains(line.text) { return false }
         if CardWords.bank(in: line.text) != nil { return true }
+        guard isSure else { return line.words.contains("BANK") }
         // The holder's name is under the number, or low on a card with its number on the back.
-        if let number { return line.box.midY < number.box.midY }
+        if let number { return line.box.midY < number.midY }
         if let name = hint?.name, CardWords.says(name, line.text) { return true }
         return line.box.midY < 0.5
     }

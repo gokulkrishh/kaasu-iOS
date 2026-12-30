@@ -94,9 +94,9 @@ struct ScannerPage: View {
     private func open() async {
         #if DEBUG
             if DebugLaunch.samplesCard {
-                access = .noCamera
                 camera.look(for: nil)
                 pretend(.front)
+                access = .allowed
                 return
             }
         #endif
@@ -219,12 +219,7 @@ struct ScannerPage: View {
         .padding(.bottom, 20)
     }
 
-    private var isStuck: Bool {
-        #if DEBUG
-            if sample != nil { return false }
-        #endif
-        return access == .noCamera
-    }
+    private var isStuck: Bool { access == .noCamera }
 
     private var advice: String {
         switch sight?.advice ?? .none {

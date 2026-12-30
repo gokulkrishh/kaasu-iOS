@@ -57,19 +57,11 @@ nonisolated struct CardAnswer {
         description:
             "The name of this card among the bank's cards, such as Regalia Gold. Not the bank, the network or a person")
     var card: String
-    @Guide(description: "The sort of card", .anyOf(["credit", "debit", "prepaid", "unknown"]))
-    var kind: String
-    @Guide(
-        description: "The payment network, from its name or its logo",
-        .anyOf(["Visa", "Mastercard", "RuPay", "American Express", "Diners Club", "unknown"]))
-    var network: String
     @Guide(description: "The person's name printed on the card")
     var holder: String
 
     var hint: CardHint {
-        CardHint(
-            bank: known(bank), name: known(card), kind: CreditCard.Kind(rawValue: kind.capitalized),
-            network: CreditCard.Network(rawValue: network), holder: known(holder))
+        CardHint(bank: known(bank), name: known(card), holder: known(holder))
     }
 
     private func known(_ word: String) -> String? {

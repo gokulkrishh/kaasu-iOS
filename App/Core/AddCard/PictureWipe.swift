@@ -8,8 +8,11 @@ import Foundation
 /// parts of the same card.
 nonisolated enum PictureWipe {
     /// The picture with `holes` filled. `avoid` are places whose pattern must not be copied into a hole, such as a logo
-    /// or printed words. Both are in parts of the picture's width and height.
-    static func wipe(_ picture: CardPixels, holes: [CGRect], avoid: [CGRect] = []) -> CardPixels {
+    /// or printed words. Both are in parts of the picture's width and height. `isPlain` leaves the pattern out, so a hole
+    /// is only soft colour, with nothing in it that could be read.
+    static func wipe(
+        _ picture: CardPixels, holes: [CGRect], avoid: [CGRect] = [], isPlain: Bool = false
+    ) -> CardPixels {
         let hole = Mask(picture, holes)
         guard hole.count > 0 else { return picture }
         // A picture that is nothing but hole has nothing to fill it from: one flat grey.
@@ -20,10 +23,12 @@ nonisolated enum PictureWipe {
         }
         let source = Plane(picture, without: hole)
         let colour = source.filled(hole).blurred(radius: 9)
-        let pattern = Pattern.filled(source.minus(colour, without: hole), hole: hole, avoid: Mask(picture, avoid))
+        let pattern =
+            isPlain
+            ? nil : Pattern.filled(source.minus(colour, without: hole), hole: hole, avoid: Mask(picture, avoid))
         var result = picture
         for index in hole.flags.indices where hole.flags[index] {
-            let value = colour.values[index] + pattern.values[index]
+            let value = colour.values[index] + (pattern?.values[index] ?? .zero)
             for channel in 0..<3 {
                 result.bytes[index * 4 + channel] = UInt8(min(max(value[channel].rounded(), 0), 255))
             }

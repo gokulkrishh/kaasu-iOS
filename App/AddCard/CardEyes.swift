@@ -87,8 +87,10 @@ nonisolated enum CardEyes {
     }
 
     private static func pixels(_ picture: CIImage, width: Int, height: Int) -> CardPixels? {
-        let from = picture.extent
-        guard from.width >= 1, from.height >= 1, !from.isInfinite else { return nil }
+        guard !picture.extent.isInfinite else { return nil }
+        // Its outermost pixels are half see-through, which showed as a dashed line along the card's edge.
+        let from = picture.extent.insetBy(dx: 2, dy: 2)
+        guard from.width >= 1, from.height >= 1 else { return nil }
         let sized =
             picture
             .transformed(by: CGAffineTransform(translationX: -from.minX, y: -from.minY))
@@ -96,7 +98,6 @@ nonisolated enum CardEyes {
                 by: CGAffineTransform(scaleX: CGFloat(width) / from.width, y: CGFloat(height) / from.height),
                 highQualityDownsample: true
             )
-            .clampedToExtent()
         var bytes = [UInt8](repeating: 255, count: width * height * 4)
         bytes.withUnsafeMutableBytes { buffer in
             guard let start = buffer.baseAddress else { return }
@@ -109,32 +110,30 @@ nonisolated enum CardEyes {
 
     // MARK: Reading
 
-    /// The words on a side, and which way round they read.
-    static func read(_ side: CardSide) -> (lines: [PrintedLine], turn: CardTurn) {
-        let upright = lines(in: side.large, turn: .none)
-        let over = lines(in: side.large, turn: .half)
-        var best = letters(over) > letters(upright) ? (over, CardTurn.half) : (upright, CardTurn.none)
-        if letters(best.0) < 8 {
+    /// The words on a side, which way round they read, and whether that is beyond doubt.
+    static func read(_ side: CardSide) -> (lines: [PrintedLine], turn: CardTurn, isSure: Bool) {
+        var ways = [CardTurn.none, .half].map { ($0, lines(in: side.large, turn: $0)) }
+        if ways.allSatisfy({ $0.1.forward < 8 }) {
             // Some cards are printed to be held upright.
-            for turn in [CardTurn.left, .right] {
-                let sideways = lines(in: side.large, turn: turn)
-                if letters(sideways) > letters(best.0) { best = (sideways, turn) }
-            }
+            ways += [CardTurn.left, .right].map { ($0, lines(in: side.large, turn: $0)) }
         }
-        return (merged(best.0, lines(in: sharpened(side.large), turn: best.1)), best.1)
+        ways.sort { $0.1.forward > $1.1.forward }
+        let (turn, best) = ways[0]
+        return (
+            merged(best.lines, lines(in: sharpened(side.large), turn: turn).lines), turn,
+            best.forward >= 8 && best.forward >= ways[1].1.forward * 3
+        )
     }
 
     /// The words on a face that has been wiped.
     static func read(_ face: CardPixels, turn: CardTurn) -> [PrintedLine] {
         guard let image = face.image else { return [] }
-        return merged(lines(in: image, turn: turn), lines(in: sharpened(image), turn: turn))
+        return merged(lines(in: image, turn: turn).lines, lines(in: sharpened(image), turn: turn).lines)
     }
 
-    private static func letters(_ lines: [PrintedLine]) -> Int {
-        lines.reduce(0) { $0 + $1.text.count { $0.isLetter || $0.isNumber } }
-    }
-
-    private static func lines(in image: CGImage, turn: CardTurn) -> [PrintedLine] {
+    /// The lines, and how many of their letters run from left to right this way round. Vision reads words that are upside
+    /// down just as well, so how much it reads says nothing about which way up a card is.
+    private static func lines(in image: CGImage, turn: CardTurn) -> (lines: [PrintedLine], forward: Int) {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         // Names and numbers aren't words to be corrected.
@@ -148,12 +147,17 @@ nonisolated enum CardEyes {
             case .right: .right
             }
         try? VNImageRequestHandler(cgImage: image, orientation: orientation).perform([request])
-        return (request.results ?? []).compactMap { seen in
+        var forward = 0
+        let lines = (request.results ?? []).compactMap { seen -> PrintedLine? in
             guard let text = seen.topCandidates(1).first, text.confidence > 0.25 else { return nil }
+            if seen.topRight.x - seen.topLeft.x > abs(seen.topRight.y - seen.topLeft.y) {
+                forward += text.string.count { $0.isLetter || $0.isNumber }
+            }
             let box = seen.boundingBox
             return PrintedLine(
                 text: text.string, box: CGRect(x: box.minX, y: 1 - box.maxY, width: box.width, height: box.height))
         }
+        return (lines, forward)
     }
 
     /// Without colour and with more contrast: raised digits in silver on silver are easily missed.

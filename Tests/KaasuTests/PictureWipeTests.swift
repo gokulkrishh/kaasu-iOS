@@ -30,6 +30,9 @@ struct PictureWipeTests {
         let other = try picture { x, y in isInHole(x, y) && (x * y) % 5 == 0 }
         #expect(one != other)
         #expect(PictureWipe.wipe(one, holes: [hole]) == PictureWipe.wipe(other, holes: [hole]))
+        #expect(
+            PictureWipe.wipe(one, holes: [hole], isPlain: true) == PictureWipe.wipe(other, holes: [hole], isPlain: true)
+        )
     }
 
     @Test func theRestIsUntouchedAndThePatternGoesOn() throws {

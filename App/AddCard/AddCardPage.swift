@@ -56,7 +56,7 @@ struct AddCardPage: View {
         ZStack {
             Color(.page).ignoresSafeArea()
             if let sides {
-                MakingPage(front: sides.front, back: sides.back) { card in
+                MakingPage(front: sides.front, back: sides.back, again: scanAgain) { card in
                     finish(card)
                     dismiss()
                 }
@@ -73,9 +73,7 @@ struct AddCardPage: View {
                 glass("xmark", "Close") { dismiss() }
                 Spacer()
                 if sides != nil {
-                    glass("arrow.counterclockwise", "Scan again") {
-                        withAnimation(.easeOut(duration: 0.3)) { sides = nil }
-                    }
+                    glass("arrow.counterclockwise", "Scan again", action: scanAgain)
                 }
             }
             .padding(.horizontal, 16)
@@ -85,6 +83,10 @@ struct AddCardPage: View {
         .overlay {
             if scenePhase != .active { Color(.page).ignoresSafeArea() }
         }
+    }
+
+    private func scanAgain() {
+        withAnimation(.easeOut(duration: 0.3)) { sides = nil }
     }
 
     private func glass(_ symbol: String, _ name: String, action: @escaping () -> Void) -> some View {

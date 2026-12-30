@@ -89,12 +89,12 @@ struct CardReaderTests {
 
     @Test func theModelOnlyNamesWhatIsPrinted() {
         let words = [line("ZEPHYR", 0.3, 0.3), line("J DOE", 0.06, 0.3), line("5555 5555 5555 4444", 0.06, 0.6, 0.6)]
-        let hint = CardHint(bank: "Axis", name: "Zephyr", kind: .credit, network: .visa, holder: "J Doe")
+        let hint = CardHint(bank: "Axis", name: "Zephyr", holder: "J Doe")
         let reading = CardReader.read(front: words, back: [], hint: hint)
-        // Its bank may come from a logo, its network gives way to the number, and the holder's name goes.
+        // Its bank is printed nowhere, so it is asked for. The network is the number's, and the holder's name goes.
         #expect(
             reading.draft
-                == CardDraft(bank: "Axis Bank", name: "Zephyr", kind: .credit, network: .mastercard, lastFour: "4444"))
+                == CardDraft(name: "Zephyr", network: .mastercard, lastFour: "4444"))
         #expect(reading.secrets.contains { covers($0, words[1].box) })
         let wrong = CardReader.read(front: words, back: [], hint: CardHint(bank: "Nowhere Bank", name: "Gold"))
         #expect(wrong.draft.bank == nil && wrong.draft.name != "Gold" && !wrong.draft.isComplete)
@@ -119,6 +119,32 @@ struct CardReaderTests {
         #expect(CardReader.leftovers(in: [front[0], line("9012", 0.3, 0.62, 0.1)], after: reading).count == 1)
         // Not a number any more, but still where one was.
         #expect(CardReader.leftovers(in: [line("gol", 0.3, 0.62, 0.1)], after: reading).count == 1)
+    }
+
+    /// The fault the Simulator showed: the card taken for upside down, so its holder's name stood above the number. When
+    /// the way up isn't clear, a name goes wherever it stands, and the bank's own words stay.
+    @Test func whenTheWayUpIsInDoubtOnlyTheBanksWordsStay() {
+        let over = front.map { line in
+            PrintedLine(
+                text: line.text,
+                box: CGRect(
+                    x: 1 - line.box.maxX, y: 1 - line.box.maxY, width: line.box.width, height: line.box.height))
+        }
+        let reading = CardReader.read(front: over, back: [], isSure: false)
+        #expect(reading.secrets.contains { covers($0, over[5].box) })
+        for design in [0, 1, 2, 6] { #expect(reading.printed.contains(over[design].box)) }
+        #expect(reading.draft.name == "Platinum")
+    }
+
+    /// A line the first reading missed is judged like any other. A second look at the bank's words changes nothing.
+    @Test func aNameFoundOnlyAfterTheWipeGoesToo() {
+        let reading = CardReader.read(front: front.filter { $0.text != "A SAMPLE" }, back: [])
+        #expect(CardReader.leftovers(in: [front[5]], after: reading).count == 1)
+        let above = line("JANE DOE", 0.06, 0.3)
+        #expect(CardReader.leftovers(in: [above], after: reading, people: ["JANE DOE"]).count == 1)
+        #expect(CardReader.leftovers(in: [above], after: reading, isSure: false).count == 1)
+        let misread = PrintedLine(text: "SAMPIE BANX", box: front[0].box)
+        #expect(CardReader.leftovers(in: [misread], after: reading, isSure: false).isEmpty)
     }
 
     @Test func aCardNameTakesTheLineUnderIt() {

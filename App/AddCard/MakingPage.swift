@@ -5,6 +5,7 @@ import SwiftUI
 struct MakingPage: View {
     let front: CardSide
     let back: CardSide?
+    let again: () -> Void
     let finish: (FinishedCard) -> Void
 
     @State private var read: CardMaker.Read?
@@ -15,6 +16,8 @@ struct MakingPage: View {
     @State private var began = Date.now
     @State private var making: Date?
     @State private var isDone = false
+    /// Something private could still be read on the picture, so there is no card.
+    @State private var hasFailed = false
     @State private var draft = CardDraft()
     @State private var editing: Field?
     @State private var typed = ""
@@ -23,6 +26,10 @@ struct MakingPage: View {
     nonisolated enum Field: Sendable { case bank, name, kind, network, lastFour }
 
     var body: some View {
+        if hasFailed { failure } else { page }
+    }
+
+    private var page: some View {
         GeometryReader { proxy in
             let width = min(WalletPose.card.width, proxy.size.width - 48)
             let size = CGSize(width: width, height: width * WalletPose.card.height / WalletPose.card.width)
@@ -65,6 +72,11 @@ struct MakingPage: View {
         guard !Task.isCancelled else { return }
         let made = await CardMaker.make(read, hint: hint)
         guard !Task.isCancelled else { return }
+        guard let made else {
+            photo = nil
+            withAnimation(.easeOut(duration: 0.3)) { hasFailed = true }
+            return
+        }
         self.made = made
         draft = made.draft
         artwork = made.artwork.image
@@ -81,6 +93,18 @@ struct MakingPage: View {
         withAnimation(.easeOut(duration: 0.35)) { isDone = true }
         // The photo has the number on it, and is no longer needed.
         photo = nil
+    }
+
+    private var failure: some View {
+        VStack(spacing: 20) {
+            Text("The number or name couldn't be fully removed from the picture, so it wasn't kept.")
+                .font(Typeface.regular.font(19))
+                .foregroundStyle(Color(.ink))
+                .multilineTextAlignment(.center)
+            SmallButton("Scan again", action: again)
+        }
+        .padding(.horizontal, 32)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: The card
@@ -280,7 +304,7 @@ struct MakingPage: View {
 
     private var keep: some View {
         VStack(spacing: 18) {
-            Label("The number, name and dates are gone from the picture.", systemImage: "lock")
+            Label("The number, name and dates are wiped. If you still see one, scan again.", systemImage: "lock")
                 .font(Typeface.regular.font(14))
                 .foregroundStyle(Color(.inkSoft))
                 .multilineTextAlignment(.center)

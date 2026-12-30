@@ -43,4 +43,12 @@ struct WalletPoseTests {
         // A card put down behind one that stands is out of sight.
         #expect(open.tucking([0]).strip(of: 0) == nil)
     }
+
+    @Test func shutNoCardStandsOutAboveOrBelow() {
+        let shut = WalletPose.shut(3)
+        for card in 0..<3 {
+            #expect(shut.strip(of: card) == nil)
+            #expect(shut.cards[card] + WalletPose.card.height <= shut.height + WalletPose.lip)
+        }
+    }
 }

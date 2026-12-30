@@ -52,7 +52,9 @@ The owner wants the bank's real artwork on an added card, so a picture of it has
 
 - **Wiped, not covered.** The pixels under the number, the name and the dates are thrown away, and the hole is filled only from what is around it (`PictureWipe`). A test proves it: two cards that differ only there give the same picture, byte for byte.
 - **When in doubt, it goes.** A line stays only if it is a word banks print on cards, or stands above the number and isn't a person's name. If only part of the number is read, its whole line goes. If none is read on either side, the place the card standard gives it goes.
-- **Then it is read again**, as a stranger would. Anything still readable is wiped too, up to three times.
-- **It all happens on the iPhone.** Vision finds the card and reads it. Apple's on-device model says which card it is, from the picture on iOS 27 and from the words on iOS 26. Apple's server model is never used. An iPhone without Apple Intelligence goes by plain rules (`CardReader`).
+- **Then it is read again**, as a stranger would. Anything still readable is wiped too. If something private can still be read after six rounds, the picture is thrown away and the page asks for a new scan.
+- **Which way up the card is** goes by the direction its words run, as Vision reads upside-down words just as well. The first Simulator run went by the number of letters, took a card for upside down and left the name on it. When the direction isn't clear, only words banks print are kept.
+- **The owner is asked to look too.** The page says "If you still see one, scan again."
+- **It all happens on the iPhone.** Vision finds the card and reads it. Apple's on-device model picks out the bank, the card's name and the holder's name, from the picture on iOS 27 and from the words on iOS 26. Its answer counts only when it is printed on the card. Apple's server model is never used. An iPhone without Apple Intelligence goes by plain rules (`CardReader`).
 - **Where it is.** No database (owner, 30 Dec 2026): one small file and a picture for each card, in the app's own folder. They are still there after the app closes. They are locked with the iPhone, are not in its backup, and go at Sign out or with "Remove card".
 - The app switcher's picture never shows the camera or the photo.
