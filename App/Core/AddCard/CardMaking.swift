@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
+
 /// The making of the card as a function of time, with no drawing in it. A line of light goes over the photo while it is
 /// read, as long as that takes. Then it crosses once more, and behind it the photo turns liquid and sets as the bank's
 /// own artwork, without the number, the name or the dates. The words it read rise from their places on the card and

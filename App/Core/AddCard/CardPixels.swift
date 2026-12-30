@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
+
 /// A small picture as numbers, four bytes a pixel (red, green, blue, alpha), rows from the top. The card's picture is
 /// worked on in this form, so the work can be tested without a camera or an iPhone.
 nonisolated struct CardPixels: Equatable, Sendable {

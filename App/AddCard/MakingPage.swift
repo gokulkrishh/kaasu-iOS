@@ -168,8 +168,9 @@ struct MakingPage: View {
         let from =
             box.map { CGPoint(x: $0.minX * size.width, y: $0.midY * size.height - 32) }
             ?? CGPoint(x: home.x, y: size.height - 40)
+        let start = Double(box?.midX ?? 0.5)
         let part: CGFloat =
-            isDone || reduceMotion ? 1 : (since < 0 ? 0 : CardMaking.travelled(from: box?.midX ?? 0.5, at: since))
+            isDone || reduceMotion ? 1 : (since < 0 ? 0 : CardMaking.travelled(from: start, at: since))
         let lift = sin(part * .pi)
         return WordTile(
             name: name(field), value: value(field), isSettled: part >= 1, lift: lift,

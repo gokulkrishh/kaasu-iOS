@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
+
 /// A line of words on a card, as Vision read it, and where it is in parts of the card's width and height from its top
 /// left corner.
 nonisolated struct PrintedLine: Equatable, Sendable {

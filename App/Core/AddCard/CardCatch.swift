@@ -1,5 +1,9 @@
 import Foundation
 
+#if canImport(CoreGraphics)
+    import CoreGraphics
+#endif
+
 /// The four corners of a card in the camera's picture, in parts of its width and height from the top left.
 nonisolated struct CardQuad: Equatable, Sendable {
     var topLeft: CGPoint
