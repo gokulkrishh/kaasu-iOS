@@ -103,6 +103,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - No Face ID lock for now (owner, 30 Dec 2026)
 - The open wallet's leather has room (owner, 30 Dec 2026)
 - The look first, large text and VoiceOver later (owner, 30 Dec 2026)
+- Home is one number under the wallet (proposed, 30 Dec 2026)
+- Settings sits above Sign out in the menu (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

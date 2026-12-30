@@ -331,6 +331,8 @@ Proposed, for before a public release: ask Google, or put a plain envelope on th
 
 So kaasu works from the first screen to the main page on the made-up data, page by page as before. There is no server, no database and no Gmail. After Sign in with Apple comes the Connect Gmail page, and after its slide the main page. This replaces "Only the icon and the first screen, for now".
 
+The five lines are replaced by "Home is one number under the wallet", being tried.
+
 The main page is in direction A, Quiet, which the owner picked from the canvas: one number, the wallet, and five lines that open. It is dark only and in Geist, the words on the leather too.
 
 Proposed:
@@ -356,7 +358,7 @@ Proposed, for the way in:
 
 ## No Face ID lock for now (owner, 30 Dec 2026)
 
-"remvoe lock with face id for now". The settings menu on the main page has only Sign out, and nothing in kaasu asks for Face ID. This replaces "the menu and the lock are back" in the demo's section above.
+"remvoe lock with face id for now". The settings menu on the main page has only Sign out, and nothing in kaasu asks for Face ID. This replaces "the menu and the lock are back" in the demo's section above. The menu also has Settings since the same day.
 
 Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are still asterisks whenever the app isn't in front. A lock switched on in an earlier build counts for nothing, so no one is locked out with no switch to turn it off. The lock's code stays, and one line in `AppLock` (`isOffered`) brings it back.
 
@@ -367,3 +369,24 @@ Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are 
 ## The look first, large text and VoiceOver later (owner, 30 Dec 2026)
 
 "forget about accessbility or big text. Just focus on UI for now". What is already there for large text and VoiceOver stays, but nothing is added or checked for them until the look is settled.
+
+## Home is one number under the wallet (proposed, 30 Dec 2026)
+
+"Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo".
+
+Three were drawn: A, one number under the wallet; B, the number and then the wallet; C, three answers. A is Claude's pick, built for the owner to try on the iPhone. The owner has not picked yet, and B or C replaces it if they choose so.
+
+What A is:
+
+- The wallet where the first screen has it, with nothing written on it while closed, and one number under it with a line that says what it is. Nothing scrolls.
+- A swipe or a tap on the number goes through seven pages, with a dot for each: net worth, card dues, spent, bank, investments, things you own, loans. The figure and the line roll over like a counter, or fade with Reduce Motion.
+- Opening the wallet shows Card dues, and closing it goes back to the page before.
+- The eye and the menu share one piece of glass at the top right.
+
+The five lines that open are gone from home. Their file, `LedgerList.swift`, is kept and not used.
+
+## Settings sits above Sign out in the menu (owner, 30 Dec 2026)
+
+"lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout". So the button keeps its three dots, and its menu has Settings and then Sign out, which still asks first.
+
+Proposed, what Settings holds: a sheet at half height that can be pulled to full, so the wallet stays in sight. It has Gmail ("Connected", with "Sample only. No mail is read.") and the version with its build number, with "Every amount here is made up." under it, which was the menu's header. The Face ID switch moves here from the menu, for when the lock is offered again. Sign out is only in the menu.

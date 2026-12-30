@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// The credit cards, as a wallet, on the main page and on sign-up. Closed, the cards are tucked in and the leather says
-/// what is due. A tap brings the cards up in a stack and the wallet slides down, with each card's due on it, so nothing
+/// The credit cards, as a wallet, on the main page and on sign-up. Closed, the cards are tucked in and nothing is written
+/// on the leather. A tap brings the cards up in a stack and the wallet slides down, with each card's due on it, so nothing
 /// is written over a card. A tap on a card opens its page; a tap on the leather closes the wallet. A sideways drag
 /// turns it (`TurnsWithFinger`), and the light on it moves with the turn. On sign-up it has no dues and no card pages,
 /// and any tap closes or opens it. It starts open there, and soon the cards slide in by themselves.
 struct WalletView: View {
     let cards: [CreditCard]
-    /// Nil before sign-in: nothing is written on the leather.
-    let dues: Money?
+    /// Whether the open wallet's leather says what is due on each card. Off before sign-in.
+    let showsDues: Bool
     let width: CGFloat
     /// Its width while open, where there isn't room for all of it.
     let openWidth: CGFloat?
@@ -25,18 +25,21 @@ struct WalletView: View {
     @Binding var hasSettled: Bool
     /// What a tap on காசு on the leather does. Nil where the word is only leather.
     let tapsWord: (() -> Void)?
+    /// Told each time the wallet opens or closes.
+    let changed: (Bool) -> Void
 
     @State private var isOpen: Bool
     @State private var turn = DebugLaunch.turned ? CGSize(width: 20, height: 0) : .zero
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
-        cards: [CreditCard], dues: Money? = nil, width: CGFloat, openWidth: CGFloat? = nil, zoom: Namespace.ID? = nil,
-        isSignUp: Bool = false, isShown: Bool = true, rest: Double = 0,
-        hasSettled: Binding<Bool> = .constant(true), tapsWord: (() -> Void)? = nil
+        cards: [CreditCard], showsDues: Bool = false, width: CGFloat, openWidth: CGFloat? = nil,
+        zoom: Namespace.ID? = nil, isSignUp: Bool = false, isShown: Bool = true, rest: Double = 0,
+        hasSettled: Binding<Bool> = .constant(true), tapsWord: (() -> Void)? = nil,
+        changed: @escaping (Bool) -> Void = { _ in }
     ) {
         self.cards = cards
-        self.dues = dues
+        self.showsDues = showsDues
         self.width = width
         self.openWidth = openWidth
         self.zoom = zoom
@@ -45,6 +48,7 @@ struct WalletView: View {
         self.rest = rest
         _hasSettled = hasSettled
         self.tapsWord = tapsWord
+        self.changed = changed
         _isOpen = State(initialValue: !hasSettled.wrappedValue || DebugLaunch.walletOpen)
     }
 
@@ -99,12 +103,12 @@ struct WalletView: View {
         withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) {
             isOpen.toggle()
         }
+        changed(isOpen)
     }
 
     private var face: some View {
         ZStack {
-            if let dues {
-                closedFace(dues).opacity(isOpen ? 0 : 1).accessibilityHidden(isOpen)
+            if showsDues {
                 openFace.opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
             }
             Button(action: toggle) {
@@ -123,29 +127,6 @@ struct WalletView: View {
         // under the wallet says the same at larger text sizes.
         .foregroundStyle(Color(.walletInk))
         .shadow(color: .black.opacity(0.75), radius: 1, y: 1)
-    }
-
-    private func closedFace(_ dues: Money) -> some View {
-        HStack(alignment: .bottom) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Card dues").font(font(15))
-                PrivateText(dues.text).font(font(28, .bold))
-            }
-            Spacer(minLength: 12)
-            if let next = cards.first {
-                VStack(alignment: .trailing, spacing: 2) {
-                    Text("Next, \(next.dueDate.short)")
-                    PrivateText(next.due.text).font(font(15, .semibold))
-                }
-                .font(font(15))
-            }
-        }
-        .lineLimit(1)
-        .padding(.horizontal, 30 * scale)
-        // Above காசு, which is pressed into the leather near its bottom edge.
-        .padding(.bottom, 46 * scale)
-        .frame(maxHeight: .infinity, alignment: .bottom)
-        .accessibilityElement(children: .combine)
     }
 
     /// Each card's due, and no total: the leather is small, and the rows need room around them (owner, 30 Dec 2026).

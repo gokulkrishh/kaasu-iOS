@@ -12,13 +12,16 @@ struct PrivateText: View {
     let spoken: String?
     /// The font of a "≈" in front, which is then smaller and softer than the amount. Nil draws it as the rest.
     let signFont: Font?
+    /// How far that "≈" is lifted, to stand at the middle of large figures.
+    let signRise: CGFloat
 
     @Environment(\.amountsHidden) private var isHidden
 
-    init(_ text: String, spoken: String? = nil, signFont: Font? = nil) {
+    init(_ text: String, spoken: String? = nil, signFont: Font? = nil, signRise: CGFloat = 0) {
         self.text = text
         self.spoken = spoken
         self.signFont = signFont
+        self.signRise = signRise
     }
 
     var body: some View {
@@ -31,7 +34,7 @@ struct PrivateText: View {
     private func words(_ shown: String) -> Text {
         let sign = "≈ "
         guard let signFont, shown.hasPrefix(sign) else { return Text(verbatim: shown) }
-        let small = Text(verbatim: sign).font(signFont).foregroundStyle(Color(.inkSoft))
+        let small = Text(verbatim: sign).font(signFont).baselineOffset(signRise).foregroundStyle(Color(.inkSoft))
         return Text("\(small)\(Text(verbatim: String(shown.dropFirst(sign.count))))")
     }
 }

@@ -127,11 +127,13 @@ nonisolated extension Overview {
         notes: LedgerNotes(
             bank: .init(
                 text: "From alerts, 29 Dec. Wise from a file added 20 Dec, \(Money.dollars(640).text).",
-                showsAmount: true),
-            investments: .init(text: "Prices from 28 Dec. EPF and PPF are calculated."),
+                short: "from alerts on 29 Dec", showsAmount: true),
+            investments: .init(
+                text: "Prices from 28 Dec. EPF and PPF are calculated.", short: "prices from 28 Dec"),
             things: .init(
                 text: "Land at what you paid. Estimate today \(Money.rupees(2_950_000).text(estimate: true)). "
                     + "Car from its insurance, March 2026.",
-                showsAmount: true),
-            loans: .init(text: "Next EMI 5 Jan, \(Money.rupees(14_200).text).", showsAmount: true)))
+                short: "land and car", showsAmount: true),
+            loans: .init(
+                text: "Next EMI 5 Jan, \(Money.rupees(14_200).text).", short: "next EMI on 5 Jan", showsAmount: true)))
 }

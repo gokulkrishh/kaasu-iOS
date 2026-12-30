@@ -5,7 +5,7 @@ import Observation
 /// Whether amounts are locked. Face ID isn't offered for now (owner, 30 Dec 2026), so only the eye hides amounts, until
 /// it is tapped again. What follows is how the lock works once it is offered (`isOffered`).
 ///
-/// The lock is off until the owner turns it on in the settings menu (owner, 29 Dec 2026).
+/// The lock is off until the owner turns it on in Settings (owner, 29 Dec 2026).
 /// On, amounts are locked from launch, and again each time the app goes to the background, until Face ID, Touch ID or
 /// the iPhone's passcode opens them. Turning it off again needs Face ID too.
 @Observable
@@ -22,7 +22,7 @@ final class AppLock {
 
     @ObservationIgnored private var isAsking = false
 
-    /// Off, the menu has no switch for the lock, and one switched on in an earlier build counts for nothing.
+    /// Off, Settings has no switch for the lock, and one switched on in an earlier build counts for nothing.
     static let isOffered = false
 
     private static let onKey = "lockIsOn"
@@ -52,7 +52,7 @@ final class AppLock {
         if await passes("Show your amounts") { isLocked = false }
     }
 
-    /// The switch in the settings menu. Turning the lock off asks for Face ID first, or anyone holding the phone could.
+    /// The switch in Settings. Turning the lock off asks for Face ID first, or anyone holding the phone could.
     func setEnabled(_ isOn: Bool) async {
         if isOn { save(isEnabled: true) } else if await passes("Turn the lock off") { save(isEnabled: false) }
     }

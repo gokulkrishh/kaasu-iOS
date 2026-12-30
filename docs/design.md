@@ -4,7 +4,7 @@ kaasu follows Apple's [Human Interface Guidelines](https://developer.apple.com/d
 
 The designs are on [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy). A new screen goes there first and is built once the owner approves it.
 
-The app is being rebuilt in direction A, Quiet, one page at a time (owner, 29 Dec 2026). Its drawings, next to the two directions not picked, are on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3). The first screen, the Connect Gmail page and the main page are done; the other pages keep their earlier look until their turn.
+The app is being rebuilt in direction A, Quiet, one page at a time (owner, 29 Dec 2026). Its drawings, next to the two directions not picked, are on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3). The first screen and the Connect Gmail page are done, and a simpler main page is being tried; the other pages keep their earlier look until their turn.
 
 ## What the owner has corrected
 
@@ -51,6 +51,8 @@ Read this before any UI work, and add each new correction.
 39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026).
 40. **No lock with Face ID for now**: "remvoe lock with face id for now" (30 Dec 2026). The eye still hides amounts.
 41. **The open wallet's leather isn't crowded**: three rows with room around them, and no total under them: "space is cramped here" (30 Dec 2026).
+42. **Home must be super simple.** The five lines under the wallet read as a list of settings: "Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo" (30 Dec 2026).
+43. **Settings is a line in the menu, above Sign out, and the button keeps its three dots**, with no gear on it: "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout" (30 Dec 2026).
 
 ## Colours
 

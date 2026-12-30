@@ -40,7 +40,7 @@ A hidden amount keeps its currency sign and ≈, and each whole number in it is 
 
 ## The lock is a switch in settings (owner, 29 Dec 2026)
 
-Not offered since 30 Dec 2026: "remvoe lock with face id for now" (owner). See "No Face ID lock for now" in `design.md`.
+Not offered since 30 Dec 2026: "remvoe lock with face id for now" (owner). See "No Face ID lock for now" in `design.md`. When it comes back, the switch is on the Settings page.
 
 About the Face ID step after sign-up: "no need for screen liek this. imo. They can just tutnr on the toggle to lock teh app in settings". The step is gone, and signing in opens the main page.
 

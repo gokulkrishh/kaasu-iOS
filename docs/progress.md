@@ -14,12 +14,13 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 |---|---|
 | First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather drawn as a hide with small stitches modelled as thread, the cards falling into a stack, "kaasu" rolling over to காசு with its line on a tap on the word on the leather, and back on another, and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
 | Connect Gmail | A sample for now (29 Dec 2026): the slider works, and its answer is made up. Once it says Connected, the main page follows, and it is not asked again until Sign out. No Google sign-in, and no mail is read. How the real one works is still to be decided |
-| Main screen, wallet, lock | Written in direction A (30 Dec 2026), on made-up data: net worth, the wallet with its dues, and five lines that open. A card in the wallet opens nothing until the card page is built again. The owner tries it on their iPhone next |
+| Main screen, wallet, lock | Being tried, not done (30 Dec 2026), on made-up data: one number under the wallet, with seven pages to swipe through. It is a proposal; the owner has not picked between it and two others. A card in the wallet opens nothing until the card page is built again |
 | Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards standing out in a stack, and a tap is felt as each one lands. The cards then slide into the wallet by themselves |
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
 | Card page, Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
-| All expenses ("See all"), Settings | Not designed. The menu, with only Sign out for now, is on the main page |
+| Settings | A small sheet from the menu, above Sign out (30 Dec 2026): Gmail as a sample, and the version. What it holds is proposed |
+| All expenses ("See all") | Not designed |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
 

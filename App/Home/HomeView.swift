@@ -9,8 +9,8 @@ nonisolated enum HomeRoute: Hashable, Sendable {
     case review
 }
 
-/// The main page, in direction A (owner, 30 Dec 2026): one number, the wallet, and five lines that open. Nothing has a
-/// card behind it.
+/// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet where the first screen has it, and one
+/// number under it. Nothing scrolls.
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
@@ -19,106 +19,48 @@ struct HomeView: View {
     @Binding var walletFrame: CGRect
     let signOut: () -> Void
 
+    @State private var caption = HomeCaption()
     @State private var asksToSignOut = false
-    @Environment(\.amountsHidden) private var isHidden
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var showsSettings = false
 
     private static let sides: CGFloat = 24
-    private static let walletSides: CGFloat = 22
-    /// The height of the first row and of the glass that floats level with it.
-    private static let topRow: CGFloat = 46
-    private static let top: CGFloat = 4
+    private static let glass: CGFloat = 44
 
     var body: some View {
         GeometryReader { proxy in
-            ScrollView {
-                VStack(spacing: 0) {
-                    header
-                        .padding(.horizontal, Self.sides)
-                    wallet(width: min(WalletPose.width, proxy.size.width - Self.walletSides * 2))
-                        .padding(.top, 18)
-                    LedgerList(lines: lines)
-                        .padding(.horizontal, Self.sides)
-                        .padding(.top, 22)
-                    Text("Every amount here is made up.")
-                        .font(Typeface.regular.font(13, relativeTo: .footnote))
-                        .foregroundStyle(Color(.inkSoft))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, Self.sides)
-                        .padding(.top, 30)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, Self.top)
-                .padding(.bottom, 32)
+            let place = WalletPlace(in: proxy.size, sides: Self.sides, cards: overview.cards.count)
+            VStack(spacing: 0) {
+                wallet(width: place.width)
+                    // The room it has open, so the pocket stays where it is as the cards come up.
+                    .frame(height: place.height, alignment: .bottom)
+                    .padding(.top, place.top)
+                HomeCaptionView(pages: overview.homePages, caption: $caption)
+                    .padding(.horizontal, Self.sides)
             }
+            .frame(maxWidth: .infinity)
         }
-        .fadesUnderClock()
         .overlay(alignment: .topTrailing) { topButtons }
         .safeAreaInset(edge: .bottom) {
-            if lock.isLocked { UnlockBar(lock: lock) }
+            if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock) }
         }
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive, action: signOut)
         }
-    }
-
-    /// The words on the leather don't grow with the text size, so at the largest sizes a line says the same.
-    private var lines: [LedgerLine] {
-        (typeSize.isAccessibilitySize ? [overview.cardDuesLine] : []) + overview.ledger
-    }
-
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Net worth")
-                .font(Typeface.regular.font(15, relativeTo: .subheadline))
-                .foregroundStyle(Color(.inkSoft))
-                .accessibilityAddTraits(.isHeader)
-                .frame(minHeight: Self.topRow)
-                // Room for the two buttons that float over the corner.
-                .padding(.trailing, 100)
-            PrivateText(
-                overview.netWorth.text(estimate: true), signFont: Typeface.regular.font(28, relativeTo: .largeTitle)
-            )
-            .font(Typeface.bold.font(54, relativeTo: .largeTitle))
-            .tracking(-1.4)
-            .foregroundStyle(Color(.ink))
-            .padding(.top, 6)
-            change
-        }
-        .lineLimit(1)
-        .minimumScaleFactor(0.3)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var change: some View {
-        let amount = overview.changeThisMonth
-        let isUp = amount.minorUnits >= 0
-        let size = Money(minorUnits: abs(amount.minorUnits)).text
-        return HStack(spacing: 5) {
-            Image(systemName: isUp ? "arrow.up" : "arrow.down")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Color(isUp ? .gain : .inkSoft))
-            PrivateText(size)
-                .font(Typeface.semibold.font(15, relativeTo: .subheadline))
-                .foregroundStyle(Color(.ink))
-            Text("this month")
-                .font(Typeface.regular.font(15, relativeTo: .subheadline))
-                .foregroundStyle(Color(.inkSoft))
-        }
-        .frame(minHeight: 22)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(isHidden ? "Hidden" : "\(isUp ? "Up" : "Down") \(size) this month")
+        .sheet(isPresented: $showsSettings) { SettingsPage(lock: lock) }
     }
 
     private func wallet(width: CGFloat) -> some View {
-        WalletView(cards: overview.cards, dues: overview.cardDues, width: width)
-            .compositingGroup()
-            .opacity(showsWallet ? 1 : 0)
-            .onGeometryChange(for: CGRect.self) {
-                $0.frame(in: .global)
-            } action: {
-                walletFrame = $0
-            }
+        WalletView(
+            cards: overview.cards, showsDues: true, width: width,
+            changed: { caption.walletChanged(isOpen: $0) }
+        )
+        .compositingGroup()
+        .opacity(showsWallet ? 1 : 0)
+        .onGeometryChange(for: CGRect.self) {
+            $0.frame(in: .global)
+        } action: {
+            walletFrame = $0
+        }
     }
 
     /// The eye and the menu, side by side in one piece of glass.
@@ -128,27 +70,22 @@ struct HomeView: View {
                 if lock.isLocked { Task { await lock.unlock() } } else { lock.hide() }
             } label: {
                 Image(systemName: lock.isLocked ? "eye.slash" : "eye")
-                    .frame(width: 46, height: Self.topRow)
+                    .frame(width: 46, height: Self.glass)
                     .contentShape(.rect)
             }
             .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
             Menu {
-                if AppLock.isOffered {
-                    Toggle(
-                        "Lock with \(lock.method.name)",
-                        isOn: Binding {
-                            lock.isEnabled
-                        } set: { isOn in
-                            Task { await lock.setEnabled(isOn) }
-                        })
+                Button("Settings", systemImage: "gearshape") { showsSettings = true }
+                Divider()
+                Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                    asksToSignOut = true
                 }
-                Button("Sign out", role: .destructive) { asksToSignOut = true }
             } label: {
-                Image(systemName: "slider.horizontal.3")
-                    .frame(width: 46, height: Self.topRow)
+                Image(systemName: "ellipsis")
+                    .frame(width: 46, height: Self.glass)
                     .contentShape(.rect)
             }
-            .accessibilityLabel("Settings")
+            .accessibilityLabel("More")
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color(.ink))
@@ -156,6 +93,29 @@ struct HomeView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .glassEffect(.regular.interactive(), in: .capsule)
         .padding(.trailing, 16)
-        .padding(.top, Self.top)
+        .padding(.top, 4)
+    }
+}
+
+/// Where the first screen (`SignUpView`) has its wallet, worked out here for a page without its words and its button.
+private struct WalletPlace {
+    let width: CGFloat
+    /// The wallet's height when open.
+    let height: CGFloat
+    /// The space above the open wallet.
+    let top: CGFloat
+
+    /// The Apple button and the space under it.
+    private static let button: CGFloat = 54 + 40
+    /// The name and its line, with the space under them.
+    private static let words: CGFloat = 107 + 26
+    private static let widest: CGFloat = 340
+
+    init(in page: CGSize, sides: CGFloat, cards: Int) {
+        let open = WalletPose.open(cards).height / WalletPose.width
+        let room = max(300, page.height - Self.button - Self.words)
+        width = max(200, min(Self.widest, page.width - sides * 2, (room - 24) / open))
+        height = open * width
+        top = max(0, room - height) * 0.68
     }
 }

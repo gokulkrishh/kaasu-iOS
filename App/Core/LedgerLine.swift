@@ -28,6 +28,8 @@ nonisolated struct LedgerLine: Identifiable, Sendable {
 nonisolated struct LedgerNotes: Sendable {
     struct Note: Sendable {
         let text: String
+        /// In a few words, for the home screen's one line. It never names an amount.
+        let short: String
         var showsAmount = false
     }
 
