@@ -1,6 +1,21 @@
 # Report
 
-## Latest: three small fixes (30 Dec 2026, f124192)
+## Latest: home A, "One number", to look at (30 Dec 2026, not committed)
+
+`home-a.jpg`: page 1, page 3 after two swipes, the wallet open on Card dues, amounts hidden, the menu open. It is only in my checkout, on top of f124192: not committed, not pushed, not on the iPhone.
+
+- **Wallet:** the same place as the first screen's, within a point on the iPhone 17 Pro Simulator. Nothing is written on it closed. The first screen's code is unchanged. Home repeats its measurements as fixed numbers, so a change there has to be made in both.
+- **Caption:** the seven pages, words as in the brief. Amounts in a line are in Ink, and page 1 has the green arrow. Both roll without trouble.
+- **The figure sits lower than 584:** its digits start near 642 on this 402 by 874 screen, centred between the wallet and the bottom safe area as asked. I didn't check a 393 by 852 iPhone.
+- **Seen working:** swipe left and right, a tap to the next page, the wallet opening to Card dues and closing back to Spent, the eye both ways without a question, the menu, the splash ending on home's wallet, and the slide from Connect Gmail to home.
+- **By tests only:** wrapping round from the last page, stopping at the ends, and keeping a page changed while the wallet is open.
+- **Not checked:** the haptic, the Reduce Motion fade, Sign out from the new menu, a small iPhone.
+- **Unused now:** `LedgerList.swift`, kept as no file is deleted without the owner's yes.
+- **For later, VoiceOver:** after the wallet has been opened once, the closed wallet's card rows can still be read out.
+
+Lint clean, 51 tests in 10 suites pass, the Simulator build passes. No iPhone build of A yet. The iPhone still can't be reached; the retry is for f124192 only. Docs wait for the pick.
+
+## Before that: three small fixes (30 Dec 2026, f124192)
 
 `fixes.jpg`: the slider resting, connecting and connected, the menu, and the open leather.
 
