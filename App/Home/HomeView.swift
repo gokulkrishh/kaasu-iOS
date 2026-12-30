@@ -133,13 +133,15 @@ struct HomeView: View {
             }
             .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
             Menu {
-                Toggle(
-                    "Lock with \(lock.method.name)",
-                    isOn: Binding {
-                        lock.isEnabled
-                    } set: { isOn in
-                        Task { await lock.setEnabled(isOn) }
-                    })
+                if AppLock.isOffered {
+                    Toggle(
+                        "Lock with \(lock.method.name)",
+                        isOn: Binding {
+                            lock.isEnabled
+                        } set: { isOn in
+                            Task { await lock.setEnabled(isOn) }
+                        })
+                }
                 Button("Sign out", role: .destructive) { asksToSignOut = true }
             } label: {
                 Image(systemName: "slider.horizontal.3")

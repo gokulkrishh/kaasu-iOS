@@ -353,3 +353,9 @@ Proposed, for the way in:
 ## The slider's words are in the middle of the track (owner, 30 Dec 2026)
 
 "connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change.
+
+## No Face ID lock for now (owner, 30 Dec 2026)
+
+"remvoe lock with face id for now". The settings menu on the main page has only Sign out, and nothing in kaasu asks for Face ID. This replaces "the menu and the lock are back" in the demo's section above.
+
+Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are still asterisks whenever the app isn't in front. A lock switched on in an earlier build counts for nothing, so no one is locked out with no switch to turn it off. The lock's code stays, and one line in `AppLock` (`isOffered`) brings it back.

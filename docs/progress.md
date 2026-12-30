@@ -6,7 +6,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 ## App
 
-**Shown now** (owner, 30 Dec 2026): a demo on made-up data, with no server and no Gmail. The icon, the launch picture, the splash, the first screen, the sample page to connect Gmail, and the main page with its settings menu and lock.
+**Shown now** (owner, 30 Dec 2026): a demo on made-up data, with no server and no Gmail. The icon, the launch picture, the splash, the first screen, the sample page to connect Gmail, and the main page with its settings menu. The Face ID lock is written but not offered for now.
 
 **Written but not shown:** the card page, Search and Needs review. Their files are still in the project, and each comes back as its page is built again. What is said below about looking at them was true before they were unhooked.
 
@@ -19,7 +19,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
 | Card page, Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
-| All expenses ("See all"), Settings | Not designed. The menu with the lock and Sign out is on the main page |
+| All expenses ("See all"), Settings | Not designed. The menu, with only Sign out for now, is on the main page |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
 
