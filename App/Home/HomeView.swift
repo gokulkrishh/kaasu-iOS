@@ -17,9 +17,9 @@ struct HomeView: View {
     let isIn: Bool
     /// Off while the splash's own wallet stands in for this one. The wallet is never faded.
     let showsWallet: Bool
-    /// On when the page before had the app's name in this same place. It is then whole from the first frame, as the wallet
-    /// is, and only the rest fades in.
-    var nameIsThere = false
+    /// On when the page before had the app's name and the three dots in these same places. Those two are then whole from
+    /// the first frame, as the wallet is, and only the rest comes in.
+    var nameAndMenuAreThere = false
     @Binding var walletFrame: CGRect
     let disconnectMail: () -> Void
     let signOut: () -> Void
@@ -113,20 +113,27 @@ struct HomeView: View {
             AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
                 .frame(height: Self.glass)
                 .allowsHitTesting(false)
-                .arrives(isIn || nameIsThere)
+                .arrives(isIn || nameAndMenuAreThere)
             // Closer than the gap, so the two pieces of glass don't run together.
             GlassEffectContainer(spacing: Self.gap / 2) {
                 HStack(spacing: Self.gap) {
-                    plus
+                    // Too far from the other glass to grow out of it, so it comes in by itself, as Apple asks.
+                    if showsPlusAndEye { plus.glassEffectTransition(.materialize) }
                     topButtons
                 }
             }
-            .arrives(isIn)
+            .animation(.easeOut(duration: 0.35), value: showsPlusAndEye)
+            .arrives(isIn || nameAndMenuAreThere)
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
         .padding(.top, Self.aboveGlass)
     }
+
+    /// After a page that had only the name and the three dots, the plus and the eye come in with the rest of this
+    /// page, beside the dots that are already there: the glass grows to take the eye in. Otherwise the glass is whole
+    /// and comes in as one.
+    private var showsPlusAndEye: Bool { isIn || !nameAndMenuAreThere }
 
     private func changeName() {
         nameTaps += 1
@@ -152,25 +159,17 @@ struct HomeView: View {
     /// The eye and the menu, side by side in one piece of glass.
     private var topButtons: some View {
         HStack(spacing: 0) {
-            Button {
-                if lock.isLocked { Task { await lock.unlock() } } else { lock.hide() }
-            } label: {
-                Image(systemName: lock.isLocked ? "eye.slash" : "eye")
-                    .frame(width: 46, height: Self.glass)
-                    .contentShape(.rect)
-            }
-            .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
-            Menu {
-                Button("Settings", systemImage: "gearshape") { showsSettings = true }
-                Button("Sign out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                    asksToSignOut = true
+            if showsPlusAndEye {
+                Button {
+                    if lock.isLocked { Task { await lock.unlock() } } else { lock.hide() }
+                } label: {
+                    Image(systemName: lock.isLocked ? "eye.slash" : "eye")
+                        .frame(width: 46, height: Self.glass)
+                        .contentShape(.rect)
                 }
-            } label: {
-                Image(systemName: "ellipsis")
-                    .frame(width: 46, height: Self.glass)
-                    .contentShape(.rect)
+                .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
             }
-            .accessibilityLabel("More")
+            MoreMenu(settings: { showsSettings = true }, signOut: { asksToSignOut = true })
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color(.ink))

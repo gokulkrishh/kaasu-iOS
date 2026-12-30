@@ -612,7 +612,7 @@ At a launch home used to fade in as a whole, wallet and all. On a slow launch it
 
 - Home stands unfaded from the first frame, with its wallet hidden. The wallet appears whole, in the frame the splash's own wallet goes, in the same pose and place.
 - Only the other parts fade in: the name, the glass and the three numbers (`arrives`, driven by `isIn` in `RootView`).
-- After a page that has the name in the same place, `nameIsThere` keeps the name whole too, or it would blink. `RootView` sets it as the Connect Gmail page hands over.
+- After a page that has the name and the three dots in the same places, `nameAndMenuAreThere` keeps those two whole too, or they would blink. `RootView` sets it as the Connect Gmail page hands over. It was `nameIsThere` until that page had the dots.
 - The first screen does the same: its name, its line and the Apple button fade in, and its wallet doesn't.
 
 Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so does Sign out. The way from Connect Gmail to home no longer does: "The wallet stays on the Connect Gmail page", below.
@@ -653,21 +653,21 @@ So the first screen's wallet is on this page too, in the same place (`WalletPlac
 - The page arrives with the cards tucked in, as the first screen leaves them. Then three blank cards come up.
 - The slider pushes them down together, as one stack, and each stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob.
 - While Gmail connects, the wallet is shut.
-- Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words, the slider and Sign out fade.
-- What is left is the main page's closed wallet and the app's name, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its glass and its three numbers fade in around them.
+- Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words and the slider fade.
+- What is left is the main page's closed wallet, the app's name and the three dots, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its plus, its eye and its three numbers come in around them.
 
 **The app's name is on this page too, and the line under the title is one line** (owner, 30 Dec 2026): "title of app is missing" and "this should be one line.", both written on the drawing of the page as built.
 
-- "kaasu" is at the top left, where the main page has it, at the same size. Sign out is at the other end of that row, where the main page has its glass. The name stays as the main page arrives.
+- "kaasu" is at the top left, where the main page has it, at the same size. Sign out was at the other end of that row, and is now in the three dots there ("The three dots are on the Connect Gmail page too", below). The name stays as the main page arrives.
 - The line reads "Finds what you spent in bank emails." These words are proposed: the owner asked for one line, not for them. It was "kaasu finds what you spent in your bank's emails.", which took two lines on every iPhone. The name is at the top of the page now, so the line doesn't start with it. Where even this is too wide, it gets a little smaller before it would break.
 
 **How the main page takes over** (proposed, 30 Dec 2026). The first compile showed that the hand-over didn't hold. This page went all at once and home faded in whole, so the wallet dropped to almost black and came back, with the cards showing through the leather on the way. A transition written in the page's own body isn't used as the page goes, so it is written in `RootView`.
 
 - As it starts to leave, the page says so (`leaving`). When its cards are at rest it asks for the main page (`finish`).
-- The main page then comes whole, in one frame and with no fade (`handsOver`): its wallet and its name are where this page's are. This page stays a moment more, with the main page's same wallet and name over it, so no frame is without a wallet and nothing of it is seen to go.
+- The main page then comes whole, in one frame and with no fade (`handsOver`): its wallet, its name and its three dots are where this page's are. This page stays a moment more, with the main page's same three over it, so no frame is without a wallet and nothing of it is seen to go.
 - The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, so with three cards the page waits 0.86 seconds, where it waited 0.45 (`ConnectWallet.tuck`). At 0.45 the card at the back was still nearly 2 points from its place, and would have jumped.
 - By then the wallet faces front, whatever a finger still on it does.
-- The main page's glass and numbers fade in right after ("Home never fades its wallet", above).
+- The main page's plus, eye and numbers come in right after ("Home never fades its wallet", above).
 
 Left as they are: the page still comes in with a fade of the whole page, after the first screen, after Disconnect Gmail in Settings and at a launch, and goes with one after Sign out. Two wallets fade into each other then, so the wallet dims for a moment. Here it is one picture (a compositing group, with no `NavigationStack` around it), so its cards shouldn't show through. The first screen and home fade their own side of those.
 
@@ -680,6 +680,21 @@ Proposed:
 - With Reduce Motion the cards change place without moving, as in the wallet everywhere else.
 
 This follows Apple's "Onboarding" page: teach through interactivity, and show what people get for what is asked of them.
+
+## The three dots are on the Connect Gmail page too (owner, 30 Dec 2026)
+
+"show dot doot and settings and sigout here pls", written at the top right of the drawing of the page, where its Sign out button was.
+
+- The button is the main page's three dots, in the same clear glass, at the same place and size (46 by 44, 16 from the edge). The menu is that page's too: Settings, then Sign out, with no line between them, and "Sign out of kaasu?" with "Confirm". It is one view on both pages (`MoreMenu`), so they can't come to differ.
+- Sign out now asks first here, as it does on the main page. The button it replaces signed out at once.
+- Settings opens as the same full sheet. From this page Gmail's row reads "Not connected" and opens nothing: there is nothing to disconnect yet (`SettingsPage`, `disconnectMail` is nil). Its words end where "Connected" ends in the row above.
+- The main page's plus and eye are not on this page: no card is added before Gmail is connected, and no amount is on it to hide.
+
+Proposed:
+
+- The dots stay as the main page arrives, as the wallet and the name do. The main page's glass then starts with only the dots in it. Its eye comes in beside them as the glass grows to take it, and its plus comes in by itself, both with the three numbers. The plus is further from the other glass than the two would need to be to grow out of each other, so it uses Apple's materialize transition, as "Applying Liquid Glass to custom views" asks. At a launch nothing changes: the glass is whole and fades in as one.
+- From the slide until the main page is in, the dots open nothing: the page is on its way, and the same dots are on the page it goes to. A sheet or a question opened then would be taken away with the page. The sample takes about a second to connect. The real connection will need a way to stop it.
+- They are not dimmed for those few seconds. Apple's guidelines ask that a button that can't be used looks it, and this departs from that: dimming them and lighting them again would be the blink the hand-over is there to avoid.
 
 ## The slider follows slide to power off (owner, 30 Dec 2026)
 

@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Settings, from the menu on the main page: a full sheet with the account, privacy, and the app's logo and build
-/// number at the bottom (owner, 30 Dec 2026). Apple's own form. Its buttons are the system's Liquid Glass and its rows
-/// are not, as Apple's guidelines ask.
+/// Settings, from the menu on the main page and on the Connect Gmail page: a full sheet with the account, privacy, and
+/// the app's logo and build number at the bottom (owner, 30 Dec 2026). Apple's own form. Its buttons are the system's
+/// Liquid Glass and its rows are not, as Apple's guidelines ask.
 struct SettingsPage: View {
     /// A page the owner asked for that has no words yet.
     private enum Unwritten: String, Hashable {
@@ -11,8 +11,9 @@ struct SettingsPage: View {
     }
 
     let lock: AppLock
-    /// Both are called just before the sheet closes, once the owner has said yes.
-    let disconnectMail: () -> Void
+    /// Both are called just before the sheet closes, once the owner has said yes. There is nothing to disconnect before
+    /// Gmail is connected: its row then says so, and opens nothing.
+    let disconnectMail: (() -> Void)?
     let signOut: () -> Void
 
     /// Above the logo.
@@ -127,27 +128,36 @@ struct SettingsPage: View {
     }
 
     /// A row like the one above it. Disconnecting is rare, so it waits in a menu behind the row (owner, 30 Dec 2026).
+    @ViewBuilder
     private var mail: some View {
-        Menu {
-            Button("Disconnect Gmail", systemImage: "minus.circle", role: .destructive) {
-                disconnectMail()
-                dismiss()
-            }
-        } label: {
-            LabeledContent {
-                HStack(spacing: 6) {
-                    Text("Connected")
-                    menuSign
+        if let disconnectMail {
+            Menu {
+                Button("Disconnect Gmail", systemImage: "minus.circle", role: .destructive) {
+                    disconnectMail()
+                    dismiss()
                 }
-                .foregroundStyle(Color(.inkSoft))
             } label: {
-                label("Gmail") {
-                    Image(.gmailLogo).resizable().scaledToFit().frame(width: 26, height: 26)
-                }
+                mailRow("Connected", opens: true).contentShape(.rect)
             }
-            .contentShape(.rect)
+            .buttonStyle(.plain)
+        } else {
+            mailRow("Not connected", opens: false)
         }
-        .buttonStyle(.plain)
+    }
+
+    /// Where the row opens nothing its sign for a menu is unseen, so its words still end where the row above's do.
+    private func mailRow(_ state: LocalizedStringKey, opens: Bool) -> some View {
+        LabeledContent {
+            HStack(spacing: 6) {
+                Text(state)
+                menuSign.opacity(opens ? 1 : 0).accessibilityHidden(true)
+            }
+            .foregroundStyle(Color(.inkSoft))
+        } label: {
+            label("Gmail") {
+                Image(.gmailLogo).resizable().scaledToFit().frame(width: 26, height: 26)
+            }
+        }
     }
 
     /// One setting with the eye on the main page.

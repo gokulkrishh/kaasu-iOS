@@ -5,19 +5,22 @@ import SwiftUI
 ///
 /// The first screen's wallet stays on it (owner, 30 Dec 2026, who found the page "super blank" and said "this is fine"
 /// to the drawing "The wallet stays"). Blank cards come up in it, the slider pushes them in, and once Gmail is connected
-/// the owner's own cards come up one by one (`ConnectWallet`). Then they tuck in and everything else fades, which
-/// leaves the main page's closed wallet where that page has it (`WalletPlace`) and the app's name where that page has
-/// it. That is all this page knows of the main page.
+/// the owner's own cards come up one by one (`ConnectWallet`). Then they tuck in and the words and the slider fade,
+/// which leaves the main page's closed wallet where that page has it (`WalletPlace`), and its top row's name and three
+/// dots where it has them. That is all this page knows of the main page.
 ///
 /// `RootView` then puts the main page in this one's place in a single frame, with no fade between the two: a wallet
-/// that fades into another dims, and can show its cards through the leather. So the wallet and the name are never seen
-/// to move or blink, and the main page's own parts come in around them.
+/// that fades into another dims, and can show its cards through the leather. So the wallet, the name and the dots are
+/// never seen to move or blink, and the main page's own parts come in around them.
 struct ConnectGmailPage: View {
     /// The owner's cards, from the back of the wallet to the front. They are blank until Gmail is connected.
     let cards: [CreditCard.Art]
     let connector: any MailConnecting
+    /// For Settings, which has the switch that hides amounts.
+    let lock: AppLock
     let signOut: () -> Void
-    /// Told as the page starts to leave for the main page. From then on only the wallet and the name are left of it.
+    /// Told as the page starts to leave for the main page. From then on only the wallet, the name and the three dots
+    /// are left of it.
     let leaving: () -> Void
     /// Asked once those two are at rest, for the main page to take their place.
     let finish: () -> Void
@@ -32,14 +35,18 @@ struct ConnectGmailPage: View {
     @State private var hasOpened = false
     /// How many of the owner's own cards have come up, once connected.
     @State private var risen = 0
-    /// Connected, with the main page next: the cards tuck in and everything but the wallet and the name fades.
+    /// Connected, with the main page next: the cards tuck in, and the words and the slider fade.
     @State private var isLeaving = false
     @State private var turn = CGSize.zero
+    @State private var showsSettings = false
+    @State private var asksToSignOut = false
+    /// Settings was asked to sign out. That takes this page away, so the sheet goes first.
+    @State private var signsOutAfterSettings = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let sides: CGFloat = 24
-    /// The top row is the main page's (`HomeView`), so the name is where that page has it: the space above the glass,
-    /// the glass's height, the name's size, and the space between the name and the button.
+    /// The top row is the main page's (`HomeView`), so the name and the three dots are where that page has them: the
+    /// space above the glass, the glass's height, the name's size, and the space between the name and the glass.
     private static let aboveGlass: CGFloat = 4
     private static let glass: CGFloat = 44
     private static let name: CGFloat = 31
@@ -84,6 +91,14 @@ struct ConnectGmailPage: View {
         }
         .overlay(alignment: .top) { topRow }
         .allowsHitTesting(!isLeaving)
+        // Both as on the main page.
+        .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
+            Button("Confirm", role: .destructive, action: signOut)
+        }
+        .sheet(isPresented: $showsSettings, onDismiss: { if signsOutAfterSettings { signOut() } }) {
+            // Gmail isn't connected yet, so there is nothing to disconnect.
+            SettingsPage(lock: lock, disconnectMail: nil, signOut: { signsOutAfterSettings = true })
+        }
         // As a card landing in the splash, and lighter: the slider has just said "Connected" with a haptic of its own.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.5), trigger: risen)
         .task { await open() }
@@ -128,16 +143,23 @@ struct ConnectGmailPage: View {
         }
     }
 
-    /// The main page's top row (owner, 30 Dec 2026: "title of app is missing"): the name where that page has it, and
-    /// Sign out where it has its glass. The name stays as the main page arrives, as the wallet does.
+    /// The main page's top row (owner, 30 Dec 2026: "title of app is missing", then "show dot doot and settings and
+    /// sigout here pls"): the name where that page has it, and its three dots where it has them, in the same glass and
+    /// with the same menu. Both stay as the main page arrives, as the wallet does. That page's plus and eye are not
+    /// here: there is no card to add before Gmail is connected, and no amount to hide.
     private var topRow: some View {
-        HStack(alignment: .top, spacing: Self.gap) {
+        HStack(spacing: Self.gap) {
             AppName(isTamil: false, size: Self.name, alignment: .leading)
                 .frame(height: Self.glass)
                 .allowsHitTesting(false)
-            SmallButton("Sign out", action: signOut)
-                .frame(height: Self.glass)
-                .opacity(isLeaving ? 0 : 1)
+            MoreMenu(settings: { showsSettings = true }, signOut: { asksToSignOut = true })
+                .buttonStyle(.plain)
+                .foregroundStyle(Color(.ink))
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                // From the slide until the main page is in, the page is on its way and opens nothing. The same
+                // dots are on that page.
+                .allowsHitTesting(phase == .ready)
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
@@ -223,8 +245,9 @@ struct ConnectGmailPage: View {
         finish()
     }
 
-    /// The owner's own cards come up one by one and stand a moment. Then they tuck in and all else fades, which
-    /// leaves the main page's wallet and name. That page takes their place once the cards are at rest.
+    /// The owner's own cards come up one by one and stand a moment. Then they tuck in and the words and the slider
+    /// fade, which leaves the main page's wallet, name and three dots. That page takes their place once the cards are
+    /// at rest.
     private func showCards() async throws {
         try await Task.sleep(for: .seconds(ConnectWallet.risesAfter))
         for card in cards.indices {
