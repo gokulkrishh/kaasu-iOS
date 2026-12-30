@@ -545,7 +545,7 @@ After scanning with build 23: "The scanning is like bit of wobbly, even though t
 - **The line stands still on the card** (`SteadyQuad`): it takes the middle of the last five frames, hardly moves for a small change, follows a real one, and ignores a frame that shows something else or nothing.
 - **It is thick**: white, turning green as it closes, with a dark edge so it shows on a white card.
 - **The camera's picture is held steady** by the system's own video stabilisation.
-- **One button says how far the card is**: "Reading card" and "Processing" in yellow, green as the finished card appears, then "Add to wallet" in blue. The old words roll up and out as the new ones come from below.
+- **One button says how far the card is**: "Reading card" and "Processing" in yellow, green as the finished card appears, then "Add to wallet" in blue. The system's spinner turns beside the words until then. The old words roll up and out as the new ones come from below.
 - **The note is under the button**, on the scanner too, so that the button is in one place on both.
 
 Proposed:
