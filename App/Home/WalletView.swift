@@ -169,23 +169,27 @@ struct WalletView: View {
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
+    /// 34 points for the first three cards. With more they share the leather above காசு.
+    private var rowHeight: CGFloat { min(34, 112 / CGFloat(max(cards.count, 1))) }
+
     private func dueRow(_ card: CreditCard) -> some View {
         HStack(spacing: 8 * scale) {
-            Image(card.art.image)
+            card.art.picture
                 .resizable()
                 .frame(width: 27 * scale, height: 17 * scale)
                 .clipShape(.rect(cornerRadius: 2 * scale))
                 .accessibilityHidden(true)
             Text("\(Text(card.name).font(font(15, .semibold))) \(card.lastFour)")
             Spacer(minLength: 4)
-            Text(card.dueDate.short).font(font(13))
-            PrivateText(card.due.text)
+            // An added card has no statement yet.
+            if let dueDate = card.dueDate { Text(dueDate.short).font(font(13)) }
+            PrivateText(card.due?.text ?? "—")
                 .font(font(15, .semibold))
                 .frame(minWidth: 62 * scale, alignment: .trailing)
         }
         .opacity(tucked.contains(card.id) ? 0.4 : 1)
         .padding(.horizontal, 27 * scale)
-        .frame(height: 34 * scale)
+        .frame(height: rowHeight * scale)
         .contentShape(.rect)
         .accessibilityElement(children: .combine)
     }
@@ -225,8 +229,11 @@ struct CardDuesList: View {
         PageSection(title: "Card dues", total: dues.text) {
             FoldingRows(items: cards, what: "cards") { card in
                 NavigationLink(value: HomeRoute.card(card.id)) {
-                    AmountRow(name: card.name, note: "Due \(card.dueDate.short)", value: card.due.text) { EmptyView() }
-                        .contentShape(.rect)
+                    AmountRow(
+                        name: card.name, note: card.dueDate.map { "Due \($0.short)" } ?? "Nothing due yet",
+                        value: card.due?.text ?? "—"
+                    ) { EmptyView() }
+                    .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
             }

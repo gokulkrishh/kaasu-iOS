@@ -53,6 +53,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Turning the lock off (proposed, 29 Dec 2026)
 - Asterisks, not a blur (owner, 29 Dec 2026)
 - The lock is a switch in settings (owner, 29 Dec 2026)
+- What is kept of a scanned card (proposed, 30 Dec 2026)
 
 ## [Design](decisions/design.md)
 
@@ -111,6 +112,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - No 'Sample only' line (owner, 30 Dec 2026)
 - The details page is the card, what is due, and its history (owner, 30 Dec 2026)
 - The slider is felt while it slides (owner, 30 Dec 2026)
+- Add card is a scanner that keeps the bank's artwork (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

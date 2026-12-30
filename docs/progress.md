@@ -19,6 +19,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
 | Card details page | Built (30 Dec 2026), on made-up data: the row of cards, turning one over, what is due, and the history with search, sort and filter. While searching, the results start at the top of the page. In build 7 |
 | Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
+| Add card | Written (30 Dec 2026): the camera, the reading, the wiping, the Metal animation and the drop into the wallet. The logic is tested. Not yet compiled for the iPhone, and not tried on a real card |
 | Dark mode | Approved with them. The colours are in the app |
 | Settings | A small sheet from the menu, above Sign out (30 Dec 2026): Gmail as a sample, and the version. What it holds is proposed |
 | All expenses ("See all") | Not designed |

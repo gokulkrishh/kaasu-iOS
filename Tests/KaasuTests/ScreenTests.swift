@@ -10,7 +10,7 @@ struct ScreenTests {
         let regalia = page.cards[0]
         #expect(page.expenses(on: regalia).map(\.amount).total == .rupees(21_340))
         #expect(page.nextBill(for: regalia) == .rupees(8_431))
-        #expect(regalia.dueDate.distance(from: page.today) == "in 14 days")
+        #expect(regalia.dueDate?.distance(from: page.today) == "in 14 days")
     }
 
     @Test(arguments: [

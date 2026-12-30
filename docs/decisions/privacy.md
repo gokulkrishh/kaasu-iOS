@@ -45,3 +45,14 @@ Not offered since 30 Dec 2026: "remvoe lock with face id for now" (owner). See "
 About the Face ID step after sign-up: "no need for screen liek this. imo. They can just tutnr on the toggle to lock teh app in settings". The step is gone, and signing in opens the main page.
 
 So the lock starts off, and amounts show, until "Lock with Face ID" is turned on in the menu behind the sliders button. This replaces "on by default". An iPhone that had chosen the lock before this has to turn it on again.
+
+## What is kept of a scanned card (proposed, 30 Dec 2026)
+
+The owner wants the bank's real artwork on an added card, so a picture of it has to be kept. What is kept: that picture with everything private wiped out, the bank, the card's name, credit or debit, the network and the last four digits. Never the photos, the full number, the expiry, the holder's name or the CVV.
+
+- **Wiped, not covered.** The pixels under the number, the name and the dates are thrown away, and the hole is filled only from what is around it (`PictureWipe`). A test proves it: two cards that differ only there give the same picture, byte for byte.
+- **When in doubt, it goes.** A line stays only if it is a word banks print on cards, or stands above the number and isn't a person's name. If only part of the number is read, its whole line goes. If none is read on either side, the place the card standard gives it goes.
+- **Then it is read again**, as a stranger would. Anything still readable is wiped too, up to three times.
+- **It all happens on the iPhone.** Vision finds the card and reads it. Apple's on-device model says which card it is, from the picture on iOS 27 and from the words on iOS 26. Apple's server model is never used. An iPhone without Apple Intelligence goes by plain rules (`CardReader`).
+- **Where it is.** No database (owner, 30 Dec 2026): one small file and a picture for each card, in the app's own folder. They are still there after the app closes. They are locked with the iPhone, are not in its backup, and go at Sign out or with "Remove card".
+- The app switcher's picture never shows the camera or the photo.

@@ -20,6 +20,7 @@ struct HomeView: View {
     @State private var caption = HomeCaption()
     @State private var asksToSignOut = false
     @State private var showsSettings = false
+    @State private var isAddingCard = DebugLaunch.samplesCard
 
     private static let sides: CGFloat = 24
     private static let glass: CGFloat = 44
@@ -60,6 +61,7 @@ struct HomeView: View {
             Button("Sign out", role: .destructive, action: signOut)
         }
         .sheet(isPresented: $showsSettings) { SettingsPage(lock: lock) }
+        .addsCard(isPresented: $isAddingCard)
     }
 
     private func wallet(width: CGFloat) -> some View {
@@ -76,9 +78,17 @@ struct HomeView: View {
         }
     }
 
-    /// The eye and the menu, side by side in one piece of glass.
+    /// The plus, the eye and the menu, side by side in one piece of glass.
     private var topButtons: some View {
         HStack(spacing: 0) {
+            Button {
+                isAddingCard = true
+            } label: {
+                Image(systemName: "plus")
+                    .frame(width: 46, height: Self.glass)
+                    .contentShape(.rect)
+            }
+            .accessibilityLabel("Add a card")
             Button {
                 if lock.isLocked { Task { await lock.unlock() } } else { lock.hide() }
             } label: {

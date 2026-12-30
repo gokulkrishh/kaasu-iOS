@@ -68,8 +68,9 @@ nonisolated extension Overview {
     var cardDuesLine: LedgerLine {
         LedgerLine(
             id: .cardDues, title: "Card dues", total: cardDues,
-            items: cards.map {
-                .init(id: $0.id, name: $0.name, detail: "Due \($0.dueDate.short)", amount: $0.due)
+            items: cards.compactMap { card in
+                guard let due = card.due, let dueDate = card.dueDate else { return nil }
+                return .init(id: card.id, name: card.name, detail: "Due \(dueDate.short)", amount: due)
             })
     }
 

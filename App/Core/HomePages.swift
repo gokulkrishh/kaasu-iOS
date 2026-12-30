@@ -37,7 +37,8 @@ nonisolated extension Overview {
                         amount: Money(minorUnits: abs(changeThisMonth.minorUnits)), end: " this month")),
                 HomePage(
                     id: .cardDues, figure: cardDues,
-                    line: .init(start: "Card dues" + (cards.map(\.dueDate).min().map { ", next on \($0.short)" } ?? ""))
+                    line: .init(
+                        start: "Card dues" + (cards.compactMap(\.dueDate).min().map { ", next on \($0.short)" } ?? ""))
                 ),
             ] + ledger.compactMap(page)
         return pages.sorted { $0.id.rawValue < $1.id.rawValue }

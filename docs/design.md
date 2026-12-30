@@ -19,7 +19,7 @@ Read this before any UI work, and add each new correction.
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
 8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
 9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
-10. **No Add for now** (29 Dec 2026).
+10. **No Add for now** (29 Dec 2026). Since 30 Dec 2026 a card is added by scanning it, correction 54.
 11. **Sign-up says only the name and one short line**, "kaasu" and "Your money, at a glance.", with no list of features (29 Dec 2026).
 12. **The Apple button isn't low on the screen**: 40 points above the bottom safe area, with the words just above it (29 Dec 2026).
 13. **The wallet responds to touch wherever it is shown**: a tap opens it, a sideways drag turns it (29 Dec 2026).
@@ -63,6 +63,8 @@ Read this before any UI work, and add each new correction.
 51. **Sort and filter are two controls**: "can do sort and filter seperately?" They sit at the top right, and search stays at the bottom: "actually elts move this filter and sort top top and keep the search bar at the bottom" (30 Dec 2026).
 52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
 53. **The Gmail slider is felt while it slides**, not only at its end: "I do like slide to conenct but haptis is missing for sliding" (30 Dec 2026).
+54. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
+55. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
 
 ## Colours
 

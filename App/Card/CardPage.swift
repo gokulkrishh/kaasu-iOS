@@ -17,6 +17,9 @@ struct CardPage: View {
     @State private var sort = CardHistory.Sort.newest
     /// Nil shows every category.
     @State private var category: Category?
+    @State private var asksToRemove = false
+    @Environment(CardShelf.self) private var shelf
+    @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// On each side of the card in front: the space between two cards, and the edge of the next.
@@ -54,7 +57,9 @@ struct CardPage: View {
                     .frame(height: isSearching ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
                     .allowsHitTesting(!isSearching)
                     .accessibilityHidden(isSearching)
-                    if let card { history(card) }
+                    if let card {
+                        if overview.history(of: card).expenses.isEmpty { nothingYet(card) } else { history(card) }
+                    }
                 }
                 .padding(.top, 8)
                 .padding(.bottom, 24)
@@ -135,10 +140,10 @@ struct CardPage: View {
 
     private func due(_ card: CreditCard) -> some View {
         VStack(spacing: 4) {
-            PrivateText(card.due.text)
+            PrivateText(card.due?.text ?? "—")
                 .font(Typeface.bold.font(34, relativeTo: .largeTitle))
                 .foregroundStyle(Color(.ink))
-            Text("Due on \(card.dueDate.short)")
+            Text(card.dueDate.map { "Due on \($0.short)" } ?? "No statement yet")
                 .font(Typeface.regular.font(16))
                 .monospacedDigit()
                 .foregroundStyle(Color(.inkSoft))
@@ -146,6 +151,36 @@ struct CardPage: View {
         .contentTransition(reduceMotion ? .opacity : .numericText())
         .frame(maxWidth: .infinity)
         .animation(change, value: card.id)
+    }
+
+    /// A card the owner has just added has no spending, and here it can be taken out again.
+    private func nothingYet(_ card: CreditCard) -> some View {
+        VStack(spacing: 20) {
+            Text("No spending yet.")
+                .font(Typeface.regular.font(17))
+                .foregroundStyle(Color(.inkSoft))
+            if case .scanned = card.art {
+                SmallButton("Remove card") { asksToRemove = true }
+                    .confirmationDialog("Remove \(card.name)?", isPresented: $asksToRemove, titleVisibility: .visible) {
+                        Button("Remove card", role: .destructive) { remove(card.id) }
+                    } message: {
+                        Text("Its picture is deleted from this iPhone.")
+                    }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24)
+    }
+
+    /// Once the page has gone back, so another card isn't seen in its place on the way.
+    private func remove(_ card: CreditCard.ID) {
+        dismiss()
+        Task {
+            try? await Task.sleep(for: .seconds(0.45))
+            withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.5, bounce: 0.2)) {
+                shelf.remove(card)
+            }
+        }
     }
 
     /// Not folded to 3 items: this page is the list.

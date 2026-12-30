@@ -19,27 +19,31 @@ nonisolated enum SplashTimeline {
     private static let dent = 7.0
     private static let springBack = 0.35
 
-    static func fallStart(_ card: Int) -> Double { 0.08 + 0.27 * Double(card) }
-    static func landing(_ card: Int) -> Double { fallStart(card) + fall }
+    /// With more cards than three, which an owner who added some has, they come closer together, and the last one still
+    /// lands when the third did.
+    static func fallStart(_ card: Int, of count: Int = cards) -> Double {
+        0.08 + 0.54 * Double(card) / Double(max(count - 1, 1))
+    }
+    static func landing(_ card: Int, of count: Int = cards) -> Double { fallStart(card, of: count) + fall }
 
     /// How hard a card's landing is felt, 0 to 1. The last one, which ends the fall, is the firmest.
-    static func strength(_ card: Int) -> Double { card == cards - 1 ? 0.85 : 0.6 }
+    static func strength(_ card: Int, of count: Int = cards) -> Double { card == count - 1 ? 0.85 : 0.6 }
 
     /// How far a card has fallen: 0 above the screen, 1 in the wallet. It speeds up as a dropped thing does.
-    static func fallen(_ card: Int, at time: Double) -> Double {
-        let part = clamp((time - fallStart(card)) / fall)
+    static func fallen(_ card: Int, of count: Int = cards, at time: Double) -> Double {
+        let part = clamp((time - fallStart(card, of: count)) / fall)
         return part * part
     }
 
     /// How far a card leans as it falls, in degrees, straight by the time it is in the wallet.
-    static func tilt(_ card: Int, at time: Double) -> Double {
-        [-5, 4, -3][card % 3] * (1 - fallen(card, at: time))
+    static func tilt(_ card: Int, of count: Int = cards, at time: Double) -> Double {
+        [-5, 4, -3][card % 3] * (1 - fallen(card, of: count, at: time))
     }
 
     /// How deep the leather is pressed in, in points: at once on a landing, then back past flat and still.
-    static func press(at time: Double) -> Double {
-        (0..<cards).reduce(0) { sum, card in
-            let since = time - landing(card)
+    static func press(of count: Int = cards, at time: Double) -> Double {
+        (0..<count).reduce(0) { sum, card in
+            let since = time - landing(card, of: count)
             guard since > 0, since < springBack else { return sum }
             let left = 1 - since / springBack
             return sum + dent * sin(since / springBack * 2.5 * .pi) * left * left

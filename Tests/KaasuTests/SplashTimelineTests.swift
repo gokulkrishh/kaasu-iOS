@@ -45,7 +45,7 @@ struct SplashTimelineTests {
 
     /// The shader may only read 14 points away from a pixel (`LeatherPress.reach`), so the dent stays well inside that.
     @Test func theLeatherStaysWithinReach() {
-        let depths = stride(from: 0, through: SplashTimeline.length, by: 1.0 / 240).map(SplashTimeline.press(at:))
+        let depths = stride(from: 0, through: SplashTimeline.length, by: 1.0 / 240).map { SplashTimeline.press(at: $0) }
         #expect((depths.max() ?? 0) > 3)
         #expect(depths.allSatisfy { abs($0) < 12 })
     }
