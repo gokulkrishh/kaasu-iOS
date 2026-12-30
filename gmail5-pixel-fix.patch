@@ -1,0 +1,63 @@
+diff --git a/App/Core/WalletPose.swift b/App/Core/WalletPose.swift
+index 2ddced1..b1eb46e 100644
+--- a/App/Core/WalletPose.swift
++++ b/App/Core/WalletPose.swift
+@@ -52,6 +52,11 @@ nonisolated struct WalletPose: Equatable {
+         return pose
+     }
+ 
++    /// The same wallet with its pocket at this height. The cards keep their places over it, also above the wallet's top.
++    func moved(toPocket pocket: CGFloat) -> WalletPose {
++        WalletPose(cards: cards.map { $0 + pocket - self.pocket }, pocket: pocket)
++    }
++
+     /// The part of a card in sight above the pocket: from its top to the first card in front of it, or to the leather.
+     /// Nil where a card in front hides it.
+     func strip(of card: Int) -> Range<CGFloat>? {
+diff --git a/App/Mail/ConnectGmailPage.swift b/App/Mail/ConnectGmailPage.swift
+index 880990b..84ebcb3 100644
+--- a/App/Mail/ConnectGmailPage.swift
++++ b/App/Mail/ConnectGmailPage.swift
+@@ -123,8 +123,16 @@ struct ConnectGmailPage: View {
+     /// Taps do nothing: here the slider moves the cards. With many cards they stand closer, to stay under the top row.
+     private func wallet(width: CGFloat, tallest: CGFloat) -> some View {
+         let scale = width / WalletPose.width
++        // As tall as the main page's closed wallet, with the cards standing out of it. The wallet's place is rounded to a
++        // pixel, so with two heights it would move by one as that page follows this one. Tucked it is that very wallet:
++        // worked out another way a card could be off by a hair and round to the next pixel.
++        let closed = WalletPose.closed(cards.count)
++        let pose =
++            step == .tucked
++            ? closed
++            : ConnectWallet.pose(step, cards: cards.count, tallest: tallest / scale).moved(toPocket: closed.pocket)
+         return WalletArt(
+-            cards: cards, pose: ConnectWallet.pose(step, cards: cards.count, tallest: tallest / scale),
++            cards: cards, pose: pose,
+             plain: phase != .done, scale: scale, isOpen: step.isOut, turn: shownTurn.wrappedValue
+         ) { EmptyView() }
+         .modifier(TurnsWithFinger(turn: shownTurn) {})
+diff --git a/Tests/KaasuTests/ConnectWalletTests.swift b/Tests/KaasuTests/ConnectWalletTests.swift
+index 92e1714..4fc0d78 100644
+--- a/Tests/KaasuTests/ConnectWalletTests.swift
++++ b/Tests/KaasuTests/ConnectWalletTests.swift
+@@ -84,6 +84,20 @@ struct ConnectWalletTests {
+         #expect(tucked.pocket - tucked.back == closed.pocket - closed.back)
+     }
+ 
++    /// The page lays the wallet out as tall as the main page's closed one, at every step. Only where it is counted from
++    /// changes: the cards stand as far out of it as before.
++    @Test func movedToTheClosedPocketTheCardsStandAsTheyDid() {
++        let closed = WalletPose.closed(3)
++        for step in [ConnectWallet.Step.standing(slid: 0), .standing(slid: 0.4), .inside, .risen(2)] {
++            let pose = pose(step)
++            let moved = pose.moved(toPocket: closed.pocket)
++            #expect(moved.height == closed.height)
++            for card in 0..<3 {
++                #expect(abs((moved.pocket - moved.cards[card]) - (pose.pocket - pose.cards[card])) < 0.001)
++            }
++        }
++    }
++
+     /// With many cards the open wallet is kept under the page's top row, as the main page keeps its own. The leather is
+     /// then where that shorter wallet has it, at every step, and the cards still go all the way in.
+     @Test func withManyCardsTheWalletStaysUnderTheTopRow() {
