@@ -71,7 +71,7 @@ nonisolated enum CardMaker {
             let drawn = CardDrawing.draw(
                 CardDrawing.Scan(
                     photo: front.face, fine: front.fine, words: words.map(\.flat.box), bank: flat.bankBox,
-                    secrets: flat.secrets, unsure: flat.unsure),
+                    secrets: flat.secrets, unsure: flat.unsure, frames: front.frames),
                 hasPattern: hasPattern)
             let left = CardReader.leftovers(in: CardEyes.read(drawn.face, turn: read.turn), after: reading)
             if left.isEmpty || (!hasPattern && words.isEmpty) {

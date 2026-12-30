@@ -117,6 +117,7 @@ Read this before any UI work, and add each new correction.
 105. **One swipe moves one card**: "in card details one swipe shoudl only swipe 1 card. now it acts like scroll." (30 Dec 2026). However fast or long the swipe, on the cards as on the activity.
 106. **The button has a spinner while it works**: "reading cad progrecessing there is spinner missing" (30 Dec 2026). The system's own, beside "Reading card" and "Processing", gone with "Add to wallet".
 107. **Skipping the back isn't a button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." (30 Dec 2026). A small "Skip" in glass at the top right, there only once the front is taken.
+108. **A scanned card looks like the real one, in its real colours**: "the construction of card is not good. I mean, how you are constructing, it's broken." and "I want the exact card uh, from the photo" (30 Dec 2026). The room's light is taken out of the photo first. A plain card is drawn again. A card with a pattern or a picture keeps the bank's own.
 110. **A tap on a row's round symbol changes the category** (proposed, 30 Dec 2026). A menu with the kinds, and the shop keeps the one picked. The row looks the same at rest, and there is no new page. Not the owner's words yet.
 
 ## Colours

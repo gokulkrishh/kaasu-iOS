@@ -520,7 +520,7 @@ It departs from Apple's guidance, which is to name a button after what it does. 
 
 After scanning a real card: "scannign u9 is good but i dont like after. UI is not aligned and button should always be shown but disable." "add it to wallet animation is good but card shold be same as other cads , i mean we should ubild card ui based on image. like in others cards". And: "when you are scanning a card, the UI should be like the 3 example card, but it should use the image to construct that UI for the card."
 
-- **The face is drawn, not photographed** (`CardDrawing`). The card's large shapes are found in the photo and filled again with their own colours, with clean edges (`Outline`). The bank's words are cut out of the photo as flat ink. The chip, the contactless sign and Mastercard's circles are kaasu's own drawings, put where the photo has them. The light and the thin edge are those of the example cards.
+- **The face is drawn, not photographed** (`CardDrawing`), when the card is plain. Since "A scanned card looks like the real one", below, a card with a pattern or a picture keeps its own artwork. The card's large shapes are found in the photo and filled again with their own colours, with clean edges (`Outline`). The bank's words are cut out of the photo as flat ink. The chip, the contactless sign and Mastercard's circles are kaasu's own drawings, put where the photo has them. The light and the thin edge are those of the example cards.
 - It works for any card. The drawings of the three example cards aren't used for a scanned one.
 - **What it is stands in a list** under the card: Bank, Card, Kind, Network, Last four digits. The loose grid is out: "I dont like this ui, its bad i guess. i mean how e represt the values". What is missing says "Add" in blue.
 - **One left edge** for the card, the list and the button.
@@ -533,10 +533,29 @@ Proposed:
 
 - The last four digits aren't on the face, as they aren't on the example cards. They are in the list and on the back.
 - CREDIT or DEBIT is at the top right when the card doesn't print it, or at the lower left when something is there (`FacePlan`).
-- A fine pattern over the whole card is kept, and fades out where the number, the words and the chip are: continued through them, its icons and rings came out broken. A card covered by a picture keeps the picture, continued from what is round the number, which can show as soft patches. Very faint lines are lost.
 - A bank or a card name kaasu doesn't know is left off the face, as it can't be told from a person's name. When the owner types it in the list, the card is drawn again with it. The photos stay in memory until the page closes, for this.
-- A word whose letters can't be told from a busy picture is set in Geist.
+- A word on a plain card whose letters can't be cut out cleanly is set in Geist.
 - The network is found from the scan, not asked for: "asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning" (owner, 30 Dec 2026). First what is plain on the front: its word, or Mastercard's circles. Then the number's first digits, on either side, also of a worn number of which only the start was read (`CardNumber.network`). Then the mark, looked for closely in the corners of both sides, with a letter allowed to be off (`CardWords.mark`). It is asked for only when all of these fail. Small print on the back doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
+
+## A scanned card looks like the real one, in its real colours (owner, 30 Dec 2026)
+
+After a real card with build 23: "And the construction of card is not good. I mean, how you are constructing, it's broken. How can we make it better?" "so that the image construction for the card is good and the app creates a realistic color, everything from the car in app as realistic?" And on a board of three ways: "I want the exact card uh, from the photo in the palette."
+
+What was wrong: the room's light was drawn as if it were the card's colour, the table's edge was in the picture, a reflection became a shape, and flat shapes can't hold a pattern or a picture.
+
+- **The light comes out first** (`CardLight`). What a camera sees is the card's own colour, plus the room mirrored in it, times the light. Mastercard's inks and the chip's metal have known colours, so both can be worked out from them. A black card in a blue room is black again.
+- **The table's edge is trimmed**, and everything on the card moves with it.
+
+Proposed:
+
+- **kaasu picks the way for each card.** A plain card, in a few flat colours, is drawn again, as before. A card with a pattern, a picture or colours that run into each other keeps the bank's own artwork, cleaned. It is artwork when more than a twentieth of the card differs from its flat drawing, or when a large shape isn't one hue.
+- **Up to five photos are joined** (`CardFrames`): a reflection is in another place in each, and the darkest three at a place are the card.
+- Gold on a dark card has a metal sheen, as the example card has. Silver looks the same as white or grey in a photo, so it gets none.
+- The chip, Mastercard's circles and the contactless sign are kaasu's drawings on both kinds. A small mark without words is kept on a plain card.
+- With no Mastercard circles, only the chip tells the light, and a colour can be a little off. With neither, the light stays as it was.
+- **A pattern is put back where the number was** (`PatternRepair`): "some circles are missed. why cant you use Ai to fix them up?" (owner, 30 Dec 2026). Researched on their ask ("Can we use some hugging face model that can do this on device?"), and most patterns need no model. One that repeats is moved over itself, and overlapping circles are each worked out from the arcs still visible. It measures how well that explains what can be seen, and steps aside when it doesn't, so it never guesses.
+- A picture, a pattern that is neither, or a strong reflection in all five photos is still filled from what is beside it (`PictureWipe`), and the patch can be seen. For these a small model on the iPhone is the next step: LaMa (Apache 2.0, 187 MB), or MI-GAN (MIT, about 16 MB) if it does as well. Neither has been run on a card yet.
+- The whole box of the number is wiped, not only its ink. With only the ink wiped, 76 of 96 made-up digits could be read back from where the photo's grain was missing.
 
 ## The scanner is steady, and its button says what is happening (owner, 30 Dec 2026)
 
