@@ -1,6 +1,18 @@
 # Report
 
-## Latest: build 21, Connect Gmail with the Settings button (30 Dec 2026)
+## Latest: build 22, a swipe on the activity moves the cards (30 Dec 2026)
+
+Build 22 is on the iPhone, read back as 0.1.0 22. Head a98c058, pushed. Lint clean, 150 tests in 23 suites pass, the Simulator and iPhone builds pass. Nothing is running.
+
+- **One movement.** The rows stay under the finger, the cards follow at their own pace, the figures roll and it lands as a swipe on the cards does. `card21-list-swipe`, `card21-half`.
+- **Filmed, all as asked:** both ways; let go at a third (returns); a short flick; two flicks in a row (goes two cards); a slanted scroll that later turns sideways (only scrolls); starting on Show less with December open (moves, stays open) and on sort and filter (moves, no menu); from a scrolled page (glides to the top at landing); the empty page under a short list; last card to the left (nothing); hidden amounts; while searching (nothing); Reduce Motion (rows fade in place, the cards still move); the cards' own swipe.
+- **Going back** works as expected: to the right on the first card goes back, and so does the left edge on a middle card.
+- **Two faults found on the way and cured.** With SwiftUI's own animation for the landing, the list that came back stayed where the finger left it. The landing is now worked out frame by frame. And a second quick flick only finished the first one.
+- **Added to Info.plist:** `CADisableMinimumFrameDurationOnPhone`, so the landing can run at 120 frames a second.
+
+Not looked at: the small iPhone, an added card, Reduce Transparency. The frame rate on the iPhone itself was not measured.
+
+## Before that: build 21, Connect Gmail with the Settings button (30 Dec 2026)
 
 Build 21 is on the iPhone, read back as 0.1.0 21. It is build 20 with 940814d merged. Lint clean, 144 tests in 22 suites pass, the Simulator and iPhone builds pass. Nothing is running.
 
