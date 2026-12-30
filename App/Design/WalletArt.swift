@@ -20,8 +20,6 @@ struct WalletArt<Face: View>: View {
     /// How far the wallet is turned by hand, in degrees: `width` sideways, `height` up and down. The light on the
     /// leather and the cards moves with it, and with how the phone is held (`Tilt`).
     var turn = CGSize.zero
-    /// Lets a card grow into its page. Nil where the wallet is only a picture.
-    var zoom: Namespace.ID?
     @ViewBuilder let face: Face
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,7 +50,6 @@ struct WalletArt<Face: View>: View {
             image: plain ? cards[index].plainImage : cards[index].image, size: size, radius: 13 * scale,
             turn: turn
         )
-        .modifier(ZoomSource(id: cards[index], namespace: zoom))
         .rotationEffect(.degrees(lean))
         .shadow(color: .black.opacity(0.3 * shadow), radius: 4.5 * scale, y: -2 * scale)
     }
@@ -122,7 +119,7 @@ private struct Leather: View, Animatable {
 
 /// One card, with a soft sheen on it where the turn puts it (`cardLight`). No band of light crosses it (owner, 29 Dec
 /// 2026).
-private struct CardFace: View, Animatable {
+struct CardFace: View, Animatable {
     let image: ImageResource
     let size: CGSize
     let radius: CGFloat
@@ -144,25 +141,21 @@ private struct CardFace: View, Animatable {
     }
 }
 
-private struct ZoomSource: ViewModifier {
-    let id: CreditCard.Art
-    let namespace: Namespace.ID?
-
-    func body(content: Content) -> some View {
-        if let namespace {
-            content.matchedTransitionSource(id: id, in: namespace)
-        } else {
-            content
-        }
-    }
-}
-
 extension CreditCard.Art {
     var image: ImageResource {
         switch self {
         case .regaliaGold: .cardRegaliaGold
         case .millennia: .cardMillennia
         case .swiggy: .cardSwiggy
+        }
+    }
+
+    /// A dark tone from the card's picture, for its back.
+    var backColor: ColorResource {
+        switch self {
+        case .regaliaGold: .cardBackGold
+        case .millennia: .cardBackBlue
+        case .swiggy: .cardBackDusk
         }
     }
 

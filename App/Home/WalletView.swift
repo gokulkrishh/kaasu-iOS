@@ -12,8 +12,8 @@ struct WalletView: View {
     let width: CGFloat
     /// Its width while open, where there isn't room for all of it.
     let openWidth: CGFloat?
-    /// Lets a card grow into its page. Nil before sign-in: a card opens nothing.
-    let zoom: Namespace.ID?
+    /// Whether a tap on a standing card opens its page. Off before sign-in.
+    let opensCards: Bool
     /// Before sign-in the cards are plain, with no bank's mark (owner, 29 Dec 2026).
     let isSignUp: Bool
     /// Off while the splash's own wallet stands in for this one.
@@ -38,7 +38,8 @@ struct WalletView: View {
 
     init(
         cards: [CreditCard], showsDues: Bool = false, width: CGFloat, openWidth: CGFloat? = nil,
-        zoom: Namespace.ID? = nil, isSignUp: Bool = false, isShown: Bool = true, rest: Double = 0,
+        opensCards: Bool = false, isSignUp: Bool = false, isShown: Bool = true,
+        rest: Double = 0,
         hasSettled: Binding<Bool> = .constant(true), tapsWord: (() -> Void)? = nil,
         changed: @escaping (Bool) -> Void = { _ in }
     ) {
@@ -46,7 +47,7 @@ struct WalletView: View {
         self.showsDues = showsDues
         self.width = width
         self.openWidth = openWidth
-        self.zoom = zoom
+        self.opensCards = opensCards
         self.isSignUp = isSignUp
         self.isShown = isShown
         self.rest = rest
@@ -64,8 +65,7 @@ struct WalletView: View {
 
     var body: some View {
         WalletArt(
-            cards: cards.map(\.art), pose: pose, plain: isSignUp, scale: scale, isOpen: isOpen, turn: turn,
-            zoom: zoom
+            cards: cards.map(\.art), pose: pose, plain: isSignUp, scale: scale, isOpen: isOpen, turn: turn
         ) { face }
         .overlay(alignment: .top) { tapAreas }
         .modifier(TurnsWithFinger(turn: $turn) { hasSettled = true })
@@ -84,26 +84,28 @@ struct WalletView: View {
         toggle()
     }
 
-    /// Over the cards: each one's visible strip when open, their tops when closed.
-    @ViewBuilder private var tapAreas: some View {
-        if isOpen, zoom != nil {
-            VStack(spacing: 0) {
-                ForEach(cards) { card in
-                    NavigationLink(value: HomeRoute.walletCard(card.id)) {
-                        Color.clear.contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    .frame(height: WalletPose.openStep * scale)
-                    .accessibilityLabel("\(card.name), \(card.lastFour)")
-                    .accessibilityHint("Opens the card")
-                }
-            }
-        } else {
+    /// Over the cards. Open, a standing card's part in sight opens its page. Anywhere else opens or closes the wallet.
+    private var tapAreas: some View {
+        ZStack(alignment: .top) {
             Color.clear
                 .frame(height: pose.pocket * scale)
                 .contentShape(.rect)
                 .onTapGesture(perform: toggle)
                 .accessibilityHidden(true)
+            if isOpen, opensCards {
+                ForEach(Array(cards.enumerated()), id: \.element.id) { index, card in
+                    if !tucked.contains(card.id), let strip = pose.strip(of: index) {
+                        NavigationLink(value: HomeRoute.card(card.id)) {
+                            Color.clear.contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .frame(height: (strip.upperBound - strip.lowerBound) * scale)
+                        .accessibilityLabel("\(card.name), \(card.lastFour)")
+                        .accessibilityHint("Opens the card")
+                        .offset(y: strip.lowerBound * scale)
+                    }
+                }
+            }
         }
     }
 

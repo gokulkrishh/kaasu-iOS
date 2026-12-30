@@ -36,6 +36,11 @@ nonisolated struct Overview: Sendable {
         spending.expenses.filter { $0.cardID == card.id && $0.date.yearMonth == today.yearMonth }
     }
 
+    /// Every expense on a card, whatever its month.
+    func history(of card: CreditCard) -> CardHistory {
+        CardHistory(expenses: spending.expenses.filter { $0.cardID == card.id })
+    }
+
     /// Spent on a card since its last statement.
     func nextBill(for card: CreditCard) -> Money {
         spending.expenses.filter { $0.cardID == card.id && $0.date > card.statementDate }.map(\.amount).total
@@ -46,9 +51,23 @@ nonisolated struct CreditCard: Identifiable, Sendable {
     /// The picture of the card, by the bank's real design.
     enum Art: Sendable { case regaliaGold, millennia, swiggy }
 
+    enum Kind: String, Sendable {
+        case credit = "Credit"
+        case debit = "Debit"
+    }
+
+    /// As the card's picture names it.
+    enum Network: String, Sendable {
+        case mastercardWorld = "Mastercard World"
+        case visaSignature = "Visa Signature"
+    }
+
     let id: String
     var bank = "HDFC Bank"
     let name: String
+    var kind = Kind.credit
+    let network: Network
+    /// The only part of the card's number the app keeps.
     let lastFour: String
     let due: Money
     let dueDate: Day

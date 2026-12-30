@@ -13,7 +13,7 @@ Read this before any UI work, and add each new correction.
 1. **Cards must be the bank's real cards**, not invented colours (29 Dec 2026).
 2. **The wallet is leather**, not flat and not red. Worn brown at first, tan saddle calf since (29 Dec 2026).
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
-4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026).
+4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026). A card's history on its details page isn't folded (30 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
 6. **Hidden amounts are asterisks**, `₹****`, not a blur (29 Dec 2026).
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
@@ -39,7 +39,7 @@ Read this before any UI work, and add each new correction.
 27. **The Swiggy card has no Swiggy logo, and HDFC BANK sits at its top left** like the other two (29 Dec 2026).
 28. **Words change like a counter**, letter by letter. Not one word pushing the other out (29 Dec 2026).
 29. **The open cards sit down in the wallet.** The front one shows 44 points above the pocket, less than the 48 between the others: "card is too far up" (29 Dec 2026).
-30. **Only pages that have been built again are shown.** "keep only icon and spash screen" (29 Dec 2026). Since the demo (30 Dec 2026) those are the first screen, the sample page to connect Gmail, and the main page. The card page, Search and Needs review are out of reach.
+30. **Only pages that have been built again are shown.** "keep only icon and spash screen" (29 Dec 2026). Since the demo (30 Dec 2026) those are the first screen, the sample page to connect Gmail, the main page, and a card's details page. Search and Needs review are out of reach.
 31. **After standing in sight, the cards slide into the wallet by themselves**, 1 second after the last one lands: "make 1 sec", "reduce 0.5", from 1.5. Their tops still show, and a touch before then stops it: "slide it back in", "after 1 or 2 secs" (29 Dec 2026).
 32. **The wallet's leather is a little worn, not new:** darker where it is handled, a few fine scratches, soft folds at the mouth: "wallet needs to be little worn out pls" (29 Dec 2026). The icon's wallet stays new.
 33. **The name is "kaasu". A tap on காசு in the wallet's leather changes it to Tamil, and another tap changes it back.** Nothing else does: "word change should only happen if itap tmila waord in wallet and revert back to endgish on tap of it again" (29 Dec 2026). Not a hold, not by itself, and not by a tap on the name.
@@ -57,6 +57,11 @@ Read this before any UI work, and add each new correction.
 45. **Every icon is one of Apple's symbols**: "make sure to use apple symbols ioncs everywhere" (30 Dec 2026).
 46. **No "Sample only" line on the Gmail page**: "remove this text" (30 Dec 2026).
 47. **Few screens**: sign-in, Connect Gmail, home, one details page, and maybe Settings. "We don't want too many screens. Uh, Login, connecting, home page, details page. That's it. Maybe settings." (30 Dec 2026).
+48. **A tap on a card in the wallet opens its details page**, with the card, its amount due and its history: "if i tap the card in wallet it should take me to details of that card ?" (30 Dec 2026).
+49. **A tap turns the card over, and its back is about the card**, with nothing due and no payment: "it should show card details not apayment or due here" (30 Dec 2026).
+50. **A swipe goes to the next card**, with the edges of the cards beside it showing: "like this i should be able to move to next card with swipe right" (30 Dec 2026).
+51. **Sort and filter are two controls**: "can do sort and filter seperately?" (30 Dec 2026). Not built yet.
+52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
 
 ## Colours
 
@@ -74,6 +79,9 @@ In the asset catalog, by these names.
 | BlueText | `#1E6EF4` | `#5CB8FF` | Small blue words, in bold |
 | WalletInk | `#FFF6E8` | the same | Words on the leather |
 | WalletEdge | `#381B11` | the same | The wallet's back layer, where it shows under the front one |
+| CardBackGold | `#33251D` | the same | The back of Regalia Gold |
+| CardBackBlue | `#16375A` | the same | The back of Millennia |
+| CardBackDusk | `#2C2450` | the same | The back of Swiggy |
 
 Text keeps at least 4.5:1 against what is behind it. Bold text may go down to 3:1, as Apple's accessibility page allows: white on the blue buttons is 3.5:1 in light and 3.2:1 in dark.
 

@@ -36,6 +36,14 @@ nonisolated struct WalletPose: Equatable {
         return pose
     }
 
+    /// The part of a card in sight above the pocket: from its top to the first card in front of it, or to the leather.
+    /// Nil where a card in front hides it.
+    func strip(of card: Int) -> Range<CGFloat>? {
+        let top = cards[card]
+        let bottom = min(pocket, cards[(card + 1)...].min() ?? pocket)
+        return top < bottom ? top..<bottom : nil
+    }
+
     private static func stacked(_ count: Int, step: CGFloat, pocketGap: CGFloat = 16) -> WalletPose {
         let cards = (0..<count).map { CGFloat($0) * step }
         return WalletPose(cards: cards, pocket: (cards.last ?? 0) + pocketGap)

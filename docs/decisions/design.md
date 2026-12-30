@@ -415,3 +415,26 @@ Where it departs from Apple's guidelines: a row is 34 points tall, under their 4
 ## No 'Sample only' line (owner, 30 Dec 2026)
 
 "remove this text", about "Sample only. No mail is read." under the Gmail slider. Nothing takes its place, and the rest of the page stays where it was. A problem with connecting is still written there. Settings doesn't say it either. "Every amount here is made up." stays, in Settings under the version.
+
+## The details page is the card, what is due, and its history (owner, 30 Dec 2026)
+
+"how do i see details of a card? if i tap the card in wallet it should take me to details of that card ?" A tap on a card standing in the open wallet opens its page.
+
+What the owner asked for, in their words:
+
+- **The card turns over.** "Show details page should have card i should be able to tap the card details and flip the card too. May be tap should flip?" A tap turns it, and another turns it back.
+- **The back is about the card, not the money.** "it should show card details not apayment or due here", on a drawing whose back had the due, the statement date and the spending. It has five lines: Bank, Card, Kind, Network and Ends in. kaasu keeps only the last four digits, so there is no full number, expiry, name or CVV.
+- **A swipe goes to the next card.** "like this i should be able to move to next card with swipe right. Show show main card and next card liek this so i csn swipe to move next card dertails", with a picture of the card row in Wise. The edges of the cards on either side show, and everything under the row changes with the card.
+- **What is due is one big figure** with its date under it: "but this should A like cost and due date".
+- **The history is every expense on that card**, newest first: "History search, filter and sort", "list of history ertc". This is the exception to "Long lists show 3 items": the page is the list, so it isn't folded.
+- **The list fades at the bottom of the screen**: "i lke the progressive blur here."
+
+Still open, for the owner to pick: where search, sort and filter sit, and how a row looks. They picked "A · Search at the bottom" on the card, and said "i like this lets do this instead" on drawing B. Sort and filter are to be two controls: "can do sort and filter seperately?" Until then `CardHistory` has the searching, sorting and filtering, with tests, and no control uses it. A row is one plain line.
+
+Proposed:
+
+- The page slides in as Apple's own pages do, with the system's back button and swipe from the edge. Growing it out of the wallet's card was tried and dropped: the page faded in over a second, larger copy of the card.
+- A card is the screen's width less 72 points, with 12 between two and about 24 of the next one showing. The turn takes half a second and is felt lightly. A card swiped away comes back front up.
+- The back is one dark tone from the card's picture, with a dark stripe.
+- The fade is a blur on each row over about the last 90 points, as the system's own needs a bar at the bottom. The last expense scrolls clear of it.
+- With Reduce Motion the figure and the list fade instead of rolling.

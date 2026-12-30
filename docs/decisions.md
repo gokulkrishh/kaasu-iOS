@@ -109,6 +109,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 - Apple's symbols for every icon (owner, 30 Dec 2026)
 - No 'Sample only' line (owner, 30 Dec 2026)
+- The details page is the card, what is due, and its history (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

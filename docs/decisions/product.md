@@ -62,4 +62,4 @@ Open: an expense added by hand and then read from an email would count twice. Th
 
 "We don't want too many screens. Uh, Login, connecting, home page, details page. That's it. Maybe settings."
 
-So kaasu is sign-in, Connect Gmail, home, one details page, and maybe Settings. There are no separate Search and Needs review pages. Their files stay in the project, unused. The details page is drawn for the owner to approve before it is built, and until then a tap on a card opens nothing.
+So kaasu is sign-in, Connect Gmail, home, one details page, and maybe Settings. There are no separate Search and Needs review pages. Their files stay in the project, unused. The details page opens with a tap on a card in the wallet (see design.md).

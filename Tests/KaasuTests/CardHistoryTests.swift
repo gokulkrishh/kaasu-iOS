@@ -1,0 +1,54 @@
+import Testing
+
+@testable import Kaasu
+
+struct CardHistoryTests {
+    private func history(_ card: String) throws -> CardHistory {
+        let overview = Overview.sample
+        return overview.history(of: try #require(overview.cards.first { $0.id == card }))
+    }
+
+    private func names(_ expenses: [Expense]) -> [String] { expenses.map(\.merchant) }
+
+    @Test func itHasEveryMonthNewestFirst() throws {
+        let swiggy = try history("swiggy")
+        #expect(swiggy.expenses.map(\.date.short) == ["21 Dec", "16 Dec", "8 Dec", "28 Nov"])
+        #expect(names(try history("millennia").expenses) == ["Airtel"])
+    }
+
+    @Test func searchReadsTheMerchantAndTheCategoryInAnyCase() throws {
+        let regalia = try history("regalia")
+        #expect(names(regalia.shown(search: "bigb")) == ["BigBasket"])
+        #expect(names(regalia.shown(search: "SHOPPING")) == ["Croma", "Myntra", "Decathlon"])
+        #expect(names(regalia.shown(search: " shopping  cro ")) == ["Croma"])
+        #expect(regalia.shown(search: "  ").count == regalia.expenses.count)
+        #expect(regalia.shown(search: "rent").isEmpty)
+    }
+
+    @Test func itSortsFourWays() throws {
+        let regalia = try history("regalia")
+        #expect(names(regalia.shown(sort: .newest)).first == "BigBasket")
+        #expect(names(regalia.shown(sort: .oldest)).first == "Decathlon")
+        #expect(names(regalia.shown(sort: .largest)).prefix(2) == ["Croma", "Decathlon"])
+        #expect(names(regalia.shown(sort: .smallest)).prefix(2) == ["Saravana Bhavan", "ACT Fibernet"])
+    }
+
+    @Test func tiesStayNewestFirstUnlessOldestIsAsked() {
+        func expense(_ id: String, _ day: Int) -> Expense {
+            Expense(id: id, merchant: id, category: .food, date: Day(2026, 12, day), amount: .rupees(100))
+        }
+        let history = CardHistory(expenses: [expense("a", 1), expense("c", 3), expense("b", 2)])
+        #expect(names(history.shown(sort: .largest)) == ["c", "b", "a"])
+        #expect(names(history.shown(sort: .smallest)) == ["c", "b", "a"])
+        #expect(names(history.shown(sort: .oldest)) == ["a", "b", "c"])
+    }
+
+    @Test func itFiltersByTheCategoriesTheCardHas() throws {
+        let regalia = try history("regalia")
+        #expect(regalia.categories == [.food, .groceries, .travel, .shopping, .bills])
+        #expect(try history("swiggy").categories == [.food])
+        #expect(names(regalia.shown(only: .bills)) == ["ACT Fibernet"])
+        #expect(names(regalia.shown(search: "croma", only: .food)) == [])
+        #expect(names(regalia.shown(sort: .smallest, only: .shopping)) == ["Myntra", "Decathlon", "Croma"])
+    }
+}

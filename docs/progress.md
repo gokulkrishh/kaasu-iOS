@@ -8,16 +8,17 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 
 **Shown now** (owner, 30 Dec 2026): a demo on made-up data, with no server and no Gmail. The icon, the launch picture, the splash, the first screen, the sample page to connect Gmail, and the main page with its settings menu. The Face ID lock is written but not offered for now.
 
-**Written but not shown:** the card page, Search and Needs review. Their files are still in the project. One details page takes the card page's place once it is drawn and approved; Search and Needs review don't come back as pages of their own (owner, 30 Dec 2026). What is said below about looking at them was true before they were unhooked.
+**Written but not shown:** Search and Needs review. Their files are still in the project. They don't come back as pages of their own (owner, 30 Dec 2026). What is said below about looking at them was true before they were unhooked.
 
 | Part | State |
 |---|---|
 | First screen, in direction A | Written (29 Dec 2026): dark only, Geist, the tan leather drawn as a hide with small stitches modelled as thread, the cards falling into a stack, "kaasu" rolling over to காசு with its line on a tap on the word on the leather, and back on another, and the light that moves, in Metal. The owner tries it on their iPhone before the next page starts |
 | Connect Gmail | A sample for now (29 Dec 2026): the slider works, and its answer is made up. Once it says Connected, the main page follows, and it is not asked again until Sign out. No Google sign-in, and no mail is read. How the real one works is still to be decided |
-| Main screen, wallet, lock | Made simpler (30 Dec 2026), on made-up data: one number under the wallet, with seven pages to swipe through, which the owner picked from three. A tap on a card's name on the leather tucks that card in. The owner tries it on their iPhone next. A card in the wallet opens nothing until the details page is built |
+| Main screen, wallet, lock | Made simpler (30 Dec 2026), on made-up data: one number under the wallet, with seven pages to swipe through, which the owner picked from three. A tap on a card's name on the leather tucks that card in. The owner tries it on their iPhone next. |
 | Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards standing out in a stack, and a tap is felt as each one lands. The cards then slide into the wallet by themselves |
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
-| Card page, Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
+| Card details page | First part built (30 Dec 2026), on made-up data: the row of cards, turning one over, what is due, and the history. Next the owner picks where search, sort and filter sit and how a row looks. Not on the iPhone yet |
+| Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
 | Settings | A small sheet from the menu, above Sign out (30 Dec 2026): Gmail as a sample, and the version. What it holds is proposed |
 | All expenses ("See all") | Not designed |

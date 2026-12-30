@@ -7,13 +7,16 @@ nonisolated extension Overview {
         changeThisMonth: .rupees(41_300),
         cards: [
             CreditCard(
-                id: "regalia", name: "Regalia Gold", lastFour: "4021", due: .rupees(18_460), dueDate: Day(2027, 1, 12),
+                id: "regalia", name: "Regalia Gold", network: .mastercardWorld, lastFour: "4021", due: .rupees(18_460),
+                dueDate: Day(2027, 1, 12),
                 statementDate: Day(2026, 12, 23), art: .regaliaGold),
             CreditCard(
-                id: "millennia", name: "Millennia", lastFour: "7718", due: .rupees(6_240), dueDate: Day(2027, 1, 18),
+                id: "millennia", name: "Millennia", network: .visaSignature, lastFour: "7718", due: .rupees(6_240),
+                dueDate: Day(2027, 1, 18),
                 statementDate: Day(2026, 12, 26), art: .millennia),
             CreditCard(
-                id: "swiggy", name: "Swiggy", lastFour: "3305", due: .rupees(2_380), dueDate: Day(2027, 1, 21),
+                id: "swiggy", name: "Swiggy", network: .mastercardWorld, lastFour: "3305", due: .rupees(2_380),
+                dueDate: Day(2027, 1, 21),
                 statementDate: Day(2026, 12, 27), art: .swiggy),
         ],
         banks: [

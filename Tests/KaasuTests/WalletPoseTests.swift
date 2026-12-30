@@ -32,4 +32,15 @@ struct WalletPoseTests {
         #expect(open.tucking([]) == open)
         #expect(open.tucking([7]) == open)
     }
+
+    @Test func aStripReachesTheCardInFrontOrTheLeather() {
+        let open = WalletPose.open(3)
+        #expect(open.strip(of: 0) == 0..<48)
+        #expect(open.strip(of: 2) == 96..<open.pocket)
+        // With the front card down, more of the one behind can be tapped.
+        let tucked = open.tucking([2])
+        #expect(tucked.strip(of: 1) == 48..<tucked.cards[2])
+        // A card put down behind one that stands is out of sight.
+        #expect(open.tucking([0]).strip(of: 0) == nil)
+    }
 }

@@ -1,9 +1,7 @@
 import SwiftUI
 
-/// The screens the page opens. None is opened for now: the card page is built again next.
+/// The screens the page opens. Only a card's page, for now.
 nonisolated enum HomeRoute: Hashable, Sendable {
-    /// From the wallet, where the card grows into its page.
-    case walletCard(CreditCard.ID)
     case card(CreditCard.ID)
     case search
     case review
@@ -27,6 +25,21 @@ struct HomeView: View {
     private static let glass: CGFloat = 44
 
     var body: some View {
+        NavigationStack {
+            page
+                .background(Color(.page))
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                .navigationDestination(for: HomeRoute.self) { route in
+                    switch route {
+                    case .card(let id): CardPage(card: id, overview: overview)
+                    // Not opened from anywhere: there are no such pages (owner, 30 Dec 2026).
+                    case .search, .review: EmptyView()
+                    }
+                }
+        }
+    }
+
+    private var page: some View {
         GeometryReader { proxy in
             let place = WalletPlace(in: proxy.size, sides: Self.sides, cards: overview.cards.count)
             VStack(spacing: 0) {
@@ -51,7 +64,7 @@ struct HomeView: View {
 
     private func wallet(width: CGFloat) -> some View {
         WalletView(
-            cards: overview.cards, showsDues: true, width: width,
+            cards: overview.cards, showsDues: true, width: width, opensCards: true,
             changed: { caption.walletChanged(isOpen: $0) }
         )
         .compositingGroup()

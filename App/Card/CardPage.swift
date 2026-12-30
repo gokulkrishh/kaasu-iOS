@@ -1,75 +1,140 @@
 import SwiftUI
 
-/// One credit card: its picture, what is due and when, what the next bill has so far, and this month's expenses on it.
+/// The details page (owner, 30 Dec 2026): the cards side by side, what is due on the one in front, and every expense on
+/// it. A swipe goes to the next card, and a tap turns the card over.
 struct CardPage: View {
-    let card: CreditCard
     let overview: Overview
-    let lock: AppLock
+    /// The card in front.
+    @State private var current: CreditCard.ID
+    @State private var position = ScrollPosition(idType: CreditCard.ID.self)
+    @State private var isFlipped = false
+    /// Turns by a tap, so the one a swipe undoes isn't felt.
+    @State private var flips = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    var body: some View {
-        let expenses = overview.expenses(on: card)
-        let nextBill = overview.nextBill(for: card)
-        ScrollView {
-            VStack(spacing: 30) {
-                VStack(spacing: 12) {
-                    Image(card.art.image)
-                        .resizable()
-                        .aspectRatio(WalletPose.card.width / WalletPose.card.height, contentMode: .fit)
-                        .clipShape(.rect(cornerRadius: 14))
-                        .shadow(color: .black.opacity(0.26), radius: 12, y: 10)
-                        .accessibilityLabel("\(card.bank) \(card.name) card")
-                    Text("\(card.bank) ·· \(card.lastFour)")
-                        .font(.subheadline)
-                        .foregroundStyle(Color(.inkSoft))
-                        .multilineTextAlignment(.center)
-                        .accessibilityLabel("\(card.bank), ending \(card.lastFour)")
-                }
-                due(nextBill)
-                PageSection(
-                    title: "Spent in \(overview.spending.monthName)", total: expenses.map(\.amount).total.text
-                ) {
-                    if expenses.isEmpty {
-                        Text("Nothing yet.")
-                            .foregroundStyle(Color(.inkSoft))
-                            .padding(.vertical, 14)
-                    }
-                    FoldingRows(items: expenses, what: "expenses") { expense in
-                        AmountRow(
-                            name: expense.merchant,
-                            note: "\(expense.category.rawValue) · \(expense.date.text(today: overview.today))",
-                            value: expense.amount.text
-                        ) { EmptyView() }
-                    }
-                }
-            }
-            .padding(.horizontal, 16)
-            .padding(.vertical, 16)
-        }
-        .background(Color(.page))
-        .navigationTitle(card.name)
-        .navigationBarTitleDisplayMode(.inline)
-        .safeAreaInset(edge: .bottom) { if lock.isLocked { UnlockBar(lock: lock) } }
+    /// On each side of the card in front: the space between two cards, and the edge of the next.
+    private static let aside: CGFloat = 36
+    private static let gap: CGFloat = 12
+    private static let sides: CGFloat = 24
+
+    /// 0 opens the row on the first card, 1 on the last.
+    private let opensAt: Double
+
+    init(card: CreditCard.ID, overview: Overview) {
+        self.overview = overview
+        _current = State(initialValue: card)
+        let index = overview.cards.firstIndex { $0.id == card } ?? 0
+        opensAt = Double(index) / Double(max(1, overview.cards.count - 1))
     }
 
-    private func due(_ nextBill: Money) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Due \(card.dueDate.short), \(card.dueDate.distance(from: overview.today))")
-                    .font(.subheadline)
-                PrivateText(card.due.text)
-                    .font(.title.bold())
-                    .foregroundStyle(Color(.ink))
-                Text("From your statement, \(card.statementDate.short)").font(.footnote)
+    private var card: CreditCard? { overview.cards.first { $0.id == current } ?? overview.cards.first }
+
+    var body: some View {
+        GeometryReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    row(width: max(0, proxy.size.width - Self.aside * 2))
+                    if let card {
+                        due(card).padding(.top, 28)
+                        history(card).padding(.top, 28)
+                    }
+                }
+                .padding(.top, 8)
+                // The last expense scrolls clear of the fade.
+                .padding(.bottom, 96)
             }
-            .foregroundStyle(Color(.inkSoft))
-            .padding(.vertical, 14)
-            .accessibilityElement(children: .combine)
-            RowLine()
-            AmountRow(
-                name: "On the next bill", note: "From alerts, \(overview.today.short)",
-                value: nextBill.text(estimate: nextBill != .rupees(0))
-            ) { EmptyView() }
         }
-        .pageCard()
+        .background(Color(.page))
+        .navigationBarTitleDisplayMode(.inline)
+        .sensoryFeedback(.impact(weight: .light), trigger: flips)
+        .onChange(of: current) { isFlipped = false }
+    }
+
+    private func row(width: CGFloat) -> some View {
+        let size = CGSize(width: width, height: width * WalletPose.card.height / WalletPose.card.width)
+        return ScrollView(.horizontal) {
+            HStack(spacing: Self.gap) {
+                ForEach(overview.cards) { card in
+                    FlippingCard(card: card, size: size, isFlipped: isFlipped && card.id == current) {
+                        isFlipped.toggle()
+                        flips += 1
+                    }
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .contentMargins(.horizontal, Self.aside, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
+        .scrollPosition($position)
+        // Where the tapped card is along the row. A position set by the card's id before the row is laid out isn't kept.
+        .defaultScrollAnchor(UnitPoint(x: opensAt, y: 0.5), for: .initialOffset)
+        .onChange(of: position.viewID(type: CreditCard.ID.self)) { _, card in
+            if let card { current = card }
+        }
+        .scrollIndicators(.hidden)
+        // A card turning over comes nearer than its frame.
+        .scrollClipDisabled()
+        .frame(height: size.height)
+    }
+
+    private func due(_ card: CreditCard) -> some View {
+        VStack(spacing: 4) {
+            PrivateText(card.due.text)
+                .font(Typeface.bold.font(34, relativeTo: .largeTitle))
+                .foregroundStyle(Color(.ink))
+            Text("Due on \(card.dueDate.short)")
+                .font(Typeface.regular.font(16))
+                .monospacedDigit()
+                .foregroundStyle(Color(.inkSoft))
+        }
+        .contentTransition(reduceMotion ? .opacity : .numericText())
+        .frame(maxWidth: .infinity)
+        .animation(change, value: card.id)
+    }
+
+    /// Not folded to 3 items: this page is the list.
+    private func history(_ card: CreditCard) -> some View {
+        ZStack(alignment: .top) {
+            LazyVStack(spacing: 0) {
+                let expenses = overview.history(of: card).shown()
+                ForEach(expenses) { expense in
+                    HistoryRow(expense: expense, today: overview.today, hasLine: expense.id != expenses.last?.id)
+                        .fadesAtBottom()
+                }
+            }
+            .id(card.id)
+            .transition(.opacity)
+        }
+        .padding(.horizontal, Self.sides)
+        .animation(change, value: card.id)
+    }
+
+    private var change: Animation { reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.5) }
+}
+
+/// One expense on one line. How the row looks is still to be picked by the owner.
+private struct HistoryRow: View {
+    let expense: Expense
+    let today: Day
+    let hasLine: Bool
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(verbatim: expense.merchant)
+                .foregroundStyle(Color(.ink))
+            Spacer(minLength: 0)
+            Text(verbatim: expense.date.text(today: today))
+                .font(Typeface.regular.font(15))
+                .foregroundStyle(Color(.inkSoft))
+            PrivateText(expense.amount.text)
+                .font(Typeface.medium.font(17))
+                .foregroundStyle(Color(.ink))
+                .frame(minWidth: 64, alignment: .trailing)
+        }
+        .font(Typeface.regular.font(17))
+        .lineLimit(1)
+        .frame(minHeight: 48)
+        .overlay(alignment: .bottom) { if hasLine { RowLine() } }
+        .accessibilityElement(children: .combine)
     }
 }
