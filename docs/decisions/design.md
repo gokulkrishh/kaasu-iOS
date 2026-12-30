@@ -698,6 +698,18 @@ So the last 62 points of the page, a little over one row, blur and dim the rows 
 - **This departs from Apple's guidelines, by the owner's choice.** Scroll views says to use a scroll edge effect only behind floating controls, and that it isn't decoration.
 - With Reduce Transparency the rows only dim.
 
+## A card's activity is by month (owner, 30 Dec 2026)
+
+The owner: "list in details should be by month". Read as a heading for each month, "December", then "November", with that month's expenses under it. All of them are open, with nothing to tap.
+
+- The heading is small and grey, in line with "Activity". It moves with the rows in a swipe and as the page scrolls.
+- A filter or a search leaves out the months with nothing to show.
+- Only what follows is a proposal (proposed, 30 Dec 2026):
+  - Highest and Lowest are one list with no months, so the largest or the smallest of all comes first.
+  - A month has its year only when that isn't this year.
+  - The headings have no totals.
+  - They aren't pinned to the top, where the back and search buttons are.
+
 ## Disconnect Gmail has no icon (owner, 30 Dec 2026)
 
 13:49 UTC: "remove icon in disconnect gmail in settings when its open". The menu item in Settings is the words alone, still red.

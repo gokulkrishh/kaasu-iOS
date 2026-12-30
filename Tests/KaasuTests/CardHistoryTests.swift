@@ -44,6 +44,46 @@ struct CardHistoryTests {
         #expect(names(regalia.shown(sort: .lowest)).prefix(2) == ["Netflix", "Blinkit"])
     }
 
+    @Test func itIsByMonthInTheListsOrder() throws {
+        let regalia = try history("regalia")
+        let december = YearMonth(year: 2026, month: 12)
+        let november = YearMonth(year: 2026, month: 11)
+        let newest = regalia.groups()
+        #expect(newest.map(\.month) == [december, november])
+        #expect(newest.flatMap(\.expenses).map(\.id) == regalia.shown().map(\.id))
+        let oldest = regalia.groups(sort: .oldest)
+        #expect(oldest.map(\.month) == [november, december])
+        #expect(oldest.flatMap(\.expenses).map(\.id) == regalia.shown(sort: .oldest).map(\.id))
+        #expect(try history("millennia").groups().map(\.month) == [december])
+    }
+
+    @Test func byAmountItIsOneListWithNoMonth() throws {
+        let regalia = try history("regalia")
+        for sort in [CardHistory.Sort.highest, .lowest] {
+            let groups = regalia.groups(sort: sort)
+            #expect(groups.map(\.month) == [nil])
+            #expect(groups.first?.title(today: Overview.sample.today) == nil)
+            #expect(groups.first?.expenses.map(\.id) == regalia.shown(sort: sort).map(\.id))
+        }
+    }
+
+    @Test func aMonthWithNothingToShowIsNotThere() throws {
+        let regalia = try history("regalia")
+        #expect(regalia.groups(search: "netflix").map(\.month) == [YearMonth(year: 2026, month: 11)])
+        #expect(regalia.groups(search: "rent").isEmpty)
+        #expect(regalia.groups(search: "croma", only: .food).isEmpty)
+    }
+
+    @Test func aMonthHasItsYearOnlyWhenItIsNotThisOne() {
+        let months = [Day(2027, 1, 2), Day(2026, 12, 30), Day(2025, 12, 30)]
+        let history = CardHistory(
+            expenses: months.enumerated().map {
+                Expense(id: "\($0)", merchant: "a", category: .food, date: $1, amount: .rupees(100))
+            })
+        let titles = history.groups().map { $0.title(today: Day(2027, 1, 5)) }
+        #expect(titles == ["January", "December 2026", "December 2025"])
+    }
+
     @Test func tiesStayNewestFirstUnlessOldestIsAsked() {
         func expense(_ id: String, _ day: Int) -> Expense {
             Expense(id: id, merchant: id, category: .food, date: Day(2026, 12, day), amount: .rupees(100))
