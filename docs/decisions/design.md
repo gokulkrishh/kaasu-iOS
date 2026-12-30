@@ -448,6 +448,8 @@ Where it departs from Apple's guidelines: a row is 34 points tall, under their 4
 
 ## The details page is the card, what is due, and its history (owner, 30 Dec 2026)
 
+Changed in part the same day: see "A card's page has the three sums and its activity" for the due line, the title, where search, sort and filter are, the rows, and how one card changes to the next.
+
 "how do i see details of a card? if i tap the card in wallet it should take me to details of that card ?" A tap on a card standing in the open wallet opens its page.
 
 What the owner asked for, in their words:
@@ -638,3 +640,30 @@ At a launch home used to fade in as a whole, wallet and all. On a slow launch it
 - The first screen does the same: its name, its line and the Apple button fade in, and its wallet doesn't.
 
 Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so do Sign out and the way from Connect Gmail to home.
+
+## A card's page has the three sums and its activity (owner, 30 Dec 2026)
+
+The owner's words, each on a picture of the page on their iPhone:
+
+- 13:17 UTC: "This should also use today, this week, this month. And title is missing, activity, and the icon is also missing."
+- 13:18 UTC: "The transition for the text for the card change is not good actually. I mean, the activity for the cards when I swipe to next card is not good. Fix it or make it better."
+- 13:19 UTC: "Actually, let's show the sort and filter on the right side of activity title."
+- 13:19 UTC: "Sort should be newest, oldest, highest, lowest."
+- 13:20 UTC: "and move the search to where sorting and filter is there. I mean, the top right."
+
+So under each card are the same three sums as on home, over that card's own expenses. Under them is the title "Activity" with sort and filter at its right. Each expense has a symbol for its kind. Search is a button at the top right, and nothing sits at the bottom of the page. This replaces the owner's two earlier picks of a search bar at the bottom, and "actually elts move this filter and sort top top".
+
+Search in the top bar is one of Apple's own places for it, so it isn't a departure. Search fields, iOS: "You can include search in a top toolbar, also called a navigation bar, where it appears as a toolbar button." The same page says "Place search at the bottom if there's room."
+
+It departs from Apple's guidelines in one place. Sort and filter are Liquid Glass inside the page's content, and scroll with it. Materials: "Don't use Liquid Glass in the content layer." and "Use Liquid Glass effects sparingly." They are there because the owner asked for them beside the title, and because kaasu puts glass on every button, as `SmallButton` does inside a page. One way to follow Apple later, only if the owner wants it: pin the title row under the top bar once the list scrolls, so the rows pass under the glass.
+
+Proposed:
+
+- What is due is one quiet line, "₹18,460 due on 12 Jan", in place of the large figure.
+- The three sums are equal thirds, as a card's today is often ₹0 and shouldn't lead.
+- No line says where the sums come from: the rows under them are their source.
+- What stands under a card is its sheet, and it travels with the card, under the finger. It fades by how far its card is from the front, so two cards' words are never on top of each other. Nothing rolls or cross-fades. A light tick is felt as the front card changes.
+- With Reduce Motion the sheets stay in place: the old one is gone before the new one shows.
+- A swipe that ends with the page scrolled down brings it to the top, so a shorter list doesn't make it jump.
+- A card with no spending keeps "No spending yet.", with no sums and no title.
+- The search field is Apple's own, under the top bar. Pulling the page down shows it too. The system keeps its own search button at the bottom on iPhone, so the button at the top is the app's.
