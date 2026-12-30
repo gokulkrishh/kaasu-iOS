@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Not shown for now: home has every figure at once (`HomeFigures`).
+/// Not shown for now: home is three numbers (`HomeSpentView`).
 ///
 /// The one number under the wallet, the line that says what it is, and a dot for each page. A swipe or a tap changes
 /// the page. Nothing slides: the figure and the line roll over like a counter, as the name does on the first screen.

@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Not shown for now: home is three numbers (`HomeSpentView`).
+///
 /// Every figure on home, in sight at once (owner, 30 Dec 2026): net worth with its change this month, and six tiles.
 /// Nothing here is a button. The tiles stand in until the owner picks how home looks.
 struct HomeFigures: View {

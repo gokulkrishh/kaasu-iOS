@@ -376,7 +376,7 @@ Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are 
 
 Three were drawn: A, one number under the wallet; B, the number and then the wallet; C, three answers. The owner picked "A · One number" (30 Dec 2026).
 
-Its paging is replaced by "Home shows every figure at once": the pages, the dots and the change when the wallet opens are gone. The wallet's place stays.
+Its paging is replaced by "Home is three numbers": the pages, the dots and the change when the wallet opens are gone. The wallet's place stays.
 
 What A is:
 
@@ -556,6 +556,8 @@ Proposed:
 
 ## Home shows every figure at once: no swiping or tapping to see figures (owner, 30 Dec 2026)
 
+The tiles below were in build 12 only. "Home is three numbers" replaces them. That no figure waits behind a swipe or a tap still holds.
+
 "we have slides to see more data (showing dot dot beow), it feels too many interations to see data which is not good.", and again, pinned on the page dots: "i dont like the Ui where i have to tap to see all data i already told you". So no figure on home waits behind a swipe, a tap or a page.
 
 How home looks in the end is not decided: three new drawings were turned down the same day ("None, think again").
@@ -572,4 +574,24 @@ What the stand-in leaves out, to be settled with the final look:
 - The next due date shows only on the open wallet.
 - "below November" is not shown.
 
-`HomeCaptionView`, `HomePage` and `HomeCaption` are kept. Only the net worth page of `HomePage` is used.
+`HomeCaptionView`, `HomePage` and `HomeCaption` are kept.
+
+## Home is three numbers: spent today, this week, this month (owner, 30 Dec 2026)
+
+"cI want a kassu app with three numbers * what I spent today * what I spent this week * what I spent this month", then "think along this pls".
+
+So home is the wallet and those three figures, all in sight, with no swiping or tapping to see figures: "we have slides to see more data (showing dot dot beow), it feels too many interations to see data which is not good.", and "i dont like the Ui where i have to tap to see all data i already told you". This replaces the pages of "Home is one number under the wallet" and the tiles above. Opening the wallet changes nothing under it.
+
+Net worth, card dues, bank, investments, things and loans are off home. Their code, data and tests are kept.
+
+Proposed:
+
+- Today leads, large, and the week and the month stand under it side by side. The names say when.
+- What counts as spent is every expense the app knows: cards, UPI and payments from the bank. A transfer to the owner's own account and a card bill payment don't count. The owner has been asked about these and has not answered.
+- The week starts on the day the phone's calendar has it start.
+- At the start of a month the week can be more than the month, as it began in the month before. That is correct.
+
+Left out for now, to settle with the owner:
+
+- The three figures don't say where they came from, which every figure should.
+- UPI and bank payments count in the sums, but no page lists them.

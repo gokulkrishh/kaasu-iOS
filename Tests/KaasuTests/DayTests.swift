@@ -20,4 +20,11 @@ struct DayTests {
     func saysHowFarOff(day: Day, text: String) {
         #expect(day.distance(from: today) == text)
     }
+
+    @Test func stepsBackOverAYear() {
+        #expect(today.weekday == 3)
+        #expect(Day(2027, 1, 2).weekday == 7)
+        #expect(Day(2027, 1, 2).back(6) == Day(2026, 12, 27))
+        #expect(today.back(0) == today)
+    }
 }

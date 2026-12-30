@@ -74,6 +74,7 @@ Read this before any UI work, and add each new correction.
 62. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
 63. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
 64. **Every figure on home is in sight.** No pages, dots, swipes or taps to see one: "i dont like the Ui where i have to tap to see all data i already told you" (30 Dec 2026).
+65. **Home is three numbers: spent today, this week, this month.** Net worth and the rest are off it: "cI want a kassu app with three numbers" (30 Dec 2026).
 
 ## Colours
 

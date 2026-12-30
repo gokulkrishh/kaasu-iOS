@@ -8,8 +8,8 @@ nonisolated enum HomeRoute: Hashable, Sendable {
 }
 
 /// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet where the first screen has it, the app's
-/// name at the top left, and every figure under the wallet, with nothing to swipe or tap to see one. It scrolls only on
-/// an iPhone too small for all of it.
+/// name at the top left, and three numbers under the wallet: spent today, this week and this month. Nothing scrolls, and
+/// nothing is swiped or tapped to see a figure.
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
@@ -33,7 +33,6 @@ struct HomeView: View {
     private static let glass: CGFloat = 44
     private static let name: CGFloat = 31
     private static let gap: CGFloat = 10
-    private static let underTiles: CGFloat = 16
 
     var body: some View {
         NavigationStack {
@@ -53,27 +52,17 @@ struct HomeView: View {
     private var page: some View {
         GeometryReader { proxy in
             let place = WalletPlace(in: proxy.size, sides: Self.sides, cards: overview.cards.count)
-            ScrollView {
-                VStack(spacing: 0) {
-                    wallet(width: place.width)
-                        // The room it has open, so the pocket stays where it is as the cards come up.
-                        .frame(height: place.height, alignment: .bottom)
-                        .padding(.top, place.top)
-                    HomeFigures(netWorth: overview.homePages.first, tiles: overview.homeTiles)
-                        .padding(.horizontal, Self.sides)
-                        .padding(.top, 27)
-                        .padding(.bottom, Self.underTiles)
-                }
-                .frame(maxWidth: .infinity)
-                // It goes with the page where that scrolls, so nothing runs under it.
-                .overlay(alignment: .top) { topBar }
+            VStack(spacing: 0) {
+                wallet(width: place.width)
+                    // The room it has open, so the pocket stays where it is as the cards come up.
+                    .frame(height: place.height, alignment: .bottom)
+                    .padding(.top, place.top)
+                HomeSpentView(spent: spent)
+                    .padding(.horizontal, Self.sides)
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .scrollIndicators(.hidden)
-            // The tiles may stand beside the home indicator's space, so all of them are in sight without scrolling.
-            .ignoresSafeArea(.container, edges: .bottom)
+            .frame(maxWidth: .infinity)
         }
-        .fadesUnderClock()
+        .overlay(alignment: .top) { topBar }
         // As on the first screen.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: nameTaps)
         .safeAreaInset(edge: .bottom) {
@@ -87,6 +76,10 @@ struct HomeView: View {
                 lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
         }
         .addsCard(isPresented: $isAddingCard)
+    }
+
+    private var spent: SpentSums {
+        SpentSums(overview.spending.expenses, today: overview.today, firstWeekday: Calendar.current.firstWeekday)
     }
 
     private func wallet(width: CGFloat) -> some View {
