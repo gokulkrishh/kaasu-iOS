@@ -1,6 +1,21 @@
 # Report
 
-## Latest: the slider's words in the middle (30 Dec 2026, a184d70)
+## Latest: three small fixes (30 Dec 2026, f124192)
+
+`fixes.jpg`: the slider resting, connecting and connected, the menu, and the open leather.
+
+1. **The slider's words** are in the middle of the whole track, on one centre line with the title and the lines above and below. At rest "slide to connect" is about 47 points clear of the knob.
+2. **No Face ID lock.** The menu has only Sign out. With a lock saved as on by an earlier build, the Simulator opened with the amounts showing and asked for nothing. `AppLock.isOffered` brings it back.
+3. **The open leather:** no total, three rows of 34 points from 50 down. The gap from the dip to the first words and from the last words to the word on the leather are within a point of each other.
+4. No large-text or VoiceOver work from now on.
+
+They are three commits and not one, as the first two were pushed on the owner's own messages before the brief came: a184d70, 0780d1d, f124192.
+
+**The two questions.** Home is not on the iPhone: no install since 47543f6 has gone through, because the phone can't be reached. And I know of no permission prompt waiting on the Mac at 07:50 UTC. I was working then and saw none, but a prompt outside my own work wouldn't show here.
+
+**The branch's head was f124192 when I pushed.** On that exact commit: lint clean, 45 tests pass, the iPhone build passes. The Simulator build passed on the same Swift, before the docs were added. I keep trying the iPhone for about an hour. Nothing else runs on my side, and I will push nothing more to the branch.
+
+## Before that: the slider's words in the middle (30 Dec 2026, a184d70)
 
 The owner, 07:51 UTC: "connecting etc in gmail page is not center aligned". "slide to connect", "Connecting" and "Connected" are now in the middle of the whole track (`centre.jpg`). Noted in the decisions, the index and as correction 39.
 
