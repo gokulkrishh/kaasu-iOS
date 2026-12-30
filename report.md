@@ -1,6 +1,18 @@
 # Report
 
-## Latest: build 19, a card's activity by month (30 Dec 2026)
+## Latest: build 20, three sums in one line, 5 a month, no lines (30 Dec 2026)
+
+Build 20 is on the iPhone, read back as 0.1.0 20. Head ea3c5ca, pushed. Lint clean, 125 tests in 20 suites pass, the Simulator and iPhone builds pass. Nothing is running.
+
+- **Home.** Three equal thirds, 23 points, middle 45% down the space under the wallet. The wallet and all above it are the same as before pixel for pixel, closed and open. `home20`, `home20-open`, `home20-hidden`, `home20-small`.
+- **5 a month.** December: Show 2 more. November: Show 3 more. Each opens only its own month. A search, a filter, Highest and Lowest show everything, with no button. `card20-fold`, `card20-open`, `card20-lowest`.
+- **The glass didn't draw** inside the list's effect, only its words. Each month's rows now soften by themselves and the button blurs and dims as one piece. `card20-button-in-blur`.
+- **Opening** was filmed. At first November's rows blinked out as December opened: a lazy stack drops rows that will end off screen. Folded months are plain stacks now, and nothing blinks. `card20-opening`.
+- **Why lines went missing.** The change of order. A month's last row had no line, and the list kept its rows as they were when sorted by amount, so BookMyShow and BigBasket had none in the middle of Lowest, and Croma at the end had one. Nothing in a row goes by its place now.
+
+Not looked at: the card page on the small iPhone, Reduce Transparency, Reduce Motion, an added card.
+
+## Before that: build 19, a card's activity by month (30 Dec 2026)
 
 Build 19 is on the iPhone, read back as 0.1.0 19. Head fd78538, pushed. Lint clean, 123 tests in 20 suites pass, the Simulator and iPhone builds pass.
 
