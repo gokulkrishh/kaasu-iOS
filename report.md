@@ -1,5 +1,20 @@
 # Report
 
+## Latest: build 24, stars as big as the numbers (30 Dec 2026)
+
+Pictures: `stars24-home`, `stars24-card`, `stars24-wallet`, shown on the left and hidden on the right.
+
+- An amount keeps its own space while hidden. Four stars from the font's own asterisk are drawn over it, 0.70 of a capital's height tall, at the figures' middle.
+- Compared pixel by pixel, shown and hidden, on the 17 Pro: home closed, home with the wallet open, a card's page at the top and scrolled, an added card with its dashes. On the small iPhone: home with the wallet open, and a card's page at the top. Only the amounts change, and the eye on home. The added card's page doesn't change at all.
+- The eye: figures and stars fade across in place, filmed. The switch in Settings uses the same code and was not filmed.
+- While hidden, the stars hold as a swipe changes the card. While shown, the figures still roll.
+- The app switcher's picture, opened with amounts shown, has stars only.
+- VoiceOver's text is "Hidden" for each amount. The added card's three dashes are "Hidden" too, as before.
+- Against the build before, shown: home is the same to the pixel. On a card's page three rows are one pixel (a third of a point) off, which is rounding.
+- The width of a longer amount can now hint at its length while hidden. It is written in `privacy.md` as proposed.
+
+Head 2d40f1c. Lint clean, 160 tests passed, Simulator and iPhone builds passed. Build 24 is on the iPhone, read back from it.
+
 ## The sweep, on build 23 (30 Dec 2026)
 
 No code changed. Pictures: `card22-small`, `-small-months`, `-small-empty`, `-added`, `-reduce-transparency`.
@@ -17,7 +32,7 @@ No code changed. Pictures: `card22-small`, `-small-months`, `-small-empty`, `-ad
 
 **The 54-point jump when search opens** (asked earlier, not built, not tried): the system's bar goes and our field comes in one frame, with different heights. Smoothing it means one bar of our own that stays, whose Back and Search buttons turn into the field. It touches CardPage only, but the Back button and the swipe from the left edge would then be ours to keep working. About half the size of build 22's change.
 
-## Latest: build 23, add card's third pass (30 Dec 2026)
+## Before that: build 23, add card's third pass (30 Dec 2026)
 
 Build 23 is on the iPhone, read back as 0.1.0 23. Head 1a8a8c5: 090d9ea merged onto build 22 without a conflict and with no fixes needed, then the build number and a line in progress.md. Lint clean, 153 tests in 23 suites pass (on the merge, before the number changed), the Simulator and iPhone builds pass.
 
