@@ -19,9 +19,9 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
 | Card details page | Built (30 Dec 2026), on made-up data: the row of cards, turning one over, what is due, and the history with search, sort and filter. While searching, the results start at the top of the page. In build 7 |
 | Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
-| Add card | Written (30 Dec 2026): the camera, the reading, the wiping, the Metal animation and the drop into the wallet. The logic is tested. It runs in the Simulator on a made-up card. In build 11. Not tried on a real card yet |
+| Add card | Written (30 Dec 2026): the camera, the reading, the wiping, the Metal animation and the drop into the wallet. The logic is tested. It runs in the Simulator on a made-up card. In build 12. Not tried on a real card yet |
 | Dark mode | Approved with them. The colours are in the app |
-| Settings | Built (30 Dec 2026) and seen in the Simulator, in build 11: a full sheet from the menu, with the account, Gmail with Disconnect in a menu, Hide amounts as one setting with the eye, Sign out in a group of its own, and at the bottom a small shut wallet that opens with a tap and the build number. Privacy Policy and Terms and Conditions have rows but no words yet |
+| Settings | Built (30 Dec 2026) and seen in the Simulator, in build 12: a full sheet from the menu, with the account, Gmail with Disconnect in a menu, Hide amounts as one setting with the eye, Sign out in a group of its own, and at the bottom a small shut wallet that opens with a tap and the build number. Privacy Policy and Terms and Conditions have rows but no words yet |
 | All expenses ("See all") | Not designed |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
