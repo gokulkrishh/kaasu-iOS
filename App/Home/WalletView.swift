@@ -105,7 +105,7 @@ struct WalletView: View {
         ZStack {
             if let dues {
                 closedFace(dues).opacity(isOpen ? 0 : 1).accessibilityHidden(isOpen)
-                openFace(dues).opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
+                openFace.opacity(isOpen ? 1 : 0).accessibilityHidden(!isOpen)
             }
             Button(action: toggle) {
                 Color.clear.contentShape(.rect)
@@ -148,7 +148,8 @@ struct WalletView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func openFace(_ dues: Money) -> some View {
+    /// Each card's due, and no total: the leather is small, and the rows need room around them (owner, 30 Dec 2026).
+    private var openFace: some View {
         VStack(spacing: 0) {
             ForEach(cards) { card in
                 HStack(spacing: 8 * scale) {
@@ -164,24 +165,15 @@ struct WalletView: View {
                         .font(font(15, .semibold))
                         .frame(minWidth: 62 * scale, alignment: .trailing)
                 }
-                .frame(height: 30 * scale)
+                .frame(height: 34 * scale)
                 .accessibilityElement(children: .combine)
             }
-            Color(.walletInk).opacity(0.35).frame(height: 1)
-            HStack {
-                Text("Card dues")
-                Spacer()
-                PrivateText(dues.text)
-            }
-            .font(font(15, .bold))
-            .frame(height: 31 * scale)
-            .accessibilityElement(children: .combine)
         }
         .font(font(15))
         .lineLimit(1)
         .padding(.horizontal, 27 * scale)
-        // Below the pocket's mouth and above காசு.
-        .padding(.top, 44 * scale)
+        // Midway between the mouth's dip and காசு.
+        .padding(.top, 50 * scale)
         .frame(maxHeight: .infinity, alignment: .top)
     }
 

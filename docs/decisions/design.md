@@ -359,3 +359,11 @@ Proposed, for the way in:
 "remvoe lock with face id for now". The settings menu on the main page has only Sign out, and nothing in kaasu asks for Face ID. This replaces "the menu and the lock are back" in the demo's section above.
 
 Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are still asterisks whenever the app isn't in front. A lock switched on in an earlier build counts for nothing, so no one is locked out with no switch to turn it off. The lock's code stays, and one line in `AppLock` (`isOffered`) brings it back.
+
+## The open wallet's leather has room (owner, 30 Dec 2026)
+
+"space is cramped here", on the open wallet's leather: three cards' rows, a line, the "Card dues" total and காசு right under it. Proposed: the total and the line above it are gone from the open wallet, as the closed one says the total. Each card's row is 34 points tall where it was 30, with the words the same size, and the space from the mouth's dip to the first row is the same as from the last row to காசு.
+
+## The look first, large text and VoiceOver later (owner, 30 Dec 2026)
+
+"forget about accessbility or big text. Just focus on UI for now". What is already there for large text and VoiceOver stays, but nothing is added or checked for them until the look is settled.

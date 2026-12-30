@@ -50,6 +50,7 @@ Read this before any UI work, and add each new correction.
 38. **No band of light crosses the cards, ever.** "cards are glittering from left to right continuyous lest remove it pls" (29 Dec 2026).
 39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026).
 40. **No lock with Face ID for now**: "remvoe lock with face id for now" (30 Dec 2026). The eye still hides amounts.
+41. **The open wallet's leather isn't crowded**: three rows with room around them, and no total under them: "space is cramped here" (30 Dec 2026).
 
 ## Colours
 

@@ -101,6 +101,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - A demo that works on made-up data, starting with the main page (owner, 30 Dec 2026)
 - The slider's words are in the middle of the track (owner, 30 Dec 2026)
 - No Face ID lock for now (owner, 30 Dec 2026)
+- The open wallet's leather has room (owner, 30 Dec 2026)
+- The look first, large text and VoiceOver later (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 
