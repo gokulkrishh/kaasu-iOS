@@ -89,8 +89,33 @@ nonisolated extension Overview {
                     id: "17", merchant: "Rent", category: .bills, paidWith: "HDFC Bank", date: Day(2026, 12, 1),
                     amount: .rupees(18_000)),
                 Expense(
+                    id: "18", merchant: "BookMyShow", category: .other, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 29), amount: .rupees(1_200)),
+                Expense(
                     id: "15", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
                     date: Day(2026, 11, 28), amount: .rupees(540)),
+                Expense(
+                    id: "19", merchant: "Apollo Pharmacy", category: .health, paidWith: "Regalia Gold",
+                    cardID: "regalia",
+                    date: Day(2026, 11, 27), amount: .rupees(851)),
+                Expense(
+                    id: "20", merchant: "IRCTC", category: .travel, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 25), amount: .rupees(3_500)),
+                Expense(
+                    id: "21", merchant: "Amazon", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 20), amount: .rupees(2_340)),
+                Expense(
+                    id: "22", merchant: "Shell", category: .travel, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 16), amount: .rupees(2_000)),
+                Expense(
+                    id: "23", merchant: "Blinkit", category: .groceries, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 11), amount: .rupees(684)),
+                Expense(
+                    id: "24", merchant: "Lenskart", category: .health, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 6), amount: .rupees(3_200)),
+                Expense(
+                    id: "25", merchant: "Netflix", category: .bills, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 2), amount: .rupees(649)),
             ]),
         investments: [
             Holding(id: "mf", name: "Mutual funds", source: "Prices from 28 Dec", value: .rupees(985_000)),

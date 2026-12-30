@@ -53,29 +53,37 @@ private struct TwoSides<Front: View, Back: View>: View, Animatable {
     }
 }
 
-/// The card's own details, under a stripe like a real card's. The app keeps only the last four digits, so there is no
-/// full number, expiry, name or CVV.
+/// The card's own details, under a stripe like a real card's. The app keeps only the last four digits, so the others
+/// are dots, and there is no expiry, name or CVV.
 private struct CardBack: View {
     let card: CreditCard
     let size: CGSize
     let radius: CGFloat
 
     private var scale: CGFloat { size.width / WalletPose.card.width }
+    private var ink: Color { card.art.backInk }
 
     var body: some View {
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             Color.black.opacity(0.75)
                 .frame(height: 36 * scale)
                 .padding(.top, 18 * scale)
-            VStack(spacing: 0) {
-                line("Bank", card.bank)
-                line("Card", card.name)
-                line("Kind", card.kind.rawValue)
-                line("Network", card.network.rawValue)
-                line("Ends in", card.lastFour)
+            VStack(alignment: .leading, spacing: 0) {
+                number
+                Spacer(minLength: 0)
+                Grid(alignment: .leading, horizontalSpacing: 12 * scale, verticalSpacing: 10 * scale) {
+                    GridRow {
+                        detail("Bank", card.bank)
+                        detail("Card", card.name)
+                    }
+                    GridRow {
+                        detail("Kind", card.kind.rawValue)
+                        detail("Network", card.network.rawValue)
+                    }
+                }
             }
             .padding(.horizontal, 20 * scale)
-            .padding(.vertical, 12 * scale)
+            .padding(.vertical, 16 * scale)
         }
         .frame(width: size.width, height: size.height)
         .background(Color(card.art.backColor))
@@ -83,14 +91,27 @@ private struct CardBack: View {
         .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(.white.opacity(0.14), lineWidth: 1) }
     }
 
-    /// Part of the card's drawing, so the words grow with the card and not with the text size.
-    private func line(_ name: String, _ value: String) -> some View {
-        HStack {
-            Text(verbatim: name).font(Typeface.regular.font(fixed: 14 * scale)).foregroundStyle(Color(.inkSoft))
-            Spacer()
-            Text(verbatim: value).font(Typeface.medium.font(fixed: 14 * scale)).foregroundStyle(Color(.ink))
+    private var number: some View {
+        HStack(spacing: 10 * scale) {
+            ForEach(0..<3, id: \.self) { _ in Text(verbatim: "••••").opacity(0.55) }
+            Text(verbatim: card.lastFour).monospacedDigit()
         }
+        .font(Typeface.medium.font(fixed: 19 * scale))
+        .foregroundStyle(ink)
         .lineLimit(1)
-        .frame(maxHeight: .infinity)
+    }
+
+    /// Part of the card's drawing, so the words grow with the card and not with the text size.
+    private func detail(_ name: String, _ value: String) -> some View {
+        VStack(alignment: .leading, spacing: 2 * scale) {
+            Text(verbatim: name.uppercased())
+                .font(Typeface.semibold.font(fixed: 10.5 * scale))
+                .tracking(0.8 * scale)
+                .opacity(0.6)
+            Text(verbatim: value).font(Typeface.semibold.font(fixed: 16 * scale))
+        }
+        .foregroundStyle(ink)
+        .lineLimit(1)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

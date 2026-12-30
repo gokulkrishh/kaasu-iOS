@@ -11,6 +11,9 @@ struct CardPage: View {
     /// Turns by a tap, so the one a swipe undoes isn't felt.
     @State private var flips = 0
     @State private var typed = ""
+    /// The search field is in use. The card and what is due fold away, so the results start at the top.
+    @State private var isSearching = false
+    @State private var scroll = ScrollPosition(edge: .top)
     @State private var sort = CardHistory.Sort.newest
     /// Nil shows every category.
     @State private var category: Category?
@@ -37,21 +40,34 @@ struct CardPage: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    row(width: max(0, proxy.size.width - Self.aside * 2))
-                    if let card {
-                        due(card).padding(.top, 28)
-                        history(card).padding(.top, 28)
+                    VStack(spacing: 28) {
+                        row(width: max(0, proxy.size.width - Self.aside * 2))
+                        if let card { due(card) }
                     }
+                    .padding(.bottom, 28)
+                    // One picture, so the row of cards fades with the figure under it.
+                    .compositingGroup()
+                    .opacity(isSearching ? 0 : 1)
+                    .animation(.easeOut(duration: 0.25), value: isSearching)
+                    // Kept while it is folded, so the row stays on its card. It goes upwards, or with Reduce Motion fades
+                    // where it is.
+                    .frame(height: isSearching ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
+                    .allowsHitTesting(!isSearching)
+                    .accessibilityHidden(isSearching)
+                    if let card { history(card) }
                 }
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             // The list leaves through a soft blur under the search field.
             .scrollEdgeEffectStyle(.soft, for: .bottom)
+            .scrollPosition($scroll)
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.25), value: isSearching)
+            .onChange(of: isSearching) { scroll.scrollTo(edge: .top) }
         }
         .background(Color(.page))
         .navigationBarTitleDisplayMode(.inline)
-        .searchable(text: $typed, prompt: "Search")
+        .searchable(text: $typed, isPresented: $isSearching, prompt: "Search")
         .toolbar {
             ToolbarItemGroup(placement: .topBarTrailing) {
                 sortMenu
@@ -134,7 +150,9 @@ struct CardPage: View {
 
     /// Not folded to 3 items: this page is the list.
     private func history(_ card: CreditCard) -> some View {
-        ZStack(alignment: .top) {
+        // With Reduce Motion the list fades into its place as a search starts, and doesn't move there.
+        let id = "\(card.id) \(reduceMotion && isSearching)"
+        return ZStack(alignment: .top) {
             LazyVStack(spacing: 0) {
                 let expenses = overview.history(of: card).shown(search: typed, sort: sort, only: category)
                 ForEach(expenses) { expense in
@@ -147,11 +165,11 @@ struct CardPage: View {
                         .frame(maxWidth: .infinity, minHeight: 48)
                 }
             }
-            .id(card.id)
+            .id(id)
             .transition(.opacity)
         }
         .padding(.horizontal, Self.sides)
-        .animation(change, value: card.id)
+        .animation(change, value: id)
     }
 
     private var change: Animation { reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.5) }

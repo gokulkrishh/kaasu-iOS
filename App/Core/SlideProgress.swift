@@ -15,5 +15,11 @@ nonisolated enum SlideProgress {
 
     static func isEnough(_ progress: Double) -> Bool { progress >= enough }
 
+    /// A tick is felt at each twelfth of the way, about every 24 points.
+    static func tick(at progress: Double) -> Int { Int((progress * 12).rounded(.down)) }
+
+    /// How hard a tick is: harder towards the end.
+    static func tickStrength(at progress: Double) -> Double { 0.4 + 0.5 * min(max(progress, 0), 1) }
+
     static func labelOpacity(at progress: Double) -> Double { min(max(1 - progress / labelGone, 0), 1) }
 }

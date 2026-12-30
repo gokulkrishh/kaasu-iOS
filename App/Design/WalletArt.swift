@@ -159,6 +159,14 @@ extension CreditCard.Art {
         }
     }
 
+    /// The words on its back, in the ink of its front.
+    var backInk: Color {
+        switch self {
+        case .regaliaGold: Color(.cardInkGold)
+        case .millennia, .swiggy: .white
+        }
+    }
+
     /// The same card with no bank's or card network's mark, for before sign-in.
     var plainImage: ImageResource {
         switch self {

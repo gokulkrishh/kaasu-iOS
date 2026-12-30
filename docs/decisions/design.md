@@ -309,7 +309,7 @@ Proposed:
 
 - **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below).
 - **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button. Sign out is at the top trailing corner.
-- **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. A light tick says it is far enough, and letting go there gives the success haptic.
+- **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. What is felt on the way is in "The slider is felt while it slides", below.
 - **After it:** "Connecting" for about 1.2 seconds, then "Connected" and a small "Start again". If it doesn't connect, the knob goes back and the line under the slider says why until the knob is next touched.
 - **Reduce Motion:** no highlight, and the knob fades to where it goes.
 
@@ -423,7 +423,7 @@ Where it departs from Apple's guidelines: a row is 34 points tall, under their 4
 What the owner asked for, in their words:
 
 - **The card turns over.** "Show details page should have card i should be able to tap the card details and flip the card too. May be tap should flip?" A tap turns it, and another turns it back.
-- **The back is about the card, not the money.** "it should show card details not apayment or due here", on a drawing whose back had the due, the statement date and the spending. It has five lines: Bank, Card, Kind, Network and Ends in. kaasu keeps only the last four digits, so there is no full number, expiry, name or CVV.
+- **The back is about the card, not the money.** "it should show card details not apayment or due here", on a drawing whose back had the due, the statement date and the spending. It has the number as far as kaasu knows it, "•••• •••• •••• 4021", and under it Bank, Card, Kind and Network, two by two. kaasu keeps only the last four digits, so there is no full number, expiry, name or CVV.
 - **A swipe goes to the next card.** "like this i should be able to move to next card with swipe right. Show show main card and next card liek this so i csn swipe to move next card dertails", with a picture of the card row in Wise. The edges of the cards on either side show, and everything under the row changes with the card.
 - **What is due is one big figure** with its date under it: "but this should A like cost and due date".
 - **The history is every expense on that card**, newest first: "History search, filter and sort", "list of history ertc". This is the exception to "Long lists show 3 items": the page is the list, so it isn't folded.
@@ -441,8 +441,23 @@ Proposed:
 
 - The page slides in as Apple's own pages do, with the system's back button and swipe from the edge. Growing it out of the wallet's card was tried and dropped: the page faded in over a second, larger copy of the card.
 - A card is the screen's width less 72 points, with 12 between two and about 24 of the next one showing. The turn takes half a second and is felt lightly. A card swiped away comes back front up.
-- The back is one dark tone from the card's picture, with a dark stripe.
+- The back is one dark tone from the card's picture, with a dark stripe. Its words are in the ink of the card's front: gold on Regalia Gold, white on the other two.
+- While the search field is in use, the card and what is due fold away upwards in a quarter of a second, so the results start at the top of the page. They come back when the search is closed. Before this the keyboard left room for one or two results. Apple hides Sort and Filter while the field is in use, and what was chosen in them still applies.
+- Regalia Gold's made-up history has 15 expenses, so the page scrolls. The ones from 24 November to 23 December add up to what is due.
 - The fade is the system's own soft edge, under the search field. The last expense scrolls clear of the field.
 - While a filter is on, its button is in the accent colour. When nothing matches, the list's place says "Nothing matches."
 - Swiping to another card keeps the order, and clears the search and the filter, as the categories differ from card to card.
-- With Reduce Motion the figure and the list fade instead of rolling.
+- With Reduce Motion the figure and the list fade instead of rolling, and a search fades the card out where it is.
+
+## The slider is felt while it slides (owner, 30 Dec 2026)
+
+"I do like slide to conenct but haptis is missing for sliding". The Gmail slider was felt only near its end.
+
+Proposed:
+
+- Taking hold of the knob is one soft tap.
+- While the finger slides, either way, there is a light tick at each twelfth of the way, about every 24 points. The ticks grow stronger towards the end, from 0.4 to 0.9. A knob going back by itself gives none.
+- At 85%, where letting go counts, there is a firmer bump than the ticks.
+- The rest is as before: a firm tap as it confirms, the success haptic with "Connected", and a soft tap as the knob lands back.
+
+This follows Apple's "Playing haptics" page: each one answers the finger. The Simulator plays no haptics, so the strengths are to be judged on the iPhone.

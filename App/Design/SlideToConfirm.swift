@@ -71,7 +71,14 @@ struct SlideToConfirm: View {
             case .done: AccessibilityNotification.Announcement(words.spokenDone).post()
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: isFarEnough) { _, isFar in isFar }
+        .sensoryFeedback(.impact(flexibility: .soft), trigger: isHeld) { _, held in held }
+        .sensoryFeedback(trigger: SlideProgress.tick(at: progress)) { _, _ in
+            // Only under a finger: not as the knob goes by itself.
+            guard isHeld, confirms == 0 else { return nil }
+            return .impact(weight: .light, intensity: SlideProgress.tickStrength(at: progress))
+        }
+        // Firmer than the ticks, as letting go counts from here.
+        .sensoryFeedback(.impact(weight: .medium), trigger: isFarEnough) { _, isFar in isFar }
         .sensoryFeedback(.impact(flexibility: .soft), trigger: landings)
         .sensoryFeedback(.impact(flexibility: .rigid), trigger: confirms) { _, count in count > 0 }
         .sensoryFeedback(.success, trigger: phase) { _, phase in phase == .done }

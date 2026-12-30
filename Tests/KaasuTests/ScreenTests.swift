@@ -14,7 +14,8 @@ struct ScreenTests {
     }
 
     @Test(arguments: [
-        ("Swiggy", 1, 5, 2_721), ("november", 0, 1, 540), ("swiggy december", 0, 4, 2_181), ("Regalia", 1, 7, 21_340),
+        ("Swiggy", 1, 5, 2_721), ("november", 0, 9, 14_964), ("swiggy december", 0, 4, 2_181),
+        ("Regalia", 1, 15, 35_764),
         ("upi", 0, 3, 1_334), ("  ", 0, 0, 0), ("nobody", 0, 0, 0),
     ])
     func searchFinds(typed: String, cards: Int, expenses: Int, total: Int) {

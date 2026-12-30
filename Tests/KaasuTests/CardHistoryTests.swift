@@ -19,18 +19,27 @@ struct CardHistoryTests {
     @Test func searchReadsTheMerchantAndTheCategoryInAnyCase() throws {
         let regalia = try history("regalia")
         #expect(names(regalia.shown(search: "bigb")) == ["BigBasket"])
-        #expect(names(regalia.shown(search: "SHOPPING")) == ["Croma", "Myntra", "Decathlon"])
+        #expect(names(regalia.shown(search: "SHOPPING")) == ["Croma", "Myntra", "Decathlon", "Amazon"])
         #expect(names(regalia.shown(search: " shopping  cro ")) == ["Croma"])
         #expect(regalia.shown(search: "  ").count == regalia.expenses.count)
         #expect(regalia.shown(search: "rent").isEmpty)
     }
 
+    /// The bill runs from the day after one statement to the next.
+    @Test func whatIsDueIsWhatWasSpentBeforeTheStatement() throws {
+        let card = try #require(Overview.sample.cards.first)
+        let billed = try history("regalia").expenses.filter {
+            $0.date >= Day(2026, 11, 24) && $0.date <= card.statementDate
+        }
+        #expect(billed.map(\.amount).total == card.due)
+    }
+
     @Test func itSortsFourWays() throws {
         let regalia = try history("regalia")
         #expect(names(regalia.shown(sort: .newest)).first == "BigBasket")
-        #expect(names(regalia.shown(sort: .oldest)).first == "Decathlon")
+        #expect(names(regalia.shown(sort: .oldest)).first == "Netflix")
         #expect(names(regalia.shown(sort: .largest)).prefix(2) == ["Croma", "Decathlon"])
-        #expect(names(regalia.shown(sort: .smallest)).prefix(2) == ["Saravana Bhavan", "ACT Fibernet"])
+        #expect(names(regalia.shown(sort: .smallest)).prefix(2) == ["Netflix", "Blinkit"])
     }
 
     @Test func tiesStayNewestFirstUnlessOldestIsAsked() {
@@ -45,10 +54,10 @@ struct CardHistoryTests {
 
     @Test func itFiltersByTheCategoriesTheCardHas() throws {
         let regalia = try history("regalia")
-        #expect(regalia.categories == [.food, .groceries, .travel, .shopping, .bills])
+        #expect(regalia.categories == [.food, .groceries, .travel, .health, .shopping, .bills, .other])
         #expect(try history("swiggy").categories == [.food])
-        #expect(names(regalia.shown(only: .bills)) == ["ACT Fibernet"])
+        #expect(names(regalia.shown(only: .bills)) == ["ACT Fibernet", "Netflix"])
         #expect(names(regalia.shown(search: "croma", only: .food)) == [])
-        #expect(names(regalia.shown(sort: .smallest, only: .shopping)) == ["Myntra", "Decathlon", "Croma"])
+        #expect(names(regalia.shown(sort: .smallest, only: .shopping)) == ["Amazon", "Myntra", "Decathlon", "Croma"])
     }
 }

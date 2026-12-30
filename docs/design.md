@@ -62,6 +62,7 @@ Read this before any UI work, and add each new correction.
 50. **A swipe goes to the next card**, with the edges of the cards beside it showing: "like this i should be able to move to next card with swipe right" (30 Dec 2026).
 51. **Sort and filter are two controls**: "can do sort and filter seperately?" They sit at the top right, and search stays at the bottom: "actually elts move this filter and sort top top and keep the search bar at the bottom" (30 Dec 2026).
 52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
+53. **The Gmail slider is felt while it slides**, not only at its end: "I do like slide to conenct but haptis is missing for sliding" (30 Dec 2026).
 
 ## Colours
 
@@ -79,6 +80,7 @@ In the asset catalog, by these names.
 | BlueText | `#1E6EF4` | `#5CB8FF` | Small blue words, in bold |
 | WalletInk | `#FFF6E8` | the same | Words on the leather |
 | WalletEdge | `#381B11` | the same | The wallet's back layer, where it shows under the front one |
+| CardInkGold | `#E9BE62` | the same | The words on the back of Regalia Gold |
 | CardBackGold | `#33251D` | the same | The back of Regalia Gold |
 | CardBackBlue | `#16375A` | the same | The back of Millennia |
 | CardBackDusk | `#2C2450` | the same | The back of Swiggy |
