@@ -14,6 +14,7 @@ struct RootView: View {
     @State private var isMailConnected = MailFlag.isConnected
     @State private var session = Session()
     @State private var shelf = CardShelf()
+    @State private var shops = ShopShelf()
     @State private var stage = Stage.splash
     @State private var walletFrame = CGRect.zero
     /// Kept here so the cards slide into the first screen's wallet once a launch, not again after Sign out.
@@ -38,7 +39,7 @@ struct RootView: View {
     private var overview: Overview {
         var overview = Overview.sample
         if session.isSignedIn { overview.cards += shelf.cards }
-        return overview
+        return overview.sorted(by: shops.category(of:))
     }
 
     private var place: Place {
@@ -104,6 +105,7 @@ struct RootView: View {
             if place != .home { handsOver = false }
         }
         .environment(shelf)
+        .environment(shops)
         // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
         .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
         // Here and not on the first screen, which is gone by then.
@@ -119,9 +121,17 @@ struct RootView: View {
         .onChange(of: session.isSignedIn, initial: true) { wasSignedIn, isSignedIn in
             if !isSignedIn { forget() }
             // Only when the owner signs out here, never at a launch that couldn't read who is signed in.
-            if wasSignedIn, !isSignedIn { shelf.removeAll() }
+            if wasSignedIn, !isSignedIn {
+                shelf.removeAll()
+                shops.forget()
+            }
         }
         .task { await session.check() }
+        // The shops the rules don't know, once the page is in and only while the app is in front.
+        .task(id: stage == .done && place == .home && scenePhase == .active) {
+            guard stage == .done, place == .home, scenePhase == .active else { return }
+            await shops.learn(overview.spending.expenses.map(\.merchant))
+        }
         .task {
             Typeface.checkInstalled()
             if DebugLaunch.skipsSplash {

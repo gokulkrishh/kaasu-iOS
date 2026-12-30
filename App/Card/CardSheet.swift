@@ -155,16 +155,15 @@ private struct ActivityRow: View {
     let expense: Expense
     let today: Day
 
+    @Environment(ShopShelf.self) private var shops
+
     private static let circle: CGFloat = 36
+    /// How far a tap reaches round the symbol, which makes 44 points.
+    private static let roundCircle: CGFloat = 4
 
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: expense.category.symbol)
-                .font(.system(size: 16))
-                .foregroundStyle(Color(.inkSoft))
-                .frame(width: Self.circle, height: Self.circle)
-                .background(Color(.card), in: .circle)
-                .accessibilityHidden(true)
+            kind
             Text(verbatim: expense.merchant)
                 .foregroundStyle(Color(.ink))
             Spacer(minLength: 0)
@@ -180,5 +179,35 @@ private struct ActivityRow: View {
         .lineLimit(1)
         .frame(minHeight: 54)
         .accessibilityElement(children: .combine)
+    }
+
+    /// The symbol, and a tap on it to say the shop is another kind. It counts for every spend there, from now on.
+    private var kind: some View {
+        Menu {
+            Picker("Category", selection: category) {
+                ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
+            }
+        } label: {
+            Image(systemName: expense.category.symbol)
+                .font(.system(size: 16))
+                .foregroundStyle(Color(.inkSoft))
+                .frame(width: Self.circle, height: Self.circle)
+                .background(Color(.card), in: .circle)
+                .padding(Self.roundCircle)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .menuOrder(.fixed)
+        .padding(-Self.roundCircle)
+        .accessibilityLabel(expense.category.rawValue)
+        .accessibilityHint("Changes the category")
+    }
+
+    private var category: Binding<Category> {
+        Binding {
+            expense.category
+        } set: {
+            shops.correct(expense.merchant, to: $0)
+        }
     }
 }

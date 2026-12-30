@@ -119,9 +119,9 @@ struct CardHistoryTests {
 
     @Test func itFiltersByTheCategoriesTheCardHas() throws {
         let regalia = try history("regalia")
-        #expect(regalia.categories == [.food, .groceries, .travel, .health, .shopping, .bills, .other])
+        #expect(regalia.categories == [.food, .groceries, .fuel, .travel, .health, .shopping, .bills, .entertainment])
         #expect(try history("swiggy").categories == [.food])
-        #expect(names(regalia.shown(only: .bills)) == ["ACT Fibernet", "Netflix"])
+        #expect(names(regalia.shown(only: .bills)) == ["ACT Fibernet"])
         #expect(names(regalia.shown(search: "croma", only: .food)) == [])
         #expect(names(regalia.shown(sort: .lowest, only: .shopping)) == ["Amazon", "Myntra", "Decathlon", "Croma"])
     }
