@@ -395,6 +395,21 @@ Proposed, what Settings holds: a sheet at half height that can be pulled to full
 
 At half height the system's own sheet is Liquid Glass, with home showing through it, and it has no background of ours. The close button is the system's glass too, as the lock's switch will be. The rows keep the standard grouped background and are not glass: Apple's Materials page says "Don't use Liquid Glass in the content layer".
 
+## Settings is a full sheet (owner, 30 Dec 2026)
+
+"Settings will be a full sheet drawer, right? And we'll have account and some info about the app and the logo of the app in the bottom with some bill numbers, etc., privacy, terms and condition links, etc., etc. You can follow Apple's design guidelines. Make it proper settings for app. We can work on the settings. The details of the settings later, but settings page will be there and whatever I told you."
+
+This replaces the half height above, and two drawings made the same day, a short sheet and a half sheet. "Bill numbers" is read as build numbers.
+
+Proposed, what it holds, in Apple's own grouped form:
+
+- **Account:** Apple Account, "Signed in", as kaasu asks Apple for no name or email. Gmail, "Connected", with a small glass Disconnect that asks once and goes back to the Connect Gmail page. As a sample, it disconnects nothing real. Sign out, which asks first and is still in the menu too.
+- **Privacy:** Hide amounts at start hides every amount each time kaasu opens, or comes back from the background, until the eye is tapped. It asks for no Face ID and is off until switched on. Signing out turns it off.
+- **About:** Privacy Policy and Terms and Conditions. Neither is written, so each opens a page that says "Not written yet".
+- **At the bottom:** the app's icon, "kaasu", its line, and the version with the build number. "Every amount here is made up." is gone.
+
+At full height the system makes the sheet solid instead of clear glass. The buttons on it are still Liquid Glass.
+
 ## A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 
 "i should be able to hide a card here by tapping on n ame and that card should tuck below in wallet too", "so i can see each card seperately". With the wallet open, a tap on a card's row on the leather puts that card down in the pocket, where it rests when the wallet is closed, so the card behind is seen. Another tap brings it back up.
@@ -414,7 +429,7 @@ Where it departs from Apple's guidelines: a row is 34 points tall, under their 4
 
 ## No 'Sample only' line (owner, 30 Dec 2026)
 
-"remove this text", about "Sample only. No mail is read." under the Gmail slider. Nothing takes its place, and the rest of the page stays where it was. A problem with connecting is still written there. Settings doesn't say it either. "Every amount here is made up." stays, in Settings under the version.
+"remove this text", about "Sample only. No mail is read." under the Gmail slider. Nothing takes its place, and the rest of the page stays where it was. A problem with connecting is still written there. Settings doesn't say it either. "Every amount here is made up." stayed in Settings under the version, until Settings became a full sheet ("Settings is a full sheet", above).
 
 ## The details page is the card, what is due, and its history (owner, 30 Dec 2026)
 

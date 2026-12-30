@@ -46,7 +46,7 @@ struct RootView: View {
                 case .home:
                     HomeView(
                         overview: overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
-                        signOut: session.signOut)
+                        disconnectMail: disconnectMail, signOut: session.signOut)
                 }
             }
             .transition(.opacity)
@@ -118,20 +118,25 @@ struct RootView: View {
         // Before the wallet has moved to its place, only a tap ends the splash.
         wasSkipped = stage == .splash
         stage = .done
-        if place == .home { Task { await lock.unlock() } }
+        if place == .home { Task { await lock.arrive() } }
     }
 
     private func connectMail() {
         isMailConnected = true
         MailFlag.save(true)
-        Task { await lock.unlock() }
+        Task { await lock.arrive() }
+    }
+
+    /// Back to the page that connects it. The owner stays signed in.
+    private func disconnectMail() {
+        isMailConnected = false
+        MailFlag.save(false)
     }
 
     /// Signed out: the next owner starts with the lock off and no Gmail.
     private func forget() {
         lock.reset()
-        isMailConnected = false
-        MailFlag.save(false)
+        disconnectMail()
     }
 }
 

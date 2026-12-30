@@ -15,12 +15,15 @@ struct HomeView: View {
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
+    let disconnectMail: () -> Void
     let signOut: () -> Void
 
     @State private var caption = HomeCaption()
     @State private var asksToSignOut = false
     @State private var showsSettings = false
     @State private var isAddingCard = DebugLaunch.samplesCard
+    /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
+    @State private var afterSettings: (() -> Void)?
 
     private static let sides: CGFloat = 24
     private static let glass: CGFloat = 44
@@ -60,7 +63,10 @@ struct HomeView: View {
         .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
             Button("Sign out", role: .destructive, action: signOut)
         }
-        .sheet(isPresented: $showsSettings) { SettingsPage(lock: lock) }
+        .sheet(isPresented: $showsSettings, onDismiss: { afterSettings?() }) {
+            SettingsPage(
+                lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
+        }
         .addsCard(isPresented: $isAddingCard)
     }
 

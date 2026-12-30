@@ -21,7 +21,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Add card | Written (30 Dec 2026): the camera, the reading, the wiping, the Metal animation and the drop into the wallet. The logic is tested. Not yet compiled for the iPhone, and not tried on a real card |
 | Dark mode | Approved with them. The colours are in the app |
-| Settings | A small sheet from the menu, above Sign out (30 Dec 2026): Gmail as a sample, and the version. What it holds is proposed |
+| Settings | Built (30 Dec 2026) and seen in the Simulator, in build 8: a full sheet from the menu, with the account, Gmail and its Disconnect, Hide amounts at start, and the logo and build number at the bottom. Privacy Policy and Terms and Conditions have rows but no words yet |
 | All expenses ("See all") | Not designed |
 
 **The app compiles** (29 Dec 2026). On the owner's Mac with Xcode 27.3 (27C47), for the Simulator: no errors, no warnings from our own files, the Metal shaders included. The 22 logic tests and the style check pass there too. Not checked: Xcode 27.2, the version `project.yml` names.
