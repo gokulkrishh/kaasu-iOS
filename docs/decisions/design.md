@@ -686,7 +686,29 @@ Proposed:
 - Sort and filter belong to the card the swipe ended on, so they change at the landing.
 - A card with no spending keeps the head: "No statement yet", a grey "—" for each sum, and sort and filter turned off. The two due lines take turns, so they aren't read over each other.
 - **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
-- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once.
+- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
+
+## A card's activity blurs into the bottom of the screen (owner, 30 Dec 2026)
+
+The owner on build 17: "In details page, the blurb in the bottom is missing." Read as the progressive blur they had liked there. It was the system's, and came with the search field. When the field moved to the top it went too, and the rows ran sharp to the edge.
+
+So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softensAtBottom`), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard, and rises and falls with it.
+
+- **It is the app's own, drawn with Metal.** The system's soft edge was tried first, with an empty bar at the bottom. A clear bar gets no edge at all, and one with something unseen in it only dims the words, and leaves them sharp.
+- **This departs from Apple's guidelines, by the owner's choice.** Scroll views says to use a scroll edge effect only behind floating controls, and that it isn't decoration.
+- With Reduce Transparency the rows only dim.
+
+## A card's activity is by month (owner, 30 Dec 2026)
+
+The owner: "list in details should be by month". Read as a heading for each month, "December", then "November", with that month's expenses under it. All of them are open, with nothing to tap.
+
+- The heading is small and grey, in line with "Activity". It moves with the rows in a swipe and as the page scrolls.
+- A filter or a search leaves out the months with nothing to show.
+- Only what follows is a proposal (proposed, 30 Dec 2026):
+  - Highest and Lowest are one list with no months, so the largest or the smallest of all comes first.
+  - A month has its year only when that isn't this year.
+  - The headings have no totals.
+  - They aren't pinned to the top, where the back and search buttons are.
 
 ## Disconnect Gmail has no icon (owner, 30 Dec 2026)
 

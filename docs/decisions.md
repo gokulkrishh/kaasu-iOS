@@ -125,6 +125,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Home never fades its wallet (proposed, 30 Dec 2026)
 - A card's page has the three sums and its activity (owner, 30 Dec 2026)
 - On a card's page only the rows move, and the figures roll. The search field is the app's own (owner, 30 Dec 2026)
+- A card's activity blurs into the bottom of the screen (owner, 30 Dec 2026)
+- A card's activity is by month (owner, 30 Dec 2026)
 - Disconnect Gmail has no icon (owner, 30 Dec 2026)
 - The wallet stays on the Connect Gmail page (owner, 30 Dec 2026)
 - The three dots are on the Connect Gmail page too (owner, 30 Dec 2026)

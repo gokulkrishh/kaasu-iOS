@@ -40,6 +40,35 @@ nonisolated struct CardHistory: Sendable {
         }
     }
 
+    /// What the page lists together. Nil is for a list that isn't by month.
+    struct Group: Identifiable, Sendable {
+        let month: YearMonth?
+        let expenses: [Expense]
+
+        var id: YearMonth? { month }
+
+        /// The month's name, with its year only when that isn't today's.
+        func title(today: Day) -> String? {
+            month.map { $0.year == today.year ? $0.name : "\($0.name) \($0.year)" }
+        }
+    }
+
+    /// The shown expenses by month, in the order they are sorted (owner, 30 Dec 2026). By amount they are one list, so the
+    /// largest or the smallest of all comes first. A month with nothing to show isn't there.
+    func groups(search typed: String = "", sort: Sort = .newest, only category: Category? = nil) -> [Group] {
+        let expenses = shown(search: typed, sort: sort, only: category)
+        guard !expenses.isEmpty else { return [] }
+        switch sort {
+        case .highest, .lowest: return [Group(month: nil, expenses: expenses)]
+        case .newest, .oldest:
+            var months: [YearMonth] = []
+            for expense in expenses where months.last != expense.date.yearMonth {
+                months.append(expense.date.yearMonth)
+            }
+            return months.map { month in Group(month: month, expenses: expenses.filter { $0.date.yearMonth == month }) }
+        }
+    }
+
     /// Those that tie keep the order they came in, which Swift's own sort doesn't promise.
     private static func sorted(_ expenses: [Expense], by isBefore: (Expense, Expense) -> Bool) -> [Expense] {
         expenses.enumerated().sorted { one, other in

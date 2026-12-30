@@ -6,6 +6,9 @@ import SwiftUI
 struct CardPage: View {
     let overview: Overview
     /// The card nearest the front, also during a swipe.
+    /// For the blur at the bottom.
+    @State private var screen: CGFloat = 0
+    @State private var keyboard: CGFloat = 0
     @State private var current: CreditCard.ID
     /// The card the last swipe ended on. The page is as tall as its list, and the search and the filter are for it, so
     /// neither changes in the middle of a swipe.
@@ -47,15 +50,22 @@ struct CardPage: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    row(width: max(0, proxy.size.width - Self.aside * 2))
-                        .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
-                    head
+                    // They fold away as one piece, so nothing in it passes over the rest.
+                    VStack(spacing: 0) {
+                        row(width: max(0, proxy.size.width - Self.aside * 2))
+                        head
+                    }
+                    .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
+                    ActivityTitle(
+                        categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
+                            ?? [],
+                        sort: $sort, category: $category)
                     sheets(width: proxy.size.width)
                 }
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                // The last row clears the soft edge.
+                .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
             .scrollPosition($scroll)
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
@@ -67,7 +77,7 @@ struct CardPage: View {
             .onChange(of: isSearching) {
                 guard !isSearching else { return scroll.scrollTo(edge: .top) }
                 // Once the page has its full height again, or it would stop where the results end.
-                Task { scroll.scrollTo(y: wasAt) }
+                Task { wasAt < 1 ? scroll.scrollTo(edge: .top) : scroll.scrollTo(y: wasAt) }
             }
         }
         .background(Color(.page))
@@ -83,6 +93,7 @@ struct CardPage: View {
         // The page's own field, in the top bar's place and as tall. Apple's (`searchable`) also comes with a pull on the
         // page, which the owner doesn't want (30 Dec 2026), and one added only for a search goes to the bottom.
         .toolbarVisibility(isSearching ? .hidden : .automatic, for: .navigationBar)
+        .readsEdge(screen: $screen, keyboard: $keyboard)
         .safeAreaBar(edge: .top, spacing: 0) {
             if isSearching {
                 SearchBar(text: $typed) {
@@ -98,11 +109,7 @@ struct CardPage: View {
 
     @ViewBuilder private var head: some View {
         if let front = overview.cards.first(where: { $0.id == current }) {
-            CardHead(
-                card: front,
-                spent: overview.spent(on: front, firstWeekday: Calendar.current.firstWeekday),
-                categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories } ?? [],
-                isSearching: isSearching, foldsAtOnce: wasAt >= 1, sort: $sort, category: $category)
+            CardHead(card: front, spent: overview.spent(on: front, firstWeekday: Calendar.current.firstWeekday))
         }
     }
 
@@ -115,7 +122,7 @@ struct CardPage: View {
                     CardSheet(
                         card: card, history: overview.history(of: card), today: overview.today,
                         typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
-                        category: card.id == landed ? category : nil
+                        category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
                     ) { remove(card.id) }
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)

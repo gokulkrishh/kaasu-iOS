@@ -12,10 +12,14 @@ struct CardSheet: View {
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
+    /// The screen's height, and how much of it the keyboard covers.
+    let screen: CGFloat
+    let keyboard: CGFloat
     let remove: () -> Void
 
     @State private var asksToRemove = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// The space on each side, of the head too.
     static let sides: CGFloat = 24
@@ -25,29 +29,35 @@ struct CardSheet: View {
             if history.expenses.isEmpty {
                 nothingYet
             } else {
-                rows(history.shown(search: typed, sort: sort, only: category))
+                rows(history.groups(search: typed, sort: sort, only: category))
             }
         }
         .padding(.top, 8)
         .padding(.horizontal, Self.sides)
     }
 
-    /// Not folded to 3 items: this page is the list.
-    private func rows(_ expenses: [Expense]) -> some View {
+    /// By month. Not folded to 3 items: this page is the list.
+    private func rows(_ groups: [CardHistory.Group]) -> some View {
         // With Reduce Motion the list fades into its place as a search starts, and doesn't move there.
         let fades = reduceMotion && isSearching
         return ZStack(alignment: .top) {
             LazyVStack(spacing: 0) {
-                ForEach(expenses) { expense in
-                    ActivityRow(expense: expense, today: today, hasLine: expense.id != expenses.last?.id)
+                ForEach(groups) { group in
+                    if let title = group.title(today: today) {
+                        MonthTitle(title: title, isFirst: group.id == groups.first?.id)
+                    }
+                    ForEach(group.expenses) { expense in
+                        ActivityRow(expense: expense, today: today, hasLine: expense.id != group.expenses.last?.id)
+                    }
                 }
-                if expenses.isEmpty {
+                if groups.isEmpty {
                     Text("Nothing matches.")
                         .font(Typeface.regular.font(17))
                         .foregroundStyle(Color(.inkSoft))
                         .frame(maxWidth: .infinity, minHeight: 54)
                 }
             }
+            .softensAtBottom(screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
             .id(fades)
             .transition(.opacity)
         }
@@ -82,9 +92,29 @@ extension View {
         compositingGroup()
             .opacity(isFolded ? 0 : 1)
             .animation(atOnce ? nil : .easeOut(duration: 0.25), value: isFolded)
+            // It keeps its own height while the frame closes, or its lines would be pushed into each other.
+            .fixedSize(horizontal: false, vertical: true)
             .frame(height: isFolded ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
             .allowsHitTesting(!isFolded)
             .accessibilityHidden(isFolded)
+    }
+}
+
+/// A month's name over its expenses (owner, 30 Dec 2026). It goes with them: it isn't pinned to the top, where the back and
+/// search buttons are.
+private struct MonthTitle: View {
+    let title: String
+    let isFirst: Bool
+
+    var body: some View {
+        Text(verbatim: title)
+            .font(Typeface.medium.font(15))
+            .foregroundStyle(Color(.inkSoft))
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The sheet has 8 points of its own over the first.
+            .padding(.top, isFirst ? 2 : 22)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
