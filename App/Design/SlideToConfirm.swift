@@ -3,6 +3,10 @@ import SwiftUI
 /// Slide the knob to the end to start something, as the iPhone's lock screen once had it and its power-off screen still
 /// does (owner, 29 Dec 2026). It starts nothing by itself: past 85% of the way it calls `action`, and whoever shows it
 /// moves `phase` on. Set back to `.ready`, the knob goes back. VoiceOver gets a plain button.
+///
+/// It has the size and the look of iOS 26's "slide to power off" (owner, 30 Dec 2026: "follow slide to power off latest
+/// ios style", "same size as in image"): a soft grey track 336 points by 84, a knob of clear glass 74 points across, and
+/// grey words that a band of light crosses. It keeps one size at every text size, as Apple's does.
 struct SlideToConfirm: View {
     enum Phase { case ready, working, done }
 
@@ -20,6 +24,9 @@ struct SlideToConfirm: View {
     /// Shown on the knob in its own colours. A square picture, with the clear space a logo needs already in it.
     let knob: ImageResource
     let phase: Phase
+    /// Kept up to date with how far the knob is, 0 at rest and 1 at the end, for a page that moves with it. It follows
+    /// the finger, and when the knob goes by itself it changes inside the knob's own animation.
+    var slid: Binding<Double>?
     let grabbed: () -> Void
     let action: () -> Void
 
@@ -28,22 +35,22 @@ struct SlideToConfirm: View {
     @State private var landings = 0
     @State private var confirms = 0
     @GestureState private var isHeld = false
-    @ScaledMetric(relativeTo: .largeTitle) private var scaledHeight: CGFloat = 64
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.layoutDirection) private var direction
 
-    private static let edge: CGFloat = 4
-    /// How much of the knob the picture is across: 34 points of 56.
-    private static let pictureShare: CGFloat = 34.0 / 56
+    /// Measured on the owner's picture of the power-off slider, on an iPhone 402 points wide.
+    private static let width: CGFloat = 336
+    private static let height: CGFloat = 84
+    private static let edge: CGFloat = 5
+    private static let knobSize = height - edge * 2
+    /// The picture on the knob, with its own clear space. Apple's power symbol is 30 points of its 74.
+    private static let pictureSize: CGFloat = 40
     /// How far outside the knob a finger still takes hold of it.
     private static let reach: CGFloat = 8
 
-    private var height: CGFloat { min(max(scaledHeight, 64), 88) }
-    private var knobSize: CGFloat { height - Self.edge * 2 }
-
     var body: some View {
         GeometryReader { proxy in
-            let room = proxy.size.width - knobSize - Self.edge * 2
+            let room = proxy.size.width - Self.knobSize - Self.edge * 2
             ZStack(alignment: .leading) {
                 label
                 picture
@@ -56,8 +63,10 @@ struct SlideToConfirm: View {
             }
             .frame(maxHeight: .infinity)
         }
-        .frame(height: height)
-        .glassEffect(.regular, in: .capsule)
+        .frame(height: Self.height)
+        // The track is a quiet fill and only the knob is glass, so no glass lies on glass.
+        .background(.fill.tertiary, in: .capsule)
+        .frame(maxWidth: Self.width)
         .onChange(of: isHeld) { _, held in
             // Also when the system takes the touch away, which ends no gesture.
             if held { grabbed() } else if phase == .ready, confirms == 0 { goBack() }
@@ -100,33 +109,37 @@ struct SlideToConfirm: View {
         }
     }
 
+    /// Clear glass with a light rim, a little darker than the track, as the power-off slider's knob. The picture keeps
+    /// its own colours on it.
     private var picture: some View {
-        Circle()
-            .fill(.white)
-            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
-            .frame(width: knobSize, height: knobSize)
-            .overlay {
-                Image(knob)
-                    .resizable()
-                    .interpolation(.high)
-                    .scaledToFit()
-                    .frame(width: knobSize * Self.pictureShare)
-            }
+        Image(knob)
+            .resizable()
+            .interpolation(.high)
+            .scaledToFit()
+            .frame(width: Self.pictureSize, height: Self.pictureSize)
+            .frame(width: Self.knobSize, height: Self.knobSize)
+            .glassEffect(.clear.tint(.black.opacity(0.15)).interactive(), in: .circle)
     }
 
-    /// In the middle of the whole track, whichever end the knob is at, so the words don't shift as they change.
+    /// What is going on is said in the middle of the whole track, whichever end the knob is at (owner, 30 Dec 2026:
+    /// "connecting etc in gmail page is not center aligned"). The words that say what to do sit beside the knob, where
+    /// "slide to power off" has its own: on the owner's picture their middle is 31 points past the track's. They have
+    /// faded out before the others come, so nothing is seen to shift.
     private var label: some View {
         ZStack {
             switch phase {
             case .ready:
                 ShimmeringText(text: words.label, isMoving: !reduceMotion)
                     .opacity(SlideProgress.labelOpacity(at: progress))
+                    .padding(.leading, Self.edge + Self.knobSize + 7)
+                    .padding(.trailing, 24)
                     .transition(.opacity)
             case .working:
                 HStack(spacing: 10) {
                     ProgressView().tint(Color(.inkSoft))
                     Text(words.working)
                 }
+                .padding(.horizontal, Self.height + 8)
                 .transition(.opacity)
             case .done:
                 HStack(spacing: 8) {
@@ -134,14 +147,14 @@ struct SlideToConfirm: View {
                     Text(words.done)
                 }
                 .foregroundStyle(Color(.ink))
+                .padding(.horizontal, Self.height + 8)
                 .transition(.opacity)
             }
         }
-        .font(Typeface.regular.font(19))
+        .font(Typeface.regular.font(20))
         .foregroundStyle(Color(.inkSoft))
         .lineLimit(1)
         .minimumScaleFactor(0.3)
-        .padding(.horizontal, height + 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.easeOut(duration: 0.25), value: phase)
     }
@@ -150,7 +163,7 @@ struct SlideToConfirm: View {
         // Measured on the screen, as the knob moves with the finger.
         DragGesture(minimumDistance: 0, coordinateSpace: .global)
             .updating($isHeld) { _, held, _ in held = true }
-            .onChanged { progress = value($0, room) }
+            .onChanged { set(value($0, room)) }
             .onEnded { if SlideProgress.isEnough(value($0, room)) { confirm() } }
     }
 
@@ -177,7 +190,7 @@ struct SlideToConfirm: View {
     private func move(to end: Double, then landed: @escaping () -> Void = {}) {
         guard reduceMotion else {
             withAnimation(.spring(duration: 0.35, bounce: 0.15), completionCriteria: .logicallyComplete) {
-                progress = end
+                set(end)
             } completion: {
                 landed()
             }
@@ -186,7 +199,7 @@ struct SlideToConfirm: View {
         withAnimation(.easeOut(duration: 0.15)) {
             knobOpacity = 0
         } completion: {
-            progress = end
+            set(end)
             withAnimation(.easeOut(duration: 0.2)) {
                 knobOpacity = 1
             } completion: {
@@ -194,18 +207,29 @@ struct SlideToConfirm: View {
             }
         }
     }
+
+    /// The knob's place, and the page's copy of it in the same change, so both move as one.
+    private func set(_ value: Double) {
+        progress = value
+        slid?.wrappedValue = value
+    }
 }
 
-/// A line of words with a soft highlight crossing the letters from the leading side, as on the old lock screen.
+/// A line of grey words with a band of light crossing the letters from the leading side, as on the old lock screen and
+/// on "slide to power off" (owner, 30 Dec 2026: "text should simmer"). The words are half as bright as the band, as
+/// Apple's are, so the band is seen. With Reduce Motion they are plain grey and nothing crosses them.
 private struct ShimmeringText: View {
     let text: String
     let isMoving: Bool
     @Environment(\.layoutDirection) private var direction
 
     private static let every = 2.5
+    /// How bright the words are beside the band. Measured on the owner's picture: 140 of 250.
+    private static let quiet = 0.55
 
     var body: some View {
         Text(text)
+            .foregroundStyle(isMoving ? Color(.ink).opacity(Self.quiet) : Color(.inkSoft))
             .overlay {
                 if isMoving {
                     TimelineView(.animation(minimumInterval: 1.0 / 60)) { context in

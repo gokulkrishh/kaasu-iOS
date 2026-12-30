@@ -6,6 +6,8 @@ The designs are on [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLR
 
 The app is being rebuilt in direction A, Quiet, one page at a time (owner, 29 Dec 2026). Its drawings, next to the two directions not picked, are on [a second canvas](https://claude.ai/artifact/R2cdEe4vvFFJDQPYsquZc3). The first screen, the Connect Gmail page and the main page are done; the other pages keep their earlier look until their turn.
 
+The Connect Gmail page was drawn again as three ideas, each beside the apps it comes from, on [a third canvas](https://claude.ai/artifact/HDEJzkcVsvXPtLPEVh4nPR). The owner picked "The wallet stays" (30 Dec 2026).
+
 ## What the owner has corrected
 
 Read this before any UI work, and add each new correction.
@@ -48,7 +50,7 @@ Read this before any UI work, and add each new correction.
 36. **Every card says CREDIT or DEBIT where it shows when the wallet is open**, not only the blue one: "right now i only see credit text in blue card" (29 Dec 2026).
 37. **காசு on the wallet's leather is small**, 30 points wide where it was about 44: "make this small", "i mena text sixze" (29 Dec 2026).
 38. **No band of light crosses the cards, ever.** "cards are glittering from left to right continuyous lest remove it pls" (29 Dec 2026).
-39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026).
+39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026). That is "Connecting" and "Connected". Since correction 61, "slide to connect" sits beside the knob, as "slide to power off" does.
 40. **No lock with Face ID for now**: "remvoe lock with face id for now" (30 Dec 2026). The eye still hides amounts.
 41. **The open wallet's leather isn't crowded**: three rows with room around them, and no total under them: "space is cramped here" (30 Dec 2026).
 42. **Home must be super simple.** The five lines under the wallet read as a list of settings: "Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo" (30 Dec 2026).
@@ -69,6 +71,9 @@ Read this before any UI work, and add each new correction.
 57. **Sign out in Settings isn't a row among the accounts with a red icon**: "this is bad" (30 Dec 2026).
 58. **No entrance animation at every launch.** The cards fall only on the first screen, signed out: "The card falling animation should not happen in the home page. Home page directly show me the cards" (30 Dec 2026).
 59. **The button under "Sign out of kaasu?" reads "Confirm"**: "confirm button not signout again" (30 Dec 2026).
+60. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
+61. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
+62. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
 
 ## Colours
 

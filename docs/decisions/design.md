@@ -308,7 +308,7 @@ So the page after sign-in, which was empty but for Sign out, is now "Connect Gma
 Proposed:
 
 - **The words:** "Connect Gmail", "kaasu finds what you spent in your bank's emails.", "slide to connect". A line under the slider said it was only a sample, until the owner took it out ("No 'Sample only' line", below).
-- **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button. Sign out is at the top trailing corner.
+- **The sizes:** a Liquid Glass track 64 points tall with a white knob of 56, where the first screen has the Apple button, until the owner asked for the power-off slider's ("The slider follows slide to power off", below). Sign out is at the top trailing corner.
 - **The slide** (`SlideToConfirm`): the knob follows the finger, and the label, which has the old lock screen's moving highlight, fades over the first third of the way. Let go before 85% of the way and the knob goes back, with a soft tap as it lands. What is felt on the way is in "The slider is felt while it slides", below.
 - **After it:** "Connecting" for about 1.2 seconds, then "Connected" and a small "Start again". If it doesn't connect, the knob goes back and the line under the slider says why until the knob is next touched.
 - **Reduce Motion:** no highlight, and the knob fades to where it goes.
@@ -354,7 +354,7 @@ Proposed, for the way in:
 
 ## The slider's words are in the middle of the track (owner, 30 Dec 2026)
 
-"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change.
+"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change. That lasted until the slider took the power-off slider's look, where those words sit beside the knob ("The slider follows slide to power off", below). "Connecting" and "Connected" stay in the middle.
 
 ## No Face ID lock for now (owner, 30 Dec 2026)
 
@@ -505,3 +505,42 @@ From Connect Gmail to home nothing fell before either, and Reduce Motion is unch
 "confirm button not signout again", on the question "Sign out of kaasu?" with a red "Sign out" under it. The question stays, and its one button reads "Confirm", still in red. So does the question from home's menu. The row in Settings and the line in the menu that lead to it still read "Sign out".
 
 It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.
+
+## The wallet stays on the Connect Gmail page (owner, 30 Dec 2026)
+
+"cpnnect gmail looks super blank page. can we rethink and make it better?" The page had a title, one line and the slider, with nothing above them. Three ideas were drawn, each beside the apps it comes from, on [a canvas](https://claude.ai/artifact/HDEJzkcVsvXPtLPEVh4nPR): the wallet stays, emails become lines, and Apple's welcome page. On the first the owner wrote "this is fine".
+
+So the first screen's wallet is on this page too, in the same place (`WalletPlace`), and it never moves. Only its cards do (`ConnectWallet`):
+
+- The page arrives with the cards tucked in, as the first screen leaves them. Then three blank cards come up.
+- The slider pushes them down together, as one stack, and each stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob.
+- While Gmail connects, the wallet is shut.
+- Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words, the slider and Sign out fade.
+- What is left is the main page's closed wallet, where the main page has it. That page arrives around it, and this page goes only once the main page is in, so the wallet is never seen to fade.
+
+Proposed:
+
+- The title, the line and the slider stay where they were, with the same words.
+- The wallet turns with a finger and takes the light, as on the first screen. A tap on it does nothing: here the slider moves the cards.
+- On the drawing the title rolled over into the net worth. As built, the words fade and home's own figures come in with home. So this page knows only where home's wallet is, and home's look, which is still being chosen, can change without a change here.
+- A launch that lands on this page fades the launch picture out, as before. Nothing falls.
+- With Reduce Motion the cards change place without moving, as in the wallet everywhere else.
+
+This follows Apple's "Onboarding" page: teach through interactivity, and show what people get for what is asked of them.
+
+## The slider follows slide to power off (owner, 30 Dec 2026)
+
+"make this slider little bigger pls". Then, with a picture of the iPhone's power-off screen: "follow slide to power off latest ios style. text should simmer", and "size of slideer adn button should be same size as in image".
+
+Measured on that picture, for an iPhone 402 points wide (`SlideToConfirm`):
+
+- **The track** is 336 points by 84, a soft grey: the system's tertiary fill. It was Liquid Glass, 64 tall and up to 375 wide.
+- **The knob** is clear glass 74 points across with a light rim, 5 points in from the track's edge. It was a white disc of 56. Gmail's logo is on it in its own colours, 40 points across. Apple's power symbol is 30.
+- **The words** are 20 points and grey, with a band of light crossing them every 2.5 seconds. They are half as bright as the band, as Apple's are: 140 of 250 on the picture. They were two thirds as bright, so the band was hard to see.
+- **"slide to connect" sits beside the knob**, as "slide to power off" does: its middle is 31 points past the track's. "Connecting" and "Connected" stay in the middle of the track, which is what the owner asked for ("The slider's words are in the middle of the track", above). The first words have faded out before the others come.
+
+Proposed:
+
+- Only the knob is glass. Apple's guidance is not to lay glass on glass, and the track on the picture is a plain fill.
+- It keeps one size at every text size, as Apple's does. It used to grow from 64 points to 88.
+- The slider tells the page how far the knob is, so the wallet's cards move with it. What is felt is unchanged.

@@ -2,7 +2,8 @@ import SwiftUI
 
 /// The splash over the first screen, the sample page to connect Gmail, and the main page, with the lock over its amounts.
 /// It is a demo on made-up data, with no server (owner, 30 Dec 2026). The page the splash ends on is laid out from the
-/// start, unseen, so the splash knows where its wallet has to end up.
+/// start, unseen, so the splash knows where its wallet has to end up. All three pages have the wallet in the same place
+/// (`WalletPlace`), so it stands still as one follows another.
 struct RootView: View {
     private enum Stage { case splash, arriving, done }
     private enum Place { case signUp, connect, home }
@@ -35,10 +36,15 @@ struct RootView: View {
                 case .signUp:
                     SignUpView(
                         session: session, cards: overview.cards, showsWallet: showsWallet, rest: rest,
-                        walletFrame: $walletFrame, hasSettled: $walletHasSettled)
+                        walletFrame: $walletFrame, hasSettled: $walletHasSettled
+                    )
+                    .transition(.opacity)
                 case .connect:
+                    // It says itself how it leaves: for the main page it stays until that page is in, so the wallet
+                    // they share is never seen to fade.
                     ConnectGmailPage(
-                        connector: DebugLaunch.mailConnector, signOut: session.signOut, finish: connectMail)
+                        cards: overview.cards.map(\.art), connector: DebugLaunch.mailConnector,
+                        signOut: session.signOut, finish: connectMail)
                 case .home:
                     HomeView(
                         overview: overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
@@ -50,9 +56,9 @@ struct RootView: View {
                         $0.animation = nil
                         $0.disablesAnimations = true
                     }
+                    .transition(.opacity)
                 }
             }
-            .transition(.opacity)
             .opacity(stage == .splash ? 0 : 1)
             // With no wallet to end on it only fades the launch picture out, which Reduce Motion allows.
             if stage != .done, place == .connect || !reduceMotion {
@@ -64,6 +70,7 @@ struct RootView: View {
                 .transition(.opacity)
             }
         }
+        // `ConnectGmailPage` waits this long before it leaves for the main page.
         .animation(.easeOut(duration: 0.3), value: place)
         // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
         .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
@@ -107,9 +114,9 @@ struct RootView: View {
         return wasSkipped ? SplashTimeline.restAfterSkip : SplashTimeline.restAfterSplash
     }
 
-    /// The light on the wallet follows how the phone is held, only while the app is in front with a wallet to light,
-    /// and never with Reduce Motion.
-    private var followsTilt: Bool { scenePhase == .active && !reduceMotion && place != .connect }
+    /// The light on the wallet follows how the phone is held, only while the app is in front, and never with Reduce
+    /// Motion. Every page has the wallet, and the light on it must not jump as one follows another.
+    private var followsTilt: Bool { scenePhase == .active && !reduceMotion }
 
     private func arrive() {
         withAnimation(.easeOut(duration: 0.35)) { stage = .arriving }
