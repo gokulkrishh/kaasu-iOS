@@ -1,6 +1,24 @@
 # Report
 
-## Latest: build 10 is on the iPhone, with home opening straight to the cards (30 Dec 2026)
+## Add card, third run: nothing private stayed on any of the nine (30 Dec 2026)
+
+On 5fc8ae6 as it is: lint clean, 97 tests in 16 suites pass, the Simulator build passes. All made-up cards, iPhone 17 Pro Simulator, no real account.
+
+- 1 to 5, the sample as committed: clean each time (`addcard3-straight.jpg`).
+- 6, upside down: clean (`addcard3-upside-down.jpg`).
+- 7, sideways: clean (`addcard3-sideways.jpg`).
+- 8, the name above the number: the name is gone from the picture and from the fields (`addcard3-name-above.jpg`). Tried twice. **One small thing:** zoomed in, a few hair-thin lines are left where the name was (`addcard3-name-above-zoomed.jpg`, with the contrast raised below). They look like the background's own rings copied in, not letters, and don't show at normal size.
+- 9, the name above the number and ZEPHYR as the card's name: both gone, Card reads "Add" (`addcard3-zephyr.jpg`). Tried twice. The faint box at the right was on the test card itself, where I drew ZEPHYR over the old name.
+
+On all nine: last four 3452, "Sample Bank" with no dot, Kind Credit, Network "Add", no date and no CVV. Card reads "Platinum" on 1 to 8. The line under the card: "The number, name and dates are wiped. If you still see one, scan again."
+
+- **Added and relaunched:** the card is still in the wallet with its picture.
+- **Signed out:** the card is gone, and so is its file. I listed the app's own folder before and after: `Library/Application Support/Cards` held one picture and `cards.json`, and after signing out the folder is not there. Signed in again, the wallet has the three sample cards.
+- `cards.json` holds only the bank, the kind, the last four and the picture's name.
+
+**Not checked:** a real camera or a real card, other printed layouts than these, and the "Scan again" page after a failed scan.
+
+## Before that: build 10 is on the iPhone, with home opening straight to the cards (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 10. In it: the Settings changes, home without the card fall, and "Confirm" under the sign out question. **Add card is not in it.**
 
