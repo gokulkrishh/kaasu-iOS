@@ -8,7 +8,7 @@ nonisolated enum HomeRoute: Hashable, Sendable {
 }
 
 /// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet where the first screen has it, and one
-/// number under it. Nothing scrolls.
+/// number under it, with the app's name at the top left. Nothing scrolls.
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
@@ -19,13 +19,18 @@ struct HomeView: View {
     let signOut: () -> Void
 
     @State private var caption = HomeCaption()
+    /// The name at the top is காசு, from a tap on that word on the leather to the next one.
+    @State private var isNameTamil = false
+    @State private var nameTaps = 0
     @State private var asksToSignOut = false
     @State private var showsSettings = false
     /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
     @State private var afterSettings: (() -> Void)?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let sides: CGFloat = 24
     private static let glass: CGFloat = 44
+    private static let name: CGFloat = 31
 
     var body: some View {
         NavigationStack {
@@ -55,7 +60,9 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .overlay(alignment: .topTrailing) { topButtons }
+        .overlay(alignment: .top) { topBar }
+        // As on the first screen.
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: nameTaps)
         .safeAreaInset(edge: .bottom) {
             if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock) }
         }
@@ -71,6 +78,7 @@ struct HomeView: View {
     private func wallet(width: CGFloat) -> some View {
         WalletView(
             cards: overview.cards, showsDues: true, width: width, opensCards: true,
+            tapsWord: changeName,
             changed: { caption.walletChanged(isOpen: $0) }
         )
         .compositingGroup()
@@ -80,6 +88,24 @@ struct HomeView: View {
         } action: {
             walletFrame = $0
         }
+    }
+
+    /// The name, and the buttons at the other end. The name has all the room up to them, and never goes past it.
+    private var topBar: some View {
+        HStack(spacing: 10) {
+            AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
+                .frame(height: Self.glass)
+                .allowsHitTesting(false)
+            topButtons
+        }
+        .padding(.leading, Self.sides)
+        .padding(.trailing, 16)
+        .padding(.top, 4)
+    }
+
+    private func changeName() {
+        nameTaps += 1
+        withAnimation(AppName.change(reduceMotion: reduceMotion)) { isNameTamil.toggle() }
     }
 
     /// The eye and the menu, side by side in one piece of glass.
@@ -111,8 +137,6 @@ struct HomeView: View {
         // As in Apple's own toolbars, the icons stop growing where they would leave the glass.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .glassEffect(.regular.interactive(), in: .capsule)
-        .padding(.trailing, 16)
-        .padding(.top, 4)
     }
 }
 

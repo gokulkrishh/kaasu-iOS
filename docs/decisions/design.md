@@ -505,3 +505,15 @@ From Connect Gmail to home nothing fell before either, and Reduce Motion is unch
 "confirm button not signout again", on the question "Sign out of kaasu?" with a red "Sign out" under it. The question stays, and its one button reads "Confirm", still in red. So does the question from home's menu. The row in Settings and the line in the menu that lead to it still read "Sign out".
 
 It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.
+
+## Home's title is the app's name (owner, 30 Dec 2026)
+
+"Name of app is missing here in title.", pinned at the top left of the home drawing. So "kaasu" stands at the top left of home, level with the eye and the menu at the right.
+
+It departs from Apple's guidelines. Toolbars: "Don't title windows with your app name. Your app's name doesn't provide useful information about your content hierarchy or any window or area in your app, so it doesn't work well as a title." Here the owner asked for it, kaasu has one page, and Apple's own Wallet titles its main page "Wallet" in this same spot.
+
+Proposed:
+
+- Geist Bold at 31 points, a fixed size for now, drawn by the same view as the first screen's name (`AppName`), so the two can't drift apart.
+- A tap on காசு on the wallet's leather rolls the name to காசு, and another brings it back, as on the first screen. The owner asked for that there, not here. It rests as "kaasu" at every launch.
+- At a launch it fades in with home. It doesn't roll or move.
