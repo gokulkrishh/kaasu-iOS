@@ -1,5 +1,22 @@
 # Report
 
+## The sweep, on build 23 (30 Dec 2026)
+
+No code changed. Pictures: `card22-small`, `-small-months`, `-small-empty`, `-added`, `-reduce-transparency`.
+
+**Off, two things**
+- A swipe from far down the page to a card with a short list: the page is empty for 1.1 seconds (67 frames, small iPhone, December open, Regalia Gold to Millennia). The short list is above what is on screen, and the page only goes to its top after the card lands. `card22-small-empty`. Not fixed: it is a choice of movement. The smallest change is to start going to the top as the finger lets go, together with the landing, which should save about 0.35 s. The other is to bring the next card's list in at its own top, which removes the gap but is more work.
+- On the small iPhone "Saravana Bhavan" is cut to "Saravana Bhav…". On the 17 Pro it fits. `card22-small-months`.
+
+**Right**
+1. Small iPhone: the page at rest; five rows then Show more in each month; December opened; the swipe from the list both ways; search opened and closed, back at the top with December still open; the blur at the bottom, also above the keyboard.
+2. Millennia (one row): on and away, the figures roll, and a swipe begun on the empty page under the list works.
+3. The added card (17 Pro): "No statement yet", dashes, "No spending yet.", Remove card, sort and filter greyed out. On and away, also from the empty page under it.
+4. Reduce Transparency (17 Pro): the rows only dim, with no blur, and Show 2 more is readable. The setting is back as it was.
+5. The 120 frames key: nothing found that is timed by counting frames. From the code: the falling cards and the shimmer go by the clock, the shimmer is held to 60 a second, and the wallet's light uses the sensor's own times, 60 a second. The first screen filmed on the small iPhone looks as before. A Simulator shows no 120 frames, so the iPhone itself is not checked.
+
+**The 54-point jump when search opens** (asked earlier, not built, not tried): the system's bar goes and our field comes in one frame, with different heights. Smoothing it means one bar of our own that stays, whose Back and Search buttons turn into the field. It touches CardPage only, but the Back button and the swipe from the left edge would then be ours to keep working. About half the size of build 22's change.
+
 ## Latest: build 23, add card's third pass (30 Dec 2026)
 
 Build 23 is on the iPhone, read back as 0.1.0 23. Head 1a8a8c5: 090d9ea merged onto build 22 without a conflict and with no fixes needed, then the build number and a line in progress.md. Lint clean, 153 tests in 23 suites pass (on the merge, before the number changed), the Simulator and iPhone builds pass.
