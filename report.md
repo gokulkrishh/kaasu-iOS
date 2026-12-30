@@ -1,6 +1,28 @@
 # Report
 
-## Latest: home A, Settings and tucking a card (30 Dec 2026, b52fe72)
+## Latest: the card details page, first part (30 Dec 2026, b01a922)
+
+`details-page.jpg`, `details-turned.jpg`, `details-second-card.jpg` (iPhone 17 Pro) and `details-small-fade.jpg` (small iPhone, where the fade shows).
+
+Two commits: b8b70b0 (the page, its logic, the decisions) and b01a922 (a fix, below).
+
+- **Opening:** a tap on a standing card opens its page, on that card, for all three. With Swiggy tucked, the lower part of Millennia opens Millennia. The back button and the swipe from the edge both return to the open wallet, with a tucked card still tucked.
+- **No zoom:** I tried it and took it out. The wallet's card grew and faded while the page faded in over it with a second copy of the card. It is Apple's plain push, for everyone.
+- **The row:** swipes both ways, and a swipe right on the first card stays there and doesn't leave the page. The figure and the list change with the card.
+- **Turning:** a tap turns it and another turns it back, and the back reads the right way round. A card swiped away comes back front up. With Reduce Motion one side fades into the other.
+- **Fixed in b01a922:** a tap on the edge of the card beside it turned the one in front. Now that edge does nothing on a tap.
+- **The history:** every expense, newest first, not folded. The eye hides the due and every row's amount.
+- **The fade:** a blur on each row over about the last 90 points. The system's soft edge needs a bar at the bottom. **On the iPhone 17 Pro it isn't seen with today's made-up data:** the longest history is seven rows, and all sit above it. It shows on the small iPhone, and the last row scrolls clear of it. A longer made-up history would show it on the owner's phone.
+- **Search, sort and filter:** the logic and its tests are in `CardHistory`. No control uses it.
+- **Still as before:** a tap on the closed wallet's cards opens it, a tap on a tucked card's top closes it, and on the first screen a card opens nothing.
+- **Seen and left:** at the largest text size the rows cut off names and amounts. Large text is for later.
+- **Not checked:** how the turn feels, as there is no haptic in the Simulator, and the figure and list fading with Reduce Motion (only the turn was seen).
+
+**Waiting for the owner:** where search, sort and filter sit ("A · Search at the bottom", or drawing B), with sort and filter as two controls, and how a row looks.
+
+**The branch's head is b01a922.** On it: lint clean, 60 tests in 12 suites pass, the Simulator build and the iPhone build both pass. Not installed: the owner's iPhone still has build 5 from b52fe72, and the build number is still 5. Nothing is running on my side, and I will push nothing more to the branch.
+
+## Before that: home A, Settings and tucking a card (30 Dec 2026, b52fe72)
 
 `home-a-settings.jpg`: page 1, the menu open, Settings at medium height, the front card tucked, two tucked, and the Gmail page at "Connected".
 
