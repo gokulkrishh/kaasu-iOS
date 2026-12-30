@@ -688,6 +688,16 @@ Proposed:
 - **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
 - The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
 
+## A card's activity blurs into the bottom of the screen (owner, 30 Dec 2026)
+
+The owner on build 17: "In details page, the blurb in the bottom is missing." Read as the progressive blur they had liked there. It was the system's, and came with the search field. When the field moved to the top it went too, and the rows ran sharp to the edge.
+
+So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softensAtBottom`), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard.
+
+- **It is the app's own, drawn with Metal.** The system's soft edge was tried first, with an empty bar at the bottom. A clear bar gets no edge at all, and one with something unseen in it only dims the words, and leaves them sharp.
+- **This departs from Apple's guidelines, by the owner's choice.** Scroll views says to use a scroll edge effect only behind floating controls, and that it isn't decoration.
+- With Reduce Transparency the rows only dim.
+
 ## Disconnect Gmail has no icon (owner, 30 Dec 2026)
 
 13:49 UTC: "remove icon in disconnect gmail in settings when its open". The menu item in Settings is the words alone, still red.

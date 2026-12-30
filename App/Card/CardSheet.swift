@@ -12,10 +12,13 @@ struct CardSheet: View {
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
+    /// How far the page goes on under its safe area.
+    let under: CGFloat
     let remove: () -> Void
 
     @State private var asksToRemove = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// The space on each side, of the head too.
     static let sides: CGFloat = 24
@@ -48,6 +51,7 @@ struct CardSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 54)
                 }
             }
+            .softensAtBottom(under: under, reduceTransparency: reduceTransparency)
             .id(fades)
             .transition(.opacity)
         }

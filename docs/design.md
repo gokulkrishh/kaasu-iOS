@@ -91,6 +91,7 @@ Read this before any UI work, and add each new correction.
 79. **Figures roll to their new value with Apple's counter**: "numbers should use apple coutner animations to move to new numbesr" (30 Dec 2026).
 80. **Pulling a card's page down doesn't show a search field**: "we already have the search on the top. Let's remove the one which is there." (30 Dec 2026).
 81. **Disconnect Gmail has no icon**: "remove icon in disconnect gmail in settings when its open" (30 Dec 2026).
+82. **A list blurs into the bottom of the screen**: "In details page, the blurb in the bottom is missing." (30 Dec 2026). Read as the progressive blur of 52. A fade that leaves the words sharp isn't enough.
 
 ## Colours
 

@@ -45,6 +45,7 @@ struct CardPage: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let under = SoftEdge.under(proxy.safeAreaInsets.bottom)
             ScrollView {
                 VStack(spacing: 0) {
                     // They fold away as one piece, so nothing in it passes over the rest.
@@ -57,12 +58,12 @@ struct CardPage: View {
                         categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
                             ?? [],
                         sort: $sort, category: $category)
-                    sheets(width: proxy.size.width)
+                    sheets(width: proxy.size.width, under: under)
                 }
                 .padding(.top, 8)
-                .padding(.bottom, 24)
+                // The last row clears the soft edge.
+                .padding(.bottom, SoftEdge.depth - under + 10)
             }
-            .scrollEdgeEffectStyle(.soft, for: .bottom)
             .scrollPosition($scroll)
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
@@ -110,7 +111,7 @@ struct CardPage: View {
     }
 
     /// The front card's sheet and the ones beside it. The rest aren't made.
-    private func sheets(width: CGFloat) -> some View {
+    private func sheets(width: CGFloat, under: CGFloat) -> some View {
         let front = overview.cards.firstIndex { $0.id == current } ?? 0
         return SheetStack {
             ForEach(Array(overview.cards.enumerated()), id: \.element.id) { index, card in
@@ -118,7 +119,7 @@ struct CardPage: View {
                     CardSheet(
                         card: card, history: overview.history(of: card), today: overview.today,
                         typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
-                        category: card.id == landed ? category : nil
+                        category: card.id == landed ? category : nil, under: under
                     ) { remove(card.id) }
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)
