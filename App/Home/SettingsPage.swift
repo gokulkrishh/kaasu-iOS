@@ -27,7 +27,7 @@ struct SettingsPage: View {
             Form {
                 Section {
                     LabeledContent {
-                        Text("Signed in").foregroundStyle(Color(.inkSoft))
+                        Text("Connected").foregroundStyle(Color(.inkSoft))
                     } label: {
                         label("Apple Account") { Image(systemName: "apple.logo") }
                     }

@@ -403,7 +403,7 @@ This replaces the half height above, and two drawings made the same day, a short
 
 Proposed, what it holds, in Apple's own grouped form:
 
-- **Account:** Apple Account, "Signed in", as kaasu asks Apple for no name or email. Gmail, "Connected".
+- **Account:** Apple Account, "Connected" (owner: "connected not signed in"), as kaasu asks Apple for no name or email. Gmail, "Connected".
 - **Privacy:** Hide amounts.
 - **About:** Privacy Policy and Terms and Conditions. Neither is written, so each opens a page that says "Not written yet".
 - **At the bottom:** the wallet, "kaasu", its line, and the version with the build number. "Every amount here is made up." is gone.
