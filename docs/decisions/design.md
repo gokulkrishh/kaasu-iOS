@@ -608,7 +608,7 @@ Proposed:
 - The last four digits are set low on the left, where the holder's name was, or on another place the bank's design leaves free (`FacePlan`). CREDIT or DEBIT is added at the top right only when the card doesn't print it.
 - What can't be read says "Add" in blue, and "Add to wallet" waits for the bank, the kind and the last four digits. Nothing is guessed: the kind is taken only as printed, and the network as printed or from the number's first digits.
 - The back can be skipped, 8 seconds after the front.
-- An added card has no statement yet, so what is due is "—" and its page says "No spending yet.", with "Remove card" under it.
+- An added card has no statement yet, so what is due is "—" and its page says "No spending yet.". "Remove card" was under it, and is now a bin at the top of the page ("Removing a card stays on its page, from a bin beside Search", below).
 - The line of light is only in the making. No band of light crosses the finished card.
 - With Reduce Motion the picture doesn't fly, the shader is off, and the finished card fades in.
 
@@ -954,3 +954,28 @@ Proposed:
 - At a launch the wallet is at its place from the first frame, so the splash's wallet flies straight to it. After the Connect Gmail page, home's first frame has the wallet where that page had it, as before. Once that page has gone, the wallet glides up, and the sums and the list come in with it. With Reduce Motion it is there in one step.
 - Disconnect Gmail and Sign out go to pages that have the wallet lower. The wallet goes back down first, in 0.3 seconds, and the sums and the list go, so two wallets are never in sight as one page fades into the next.
 - Written in a cloud session on the night of 30 Dec 2026. The logic is tested (`HomeListTests`). The page has not been compiled with Xcode or seen on a screen yet.
+
+## Removing a card stays on its page, from a bin beside Search (owner, 30 Dec 2026)
+
+Two of the owner's notes on build 25, built together.
+
+"When I remove the card, it comes out of the details page. It shouldn't do that. It should move to the next card."
+
+"The remove card button should be on the top of next to the search."
+
+- **The page stays.** Taking a card out no longer goes back to the main page. The card after it in the row comes to the front, with its figures and its activity. The last card of the row has none after it, so the one before it does (`FrontCard.afterRemoving`).
+- **The button is in the top bar, beside Search**, and no longer under "No spending yet.". It is there only while a card the owner added is in front. A bank's card can't be taken out.
+
+Proposed:
+
+- **It is a bin**, the system's `trash` symbol, with no words. Apple's toolbar guidance prefers a symbol to a text label, and has the bin for deleting. VoiceOver reads it as "Remove card".
+- **It is a piece of glass by itself**, a fixed space from Search (`ToolbarSpacer`), as the main page's plus is ("plus should be diff button i mean not group", owner, 30 Dec 2026). So a tap meant for Search can't land on it. Apple allows either: its guidance shows a bin in one group with other buttons, and asks for no more than three groups, which this page now has with the back button.
+- **Search stays in the corner.** The bin comes in on its left once a swipe has ended on an added card, and goes once one has ended on a bank's card, so Search never moves and the bar doesn't change in the middle of a swipe.
+- **It still asks first**: "Remove" and the card's name as a question, with "Its picture is deleted from this iPhone." under it. This is what Apple's guidance on action sheets asks for an intended action that destroys something. The question is tied to the bin, so since iOS 26 it opens right over the bin, with no Cancel button: a tap anywhere else leaves the card in (Apple, WWDC 2025, "Build a UIKit app with the new design").
+- **The button under the question reads "Confirm"**, in red, as under "Sign out of kaasu?" ("Signing out is confirmed with "Confirm"", above). It read "Remove card" before. That one was the owner's choice for signing out, and it is carried over here so the app asks in one way. It departs from Apple's guidance in the same way: Apple names the button after what it does.
+- **A card with one after it** is closed over: the row's other cards move up by one place in 0.4 seconds, the next card's figures roll in, and its activity comes in from the right, as after a swipe.
+- **The last card** goes as a swipe would take it: the row glides to the card before it, and the card's edge, left at the row's end, then fades in 0.25 seconds. No swipe begins and the bin does nothing while it does. Going back in that moment still takes the card out.
+- **With only that card in the wallet** there is none to move to, so the page goes back as it did before. It can't happen yet: the made-up cards are always there.
+- The bin is in the system's top bar for now. When the page has a bar of its own (`design.md`, 103, begun on the Mac), the bin moves into it, in the same place.
+- With Reduce Motion the activity changes with a fade, in place, as after a swipe. The row of cards still moves, as it does under a finger and for VoiceOver's swipe, with a plain ease.
+- Written in a cloud session on the night of 30 Dec 2026. Which card comes next is tested (`FrontCardTests`). The page has not been compiled with Xcode or seen on a screen yet.

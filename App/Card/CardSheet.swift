@@ -19,9 +19,7 @@ struct CardSheet: View {
     /// The screen's height, and how much of it the keyboard covers.
     let screen: CGFloat
     let keyboard: CGFloat
-    let remove: () -> Void
 
-    @State private var asksToRemove = false
     /// The months that show more than their first 5.
     @State private var openMonths: Set<YearMonth?> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -89,23 +87,13 @@ struct CardSheet: View {
         }
     }
 
-    /// A card the owner has just added has no spending, and here it can be taken out again.
+    /// A card the owner has just added has no spending. The bin that takes it out again is at the top of the page, beside
+    /// Search (owner, 30 Dec 2026).
     private var nothingYet: some View {
-        VStack(spacing: 8) {
-            Text("No spending yet.")
-                .font(Typeface.regular.font(17))
-                .foregroundStyle(Color(.inkSoft))
-                .frame(minHeight: 54)
-            if case .scanned = card.art {
-                SmallButton("Remove card") { asksToRemove = true }
-                    .confirmationDialog("Remove \(card.name)?", isPresented: $asksToRemove, titleVisibility: .visible) {
-                        Button("Remove card", role: .destructive, action: remove)
-                    } message: {
-                        Text("Its picture is deleted from this iPhone.")
-                    }
-            }
-        }
-        .frame(maxWidth: .infinity)
+        Text("No spending yet.")
+            .font(Typeface.regular.font(17))
+            .foregroundStyle(Color(.inkSoft))
+            .frame(maxWidth: .infinity, minHeight: 54)
     }
 }
 
