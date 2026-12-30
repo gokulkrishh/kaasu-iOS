@@ -1,10 +1,33 @@
 # Report
 
-## Latest: the slider's haptics and the card page, build 7 (30 Dec 2026, 732e7e1)
+## Latest: the Settings page, from claude/project-thread-tiw0uv (30 Dec 2026, 854074d)
+
+`settings-open.jpg`, `settings-disconnect.jpg`, `settings-after-disconnect.jpg`, `settings-privacy.jpg`, `settings-after-sign-out.jpg`, `settings-hidden-at-start.jpg`. All from the iPhone 17 Pro Simulator, on made-up data, with no real account.
+
+**It compiled as written, and I changed nothing**, so there is nothing of mine to push to that branch. On 854074d: lint clean, 63 tests in 12 suites pass, the Simulator build passes.
+
+Seen working:
+
+- **Settings** opens from the three dots as a full-height sheet, and its X closes it. Everything fits without scrolling. The version reads 0.1.0 (7).
+- **Disconnect** asks first. After it the sheet closes and the Connect Gmail page follows. The slider connects again from there.
+- **Privacy Policy** opens a page that says "Not written yet", and the back button returns to Settings.
+- **Hide amounts at start:** switched on, home had its amounts hidden after a relaunch, and the eye showed them.
+- **Sign out** in Settings asks first, then the first screen follows. After signing out, the switch was off again: the next launch showed the amounts.
+
+For that thread, not changed by me:
+
+- `docs/progress.md` still says "not yet compiled".
+- `docs/decisions/design.md`, under "No 'Sample only' line", still says "Every amount here is made up." stays in Settings. The new section says it is gone.
+
+**Not checked:** an iPhone build of this branch, the small iPhone, the Terms and Conditions page (the same code as Privacy Policy), amounts hiding when the app goes to the background, closing the sheet by pulling it down, a real sign-in, and large text or VoiceOver. A relaunch remembering that Gmail is connected wasn't checked either, as the test launch option ignores what was saved.
+
+It is not on the owner's iPhone, and pull requests 5 and 4 are not merged. No build is running on my side.
+
+## Before that: the slider's haptics and the card page, build 7 (30 Dec 2026, 732e7e1)
 
 `card7-list.jpg` (the long list at rest, with the soft edge), `card7-turned.jpg`, `card7-search.jpg`. All from the iPhone 17 Pro Simulator, on made-up data.
 
-**Build 7 is not on the owner's iPhone yet.** The new spends changed expected values in four tests, and the brief said to stop before installing if so. The iPhone still has build 6.
+**Since installed: the owner's iPhone reads back 0.1.0, build 7.** What follows was written before that. **Build 7 is not on the owner's iPhone yet.** The new spends changed expected values in four tests, and the brief said to stop before installing if so. The iPhone still has build 6.
 
 - **The tests:** no home test changed, and net worth looks the same on screen. What changed is the search that isn't shown ("november" 1 to 9 expenses, "Regalia" 7 to 15) and the card's own history (Health and Other as new categories, and new entries in oldest, smallest, Shopping and Bills). I updated those values, and added a test that the spends from 24 Nov to 23 Dec add up to the due.
 - **The slider:** the haptics are written as asked, with tests for where the ticks fall and how strong they are. In the Simulator the knob still goes back when let go early, and still connects at the end. **No haptic has been felt: that needs the iPhone.**
