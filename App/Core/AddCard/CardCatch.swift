@@ -79,36 +79,6 @@ nonisolated struct CardQuad: Equatable, Sendable {
     }
 }
 
-/// A card's face in 24 by 15 colours, enough to tell its front from its back.
-nonisolated struct CardGlance: Equatable, Sendable {
-    static let width = 24
-    static let height = 15
-    let pixels: CardPixels
-
-    /// How much of the card is washed out by a reflection, 0 to 1.
-    var glare: Double {
-        let white = stride(from: 0, to: pixels.bytes.count, by: 4).count { at in
-            pixels.bytes[at] > 249 && pixels.bytes[at + 1] > 249 && pixels.bytes[at + 2] > 249
-        }
-        return Double(white) / Double(pixels.width * pixels.height)
-    }
-
-    /// How different two faces are, 0 to 1. A card turned half round is the same side, so the nearer way counts.
-    func difference(from other: CardGlance) -> Double {
-        guard pixels.bytes.count == other.pixels.bytes.count else { return 1 }
-        let count = pixels.width * pixels.height
-        var (straight, turned) = (0, 0)
-        for index in 0..<count {
-            for channel in 0..<3 {
-                let value = Int(pixels.bytes[index * 4 + channel])
-                straight += abs(value - Int(other.pixels.bytes[index * 4 + channel]))
-                turned += abs(value - Int(other.pixels.bytes[(count - 1 - index) * 4 + channel]))
-            }
-        }
-        return Double(min(straight, turned)) / Double(count * 3 * 255)
-    }
-}
-
 /// Watches the camera for a card and says when to take its picture: once it is close, whole and held for a moment. A
 /// hand that shakes only makes it a little slower. The line round the card closes as it waits (`progress`).
 nonisolated struct CardCatch: Sendable {
@@ -132,8 +102,20 @@ nonisolated struct CardCatch: Sendable {
     private(set) var progress = 0.0
     private(set) var advice = Advice.none
 
-    /// The side already taken, which must not be taken again as the other one.
-    let taken: CardGlance?
+    /// The side already taken, which must not be taken again as the other one. More than one look at it once a picture
+    /// of it was refused (`refuse`).
+    private(set) var taken: [CardGlance]
+    /// The card has been out of sight since then, as it is for a moment when it is turned over.
+    private var wasAway = false
+    private var missed = 0
+    /// How much the last few looks were like the side already taken.
+    private var likenesses: [Double] = []
+
+    /// Above this it is the side already taken: a hand, the light and the camera leave the same side at 0.6 or more, and
+    /// a back is mostly under 0.4. A card that never left the camera's sight can't have been turned over, so it has to
+    /// look more different.
+    static let sameSide = 0.58
+    static let sameSideInSight = 0.5
 
     private var steady = SteadyQuad()
     private var before: CardQuad?
@@ -152,16 +134,35 @@ nonisolated struct CardCatch: Sendable {
     /// With no card found for this long, it says what helps.
     static let searching = 6.0
 
-    init(taken: CardGlance? = nil) { self.taken = taken }
+    init(taken: CardGlance? = nil) { self.taken = taken.map { [$0] } ?? [] }
+
+    /// The picture just taken turned out to be of the side it already has. It looks on, and knows that look too.
+    mutating func refuse(_ glance: CardGlance) {
+        taken = Array((taken + [glance]).suffix(4))
+        likenesses = []
+        _ = wait(.otherSide)
+    }
+
+    /// Goes by the middle one of the last five looks, so that one in odd light settles nothing. Until there are three it
+    /// can't tell, and waits.
+    private mutating func isTaken(_ glance: CardGlance) -> Bool {
+        guard !taken.isEmpty else { return false }
+        likenesses = Array((likenesses + [taken.map { $0.likeness(to: glance) }.max() ?? 0]).suffix(5))
+        guard likenesses.count >= 3 else { return true }
+        return likenesses.sorted()[likenesses.count / 2] > (wasAway ? Self.sameSide : Self.sameSideInSight)
+    }
 
     /// One look through the camera, at `time` in seconds.
     mutating func look(_ found: CardQuad?, glance: CardGlance?, isFocused: Bool, at time: Double) -> Verdict {
         let step = min(time - (last ?? time), 0.2)
         last = time
         if began == nil { began = time }
+        missed = found == nil ? missed + 1 : 0
+        if missed >= 3 { wasAway = true }
         let isTheCard = steady.follow(glance == nil ? nil : found, at: time)
         guard steady.quad != nil else {
             before = nil
+            likenesses = []
             advice = time - (seenAt ?? began ?? time) > Self.searching ? .darkerPlace : .none
             glareSince = nil
             blurredSince = nil
@@ -177,7 +178,7 @@ nonisolated struct CardCatch: Sendable {
         before = found
         seenAt = time
 
-        if let taken, glance.difference(from: taken) < 0.05 { return wait(.otherSide) }
+        if isTaken(glance) { return wait(.otherSide) }
         if !found.isInside { return wait(.further) }
         if found.width < 0.5 { return wait(.closer) }
         if glance.glare > 0.06 {

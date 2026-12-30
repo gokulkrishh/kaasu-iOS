@@ -172,6 +172,44 @@ nonisolated enum CardEyes {
         return nil
     }
 
+    /// "Credit" or "debit", looked for closely when nothing that was read says it. It is often small, pale or printed up
+    /// the side, and Vision passes over anything lower than a thirty-second of the picture unless it is told otherwise.
+    /// The front first, then the back, and more than one moment of each, as a reflection may cover it in one.
+    static func kind(front: CardSide, turn: CardTurn, back: CardSide?, backTurn: CardTurn) -> CreditCard.Kind? {
+        kind(on: front, turn: turn) { lines in lines.lazy.compactMap { CardWords.kind(in: $0.words) }.first }
+            ?? back.flatMap { kind(on: $0, turn: backTurn, CardWords.kind(onBack:)) }
+    }
+
+    private static func kind(
+        on side: CardSide, turn: CardTurn, _ says: ([PrintedLine]) -> CreditCard.Kind?
+    ) -> CreditCard.Kind? {
+        guard let large = side.fine.image else { return nil }
+        let strong = sharpened(large)
+        let others = side.frames.dropFirst().prefix(1).compactMap(\.image)
+        let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
+        var looks: [(image: CGImage, turn: CardTurn, band: CGRect)] = []
+        // Across the card as it lies, half of it at a time, then up its sides.
+        for top in [0, 0.4] {
+            for image in [large, strong] + others {
+                looks.append((image, turn, CGRect(x: 0, y: top, width: 1, height: 0.6)))
+            }
+        }
+        let isFlat = turn == .none || turn == .half
+        for sideways in isFlat ? [CardTurn.left, .right] : [.none, .half] { looks.append((strong, sideways, whole)) }
+        for look in looks {
+            let seen = lines(
+                in: look.image, turn: look.turn, band: look.band, smallest: 0.012,
+                expecting: ["CREDIT", "DEBIT", "PREPAID"])
+            if let kind = says(seen.lines) { return kind }
+        }
+        return nil
+    }
+
+    /// The words on a side as they are at one look, to tell it from the other side.
+    static func words(_ side: CardSide) -> [PrintedLine] {
+        side.fine.image.map { lines(in: $0, turn: .none).lines } ?? []
+    }
+
     /// The words on a face that has been drawn.
     static func read(_ face: CardPixels, turn: CardTurn) -> [PrintedLine] {
         guard let image = face.image else { return [] }
@@ -181,13 +219,16 @@ nonisolated enum CardEyes {
     /// The lines, and how many of their letters run from left to right this way round. Vision reads words that are upside
     /// down just as well, so how much it reads says nothing about which way up a card is.
     private static func lines(
-        in image: CGImage, turn: CardTurn, band: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)
+        in image: CGImage, turn: CardTurn, band: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1),
+        smallest: Float? = nil, expecting: [String] = []
     ) -> (lines: [PrintedLine], forward: Int) {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
         // Names and numbers aren't words to be corrected.
         request.usesLanguageCorrection = false
         request.recognitionLanguages = ["en-US"]
+        request.customWords = expecting
+        if let smallest { request.minimumTextHeight = smallest }
         // Vision counts up from the bottom, and gives places in parts of the band.
         request.regionOfInterest = CGRect(x: band.minX, y: 1 - band.maxY, width: band.width, height: band.height)
         try? VNImageRequestHandler(cgImage: image, orientation: turn.orientation).perform([request])

@@ -108,7 +108,7 @@ Read this before any UI work, and add each new correction.
 94. **A swipe on the activity goes to the next card too**, as one on the cards does: "swiping activity shouls also swipe the cards to next one" (30 Dec 2026).
 95. **The line round a card being scanned stands still, and is thick**: "The scanning is like bit of wobbly, even though the camera is pointed and not shaking. The lines forming the card is very thin." (30 Dec 2026). White, turning green as it closes.
 96. **The camera is steady in a hand that shakes**: "Let's make the camera stable even if I shake, so that scanning is easy." (30 Dec 2026). Shaking makes a scan slower, never impossible.
-97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026).
+97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026). The colours are out since correction 111.
 98. **The note about the photos is under the button, not above it**: "photos are processed on device. Should be below the add wallet button." (30 Dec 2026).
 99. **Hidden amounts are as big as the numbers, and nothing moves when they change**: "changing start start start  *** change forntt size. Keep the font size same when numbers are hidden. otherwise there is layout shift b/w  *** to numbers" (30 Dec 2026).
 100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
@@ -119,6 +119,9 @@ Read this before any UI work, and add each new correction.
 107. **Skipping the back isn't a button at the bottom**: "skip back should be shown diff imo there butotn in ottom its not good." (30 Dec 2026). A small "Skip" in glass at the top right, there only once the front is taken.
 108. **A scanned card looks like the real one, in its real colours**: "the construction of card is not good. I mean, how you are constructing, it's broken." and "I want the exact card uh, from the photo" (30 Dec 2026). The room's light is taken out of the photo first. A plain card is drawn again. A card with a pattern or a picture keeps the bank's own.
 110. **A tap on a row's round symbol changes the category** (proposed, 30 Dec 2026). A menu with the kinds, and the shop keeps the one picked. The row looks the same at rest, and there is no new page. Not the owner's words yet.
+111. **Add card's button is white in every state**, with dark words and a dark spinner: "lets keep it as whyite only no other colors" (30 Dec 2026). Grey only when something is missing at the end.
+114. **One side is never taken as both.** "The scanning is so fast it scanned the same card twice for front and back." (30 Dec 2026). Once the front is taken, the title says "Turn the card over", no line is drawn, and nothing is taken until the card shows another side.
+115. **Credit or debit is filled in from the card**: "the card says whether it's credit or debit in the image itself, so it should try to autofill from there" (30 Dec 2026). The owner picks it only when nothing on the card settles it.
 
 ## Colours
 

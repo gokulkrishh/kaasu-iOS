@@ -60,10 +60,10 @@ nonisolated struct CardReading: Equatable, Sendable {
 nonisolated enum CardReader {
     /// `hasMastercard` is whether Mastercard's circles were seen on the front (`Mastercard`), which most cards print
     /// without a word. `mark` is the network whose mark was found on a closer look (`CardWords.mark`), for when nothing
-    /// else says it. `said` are the words the owner typed for the bank and the card, which may be on it.
+    /// else says it, and `seenKind` the same for credit or debit (`CardWords.kind`). `said` are the words the owner typed for the bank and the card, which may be on it.
     static func read(
         front: [PrintedLine], back: [PrintedLine], hint: CardHint? = nil, hasMastercard: Bool = false,
-        mark: CreditCard.Network? = nil, said: Set<String> = []
+        mark: CreditCard.Network? = nil, seenKind: CreditCard.Kind? = nil, said: Set<String> = []
     ) -> CardReading {
         let frontNumber = CardNumber.find(in: front)
         let backNumber = CardNumber.find(in: back)
@@ -78,7 +78,7 @@ nonisolated enum CardReader {
         let kept = sorting.kept
         let bank = findBank(kept, back, hint)
         let name = findName(kept, bank: bank?.value, hint: hint)
-        let kind = findKind(kept, back)
+        let kind = findKind(front, kept: kept, back, bank: bank?.value, seen: seenKind)
         let seen = seenNetwork(kept, hasMastercard: hasMastercard)
         // A number that can't be of the network printed on the card was misread, and so may its last four be.
         let numbers = [frontNumber, backNumber].compactMap(\.self).filter { $0.fits(seen?.value) }
@@ -180,14 +180,24 @@ nonisolated enum CardReader {
         )
     }
 
-    /// Only as printed: the model named kinds and networks that were nowhere on the card.
-    private static func findKind(_ front: [PrintedLine], _ back: [PrintedLine]) -> Found<CreditCard.Kind>? {
-        for line in front {
+    /// Only as printed: the model named kinds and networks that were nowhere on the card. `seen` was read on a closer
+    /// look. A name that is only ever one kind settles it when neither side says it.
+    private static func findKind(
+        _ front: [PrintedLine], kept: [PrintedLine], _ back: [PrintedLine], bank: String?, seen: CreditCard.Kind?
+    ) -> Found<CreditCard.Kind>? {
+        for line in kept {
             if let kind = CardWords.kind(in: line.words) { return (kind, line.box) }
         }
-        // The small print names it, but may name the other kind too: only when it is of one mind.
-        let kinds = Set(back.compactMap { CardWords.kind(in: $0.words) })
-        return kinds.count == 1 ? kinds.first.map { ($0, nil) } : nil
+        // It may share a line with a date or a name. The line stays private, and the kind isn't.
+        let kind =
+            front.lazy.compactMap { CardWords.kind(in: $0.words) }.first ?? CardWords.kind(onBack: back) ?? seen
+            ?? CardWords.kind(named: kept, bank: bank)
+        return kind.map { ($0, nil) }
+    }
+
+    /// Whether the words settle the kind, or the card has to be looked at more closely for it.
+    static func knowsKind(front: [PrintedLine], back: [PrintedLine]) -> Bool {
+        read(front: front, back: back).draft.kind != nil
     }
 
     /// From the front alone. The back's small print names networks that the card isn't on.

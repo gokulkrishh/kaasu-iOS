@@ -38,6 +38,8 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
     private var watch = CardCatch()
     private var isWatching = false
     private var isHolding = false
+    /// What is printed on the side it already has. Kept only while the other one is looked for.
+    private var takenWords: [PrintedLine] = []
     /// The sharpest pictures since the card was found.
     private var best = SharpestFrames<CardSide>()
 
@@ -80,6 +82,7 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
     func stop() {
         eyes.async { [self] in
             isWatching = false
+            takenWords = []
             hold(false)
             best = SharpestFrames()
         }
@@ -88,10 +91,11 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
         }
     }
 
-    /// Starts looking for a side. `taken` is the side it already has.
-    func look(for taken: CardGlance?) {
+    /// Starts looking for a side. `taken` is the side it already has, which it won't take again.
+    func look(for taken: CardSide?) {
         eyes.async { [self] in
-            watch = CardCatch(taken: taken)
+            watch = CardCatch(taken: taken?.glance)
+            takenWords = taken.map(CardEyes.words) ?? []
             best = SharpestFrames()
             isWatching = true
         }
@@ -218,11 +222,21 @@ nonisolated final class CardCamera: NSObject, @unchecked Sendable {
                 best.offer(sharpness, at: watch.progress) { CardEyes.side(picture, quad, glance: glance) }
             }
         }
+        // The last check before a picture is the back's: it doesn't say what the front says.
+        if verdict == .take, !takenWords.isEmpty, let side = best.sorted.first,
+            CardWords.isOneSide(takenWords, CardEyes.words(side))
+        {
+            watch.refuse(side.glance)
+            best = SharpestFrames()
+            sight.progress = 0
+            sight.advice = watch.advice
+        }
         hold(watch.progress > 0.1)
         if verdict == .take, var side = best.sorted.first {
             side.frames = best.sorted.map(\.fine)
             sight.taken = side
             isWatching = false
+            takenWords = []
             hold(false)
             best = SharpestFrames()
         }

@@ -146,15 +146,6 @@ nonisolated enum CardWords {
         return Set(printed.flatMap { $0.split(separator: " ").map(String.init) })
     }
 
-    static func kind(in words: [String]) -> CreditCard.Kind? {
-        if words.contains("PREPAID") || words.contains("FOREX") { return .prepaid }
-        switch (words.contains("CREDIT"), words.contains("DEBIT")) {
-        case (true, false): return .credit
-        case (false, true): return .debit
-        default: return nil
-        }
-    }
-
     static func network(in words: [String], tier: [String]) -> CreditCard.Network? {
         let all = words.joined()
         let marks: [(isThere: Bool, network: CreditCard.Network)] = [
