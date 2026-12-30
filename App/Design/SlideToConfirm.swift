@@ -107,7 +107,7 @@ struct SlideToConfirm: View {
             }
     }
 
-    /// Centred in the part of the track the knob isn't on.
+    /// In the middle of the whole track, whichever end the knob is at, so the words don't shift as they change.
     private var label: some View {
         ZStack {
             switch phase {
@@ -134,8 +134,7 @@ struct SlideToConfirm: View {
         .foregroundStyle(Color(.inkSoft))
         .lineLimit(1)
         .minimumScaleFactor(0.3)
-        .padding(.horizontal, 14)
-        .padding(phase == .ready ? .leading : .trailing, height)
+        .padding(.horizontal, height + 8)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .animation(.easeOut(duration: 0.25), value: phase)
     }

@@ -349,3 +349,7 @@ Proposed, for the way in:
 - **How the slide feels:** letting go at the end is a firm tap, and the success haptic now comes with "Connected".
 - **It is asked once.** One switch saved on the iPhone says the page has been passed, so the next launch goes to the main page. Nothing else is saved. Signing out clears it and the lock, and so does Apple saying the owner no longer uses their sign-in here.
 - **The splash** ends on the main page's wallet, with the owner's own cards tucked in. For the Connect Gmail page it still only fades.
+
+## The slider's words are in the middle of the track (owner, 30 Dec 2026)
+
+"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change.

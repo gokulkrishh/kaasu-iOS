@@ -99,6 +99,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - No band of light on the cards (owner, 29 Dec 2026)
 - Slide to connect Gmail, a sample for now (owner, 29 Dec 2026)
 - A demo that works on made-up data, starting with the main page (owner, 30 Dec 2026)
+- The slider's words are in the middle of the track (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 
