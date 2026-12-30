@@ -1,6 +1,28 @@
 # Report
 
-## Latest: build 13 is on the iPhone: home is three numbers (30 Dec 2026)
+## Latest: build 14 is on the iPhone: Settings' two fixes, and the open wallet stays under the top row (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 14. Build 13, with the three numbers, was already on it when the Settings notes came.
+
+**Settings** (`settings5.jpg`, `settings5-logo-open.jpg`)
+
+- The wallet rests with its cards a little out, as home's does. At this size about 8 points of card show, which reads as "a little". A tap brings them up, and nothing around it moves.
+- The two "Connected" words end at the same point: cut out of the picture, the two are the same pixel for pixel.
+
+**The open wallet**
+
+- Its top card stops 12 points under the name and the glass. With more cards they stand closer together, by the same step. The pocket and the closed wallet stay where they were.
+- Small iPhone with four cards: `wallet-small-four-cards.jpg`. iPhone 17 Pro with seven: `wallet-seven-cards.jpg`.
+- With three cards nothing changed by a pixel, open or closed on the 17 Pro and open on the small iPhone. Nor did the first screen on the 17 Pro.
+- It took three files: `WalletPose`, and `HomeView` and `WalletView`, which draw it. `WalletPlace` is untouched.
+
+**Seen on the way, not changed:** the rows on the leather share a fixed height, so with seven cards they touch, and with ten the lines run into each other (`wallet-ten-cards.jpg`).
+
+**Not checked:** VoiceOver itself, large text, tucking a card down with more than three.
+
+Head commit: 4b4ad0b on claude/project-thread-egqr1m. On it: lint clean, 109 tests in 18 suites pass, the Simulator and iPhone builds pass. On the iPhone: build 14.
+
+## Before that: build 13 is on the iPhone: home is three numbers (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 13. Build 12, with the tiles, was already on it when the new brief came, so the three numbers are a build of their own. The tiles are off home in a new commit, and their files stay.
 
