@@ -1,6 +1,33 @@
 # Report
 
-## Latest: slide to connect Gmail, a sample (29 Dec 2026, 47543f6)
+## Latest: the main page, on made-up data (30 Dec 2026, 6ce7849)
+
+`home.jpg`: home, a line open, the wallet open, amounts hidden, and the largest text size.
+
+**Built as in the brief.** `LedgerLine` and `Overview.ledger` are in `App/Core`, the notes in `SampleData`, and the view is `LedgerList` under a rewritten `HomeView`. Rent and Electricity make December add up to ₹48,320.
+
+**Seen in the Simulator:**
+- The splash drops the owner's own cards and ends on home's wallet with no jump. With Reduce Motion the page fades in.
+- The slide goes Connecting, Connected, then home by itself, and the switch is saved.
+- Three lines open at once, each with its note. The wallet opens and closes and pushes the lines down.
+- Hidden amounts: the figures read by VoiceOver all say "Hidden", with the wallet and a line open.
+- The menu, Lock with Face ID switched on, and Sign out with its question. Signing out clears the lock and the Gmail switch.
+- The largest text size. "Investments" broke in two there, so a one-word name now shrinks a little and the arrow stops growing.
+
+**Choices of mine:**
+- Spent shows the latest five expenses, 3 and then "Show 2 more", as the old page did.
+- The day sits right after the merchant's name.
+- A marked note hides its dates with its amount, as `HiddenText` hides every number: "From alerts, **** Dec."
+- The lock and the Gmail switch are also cleared when Apple says the owner's sign-in was revoked, and at any launch signed out.
+- The old page's coloured bank letters went with the rewrite of `HomeView`. They are in git.
+
+**Not checked:** the haptics, VoiceOver itself, a real or simulated Face ID in this build, signing out during the 0.9 seconds, opening a line with Reduce Motion, the small iPhone, a launch that reads the saved Gmail switch (it needs a real sign-in), and anything on the real iPhone.
+
+**The branch's head was 6ce7849 when I pushed.** On that exact commit: lint clean, 45 tests pass, the iPhone build and the Simulator build both pass.
+
+**Not on the owner's iPhone yet:** it could not be reached at 13:25 IST. It still has 47543f6, 0.1.0 build 4, as far as I know. I keep trying for about ten minutes, and that is all that runs on my side. I will push nothing more to the branch.
+
+## Before that: slide to connect Gmail, a sample (29 Dec 2026, 47543f6)
 
 `slide.jpg`: resting, part way, connecting, connected, cancelled, resting. `slide-large-text.jpg`: the largest text size, after a cancelled answer.
 
