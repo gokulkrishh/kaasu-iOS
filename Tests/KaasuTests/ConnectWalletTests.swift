@@ -140,7 +140,8 @@ struct ConnectWalletTests {
         #expect(abs(Self.stillToGo(after: ConnectWallet.fades)) * longest > 0.25)
     }
 
-    /// The words say "Connected" long enough to be read before they fade: over a second, with three cards.
+    /// From Connected until the slider's circle fades is over a second with three cards: time for its tick to be
+    /// drawn and seen.
     @Test func connectedIsReadBeforeItFades() {
         let untilFade = ConnectWallet.risesAfter + 2 * ConnectWallet.riseEvery + ConnectWallet.rests
         #expect(untilFade > 1)

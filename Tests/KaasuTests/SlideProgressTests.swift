@@ -43,4 +43,33 @@ struct SlideProgressTests {
         #expect(SlideProgress.labelOpacity(at: 0.34) == 0)
         #expect(SlideProgress.labelOpacity(at: 1) == 0)
     }
+
+    /// At rest there is no blue round the knob. It comes in over the first points of the way.
+    @Test func atRestTheKnobHasLeftNothingBehind() {
+        #expect(SlideProgress.trailOpacity(at: 0) == 0)
+        #expect(SlideProgress.trailOpacity(at: -0.2) == 0)
+        #expect(SlideProgress.trailOpacity(at: 0.04) == 0.5)
+        #expect(SlideProgress.trailOpacity(at: 0.08) == 1)
+        #expect(SlideProgress.trailOpacity(at: 1) == 1)
+    }
+
+    /// All the way along, the blue ends round the far side of the knob: on the app's track the knob is 74 points
+    /// across with 5 round it.
+    @Test func theKnobSitsInTheRoundEndOfWhatItLeavesBehind() {
+        let knob = 74.0
+        let edge = 5.0
+        let room = 336 - knob - edge * 2
+        for progress in stride(from: 0.0, through: 1, by: 0.125) {
+            let farSideOfKnob = edge + progress * room + knob
+            #expect(SlideProgress.trail(at: progress, room: room, height: knob + edge * 2) == farSideOfKnob + edge)
+        }
+    }
+
+    @Test func slidToTheEndTheWholeTrackIsBlue() {
+        #expect(SlideProgress.trail(at: 1, room: 252, height: 84) == 336)
+        #expect(SlideProgress.trail(at: 1.4, room: 252, height: 84) == 336)
+        #expect(SlideProgress.trail(at: -1, room: 252, height: 84) == 84)
+        // Before the track has been measured.
+        #expect(SlideProgress.trail(at: 0.5, room: -10, height: 84) == 84)
+    }
 }
