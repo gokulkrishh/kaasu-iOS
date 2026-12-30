@@ -760,13 +760,11 @@ Proposed (30 Dec 2026): equal thirds, at the card page's 23 points, so a six fig
 
 "cpnnect gmail looks super blank page. can we rethink and make it better?" The page had a title, one line and the slider, with nothing above them. Three ideas were drawn, each beside the apps it comes from, on [a canvas](https://claude.ai/artifact/HDEJzkcVsvXPtLPEVh4nPR): the wallet stays, emails become lines, and Apple's welcome page. On the first the owner wrote "this is fine".
 
-So the first screen's wallet is on this page too, in the same place (`WalletPlace`), and it never moves. Only its cards do (`ConnectWallet`):
+So the first screen's wallet is on this page too, in the same place (`WalletPlace`), and it never moves. Only its cards do (`ConnectWallet`).
 
-- The page arrives with the cards tucked in, as the first screen leaves them. Then three blank cards come up.
-- The slider pushes them down together, as one stack, and each stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob.
-- While Gmail connects, the wallet is shut.
-- Connected, the owner's own cards come up one by one, the back one first, each with a light tap. They stand for a second, then tuck in while the words and the slider fade.
-- What is left is the main page's closed wallet, the app's name and the Settings button, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its plus, its eye and its three numbers come in around them.
+As first built, and as build 21 had it: the page arrived with the cards tucked in, then three blank cards came up and stood in the wallet. The slider pushed them down together. Connected, the owner's own cards came up one by one, stood for a second, and tucked in while the words and the slider faded. The owner then asked for the cards to stay tucked in. What they do now is in "The cards stay tucked in on the Connect Gmail page", below.
+
+Either way, what is left at the end is the main page's closed wallet, the app's name and the Settings button, each where the main page has it. Once the cards are at rest the main page takes their place, whole and in one frame, and its plus, its eye and its three numbers come in around them.
 
 **The app's name is on this page too, and the line under the title is one line** (owner, 30 Dec 2026): "title of app is missing" and "this should be one line.", both written on the drawing of the page as built.
 
@@ -777,8 +775,8 @@ So the first screen's wallet is on this page too, in the same place (`WalletPlac
 
 - As it starts to leave, the page says so (`leaving`). When its cards are at rest it asks for the main page (`finish`).
 - The main page then comes whole, in one frame and with no fade (`handsOver`): its wallet, its name and its Settings button are where this page's are. This page stays a moment more, with the main page's same three over it, so no frame is without a wallet and nothing of it is seen to go.
-- The wallet is laid out as tall as the main page's closed one at every step, with the cards standing out above it (`WalletPose.moved(toPocket:)`). Tucked, it is that very wallet. Filmed on the Mac, the wallet went up one pixel in the frame the main page took over: the open wallet is about 91 points taller than the closed one, each is drawn as a layer of its own because it turns with a finger, and the system puts a layer's top on a whole pixel. So two heights gave two roundings of the same place. Rounding in `WalletPlace` or in `WalletArt` didn't cure it. With one height nothing moves, on the iPhone 17 Pro and on the small iPhone.
-- The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, so with three cards the page waits 0.86 seconds, where it waited 0.45 (`ConnectWallet.tuck`). At 0.45 the card at the back was still nearly 2 points from its place, and would have jumped.
+- The wallet is as tall as the main page's closed one at every step. Filmed on the Mac, the wallet went up one pixel in the frame the main page took over: the open wallet is about 91 points taller than the closed one, each is drawn as a layer of its own because it turns with a finger, and the system puts a layer's top on a whole pixel. So two heights gave two roundings of the same place. Rounding in `WalletPlace` or in `WalletArt` didn't cure it. With one height nothing moves, on the iPhone 17 Pro and on the small iPhone. While cards stood on this page they were drawn standing out above a wallet of that height. Now that they stay tucked in, the wallet is the closed one and needs nothing for it.
+- The cards have to be at rest first, because the main page's are. The wallet moves them on a spring, and 0.8 seconds into it a card is within a quarter of a point of its place. At 0.45, which the page waited at first, the card at the back was still nearly 2 points from its place, and would have jumped. How long the page waits now is in "The cards stay tucked in on the Connect Gmail page", below.
 - By then the wallet faces front, whatever a finger still on it does.
 - The main page's plus, eye and numbers come in right after ("Home never fades its wallet", above).
 
@@ -793,6 +791,25 @@ Proposed:
 - With Reduce Motion the cards change place without moving, as in the wallet everywhere else.
 
 This follows Apple's "Onboarding" page: teach through interactivity, and show what people get for what is asked of them.
+
+## The cards stay tucked in on the Connect Gmail page (owner, 30 Dec 2026)
+
+"keep the cards tucked in here", written on a picture of the page in build 21, on its wallet, where three blank cards stood out of it. So the wallet on this page is closed, with only the cards' tops showing: as the first screen leaves it, and as the main page has it. Nothing comes up as the page arrives.
+
+Proposed, for what the slide and "Connected" do now that no card stands:
+
+- The slider pushes the tops the rest of the way in, together, and each card stops once it is in. All are in at 85% of the way, where letting go counts. Let go sooner and they come back up with the knob. It is the move the standing cards made, over 45 points for the card at the back, where it was about 140.
+- While Gmail connects, the wallet is shut.
+- Connected, the owner's own cards come back up to where the blank ones were tucked, the back one first, each with a light tap. They come no further out.
+- Half a second after the last one the words and the slider start to fade, and the main page takes over 0.35 seconds after that (`ConnectWallet.rests`, `ConnectWallet.fades`). The last card is at rest by then. From "Connected" to the main page is about 1.6 seconds with three cards, where it was about 2.7.
+- At rest, and with every card up again, it is the main page's closed wallet itself, to the last digit (`ConnectWallet.pose`). So that page takes its place with nothing to tuck in first, and with nothing to round another way.
+- With Reduce Motion the cards change place without moving.
+
+The other choice was a wallet that stays still while the knob slides. The sinking tops are kept: they are what the slide does on this page, and they are small. This follows Apple's "Motion" page: "Add motion purposefully, supporting the experience without overshadowing it" and "Aim for brevity and precision in feedback animations". It still departs from that page in one place, as it did before: Apple asks to "let people cancel motion", and from "Connected" the owner waits for the cards and the fade before the main page can be used. It is once for each sign-in, and it is a second shorter than it was.
+
+**A tap on this wallet does nothing** (proposed, 30 Dec 2026), as before. That goes against correction 13, "The wallet responds to touch wherever it is shown: a tap opens it", and the closed wallet here now looks like the one a tap opens on the first screen and on the main page. A sideways drag turns it here as there. It is kept because the owner asked for the cards to stay tucked in here and the page has one thing to do, the slide. The owner has not answered this: a question about it was put to them on 30 Dec 2026 and taken back within a minute, so that they can try the page first. They are told of the difference when the build with this page is on the iPhone. If a tap should open the wallet here too, it is a small change: a tap stands the cards up as on the first screen, and a second tap or the slide tucks them back in.
+
+**The knob rests at the far end** (owner, 30 Dec 2026): "So after sliding to the right, do you think that Gmail, the circle should move to the right, like completely to right?" It does, and did before this was asked. Let go anywhere from 85% of the way and the knob springs on to the end, 5 points inside the track as at the start. It stays there while the track says "Connecting" and "Connected", until the slider fades as the main page arrives. If Gmail doesn't connect it goes back. This is read in the code (`SlideToConfirm`: a let-go that counts calls `confirm`, which moves the knob to the end, and only a phase back at ready moves it away), and the knob is at the end on the Mac's picture of the track saying "Connected" and in the first frame of build 21's hand-over. A let-go just past 85% had not been tried by hand when this was written.
 
 ## The three dots are on the Connect Gmail page too (owner, 30 Dec 2026)
 

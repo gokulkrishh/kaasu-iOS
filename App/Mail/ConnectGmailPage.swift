@@ -4,10 +4,11 @@ import SwiftUI
 /// makes its answer up. Once it says Connected, the main page follows by itself.
 ///
 /// The first screen's wallet stays on it (owner, 30 Dec 2026, who found the page "super blank" and said "this is fine"
-/// to the drawing "The wallet stays"). Blank cards come up in it, the slider pushes them in, and once Gmail is connected
-/// the owner's own cards come up one by one (`ConnectWallet`). Then they tuck in and the words and the slider fade,
-/// which leaves the main page's closed wallet where that page has it (`WalletPlace`), and its top row's name and
-/// Settings button where it has them. That is all this page knows of the main page.
+/// to the drawing "The wallet stays"), closed, with its blank cards tucked in (owner, the same day: "keep the cards
+/// tucked in here"). The slider pushes them the rest of the way in, and once Gmail is connected the owner's own cards
+/// come back up to the same place, one by one (`ConnectWallet`). Then the words and the slider fade, which leaves the
+/// main page's closed wallet where that page has it (`WalletPlace`), and its top row's name and Settings button where
+/// it has them. That is all this page knows of the main page.
 ///
 /// `RootView` then puts the main page in this one's place in a single frame, with no fade between the two: a wallet
 /// that fades into another dims, and can show its cards through the leather. So the wallet, the name and the button
@@ -31,11 +32,9 @@ struct ConnectGmailPage: View {
     @State private var attempt = 0
     /// How far the slider's knob is, 0 at rest and 1 at the end.
     @State private var slid = 0.0
-    /// The blank cards have come up.
-    @State private var hasOpened = false
-    /// How many of the owner's own cards have come up, once connected.
+    /// How many of the owner's own cards have come back up, once connected.
     @State private var risen = 0
-    /// Connected, with the main page next: the cards tuck in, and the words and the slider fade.
+    /// Connected, with the main page next: the words and the slider fade.
     @State private var isLeaving = false
     @State private var turn = CGSize.zero
     @State private var showsSettings = false
@@ -50,8 +49,6 @@ struct ConnectGmailPage: View {
     private static let glass: CGFloat = 44
     private static let name: CGFloat = 31
     private static let gap: CGFloat = 10
-    /// The standing cards come no closer to that row, as on the main page.
-    private static let underTopRow: CGFloat = 12
     /// The space under the slider, as under the first screen's button. Always there, so nothing moves when a problem is written in it.
     private static let underSlider: CGFloat = 40
 
@@ -70,13 +67,10 @@ struct ConnectGmailPage: View {
             GeometryReader { proxy in
                 ScrollView {
                     VStack(spacing: 0) {
-                        wallet(
-                            width: place.width,
-                            tallest: place.top + place.height - Self.aboveGlass - Self.glass - Self.underTopRow
-                        )
-                        // The room it has open, as on the main page, so the pocket is where that page has it.
-                        .frame(height: place.height, alignment: .bottom)
-                        .padding(.top, place.top)
+                        wallet(width: place.width)
+                            // The room it has open on the main page, so the pocket is where that page has it.
+                            .frame(height: place.height, alignment: .bottom)
+                            .padding(.top, place.top)
                         Spacer(minLength: 20)
                         words
                     }
@@ -97,39 +91,28 @@ struct ConnectGmailPage: View {
         }
         // As a card landing in the splash, and lighter: the slider has just said "Connected" with a haptic of its own.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.5), trigger: risen)
-        .task { await open() }
         // It stops if the owner signs out meanwhile.
         .task(id: attempt) { await connect() }
     }
 
-    /// Where the cards are. Until they have come up, and on the way to the main page, they are tucked in.
+    /// Where the cards are. Until Gmail is connected they are as far in as the slider's knob is along, and they move
+    /// with it, under a finger and when it goes by itself. While Gmail connects the knob is at the end, so they are
+    /// all the way in.
     private var step: ConnectWallet.Step {
-        guard hasOpened, !isLeaving else { return .tucked }
-        return switch phase {
-        case .ready: .standing(slid: slid)
-        case .working: .inside
-        case .done: .risen(risen)
-        }
+        phase == .done ? .risen(risen) : .pushed(slid: slid)
     }
 
     /// As the wallet's cards move everywhere else.
     private var cardsMove: Animation? { reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22) }
 
-    /// The first screen's wallet, with its pocket in one place at every step. It turns with a finger as it does there.
-    /// Taps do nothing: here the slider moves the cards. With many cards they stand closer, to stay under the top row.
-    private func wallet(width: CGFloat, tallest: CGFloat) -> some View {
-        let scale = width / WalletPose.width
-        // As tall as the main page's closed wallet, with the cards standing out of it. The wallet's place is rounded to a
-        // pixel, so with two heights it would move by one as that page follows this one. Tucked it is that very wallet:
-        // worked out another way a card could be off by a hair and round to the next pixel.
-        let closed = WalletPose.closed(cards.count)
-        let pose =
-            step == .tucked
-            ? closed
-            : ConnectWallet.pose(step, cards: cards.count, tallest: tallest / scale).moved(toPocket: closed.pocket)
-        return WalletArt(
-            cards: cards, pose: pose,
-            plain: phase != .done, scale: scale, isOpen: step.isOut, turn: shownTurn.wrappedValue
+    /// The first screen's wallet, closed. It is as tall as the main page's closed wallet at every step, and with the
+    /// knob at rest or every card up again it is that very wallet: its place is rounded to a pixel, so another height,
+    /// or a card a hair off, would move it by one as that page follows this one. It turns with a finger as on the first
+    /// screen. Taps do nothing: here the slider moves the cards.
+    private func wallet(width: CGFloat) -> some View {
+        WalletArt(
+            cards: cards, pose: ConnectWallet.pose(step, cards: cards.count), plain: phase != .done,
+            scale: width / WalletPose.width, turn: shownTurn.wrappedValue
         ) { EmptyView() }
         .modifier(TurnsWithFinger(turn: shownTurn) {})
         // One picture, as on the other two pages, so that where a page fades the cards don't show through the leather.
@@ -218,13 +201,6 @@ struct ConnectGmailPage: View {
         .animation(.easeOut(duration: 0.25), value: problem)
     }
 
-    /// The wallet arrives as the first screen leaves it, its cards tucked in, and then they come up.
-    private func open() async {
-        if !reduceMotion { try? await Task.sleep(for: .seconds(ConnectWallet.opensAfter)) }
-        guard !Task.isCancelled else { return }
-        withAnimation(cardsMove) { hasOpened = true }
-    }
-
     private func start() {
         problem = nil
         phase = .working
@@ -250,19 +226,18 @@ struct ConnectGmailPage: View {
         finish()
     }
 
-    /// The owner's own cards come up one by one and stand a moment. Then they tuck in and the words and the slider
-    /// fade, which leaves the main page's wallet, name and Settings button. That page takes their place once the cards
-    /// are at rest.
+    /// The owner's own cards come back up one by one, to where the blank ones were tucked. Then the words and the
+    /// slider fade, which leaves the main page's wallet, name and Settings button. That page takes their place once
+    /// the fade is over, and by then the last card is at rest (`ConnectWallet.fades`).
     private func showCards() async throws {
         try await Task.sleep(for: .seconds(ConnectWallet.risesAfter))
         for card in cards.indices {
             if card > 0 { try await Task.sleep(for: .seconds(ConnectWallet.riseEvery)) }
             withAnimation(cardsMove) { risen = card + 1 }
         }
-        try await Task.sleep(for: .seconds(ConnectWallet.stands))
+        try await Task.sleep(for: .seconds(ConnectWallet.rests))
         withAnimation(Self.fade) { isLeaving = true }
         leaving()
-        // With Reduce Motion the cards don't move, so only the fade is waited for.
-        try await Task.sleep(for: .seconds(reduceMotion ? 0.35 : ConnectWallet.tuck(cards: cards.count)))
+        try await Task.sleep(for: .seconds(ConnectWallet.fades))
     }
 }

@@ -34,8 +34,9 @@ nonisolated struct WalletPose: Equatable {
         return stacked(count, step: max(0, step), pocketGap: openRise)
     }
 
-    /// The cards all the way in: only the mouth's dip shows the front one. Not used for now: the logo in Settings rests
-    /// closed, with its cards a little out (owner, 30 Dec 2026).
+    /// The cards all the way in: only the mouth's dip shows the front one. The page that connects Gmail takes how deep
+    /// that is from here (`ConnectWallet`). Nothing rests like this: the logo in Settings rests closed, with its cards a
+    /// little out (owner, 30 Dec 2026).
     /// A card is as tall as the pocket, so any lower and it would show under the leather.
     static func shut(_ count: Int) -> WalletPose {
         let pocket: CGFloat = 9
@@ -50,11 +51,6 @@ nonisolated struct WalletPose: Equatable {
             pose.cards[index] = pocket - closed.pocket + closed.cards[index]
         }
         return pose
-    }
-
-    /// The same wallet with its pocket at this height. The cards keep their places over it, also above the wallet's top.
-    func moved(toPocket pocket: CGFloat) -> WalletPose {
-        WalletPose(cards: cards.map { $0 + pocket - self.pocket }, pocket: pocket)
     }
 
     /// The part of a card in sight above the pocket: from its top to the first card in front of it, or to the leather.
