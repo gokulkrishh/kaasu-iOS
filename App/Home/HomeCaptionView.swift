@@ -1,5 +1,7 @@
 import SwiftUI
 
+/// Not shown for now: home has every figure at once (`HomeFigures`).
+///
 /// The one number under the wallet, the line that says what it is, and a dot for each page. A swipe or a tap changes
 /// the page. Nothing slides: the figure and the line roll over like a counter, as the name does on the first screen.
 struct HomeCaptionView: View {
@@ -26,7 +28,7 @@ struct HomeCaptionView: View {
                 .contentTransition(roll)
                 // As wide as the page, so a wider figure isn't cut as it rolls in.
                 .frame(maxWidth: .infinity)
-                words(page.line)
+                page.line.words(isHidden: isHidden)
                     .font(Typeface.regular.font(17))
                     .foregroundStyle(Color(.inkSoft))
                     .contentTransition(roll)
@@ -52,19 +54,6 @@ struct HomeCaptionView: View {
             }
         )
         .sensoryFeedback(.selection, trigger: changes)
-    }
-
-    /// The amount in a line stands out from its words, with a green arrow where it went up.
-    private func words(_ line: HomePage.Line) -> Text {
-        guard let amount = line.amount else { return Text(verbatim: line.start) }
-        let shown = Text(verbatim: isHidden ? HiddenText.mask(amount.text) : amount.text)
-            .font(Typeface.medium.font(17)).foregroundStyle(Color(.ink))
-        let start = Text(verbatim: line.start)
-        let end = Text(verbatim: line.end)
-        guard let isUp = line.isUp else { return Text("\(start)\(shown)\(end)").monospacedDigit() }
-        let arrow = Text(Image(systemName: isUp ? "arrow.up" : "arrow.down"))
-            .font(.system(size: 14, weight: .bold)).foregroundStyle(Color(isUp ? .gain : .inkSoft))
-        return Text("\(start)\(arrow) \(shown)\(end)").monospacedDigit()
     }
 
     private var dots: some View {

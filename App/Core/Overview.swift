@@ -125,6 +125,7 @@ nonisolated struct Spending: Sendable {
 
     var thisMonth: Money { months.last?.spent ?? .rupees(0) }
     var monthName: String { months.last?.month.name ?? "" }
+    var shortMonthName: String { months.last?.month.short ?? "" }
 
     /// "₹5,780 below November so far".
     var comparison: String? {

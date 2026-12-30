@@ -376,6 +376,8 @@ Proposed: the eye stays, and hides or shows the amounts with a tap. Amounts are 
 
 Three were drawn: A, one number under the wallet; B, the number and then the wallet; C, three answers. The owner picked "A · One number" (30 Dec 2026).
 
+Its paging is replaced by "Home shows every figure at once": the pages, the dots and the change when the wallet opens are gone. The wallet's place stays.
+
 What A is:
 
 - The wallet where the first screen has it, with nothing written on it while closed, and one number under it with a line that says what it is. Nothing scrolls.
@@ -551,3 +553,23 @@ So the button that adds a card stands apart from the eye and the menu, and home 
 Proposed:
 
 - A circle of 44 points, 10 points to the left of the other glass. While it is held it grows and may touch that glass for a moment, as Apple's glass does.
+
+## Home shows every figure at once: no swiping or tapping to see figures (owner, 30 Dec 2026)
+
+"we have slides to see more data (showing dot dot beow), it feels too many interations to see data which is not good.", and again, pinned on the page dots: "i dont like the Ui where i have to tap to see all data i already told you". So no figure on home waits behind a swipe, a tap or a page.
+
+How home looks in the end is not decided: three new drawings were turned down the same day ("None, think again").
+
+Proposed, a plain stand-in until the owner picks a look:
+
+- Net worth and its change this month stay under the wallet. Under them are six outlined tiles in two columns: Card dues, Spent in the month, Bank, Invested, Things, Loans. They are not buttons.
+- Opening the wallet changes nothing under it.
+- All of it is in sight on an iPhone 17 Pro with three cards. Where it doesn't fit, the page scrolls, and the type stays the same size.
+
+What the stand-in leaves out, to be settled with the final look:
+
+- The tiles don't say where each figure came from or when, which every figure should. One line under them would have said it for bank and prices, but there is no room for it.
+- The next due date shows only on the open wallet.
+- "below November" is not shown.
+
+`HomeCaptionView`, `HomePage` and `HomeCaption` are kept. Only the net worth page of `HomePage` is used.

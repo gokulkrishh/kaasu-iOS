@@ -73,6 +73,7 @@ Read this before any UI work, and add each new correction.
 61. **The plus isn't in one glass with the eye and the menu.** It is a button by itself: "plus should be diff button i mean not group". And not blue: "keep it like this", on the clear one (30 Dec 2026).
 62. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
 63. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
+64. **Every figure on home is in sight.** No pages, dots, swipes or taps to see one: "i dont like the Ui where i have to tap to see all data i already told you" (30 Dec 2026).
 
 ## Colours
 

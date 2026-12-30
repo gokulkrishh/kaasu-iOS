@@ -118,6 +118,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Add card is a scanner that keeps the bank's artwork (owner, 30 Dec 2026)
 - Home's title is the app's name (owner, 30 Dec 2026)
 - The plus is a button by itself, in the same clear glass as the eye and menu (owner, 30 Dec 2026)
+- Home shows every figure at once: no swiping or tapping to see figures (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 
