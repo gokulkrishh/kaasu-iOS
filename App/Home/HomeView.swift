@@ -17,9 +17,9 @@ struct HomeView: View {
     let isIn: Bool
     /// Off while the splash's own wallet stands in for this one. The wallet is never faded.
     let showsWallet: Bool
-    /// On when the page before had the app's name and the three dots in these same places. Those two are then whole from
-    /// the first frame, as the wallet is, and only the rest comes in.
-    var nameAndMenuAreThere = false
+    /// On when the page before had the app's name and the Settings button in these same places. Those two are then
+    /// whole from the first frame, as the wallet is, and only the rest comes in.
+    var nameAndSettingsAreThere = false
     @Binding var walletFrame: CGRect
     let disconnectMail: () -> Void
     let signOut: () -> Void
@@ -27,7 +27,6 @@ struct HomeView: View {
     /// The name at the top is காசு, from a tap on that word on the leather to the next one.
     @State private var isNameTamil = false
     @State private var nameTaps = 0
-    @State private var asksToSignOut = false
     @State private var showsSettings = false
     @State private var isAddingCard = DebugLaunch.samplesCard
     /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
@@ -79,9 +78,7 @@ struct HomeView: View {
         .safeAreaInset(edge: .bottom) {
             if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock).arrives(isIn) }
         }
-        .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
-            Button("Confirm", role: .destructive, action: signOut)
-        }
+        // Sign out is in Settings, which asks first.
         .sheet(isPresented: $showsSettings, onDismiss: { afterSettings?() }) {
             SettingsPage(
                 lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
@@ -113,7 +110,7 @@ struct HomeView: View {
             AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
                 .frame(height: Self.glass)
                 .allowsHitTesting(false)
-                .arrives(isIn || nameAndMenuAreThere)
+                .arrives(isIn || nameAndSettingsAreThere)
             // Closer than the gap, so the two pieces of glass don't run together.
             GlassEffectContainer(spacing: Self.gap / 2) {
                 HStack(spacing: Self.gap) {
@@ -123,24 +120,24 @@ struct HomeView: View {
                 }
             }
             .animation(.easeOut(duration: 0.35), value: showsPlusAndEye)
-            .arrives(isIn || nameAndMenuAreThere)
+            .arrives(isIn || nameAndSettingsAreThere)
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
         .padding(.top, Self.aboveGlass)
     }
 
-    /// After a page that had only the name and the three dots, the plus and the eye come in with the rest of this
-    /// page, beside the dots that are already there: the glass grows to take the eye in. Otherwise the glass is whole
+    /// After a page that had only the name and the Settings button, the plus and the eye come in with the rest of this
+    /// page, beside the button that is already there: the glass grows to take the eye in. Otherwise the glass is whole
     /// and comes in as one.
-    private var showsPlusAndEye: Bool { isIn || !nameAndMenuAreThere }
+    private var showsPlusAndEye: Bool { isIn || !nameAndSettingsAreThere }
 
     private func changeName() {
         nameTaps += 1
         withAnimation(AppName.change(reduceMotion: reduceMotion)) { isNameTamil.toggle() }
     }
 
-    /// By itself, in the same clear glass as the eye and the menu (owner, 30 Dec 2026).
+    /// By itself, in the same clear glass as the eye and Settings (owner, 30 Dec 2026).
     private var plus: some View {
         Button {
             isAddingCard = true
@@ -156,7 +153,8 @@ struct HomeView: View {
         .accessibilityLabel("Add a card")
     }
 
-    /// The eye and the menu, side by side in one piece of glass.
+    /// The eye and Settings, side by side in one piece of glass. Settings was three dots with a menu until the owner
+    /// took Sign out off it (30 Dec 2026): `SettingsButton`.
     private var topButtons: some View {
         HStack(spacing: 0) {
             if showsPlusAndEye {
@@ -169,7 +167,7 @@ struct HomeView: View {
                 }
                 .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
             }
-            MoreMenu(settings: { showsSettings = true }, signOut: { asksToSignOut = true })
+            SettingsButton { showsSettings = true }
         }
         .buttonStyle(.plain)
         .foregroundStyle(Color(.ink))

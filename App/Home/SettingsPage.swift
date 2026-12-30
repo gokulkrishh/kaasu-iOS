@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Settings, from the menu on the main page and on the Connect Gmail page: a full sheet with the account, privacy, and
-/// the app's logo and build number at the bottom (owner, 30 Dec 2026). Apple's own form. Its buttons are the system's
-/// Liquid Glass and its rows are not, as Apple's guidelines ask.
+/// Settings, from the button at the top right of the main page and of the Connect Gmail page: a full sheet with the
+/// account, privacy, and the app's logo and build number at the bottom (owner, 30 Dec 2026). Apple's own form. Its
+/// buttons are the system's Liquid Glass and its rows are not, as Apple's guidelines ask.
 struct SettingsPage: View {
     /// A page the owner asked for that has no words yet.
     private enum Unwritten: String, Hashable {

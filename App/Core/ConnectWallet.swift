@@ -43,7 +43,8 @@ nonisolated enum ConnectWallet {
 
     /// The pocket is where the open wallet has it at every step, so the leather never moves. `tallest` is how tall the
     /// wallet may stand, in design points, where something is above it: with many cards they then stand closer
-    /// together, as on the main page (`WalletPose.open(_:tallest:)`).
+    /// together, as on the main page (`WalletPose.open(_:tallest:)`). The page draws it counted from the closed
+    /// wallet's pocket (`WalletPose.moved(toPocket:)`), which changes no distance in it.
     static func pose(_ step: Step, cards count: Int, tallest: CGFloat = .infinity) -> WalletPose {
         let open = WalletPose.open(count, tallest: tallest)
         // As deep as the shut wallet has them: any lower and a card would show under the leather.

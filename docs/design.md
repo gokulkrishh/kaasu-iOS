@@ -50,11 +50,11 @@ Read this before any UI work, and add each new correction.
 36. **Every card says CREDIT or DEBIT where it shows when the wallet is open**, not only the blue one: "right now i only see credit text in blue card" (29 Dec 2026).
 37. **காசு on the wallet's leather is small**, 30 points wide where it was about 44: "make this small", "i mena text sixze" (29 Dec 2026).
 38. **No band of light crosses the cards, ever.** "cards are glittering from left to right continuyous lest remove it pls" (29 Dec 2026).
-39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026). That is "Connecting" and "Connected". Since correction 85, "slide to connect" sits beside the knob, as "slide to power off" does.
+39. **The words on the Gmail slider are in the middle of the page**, not of the space beside the knob: "connecting etc in gmail page is not center aligned" (30 Dec 2026). That is "Connecting" and "Connected". Since correction 88, "slide to connect" sits beside the knob, as "slide to power off" does.
 40. **No lock with Face ID for now**: "remvoe lock with face id for now" (30 Dec 2026). The eye still hides amounts.
 41. **The open wallet's leather isn't crowded**: three rows with room around them, and no total under them: "space is cramped here" (30 Dec 2026).
 42. **Home must be super simple.** The five lines under the wallet read as a list of settings: "Home screen sucks. UI is bad", "Rethink the home screen. it should be super simple screeen imo" (30 Dec 2026).
-43. **Settings is a line in the menu, above Sign out, and the button keeps its three dots**, with no gear on it: "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout" (30 Dec 2026).
+43. **Settings is a line in the menu, above Sign out, and the button keeps its three dots**, with no gear on it: "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout" (30 Dec 2026). Since correction 93 the button is a gear that opens Settings, and there is no menu.
 44. **A tap on a card's name on the leather tucks that card into the wallet**, and another brings it back: "i should be able to hide a card here by tapping on n ame and that card should tuck below in wallet too", "so i can see each card seperately" (30 Dec 2026).
 45. **Every icon is one of Apple's symbols**: "make sure to use apple symbols ioncs everywhere" (30 Dec 2026).
 46. **No "Sample only" line on the Gmail page**: "remove this text" (30 Dec 2026).
@@ -80,7 +80,7 @@ Read this before any UI work, and add each new correction.
 66. **The cards in the Settings wallet are a little out**, not shut away: "cards shold be little out." (30 Dec 2026).
 67. **Values in a list line up**, also where only one row has a sign after its value: "alignment is missing in apple account" (30 Dec 2026).
 68. **A hidden amount has no currency sign**, only its asterisks: "when hidden remove the currentcy as well" (30 Dec 2026).
-69. **No line between Settings and Sign out in the menu**: "and remove the line in setting butotn popover" (30 Dec 2026).
+69. **No line between Settings and Sign out in the menu**: "and remove the line in setting butotn popover" (30 Dec 2026). Since correction 93 there is no menu.
 70. **A card's page has today, this week and this month, a title, and a symbol on each row**: "This should also use today, this week, this month. And title is missing, activity, and the icon is also missing." (30 Dec 2026).
 71. **Going to the next card doesn't roll or cross-fade the text**: "the activity for the cards when I swipe to next card is not good" (30 Dec 2026). Each card's list moves with it.
 72. **Sort and filter are beside "Activity", and search is at the top right.** This replaces 51: "let's show the sort and filter on the right side of activity title", "and move the search to where sorting and filter is there" (30 Dec 2026).
@@ -95,12 +95,13 @@ Read this before any UI work, and add each new correction.
 81. **Disconnect Gmail has no icon**: "remove icon in disconnect gmail in settings when its open" (30 Dec 2026).
 82. **A list blurs into the bottom of the screen**: "In details page, the blurb in the bottom is missing." (30 Dec 2026). Read as the progressive blur of 52. A fade that leaves the words sharp isn't enough.
 83. **A card's activity is by month**: "list in details should be by month" (30 Dec 2026).
-84. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
-85. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
-86. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
-87. **The app's name is on the Connect Gmail page too**, at the top left, where home has it: "title of app is missing" (30 Dec 2026).
-88. **The line under "Connect Gmail" is one line**: "this should be one line." (30 Dec 2026). It reads "Finds what you spent in bank emails."
-89. **Connect Gmail has the three dots, with Settings and Sign out**, where its Sign out button was: "show dot doot and settings and sigout here pls" (30 Dec 2026). They are home's, in the same place.
+87. **The Connect Gmail page isn't blank: the wallet stays on it.** "cpnnect gmail looks super blank page. can we rethink and make it better?" Of three drawings, on "The wallet stays": "this is fine" (30 Dec 2026).
+88. **The Gmail slider is iOS's "slide to power off", at its size**: "follow slide to power off latest ios style", "size of slideer adn button should be same size as in image", after "make this slider little bigger pls" (30 Dec 2026). Measured on the owner's picture: a soft grey track 336 points by 84, and a knob of clear glass 74 across.
+89. **The slider's words shimmer**: "text should simmer" (30 Dec 2026). They are grey, half as bright as the band of light that crosses them.
+90. **The app's name is on the Connect Gmail page too**, at the top left, where home has it: "title of app is missing" (30 Dec 2026).
+91. **The line under "Connect Gmail" is one line**: "this should be one line." (30 Dec 2026). It reads "Finds what you spent in bank emails."
+92. **Connect Gmail has the three dots, with Settings and Sign out**, where its Sign out button was: "show dot doot and settings and sigout here pls" (30 Dec 2026). They are home's, in the same place. Since correction 93 they are a Settings button.
+93. **The top right is a Settings button, with no menu**: "remove signout from dddot ddot dot meny and keep only settings icon" (30 Dec 2026). A gear, on home and on Connect Gmail. A tap opens Settings, and Sign out is only in Settings.
 
 ## Colours
 

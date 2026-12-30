@@ -22,14 +22,14 @@ struct RootView: View {
     /// Amounts are hidden until the app is in front, so at a launch they show only then.
     @State private var hasBeenActive = false
     /// On from when the Connect Gmail page starts to leave for the main page until that page is in. By then the first
-    /// is down to its wallet, the app's name and the three dots, which the main page has in the same places. So the
-    /// main page comes whole, in one frame, with no fade: one wallet fading into another dims, and the main page's
+    /// is down to its wallet, the app's name and the Settings button, which the main page has in the same places. So
+    /// the main page comes whole, in one frame, with no fade: one wallet fading into another dims, and the main page's
     /// shows its cards through the leather as it fades. Its other parts come in after that.
     @State private var handsOver = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// How the Connect Gmail page goes then: it stays a moment more, with the main page's same wallet, name and dots
+    /// How the Connect Gmail page goes then: it stays a moment more, with the main page's same wallet, name and button
     /// over it, so no frame is without a wallet and nothing of it is seen to go.
     private static let staysAMoment = AnyTransition.asymmetric(
         insertion: .opacity, removal: .opacity.animation(.easeOut(duration: 0.15).delay(0.2)))
@@ -69,7 +69,7 @@ struct RootView: View {
                 case .home:
                     HomeView(
                         overview: overview, lock: lock, isIn: isIn && !handsOver, showsWallet: showsWallet,
-                        nameAndMenuAreThere: handsOver, walletFrame: $walletFrame, disconnectMail: disconnectMail,
+                        nameAndSettingsAreThere: handsOver, walletFrame: $walletFrame, disconnectMail: disconnectMail,
                         signOut: session.signOut
                     )
                     // Its figures are there at once at a launch, not rolling in as the app comes to the front.
@@ -78,8 +78,8 @@ struct RootView: View {
                         $0.animation = nil
                         $0.disablesAnimations = true
                     }
-                    // After the Connect Gmail page it is in at once, its wallet, its name and its three dots whole.
-                    // Its other parts come in a moment later, so that they are seen to.
+                    // After the Connect Gmail page it is in at once, its wallet, its name and its Settings button
+                    // whole. Its other parts come in a moment later, so that they are seen to.
                     .task(id: handsOver) {
                         guard handsOver else { return }
                         try? await Task.sleep(for: .seconds(0.05))

@@ -52,6 +52,11 @@ nonisolated struct WalletPose: Equatable {
         return pose
     }
 
+    /// The same wallet with its pocket at this height. The cards keep their places over it, also above the wallet's top.
+    func moved(toPocket pocket: CGFloat) -> WalletPose {
+        WalletPose(cards: cards.map { $0 + pocket - self.pocket }, pocket: pocket)
+    }
+
     /// The part of a card in sight above the pocket: from its top to the first card in front of it, or to the leather.
     /// Nil where a card in front hides it.
     func strip(of card: Int) -> Range<CGFloat>? {

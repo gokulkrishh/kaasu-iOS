@@ -84,6 +84,20 @@ struct ConnectWalletTests {
         #expect(tucked.pocket - tucked.back == closed.pocket - closed.back)
     }
 
+    /// The page lays the wallet out as tall as the main page's closed one, at every step. Only where it is counted from
+    /// changes: the cards stand as far out of it as before.
+    @Test func movedToTheClosedPocketTheCardsStandAsTheyDid() {
+        let closed = WalletPose.closed(3)
+        for step in [ConnectWallet.Step.standing(slid: 0), .standing(slid: 0.4), .inside, .risen(2)] {
+            let pose = pose(step)
+            let moved = pose.moved(toPocket: closed.pocket)
+            #expect(moved.height == closed.height)
+            for card in 0..<3 {
+                #expect(abs((moved.pocket - moved.cards[card]) - (pose.pocket - pose.cards[card])) < 0.001)
+            }
+        }
+    }
+
     /// With many cards the open wallet is kept under the page's top row, as the main page keeps its own. The leather is
     /// then where that shorter wallet has it, at every step, and the cards still go all the way in.
     @Test func withManyCardsTheWalletStaysUnderTheTopRow() {
