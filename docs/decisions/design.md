@@ -517,3 +517,15 @@ Proposed:
 - Geist Bold at 31 points, a fixed size for now, drawn by the same view as the first screen's name (`AppName`), so the two can't drift apart.
 - A tap on காசு on the wallet's leather rolls the name to காசு, and another brings it back, as on the first screen. The owner asked for that there, not here. It rests as "kaasu" at every launch.
 - At a launch it fades in with home. It doesn't roll or move.
+
+## The plus is a button by itself, in blue glass (owner, 30 Dec 2026)
+
+"plus should be diff button i mean not group and add it primary button like blue liquid glass? ?", pinned on the plus in the home drawing. So the button that adds a card stands apart from the eye and the menu, in blue Liquid Glass. The owner put it as a question and was shown clear glass as the other way, so it may change.
+
+It follows Apple's guidelines. Toolbars: "Use the .prominent style for key actions such as Done or Submit. This separates and tints the action so there's a clear focal point. Only specify one primary action, and put it on the trailing side of the toolbar." Color: "Refrain from adding color to the background of multiple controls." So it is the only tinted button on home. One difference: Apple's picture has the tinted action last. Ours sits before the eye and the menu, where Apple Wallet's plus is and where the owner pinned it.
+
+Proposed:
+
+- A circle of 44 points in the app's accent colour with a white plus, 10 points to the left of the other glass. While it is held it grows and may touch that glass for a moment, as Apple's glass does.
+- It is the system's glass with a tint (`glassEffect`). The ready-made prominent button looks the same, but its size comes from its own padding, about 31 points here, and not from ours.
+- Home shows it only when it is given something to do.

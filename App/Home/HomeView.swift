@@ -15,6 +15,8 @@ struct HomeView: View {
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
+    /// What the plus does. Nil, and there is no plus.
+    var addCard: (() -> Void)?
     let disconnectMail: () -> Void
     let signOut: () -> Void
 
@@ -31,6 +33,7 @@ struct HomeView: View {
     private static let sides: CGFloat = 24
     private static let glass: CGFloat = 44
     private static let name: CGFloat = 31
+    private static let gap: CGFloat = 10
 
     var body: some View {
         NavigationStack {
@@ -92,11 +95,17 @@ struct HomeView: View {
 
     /// The name, and the buttons at the other end. The name has all the room up to them, and never goes past it.
     private var topBar: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Self.gap) {
             AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
                 .frame(height: Self.glass)
                 .allowsHitTesting(false)
-            topButtons
+            // Closer than the gap, so the two pieces of glass don't run together.
+            GlassEffectContainer(spacing: Self.gap / 2) {
+                HStack(spacing: Self.gap) {
+                    if let addCard { plus(addCard) }
+                    topButtons
+                }
+            }
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
@@ -106,6 +115,21 @@ struct HomeView: View {
     private func changeName() {
         nameTaps += 1
         withAnimation(AppName.change(reduceMotion: reduceMotion)) { isNameTamil.toggle() }
+    }
+
+    /// By itself, and the only tinted button on the page (owner, 30 Dec 2026).
+    private func plus(_ add: @escaping () -> Void) -> some View {
+        Button(action: add) {
+            Image(systemName: "plus")
+                .fontWeight(.semibold)
+                .frame(width: Self.glass, height: Self.glass)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.white)
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
+        .accessibilityLabel("Add a card")
     }
 
     /// The eye and the menu, side by side in one piece of glass.
