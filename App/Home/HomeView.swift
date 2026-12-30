@@ -117,18 +117,17 @@ struct HomeView: View {
         withAnimation(AppName.change(reduceMotion: reduceMotion)) { isNameTamil.toggle() }
     }
 
-    /// By itself, and the only tinted button on the page (owner, 30 Dec 2026).
+    /// By itself, in the same clear glass as the eye and the menu (owner, 30 Dec 2026).
     private func plus(_ add: @escaping () -> Void) -> some View {
         Button(action: add) {
             Image(systemName: "plus")
-                .fontWeight(.semibold)
                 .frame(width: Self.glass, height: Self.glass)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.white)
+        .foregroundStyle(Color(.ink))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .glassEffect(.regular.tint(.accentColor).interactive(), in: .circle)
+        .glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel("Add a card")
     }
 

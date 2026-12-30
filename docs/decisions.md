@@ -115,7 +115,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Home opens with the cards in, and nothing falls (owner, 30 Dec 2026)
 - Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
 - Home's title is the app's name (owner, 30 Dec 2026)
-- The plus is a button by itself, in blue glass (owner, 30 Dec 2026)
+- The plus is a button by itself, in the same clear glass as the eye and menu (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 
