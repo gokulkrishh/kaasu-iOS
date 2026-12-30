@@ -391,6 +391,8 @@ The five lines that open are gone from home. Their file, `LedgerList.swift`, is 
 
 "lets show settings icon here pls" (on the three dots in the drawing), "wait", "revert to prvious icon", "* show settings above signout". So the button keeps its three dots, and its menu has Settings and then Sign out, which still asks first.
 
+No line stands between the two: "and remove the line in setting butotn popover" (owner, 30 Dec 2026).
+
 Proposed, what Settings holds: a sheet at half height that can be pulled to full, so the wallet stays in sight. It has Gmail ("Connected") and the version with its build number, with "Every amount here is made up." under it, which was the menu's header. The Face ID switch moves here from the menu, for when the lock is offered again. Sign out is only in the menu.
 
 **Settings follows Apple's guidelines, and the sheet is the glass** (owner, 30 Dec 2026): "For details page, for settings page, you can follow the standard Apple recommended guidelines. For settings page, everything should have a liquid glass style, or you decide based on Apple human interface design guidelines."
@@ -498,7 +500,7 @@ So the cards fall only on the way to the first screen, signed out. A launch that
 
 Proposed:
 
-- The wallet still moves from the launch picture's place to home's, in 0.42 seconds, as home fades in. A tap skips it.
+- The wallet still moves from the launch picture's place to home's, in 0.42 seconds, as the rest of home fades in. A tap no longer skips it: home's wallet can only take over in its place. See "Home never fades its wallet".
 - The launch picture is the empty wallet. iOS fades it into the app's first frame, which brings the cards' tops in softly, so they have no fade of their own.
 - Home's figures are there at once too. They are hidden until the app is in front, and used to roll in as they showed. After that they still roll from one figure to the next.
 
@@ -601,6 +603,17 @@ Left out for now, to settle with the owner:
 ## The open wallet never passes under the top row (proposed, 30 Dec 2026)
 
 On a small iPhone with four cards, the open wallet's top card ran under the plus and the eye. Now it comes no closer than 12 points to the bottom of that row, on any iPhone and with any number of cards. Where it would, the cards stand closer together, each step shortened by the same amount. The pocket and the closed wallet stay where they are. With three cards nothing changes.
+
+## Home never fades its wallet (proposed, 30 Dec 2026)
+
+At a launch home used to fade in as a whole, wallet and all. On a slow launch its cards could be seen through the leather for a moment, as home's `NavigationStack` fades each of its layers by itself. A compositing group doesn't stop that.
+
+- Home stands unfaded from the first frame, with its wallet hidden. The wallet appears whole, in the frame the splash's own wallet goes, in the same pose and place.
+- Only the other parts fade in: the name, the glass and the three numbers (`arrives`, driven by `isIn` in `RootView`).
+- After a page that has the name in the same place, `nameIsThere` keeps the name whole too, or it would blink. Nothing sets it yet: it is for Connect Gmail.
+- The first screen does the same: its name, its line and the Apple button fade in, and its wallet doesn't.
+
+Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so do Sign out and the way from Connect Gmail to home.
 
 ## The wallet stays on the Connect Gmail page (owner, 30 Dec 2026)
 

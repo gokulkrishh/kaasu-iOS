@@ -36,7 +36,7 @@ The password for a locked statement isn't kept or sent. The made-up statement sa
 
 The owner's words: "Bluring is not good. It should be ** instead of blue." This replaces the blur the app first had.
 
-A hidden amount keeps its currency sign and ≈, and each whole number in it is exactly four asterisks: `≈ ₹****`. A small and a large amount look the same. VoiceOver says "Hidden". The month bars are one height and grey.
+A hidden amount is only asterisks, with no currency sign: "when hidden remove the currentcy as well" (owner, 30 Dec 2026). A ≈ or a minus in front stays, and each whole number is exactly four asterisks: `≈ ****`. A small and a large amount look the same. VoiceOver says "Hidden". The month bars are one height and grey.
 
 ## The lock is a switch in settings (owner, 29 Dec 2026)
 
