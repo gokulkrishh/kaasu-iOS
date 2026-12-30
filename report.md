@@ -1,13 +1,40 @@
 # Report
 
-## Add card, third run: nothing private stayed on any of the nine (30 Dec 2026)
+## Latest: build 11 is on the iPhone, with the name, the plus and add card (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 11. No build with a blue plus was ever on it.
+
+**One thing to decide:** on the small iPhone (SE) with four cards, the open wallet's top card runs under the plus and the eye, and touches the bottom of the name (`home-small-four-cards.jpg`). With three cards it is clear (`home-title-small-open.jpg`). On the iPhone 17 Pro three and four cards are clear. More than four was not tried there: each card brings the top up by about 31 points, so by my estimate the seventh would reach the buttons. I did not move the wallet.
+
+**Settings:** the Apple Account row reads "Connected" (`settings4-connected.jpg`).
+
+**Home's title** (`home-title.jpg`, `home-title-tamil.jpg`, `home-title-open.jpg`)
+
+- At 31 points "kaasu" is 85.7 points wide and the Tamil word 70.8. The name's box takes all the room up to the plus, so nothing is cut as it rolls and it can't reach the plus.
+- A tap on the word on the leather rolls it, and another brings it back. At a launch it fades in with home and doesn't roll.
+- One view, `App/Design/AppName.swift`, draws the name on both pages. The first screen is the same as before, pixel for pixel below the status bar, in both words (`first-screen-after.jpg`, `first-screen-after-tamil.jpg`).
+
+**The plus** (`home-plus.jpg`)
+
+- A 44 point circle, 10 points from the other glass, same top, in clear glass with the eye's colour, size and weight. It is made as the capsule beside it is, with `glassEffect`. The system's prominent button came out at about 31 points by its own padding.
+- At rest the two pieces of glass are apart. While a finger holds the plus it swells and touches the other glass for a moment, as Apple's glass does. I saw that on the blue version and did not look again on the clear one.
+- It opens the scanner. In the Simulator that page says there is no camera (`addcard3-from-plus.jpg`).
+- As add card is in, home's optional action had no use left: the plus sets `isAddingCard` itself.
+
+**Add card** came in by a merge. Home's top bar was resolved as the brief says, and the docs keep both sides. The try with the name above the number was run again on the merged app: clean.
+
+**Not checked:** a real camera or card, how the name's tap feels, large text, VoiceOver itself, and Reduce Motion for the name.
+
+Head commit: ced6fd3 on claude/project-thread-egqr1m. On it: lint clean, 97 tests in 16 suites pass, the Simulator and iPhone builds pass. No test's expected value changed; add card edits two older tests only because a card's dates can now be missing. On the iPhone: build 11. Nothing is running.
+
+## Before that: add card, third run: nothing private stayed on any of the nine (30 Dec 2026)
 
 On 5fc8ae6 as it is: lint clean, 97 tests in 16 suites pass, the Simulator build passes. All made-up cards, iPhone 17 Pro Simulator, no real account.
 
 - 1 to 5, the sample as committed: clean each time (`addcard3-straight.jpg`).
 - 6, upside down: clean (`addcard3-upside-down.jpg`).
 - 7, sideways: clean (`addcard3-sideways.jpg`).
-- 8, the name above the number: the name is gone from the picture and from the fields (`addcard3-name-above.jpg`). Tried twice. **One small thing:** zoomed in, a few hair-thin lines are left where the name was (`addcard3-name-above-zoomed.jpg`, with the contrast raised below). They look like the background's own rings copied in, not letters, and don't show at normal size.
+- 8, the name above the number: the name is gone from the picture and from the fields (`addcard3-name-above.jpg`). Tried twice. **One small thing:** zoomed in, a few hair-thin lines are left where the name was (`addcard3-name-above-zoomed.jpg`, with the contrast raised below). They look like the background's own rings copied in, not letters, and can only just be made out at normal size.
 - 9, the name above the number and ZEPHYR as the card's name: both gone, Card reads "Add" (`addcard3-zephyr.jpg`). Tried twice. The faint box at the right was on the test card itself, where I drew ZEPHYR over the old name.
 
 On all nine: last four 3452, "Sample Bank" with no dot, Kind Credit, Network "Add", no date and no CVV. Card reads "Platinum" on 1 to 8. The line under the card: "The number, name and dates are wiped. If you still see one, scan again."
