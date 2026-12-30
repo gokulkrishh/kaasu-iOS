@@ -429,12 +429,20 @@ What the owner asked for, in their words:
 - **The history is every expense on that card**, newest first: "History search, filter and sort", "list of history ertc". This is the exception to "Long lists show 3 items": the page is the list, so it isn't folded.
 - **The list fades at the bottom of the screen**: "i lke the progressive blur here."
 
-Still open, for the owner to pick: where search, sort and filter sit, and how a row looks. They picked "A · Search at the bottom" on the card, and said "i like this lets do this instead" on drawing B. Sort and filter are to be two controls: "can do sort and filter seperately?" Until then `CardHistory` has the searching, sorting and filtering, with tests, and no control uses it. A row is one plain line.
+**Where the controls sit.** The owner picked "A · Search at the bottom", and then moved two of its buttons: "actually elts move this filter and sort top top and keep the search bar at the bottom".
+
+- **Search is alone at the bottom**, in Apple's own field. It narrows the history as you type, by merchant and category.
+- **Sort and Filter are two buttons at the top right**, in one piece of glass: "can do sort and filter seperately?" Sort has Newest, Oldest, Largest and Smallest first. Filter has All, and then only the categories that card has.
+- **A row is one plain line**: the merchant, the date and the amount. There is no "History" title.
+
+This is where Apple's guidelines for iOS 26 put them: search at the bottom on iPhone, and the page's buttons grouped at the top.
 
 Proposed:
 
 - The page slides in as Apple's own pages do, with the system's back button and swipe from the edge. Growing it out of the wallet's card was tried and dropped: the page faded in over a second, larger copy of the card.
 - A card is the screen's width less 72 points, with 12 between two and about 24 of the next one showing. The turn takes half a second and is felt lightly. A card swiped away comes back front up.
 - The back is one dark tone from the card's picture, with a dark stripe.
-- The fade is a blur on each row over about the last 90 points, as the system's own needs a bar at the bottom. The last expense scrolls clear of it.
+- The fade is the system's own soft edge, under the search field. The last expense scrolls clear of the field.
+- While a filter is on, its button is in the accent colour. When nothing matches, the list's place says "Nothing matches."
+- Swiping to another card keeps the order, and clears the search and the filter, as the categories differ from card to card.
 - With Reduce Motion the figure and the list fade instead of rolling.

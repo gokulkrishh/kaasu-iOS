@@ -60,7 +60,7 @@ Read this before any UI work, and add each new correction.
 48. **A tap on a card in the wallet opens its details page**, with the card, its amount due and its history: "if i tap the card in wallet it should take me to details of that card ?" (30 Dec 2026).
 49. **A tap turns the card over, and its back is about the card**, with nothing due and no payment: "it should show card details not apayment or due here" (30 Dec 2026).
 50. **A swipe goes to the next card**, with the edges of the cards beside it showing: "like this i should be able to move to next card with swipe right" (30 Dec 2026).
-51. **Sort and filter are two controls**: "can do sort and filter seperately?" (30 Dec 2026). Not built yet.
+51. **Sort and filter are two controls**: "can do sort and filter seperately?" They sit at the top right, and search stays at the bottom: "actually elts move this filter and sort top top and keep the search bar at the bottom" (30 Dec 2026).
 52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
 
 ## Colours

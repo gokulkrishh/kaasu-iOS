@@ -17,7 +17,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Main screen, wallet, lock | Made simpler (30 Dec 2026), on made-up data: one number under the wallet, with seven pages to swipe through, which the owner picked from three. A tap on a card's name on the leather tucks that card in. The owner tries it on their iPhone next. |
 | Splash | Written with three Metal shaders. Its timing is tested. It ends with the cards standing out in a stack, and a tap is felt as each one lands. The cards then slide into the wallet by themselves |
 | App icon | Redrawn (29 Dec 2026) in the tan leather, with small stitches and a small காசு low on it |
-| Card details page | First part built (30 Dec 2026), on made-up data: the row of cards, turning one over, what is due, and the history. Next the owner picks where search, sort and filter sit and how a row looks. Not on the iPhone yet |
+| Card details page | Built (30 Dec 2026), on made-up data: the row of cards, turning one over, what is due, and the history with search, sort and filter. In build 6, for the owner to try on their iPhone |
 | Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Dark mode | Approved with them. The colours are in the app |
 | Settings | A small sheet from the menu, above Sign out (30 Dec 2026): Gmail as a sample, and the version. What it holds is proposed |

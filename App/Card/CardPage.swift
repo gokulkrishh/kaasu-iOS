@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The details page (owner, 30 Dec 2026): the cards side by side, what is due on the one in front, and every expense on
-/// it. A swipe goes to the next card, and a tap turns the card over.
+/// it, to search, sort and filter. A swipe goes to the next card, and a tap turns the card over.
 struct CardPage: View {
     let overview: Overview
     /// The card in front.
@@ -10,6 +10,10 @@ struct CardPage: View {
     @State private var isFlipped = false
     /// Turns by a tap, so the one a swipe undoes isn't felt.
     @State private var flips = 0
+    @State private var typed = ""
+    @State private var sort = CardHistory.Sort.newest
+    /// Nil shows every category.
+    @State private var category: Category?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// On each side of the card in front: the space between two cards, and the edge of the next.
@@ -40,14 +44,48 @@ struct CardPage: View {
                     }
                 }
                 .padding(.top, 8)
-                // The last expense scrolls clear of the fade.
-                .padding(.bottom, 96)
+                .padding(.bottom, 24)
             }
+            // The list leaves through a soft blur under the search field.
+            .scrollEdgeEffectStyle(.soft, for: .bottom)
         }
         .background(Color(.page))
         .navigationBarTitleDisplayMode(.inline)
+        .searchable(text: $typed, prompt: "Search")
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                sortMenu
+                filterMenu
+            }
+        }
         .sensoryFeedback(.impact(weight: .light), trigger: flips)
-        .onChange(of: current) { isFlipped = false }
+        .onChange(of: current) {
+            isFlipped = false
+            // The next card has other categories. The order stays.
+            typed = ""
+            category = nil
+        }
+    }
+
+    private var sortMenu: some View {
+        Menu("Sort", systemImage: "arrow.up.arrow.down") {
+            Picker("Sort", selection: $sort) {
+                ForEach(CardHistory.Sort.allCases, id: \.self) { Text($0.rawValue) }
+            }
+        }
+    }
+
+    private var filterMenu: some View {
+        Menu("Filter", systemImage: "line.3.horizontal.decrease") {
+            Picker("Filter", selection: $category) {
+                Text("All").tag(Category?.none)
+                ForEach(card.map { overview.history(of: $0).categories } ?? [], id: \.self) {
+                    Text($0.rawValue).tag(Category?.some($0))
+                }
+            }
+        }
+        // So a filter that is on shows.
+        .tint(category == nil ? nil : Color.accentColor)
     }
 
     private func row(width: CGFloat) -> some View {
@@ -98,10 +136,15 @@ struct CardPage: View {
     private func history(_ card: CreditCard) -> some View {
         ZStack(alignment: .top) {
             LazyVStack(spacing: 0) {
-                let expenses = overview.history(of: card).shown()
+                let expenses = overview.history(of: card).shown(search: typed, sort: sort, only: category)
                 ForEach(expenses) { expense in
                     HistoryRow(expense: expense, today: overview.today, hasLine: expense.id != expenses.last?.id)
-                        .fadesAtBottom()
+                }
+                if expenses.isEmpty {
+                    Text("Nothing matches.")
+                        .font(Typeface.regular.font(17))
+                        .foregroundStyle(Color(.inkSoft))
+                        .frame(maxWidth: .infinity, minHeight: 48)
                 }
             }
             .id(card.id)
@@ -114,7 +157,7 @@ struct CardPage: View {
     private var change: Animation { reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.5) }
 }
 
-/// One expense on one line. How the row looks is still to be picked by the owner.
+/// One expense on one line (owner, 30 Dec 2026).
 private struct HistoryRow: View {
     let expense: Expense
     let today: Day
