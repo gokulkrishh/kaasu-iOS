@@ -53,6 +53,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Turning the lock off (proposed, 29 Dec 2026)
 - Asterisks, not a blur (owner, 29 Dec 2026)
 - The lock is a switch in settings (owner, 29 Dec 2026)
+- What is kept of a scanned card (proposed, 30 Dec 2026)
 
 ## [Design](decisions/design.md)
 
@@ -114,6 +115,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The slider is felt while it slides (owner, 30 Dec 2026)
 - Home opens with the cards in, and nothing falls (owner, 30 Dec 2026)
 - Signing out is confirmed with "Confirm" (owner, 30 Dec 2026)
+- Add card is a scanner that keeps the bank's artwork (owner, 30 Dec 2026)
 - Home's title is the app's name (owner, 30 Dec 2026)
 - The plus is a button by itself, in the same clear glass as the eye and menu (owner, 30 Dec 2026)
 

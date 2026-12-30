@@ -67,10 +67,11 @@ struct SearchView: View {
             FoldingRows(items: cards, what: "cards") { card in
                 NavigationLink(value: HomeRoute.card(card.id)) {
                     AmountRow(
-                        name: "\(card.name) ·· \(card.lastFour)", note: "Due \(card.dueDate.short)",
-                        value: card.due.text
+                        name: "\(card.name) ·· \(card.lastFour)",
+                        note: card.dueDate.map { "Due \($0.short)" } ?? "Nothing due yet",
+                        value: card.due?.text ?? "—"
                     ) {
-                        Image(card.art.image)
+                        card.art.picture
                             .resizable()
                             .frame(width: 54, height: 34)
                             .clipShape(.rect(cornerRadius: 4))

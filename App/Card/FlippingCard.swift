@@ -14,7 +14,7 @@ struct FlippingCard: View {
     var body: some View {
         Button(action: flip) {
             TwoSides(turn: isFlipped ? 1 : 0, fades: reduceMotion) {
-                CardFace(image: card.art.image, size: size, radius: radius, turn: .zero)
+                CardFace(picture: card.art.picture, size: size, radius: radius, turn: .zero)
             } back: {
                 CardBack(card: card, size: size, radius: radius)
             }
@@ -78,7 +78,7 @@ private struct CardBack: View {
                     }
                     GridRow {
                         detail("Kind", card.kind.rawValue)
-                        detail("Network", card.network.rawValue)
+                        detail("Network", card.network?.rawValue ?? "—")
                     }
                 }
             }
@@ -86,7 +86,7 @@ private struct CardBack: View {
             .padding(.vertical, 16 * scale)
         }
         .frame(width: size.width, height: size.height)
-        .background(Color(card.art.backColor))
+        .background(card.art.backColor)
         .clipShape(.rect(cornerRadius: radius))
         .overlay { RoundedRectangle(cornerRadius: radius).strokeBorder(.white.opacity(0.14), lineWidth: 1) }
     }

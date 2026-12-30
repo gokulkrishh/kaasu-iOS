@@ -506,6 +506,30 @@ From Connect Gmail to home nothing fell before either, and Reduce Motion is unch
 
 It departs from Apple's guidance, which is to name a button after what it does. The owner chose "Confirm" so the words aren't said twice.
 
+## Add card is a scanner that keeps the bank's artwork (owner, 30 Dec 2026)
+
+"they should just take a picture of both the sides, right? Add card functionality, and the app should automatically make that card up." "Use the real-time image and Apple's foundational AI model, and come up with the design for the card." On the first drawing: "is this best we can do? we need to use metal api animation to construct the. card". And on being told the card would have the bank's colours and names but not an exact copy of its artwork: "it should".
+
+So this brings back adding a card, which was out for now (29 Dec 2026), as a camera and not a form:
+
+- **The camera fills the screen and takes both sides by itself.** A line closes round the card while it is held still. The front's picture goes to its slot, then it asks for the back.
+- **kaasu makes the card** while the owner watches: a line of light reads the photo, and behind it the surface turns to liquid metal and sets as the finished card. One Metal shader (`CardMaking.metal`).
+- **The card's face is the bank's own artwork**, taken from the owner's photo and laid flat. No bank's picture is shipped in the app. What is private is wiped out of it (`privacy.md`, "What is kept of a scanned card").
+- **The owner checks it.** Bank, card, kind and network are under the card, and the last four digits are on it. A tap on any of them changes it.
+- **Then it drops into the wallet**, in front of the others.
+
+Proposed:
+
+- The way in is a plus at the top right of the main page, by itself ("The plus is a button by itself"). `View.addsCard(isPresented:)` opens it from anywhere.
+- The last four digits are set low on the left, where the holder's name was, or on another place the bank's design leaves free (`FacePlan`). CREDIT or DEBIT is added at the top right only when the card doesn't print it.
+- What can't be read says "Add" in blue, and "Add to wallet" waits for the bank, the kind and the last four digits. Nothing is guessed: the kind is taken only as printed, and the network as printed or from the number's first digits.
+- The back can be skipped, 8 seconds after the front.
+- An added card has no statement yet, so what is due is "—" and its page says "No spending yet.", with "Remove card" under it.
+- The line of light is only in the making. No band of light crosses the finished card.
+- With Reduce Motion the picture doesn't fly, the shader is off, and the finished card fades in.
+
+Where it departs from Apple's guidelines: there is no shutter button, and the card itself is the form instead of a list of rows.
+
 ## Home's title is the app's name (owner, 30 Dec 2026)
 
 "Name of app is missing here in title.", pinned at the top left of the home drawing. So "kaasu" stands at the top left of home, level with the eye and the menu at the right.
@@ -527,4 +551,3 @@ So the button that adds a card stands apart from the eye and the menu, and home 
 Proposed:
 
 - A circle of 44 points, 10 points to the left of the other glass. While it is held it grows and may touch that glass for a moment, as Apple's glass does.
-- Home shows it only when it is given something to do.

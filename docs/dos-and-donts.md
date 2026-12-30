@@ -45,7 +45,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Lock the data key behind Face ID too, so the asterisks aren't the only protection. **[Proposed]**
 - Encrypt sensitive fields in the database, and keep the key outside the database. **[Proposed]**
 - Delete the raw email once it has been read correctly. **[Proposed]**
-- For cards, store only the bank, network, last four digits and a nickname. **[Proposed]**
+- For cards, store only the bank, network, last four digits, a nickname, and the bank's artwork with everything private wiped out. **[Proposed]**
 
 **Don't**
 - Don't put amounts or email text in server logs or push notifications. **[Proposed]**

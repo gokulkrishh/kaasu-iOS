@@ -24,6 +24,15 @@ settings:
     CURRENT_PROJECT_VERSION: "10"
     DEVELOPMENT_TEAM: 68X3ZF8C95
     CODE_SIGN_STYLE: Automatic
+  configs:
+    # A card's picture is worked on pixel by pixel in Swift (App/Core/AddCard/PictureWipe.swift): half a second with
+    # the optimiser on, about 25 with it off. So a Debug build has it on too, or trying add card on the iPhone would be
+    # a wait. DEBUG is still set.
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+    # The made-up card for the Simulator stays out of the app that ships.
+    Release:
+      EXCLUDED_SOURCE_FILE_NAMES: "SampleCard*"
 
 targets:
   Kaasu:

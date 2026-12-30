@@ -35,6 +35,11 @@ struct WalletArt<Face: View>: View {
                 card(index)
                     .offset(y: pose.cards[index] * scale)
                     .animation(spring(delay: delay(index)), value: isOpen)
+                    // A card just added falls in from above, as in the splash.
+                    .transition(
+                        reduceMotion
+                            ? .opacity
+                            : .offset(y: -620 * scale).combined(with: .opacity.animation(.easeOut(duration: 0.12))))
             }
             pocket
                 .offset(y: pose.pocket * scale)
@@ -47,7 +52,7 @@ struct WalletArt<Face: View>: View {
         let size = CGSize(width: WalletPose.card.width * scale, height: WalletPose.card.height * scale)
         let lean = tilt.indices.contains(index) ? tilt[index] : 0
         return CardFace(
-            image: plain ? cards[index].plainImage : cards[index].image, size: size, radius: 13 * scale,
+            picture: plain ? Image(cards[index].plainImage) : cards[index].picture, size: size, radius: 13 * scale,
             turn: turn
         )
         .rotationEffect(.degrees(lean))
@@ -120,7 +125,7 @@ private struct Leather: View, Animatable {
 /// One card, with a soft sheen on it where the turn puts it (`cardLight`). No band of light crosses it (owner, 29 Dec
 /// 2026).
 struct CardFace: View, Animatable {
-    let image: ImageResource
+    let picture: Image
     let size: CGSize
     let radius: CGFloat
     var turn: CGSize
@@ -132,7 +137,7 @@ struct CardFace: View, Animatable {
 
     var body: some View {
         let light = lightTurn(turn)
-        Image(image)
+        picture
             .resizable()
             .frame(width: size.width, height: size.height)
             .clipShape(.rect(cornerRadius: radius))
@@ -142,20 +147,22 @@ struct CardFace: View, Animatable {
 }
 
 extension CreditCard.Art {
-    var image: ImageResource {
+    var picture: Image {
         switch self {
-        case .regaliaGold: .cardRegaliaGold
-        case .millennia: .cardMillennia
-        case .swiggy: .cardSwiggy
+        case .regaliaGold: Image(.cardRegaliaGold)
+        case .millennia: Image(.cardMillennia)
+        case .swiggy: Image(.cardSwiggy)
+        case .scanned(let scan): Image(uiImage: CardPictures.picture(scan.id))
         }
     }
 
     /// A dark tone from the card's picture, for its back.
-    var backColor: ColorResource {
+    var backColor: Color {
         switch self {
-        case .regaliaGold: .cardBackGold
-        case .millennia: .cardBackBlue
-        case .swiggy: .cardBackDusk
+        case .regaliaGold: Color(.cardBackGold)
+        case .millennia: Color(.cardBackBlue)
+        case .swiggy: Color(.cardBackDusk)
+        case .scanned(let scan): Color(red: scan.back.x, green: scan.back.y, blue: scan.back.z)
         }
     }
 
@@ -163,7 +170,7 @@ extension CreditCard.Art {
     var backInk: Color {
         switch self {
         case .regaliaGold: Color(.cardInkGold)
-        case .millennia, .swiggy: .white
+        case .millennia, .swiggy, .scanned: .white
         }
     }
 
@@ -171,7 +178,8 @@ extension CreditCard.Art {
     var plainImage: ImageResource {
         switch self {
         case .regaliaGold: .cardPlainGold
-        case .millennia: .cardPlainBlue
+        // An added card is the owner's, so it is never shown before sign-in.
+        case .millennia, .scanned: .cardPlainBlue
         case .swiggy: .cardPlainDusk
         }
     }

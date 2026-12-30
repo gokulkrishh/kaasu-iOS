@@ -28,8 +28,9 @@ struct CardHistoryTests {
     /// The bill runs from the day after one statement to the next.
     @Test func whatIsDueIsWhatWasSpentBeforeTheStatement() throws {
         let card = try #require(Overview.sample.cards.first)
+        let statementDate = try #require(card.statementDate)
         let billed = try history("regalia").expenses.filter {
-            $0.date >= Day(2026, 11, 24) && $0.date <= card.statementDate
+            $0.date >= Day(2026, 11, 24) && $0.date <= statementDate
         }
         #expect(billed.map(\.amount).total == card.due)
     }

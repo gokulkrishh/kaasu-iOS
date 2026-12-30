@@ -15,8 +15,6 @@ struct HomeView: View {
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
-    /// What the plus does. Nil, and there is no plus.
-    var addCard: (() -> Void)?
     let disconnectMail: () -> Void
     let signOut: () -> Void
 
@@ -26,6 +24,7 @@ struct HomeView: View {
     @State private var nameTaps = 0
     @State private var asksToSignOut = false
     @State private var showsSettings = false
+    @State private var isAddingCard = DebugLaunch.samplesCard
     /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
     @State private var afterSettings: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -76,6 +75,7 @@ struct HomeView: View {
             SettingsPage(
                 lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
         }
+        .addsCard(isPresented: $isAddingCard)
     }
 
     private func wallet(width: CGFloat) -> some View {
@@ -102,7 +102,7 @@ struct HomeView: View {
             // Closer than the gap, so the two pieces of glass don't run together.
             GlassEffectContainer(spacing: Self.gap / 2) {
                 HStack(spacing: Self.gap) {
-                    if let addCard { plus(addCard) }
+                    plus
                     topButtons
                 }
             }
@@ -118,8 +118,10 @@ struct HomeView: View {
     }
 
     /// By itself, in the same clear glass as the eye and the menu (owner, 30 Dec 2026).
-    private func plus(_ add: @escaping () -> Void) -> some View {
-        Button(action: add) {
+    private var plus: some View {
+        Button {
+            isAddingCard = true
+        } label: {
             Image(systemName: "plus")
                 .frame(width: Self.glass, height: Self.glass)
                 .contentShape(.circle)

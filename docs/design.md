@@ -19,7 +19,7 @@ Read this before any UI work, and add each new correction.
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
 8. **No large empty gap** between the words and the button on sign-up (29 Dec 2026).
 9. **Cards sit close together in the open wallet**, 48 points apart and not 88 (29 Dec 2026).
-10. **No Add for now** (29 Dec 2026).
+10. **No Add for now** (29 Dec 2026). Since 30 Dec 2026 a card is added by scanning it, correction 60.
 11. **Sign-up says only the name and one short line**, "kaasu" and "Your money, at a glance.", with no list of features (29 Dec 2026).
 12. **The Apple button isn't low on the screen**: 40 points above the bottom safe area, with the words just above it (29 Dec 2026).
 13. **The wallet responds to touch wherever it is shown**: a tap opens it, a sideways drag turns it (29 Dec 2026).
@@ -71,6 +71,8 @@ Read this before any UI work, and add each new correction.
 59. **The button under "Sign out of kaasu?" reads "Confirm"**: "confirm button not signout again" (30 Dec 2026).
 60. **Home has the app's name at its top left**: "Name of app is missing here in title." (30 Dec 2026).
 61. **The plus isn't in one glass with the eye and the menu.** It is a button by itself: "plus should be diff button i mean not group". And not blue: "keep it like this", on the clear one (30 Dec 2026).
+62. **A card is added by taking a picture of both sides**, and kaasu makes the card from it in Metal: "is this best we can do? we need to use metal api animation to construct the. card" (30 Dec 2026).
+63. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
 
 ## Colours
 
