@@ -391,6 +391,10 @@ The five lines that open are gone from home. Their file, `LedgerList.swift`, is 
 
 Proposed, what Settings holds: a sheet at half height that can be pulled to full, so the wallet stays in sight. It has Gmail ("Connected") and the version with its build number, with "Every amount here is made up." under it, which was the menu's header. The Face ID switch moves here from the menu, for when the lock is offered again. Sign out is only in the menu.
 
+**Settings follows Apple's guidelines, and the sheet is the glass** (owner, 30 Dec 2026): "For details page, for settings page, you can follow the standard Apple recommended guidelines. For settings page, everything should have a liquid glass style, or you decide based on Apple human interface design guidelines."
+
+At half height the system's own sheet is Liquid Glass, with home showing through it, and it has no background of ours. The close button is the system's glass too, as the lock's switch will be. The rows keep the standard grouped background and are not glass: Apple's Materials page says "Don't use Liquid Glass in the content layer".
+
 ## A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 
 "i should be able to hide a card here by tapping on n ame and that card should tuck below in wallet too", "so i can see each card seperately". With the wallet open, a tap on a card's row on the leather puts that card down in the pocket, where it rests when the wallet is closed, so the card behind is seen. Another tap brings it back up.
