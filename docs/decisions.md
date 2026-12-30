@@ -105,7 +105,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - A demo that works on made-up data, starting with the main page (owner, 30 Dec 2026)
 - The slider's words are in the middle of the track (owner, 30 Dec 2026)
 - No Face ID lock for now (owner, 30 Dec 2026)
-- The open wallet's leather has room (owner, 30 Dec 2026)
+- The open wallet's leather has room (owner, 30 Dec 2026), replaced by the list under the wallet
 - The look first, large text and VoiceOver later (owner, 30 Dec 2026)
 - Home is one number under the wallet (owner, 30 Dec 2026)
 - Settings sits above Sign out in the menu (owner, 30 Dec 2026)
@@ -143,6 +143,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The slider follows slide to power off (owner, 30 Dec 2026)
 - The slider closes to a circle with a tick (owner, 30 Dec 2026)
 - Hidden amounts are as big as the numbers (owner, 30 Dec 2026)
+- Home lists the latest spends, and the cards' dues while the wallet is open (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

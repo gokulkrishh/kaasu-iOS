@@ -7,9 +7,11 @@ nonisolated enum HomeRoute: Hashable, Sendable {
     case review
 }
 
-/// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet where the first screen has it, the app's
-/// name at the top left, and three numbers under the wallet: spent today, this week and this month. Nothing scrolls, and
-/// nothing is swiped or tapped to see a figure.
+/// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet, the app's name at the top left, three
+/// numbers under the wallet (spent today, this week and this month), and under them the latest spends, five where they
+/// fit (owner, the same day). Nothing scrolls, and nothing is swiped or tapped to see a figure. The wallet stands a little
+/// higher than on the other pages, by what the rows need (`HomeList`). While it is open, the list says what is due on
+/// each card.
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
@@ -31,6 +33,18 @@ struct HomeView: View {
     @State private var isAddingCard = DebugLaunch.samplesCard
     /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
     @State private var afterSettings: (() -> Void)?
+    /// The wallet is open: the list under the sums is the cards' dues then.
+    @State private var walletIsOpen = DebugLaunch.walletOpen
+    /// The cards put down in the open wallet, to see the ones behind them. Closing it forgets them.
+    @State private var tucked: Set<CreditCard.ID> = []
+    /// Goes up with each card put down or brought back.
+    @State private var tucks = 0
+    /// The page before was the one that connects Gmail. It stays a moment under this one (`RootView`), so the wallet
+    /// waits for it to go before it moves up, and the sums and the list come in as it does.
+    @State private var followsGmail = false
+    /// On once Settings has asked for a page that has the wallet lower: the one that connects Gmail, or the first
+    /// screen. The wallet goes back down first and the sums and the list go, so two wallets are never in sight.
+    @State private var isLeaving = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let sides: CGFloat = 24
@@ -42,6 +56,12 @@ struct HomeView: View {
     private static let topRow = aboveGlass + glass
     /// The open wallet's top card comes no closer to that row, however many cards there are.
     private static let underTopRow: CGFloat = 12
+    /// What stays free under the rows on an iPhone whose screen ends at the page's bottom edge.
+    private static let bottomAir: CGFloat = 12
+    /// How long the page that connects Gmail is still there under this one.
+    private static let afterGmail = 0.3
+    /// How long the wallet takes back down, before the page goes.
+    private static let leaving = 0.3
 
     var body: some View {
         NavigationStack {
@@ -61,25 +81,46 @@ struct HomeView: View {
     private var page: some View {
         GeometryReader { proxy in
             let place = WalletPlace(in: proxy.size, sides: Self.sides, cards: overview.cards.count)
+            let list = HomeList(
+                in: proxy.size, place: place, top: Self.topRow + Self.underTopRow,
+                bottom: proxy.safeAreaInsets.bottom > 0 ? 0 : Self.bottomAir)
+            // The space above the open wallet. Less than nothing when many cards and the lift leave it none.
+            let top = place.top - (isLifted ? list.lift : 0)
             VStack(spacing: 0) {
-                wallet(width: place.width, tallest: place.top + place.height - Self.topRow - Self.underTopRow)
+                wallet(width: place.width, tallest: top + place.height - Self.topRow - Self.underTopRow)
                     // The room it has open, so the pocket stays where it is as the cards come up.
-                    .frame(height: place.height, alignment: .bottom)
-                    .padding(.top, place.top)
-                HomeSpentView(spent: spent)
-                    .padding(.horizontal, Self.sides)
-                    .arrives(isIn)
+                    .frame(height: place.height + min(0, top), alignment: .bottom)
+                    .padding(.top, max(0, top))
+                VStack(spacing: HomeList.gap) {
+                    HomeSpentView(spent: spent)
+                    if list.rows > 0 {
+                        HomeListView(
+                            spends: overview.spending.latest(list.rows, upTo: overview.today), cards: overview.cards,
+                            today: overview.today, rows: list.rows, isOpen: walletIsOpen, tucked: tucked, tuck: tuck)
+                    }
+                }
+                .padding(.top, HomeList.gap)
+                .padding(.horizontal, Self.sides)
+                .arrives(isIn && !isLeaving, after: followsGmail && !isLeaving ? Self.afterGmail : 0)
             }
             .frame(maxWidth: .infinity)
+            // Up from where the page before had the wallet, and back down for the page after. Never at a launch: the
+            // splash's wallet flies to where this one already is.
+            .animation(lifting, value: isLifted)
         }
         .overlay(alignment: .top) { topBar }
         // As on the first screen.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: nameTaps)
+        // As a card landing in the splash.
+        .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: tucks)
+        .onChange(of: nameAndSettingsAreThere, initial: true) { _, areThere in
+            if areThere { followsGmail = true }
+        }
         .safeAreaInset(edge: .bottom) {
             if AppLock.isOffered, lock.isLocked { UnlockBar(lock: lock).arrives(isIn) }
         }
         // Sign out is in Settings, which asks first.
-        .sheet(isPresented: $showsSettings, onDismiss: { afterSettings?() }) {
+        .sheet(isPresented: $showsSettings, onDismiss: leave) {
             SettingsPage(
                 lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
         }
@@ -90,10 +131,39 @@ struct HomeView: View {
         SpentSums(overview.spending.expenses, today: overview.today, firstWeekday: Calendar.current.firstWeekday)
     }
 
+    /// Whether the wallet stands higher than on the other pages. At a launch it does from the first frame. After the
+    /// page that connects Gmail, the first frame has it where that page had it.
+    private var isLifted: Bool { (isIn || !nameAndSettingsAreThere) && !isLeaving }
+
+    /// How the wallet goes up and comes back down. With Reduce Motion it is there in one step, at the same moment.
+    private var lifting: Animation {
+        let wait = isLifted ? Self.afterGmail : 0
+        if reduceMotion { return .linear(duration: 0.01).delay(wait) }
+        return isLifted ? .smooth(duration: 0.45).delay(wait) : .smooth(duration: Self.leaving)
+    }
+
+    /// Runs what Settings asked for, once the wallet is back where the next page has it.
+    private func leave() {
+        guard let afterSettings else { return }
+        isLeaving = true
+        Task {
+            try? await Task.sleep(for: .seconds(Self.leaving))
+            afterSettings()
+        }
+    }
+
+    /// Puts a card down in the open wallet, or brings it back up.
+    private func tuck(_ card: CreditCard.ID) {
+        withAnimation(reduceMotion ? nil : .spring(duration: 0.5, bounce: 0.22)) {
+            if tucked.remove(card) == nil { tucked.insert(card) }
+        }
+        tucks += 1
+    }
+
     private func wallet(width: CGFloat, tallest: CGFloat) -> some View {
         WalletView(
-            cards: overview.cards, showsDues: true, width: width, tallest: tallest, opensCards: true,
-            tapsWord: changeName
+            cards: overview.cards, width: width, tallest: tallest, opensCards: true, tucked: $tucked,
+            tapsWord: changeName, changed: { walletIsOpen = $0 }
         )
         .compositingGroup()
         .opacity(showsWallet ? 1 : 0)

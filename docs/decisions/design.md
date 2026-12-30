@@ -967,3 +967,29 @@ Proposed:
 - They end where the amount's last figure ends. Under Today, This week and This month they are in the middle.
 - The eye and the switch in Settings fade figures and stars across in 0.15 seconds, with Reduce Motion too. When the app leaves the front they change at once, so the app switcher's picture can't catch a figure.
 - A text that isn't one amount, such as a sentence or one with "≈" or a minus in front, keeps typed asterisks. No page in the app has one now.
+
+## Home lists the latest spends, and the cards' dues while the wallet is open (owner, 30 Dec 2026)
+
+Two of the owner's notes, built together.
+
+"In the home page, when I tap the wallet, it shows the card names, right? Maybe we should show it below the card. Use the space below the card, not in the wallet itself. What do you think? And also the texts are big, so it's kind of pushing out of pushing it to the date region. Maybe we need to fix that?"
+
+"show 5 recetn activity in home page?" The owner was shown a drawing with the wallet closed and open, and chose "Yes, build it": "Five latest spends under the numbers. Opening the wallet keeps the numbers and shows the cards' dues in the list's place. The wallet stands 54 points higher on home."
+
+- **Under the three sums is one list** (`HomeListView`). With the wallet closed it is "Recent activity": the five latest spends from every card, UPI and bank account, the ones the sums add up.
+- **While the wallet is open it is "Card dues"**: a row for each card, with its picture, name, last four digits, the day its bill is due and what is due. The three sums stay where they are.
+- **Nothing is written on the leather** but காசு. This replaces the rows there ("The open wallet's leather has room", above). A tap on a card's row still puts that card down in the wallet, and another brings it back ("A tap on a card's name tucks it into the wallet", above).
+- **The wallet stands higher on home** than on the first screen and the Connect Gmail page: 54 points on an iPhone 17 Pro.
+- **Five here, with no "Show more"**, where other lists show three ("Lists show 3 items", above): the owner asked for five, and home has no room to open a longer list.
+
+Proposed:
+
+- The sizes, from the drawing: 26 points from the wallet to the sums, 26 from the sums to the title, the title in Geist Medium 15 in the soft ink, then rows 44 points tall with no lines. In a row: a 30 point circle with the kind's symbol (the card page's, a size smaller), the name in 14, the day in 13 in the soft ink, and the amount in Medium 14 in a column of its own. Only the name is cut short.
+- A spend's row opens nothing. Three of the sample's five were paid by UPI, and a UPI spend has no page.
+- The wallet goes up only by what the rows need (`HomeList`), and never by more than leaves the open stack of cards 12 points short of its room under the top row. So a larger iPhone lifts it less, 28 points on a Pro Max. With five cards a row goes: four spends, and the cards' rows scroll.
+- As many rows as fit whole: five on the owner's iPhone, three on an iPhone with a Home button, where 12 points stay free at the bottom.
+- With more cards than rows fit, the cards' rows scroll under their title, and the last in sight fades into the page. That fade is a plain one. It is not the system's scroll edge effect, which Apple means for content under floating controls, and not the card page's blur: this is a short list in the middle of a page that doesn't scroll.
+- One list fades out in 0.15 seconds before the other fades in, where it is. Nothing else moves.
+- At a launch the wallet is at its place from the first frame, so the splash's wallet flies straight to it. After the Connect Gmail page, home's first frame has the wallet where that page had it, as before. Once that page has gone, the wallet glides up, and the sums and the list come in with it. With Reduce Motion it is there in one step.
+- Disconnect Gmail and Sign out go to pages that have the wallet lower. The wallet goes back down first, in 0.3 seconds, and the sums and the list go, so two wallets are never in sight as one page fades into the next.
+- Written in a cloud session on the night of 30 Dec 2026. The logic is tested (`HomeListTests`). The page has not been compiled with Xcode or seen on a screen yet.
