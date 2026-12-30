@@ -37,6 +37,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Reading an email (proposed, 29 Dec 2026)
 - PDF statements (proposed, 29 Dec 2026)
 - Later sources (proposed, 29 Dec 2026)
+- Apple's on-device model helps read bank emails (owner, 30 Dec 2026)
 
 ## [Server](decisions/server.md)
 
