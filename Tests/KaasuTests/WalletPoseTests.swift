@@ -44,6 +44,29 @@ struct WalletPoseTests {
         #expect(open.tucking([0]).strip(of: 0) == nil)
     }
 
+    @Test func withRoomTheOpenWalletIsAsItWas() {
+        #expect(WalletPose.open(3, tallest: .infinity) == .open(3))
+        #expect(WalletPose.open(3, tallest: WalletPose.open(3).height) == .open(3))
+    }
+
+    @Test(arguments: [4, 7])
+    func withoutRoomTheCardsStandCloserByTheSameStep(count: Int) {
+        let tallest = WalletPose.open(count).height - 30
+        let pose = WalletPose.open(count, tallest: tallest)
+        #expect(abs(pose.height - tallest) < 0.001)
+        #expect(pose.cards[0] == 0)
+        #expect(rise(count - 1, in: pose) == WalletPose.openRise)
+        for card in 1..<count {
+            #expect(
+                abs(pose.cards[card] - pose.cards[card - 1] - (WalletPose.openStep - 30 / CGFloat(count - 1))) < 0.001)
+        }
+    }
+
+    @Test func theCardsNeverChangeOrder() {
+        let pose = WalletPose.open(5, tallest: 100)
+        #expect(pose.cards == pose.cards.sorted())
+    }
+
     @Test func shutNoCardStandsOutAboveOrBelow() {
         let shut = WalletPose.shut(3)
         for card in 0..<3 {

@@ -414,7 +414,9 @@ At full height the system makes the sheet solid instead of clear glass. The X on
 
 **The owner's corrections to its picture** (owner, 30 Dec 2026):
 
-- "wallet should be closed here and on top it should open", on the logo, read as "on tap". The logo was the app's icon, whose cards stand out. Now it is the wallet itself (`LogoWallet`), shut, with only the mouth's dip showing a card. A tap brings the cards up and, proposed, another puts them back. Its cards are the icon's, with no bank's mark. The picture made for it, `AppLogo`, is no longer used.
+- "wallet should be closed here and on top it should open", on the logo, read as "on tap". The logo was the app's icon, whose cards stand out. Now it is the wallet itself (`LogoWallet`), shut, with only the mouth's dip showing a card. A tap brings the cards up and, proposed, another puts them back. Its cards are the icon's, with no bank's mark. The picture made for it, `AppLogo`, is no longer used. That it rests shut is replaced by the next line.
+- "cards shold be little out.", on that wallet. It rests closed as on the main page, with the cards' tops showing. A tap still brings them up.
+- "alignment is missing in apple account", on the arrows in Gmail's row. The two rows' "Connected" end at the same point: Apple Account keeps the arrows' width, with nothing drawn there and nothing to tap.
 - "keep this small pls", on that wallet once it was built, 112 points wide. Proposed: 72, the width the icon had there.
 - "this is bad", pinned on the red Sign out row, which sat under Gmail with an icon. Proposed: it is a group of its own after About, in plain red words in the middle, with no icon. Apple Fitness's account sheet has its actions in groups of their own like this, in coloured words with no icon. It still asks first, and it is in the menu on the main page too.
 - "should move down", on the logo. It sits at the bottom of the page, with the space above it. On a small iPhone it comes after the rows and scrolls with them.
@@ -595,3 +597,7 @@ Left out for now, to settle with the owner:
 
 - The three figures don't say where they came from, which every figure should.
 - UPI and bank payments count in the sums, but no page lists them.
+
+## The open wallet never passes under the top row (proposed, 30 Dec 2026)
+
+On a small iPhone with four cards, the open wallet's top card ran under the plus and the eye. Now it comes no closer than 12 points to the bottom of that row, on any iPhone and with any number of cards. Where it would, the cards stand closer together, each step shortened by the same amount. The pocket and the closed wallet stay where they are. With three cards nothing changes.

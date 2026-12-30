@@ -75,6 +75,8 @@ Read this before any UI work, and add each new correction.
 63. **An added card has the bank's exact artwork**, not only its colours and names: "it should" (30 Dec 2026).
 64. **Every figure on home is in sight.** No pages, dots, swipes or taps to see one: "i dont like the Ui where i have to tap to see all data i already told you" (30 Dec 2026).
 65. **Home is three numbers: spent today, this week, this month.** Net worth and the rest are off it: "cI want a kassu app with three numbers" (30 Dec 2026).
+66. **The cards in the Settings wallet are a little out**, not shut away: "cards shold be little out." (30 Dec 2026).
+67. **Values in a list line up**, also where only one row has a sign after its value: "alignment is missing in apple account" (30 Dec 2026).
 
 ## Colours
 

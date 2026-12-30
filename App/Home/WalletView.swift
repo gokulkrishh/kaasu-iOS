@@ -12,6 +12,8 @@ struct WalletView: View {
     let width: CGFloat
     /// Its width while open, where there isn't room for all of it.
     let openWidth: CGFloat?
+    /// How tall the open wallet may stand, where something is above it.
+    let tallest: CGFloat
     /// Whether a tap on a standing card opens its page. Off before sign-in.
     let opensCards: Bool
     /// Before sign-in the cards are plain, with no bank's mark (owner, 29 Dec 2026).
@@ -38,7 +40,7 @@ struct WalletView: View {
 
     init(
         cards: [CreditCard], showsDues: Bool = false, width: CGFloat, openWidth: CGFloat? = nil,
-        opensCards: Bool = false, isSignUp: Bool = false, isShown: Bool = true,
+        tallest: CGFloat = .infinity, opensCards: Bool = false, isSignUp: Bool = false, isShown: Bool = true,
         rest: Double = 0,
         hasSettled: Binding<Bool> = .constant(true), tapsWord: (() -> Void)? = nil,
         changed: @escaping (Bool) -> Void = { _ in }
@@ -47,6 +49,7 @@ struct WalletView: View {
         self.showsDues = showsDues
         self.width = width
         self.openWidth = openWidth
+        self.tallest = tallest
         self.opensCards = opensCards
         self.isSignUp = isSignUp
         self.isShown = isShown
@@ -60,7 +63,8 @@ struct WalletView: View {
     private var scale: CGFloat { (isOpen ? openWidth ?? width : width) / WalletPose.width }
     private var pose: WalletPose {
         guard isOpen else { return .closed(cards.count) }
-        return .open(cards.count).tucking(Set(cards.indices.filter { tucked.contains(cards[$0].id) }))
+        return .open(cards.count, tallest: tallest / scale).tucking(
+            Set(cards.indices.filter { tucked.contains(cards[$0].id) }))
     }
 
     var body: some View {

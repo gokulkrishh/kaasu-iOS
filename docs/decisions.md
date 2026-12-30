@@ -120,6 +120,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The plus is a button by itself, in the same clear glass as the eye and menu (owner, 30 Dec 2026)
 - Home shows every figure at once: no swiping or tapping to see figures (owner, 30 Dec 2026)
 - Home is three numbers: spent today, this week, this month (owner, 30 Dec 2026)
+- The open wallet never passes under the top row (proposed, 30 Dec 2026)
 
 ## [Release](decisions/release.md)
 

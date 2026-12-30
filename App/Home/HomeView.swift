@@ -33,6 +33,11 @@ struct HomeView: View {
     private static let glass: CGFloat = 44
     private static let name: CGFloat = 31
     private static let gap: CGFloat = 10
+    /// The space above the glass, and the row down to the glass's bottom edge.
+    private static let aboveGlass: CGFloat = 4
+    private static let topRow = aboveGlass + glass
+    /// The open wallet's top card comes no closer to that row, however many cards there are.
+    private static let underTopRow: CGFloat = 12
 
     var body: some View {
         NavigationStack {
@@ -53,7 +58,7 @@ struct HomeView: View {
         GeometryReader { proxy in
             let place = WalletPlace(in: proxy.size, sides: Self.sides, cards: overview.cards.count)
             VStack(spacing: 0) {
-                wallet(width: place.width)
+                wallet(width: place.width, tallest: place.top + place.height - Self.topRow - Self.underTopRow)
                     // The room it has open, so the pocket stays where it is as the cards come up.
                     .frame(height: place.height, alignment: .bottom)
                     .padding(.top, place.top)
@@ -82,9 +87,9 @@ struct HomeView: View {
         SpentSums(overview.spending.expenses, today: overview.today, firstWeekday: Calendar.current.firstWeekday)
     }
 
-    private func wallet(width: CGFloat) -> some View {
+    private func wallet(width: CGFloat, tallest: CGFloat) -> some View {
         WalletView(
-            cards: overview.cards, showsDues: true, width: width, opensCards: true,
+            cards: overview.cards, showsDues: true, width: width, tallest: tallest, opensCards: true,
             tapsWord: changeName
         )
         .compositingGroup()
@@ -112,7 +117,7 @@ struct HomeView: View {
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
-        .padding(.top, 4)
+        .padding(.top, Self.aboveGlass)
     }
 
     private func changeName() {
