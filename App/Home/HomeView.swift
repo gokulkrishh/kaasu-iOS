@@ -17,6 +17,9 @@ struct HomeView: View {
     let isIn: Bool
     /// Off while the splash's own wallet stands in for this one. The wallet is never faded.
     let showsWallet: Bool
+    /// On when the page before had the app's name in this same place. It is then whole from the first frame, as the wallet
+    /// is, and only the rest fades in.
+    var nameIsThere = false
     @Binding var walletFrame: CGRect
     let disconnectMail: () -> Void
     let signOut: () -> Void
@@ -70,7 +73,7 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity)
         }
-        .overlay(alignment: .top) { topBar.arrives(isIn) }
+        .overlay(alignment: .top) { topBar }
         // As on the first screen.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: nameTaps)
         .safeAreaInset(edge: .bottom) {
@@ -110,6 +113,7 @@ struct HomeView: View {
             AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
                 .frame(height: Self.glass)
                 .allowsHitTesting(false)
+                .arrives(isIn || nameIsThere)
             // Closer than the gap, so the two pieces of glass don't run together.
             GlassEffectContainer(spacing: Self.gap / 2) {
                 HStack(spacing: Self.gap) {
@@ -117,6 +121,7 @@ struct HomeView: View {
                     topButtons
                 }
             }
+            .arrives(isIn)
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)

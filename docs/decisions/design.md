@@ -610,6 +610,7 @@ At a launch home used to fade in as a whole, wallet and all. On a slow launch it
 
 - Home stands unfaded from the first frame, with its wallet hidden. The wallet appears whole, in the frame the splash's own wallet goes, in the same pose and place.
 - Only the other parts fade in: the name, the glass and the three numbers (`arrives`, driven by `isIn` in `RootView`).
+- After a page that has the name in the same place, `nameIsThere` keeps the name whole too, or it would blink. Nothing sets it yet: it is for Connect Gmail.
 - The first screen does the same: its name, its line and the Apple button fade in, and its wallet doesn't.
 
 Left as they were: a tap that skips the splash on the first screen still fades from one wallet to the other, and so do Sign out and the way from Connect Gmail to home.
