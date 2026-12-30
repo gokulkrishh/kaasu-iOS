@@ -5,10 +5,11 @@ import SwiftUI
 ///
 /// The first screen's wallet stays on it (owner, 30 Dec 2026, who found the page "super blank" and said "this is fine"
 /// to the drawing "The wallet stays"), closed, with its blank cards tucked in (owner, the same day: "keep the cards
-/// tucked in here"). The slider pushes them the rest of the way in, and once Gmail is connected the owner's own cards
-/// come back up to the same place, one by one (`ConnectWallet`). Then the words and the slider fade, which leaves the
-/// main page's closed wallet where that page has it (`WalletPlace`), and its top row's name and Settings button where
-/// it has them. That is all this page knows of the main page.
+/// tucked in here"). The slider pushes them the rest of the way in, and closes to a circle with a spinner while Gmail
+/// connects. Once it is connected the circle has a tick, and the owner's own cards come back up to the same place,
+/// one by one (`ConnectWallet`). Then the words and the circle fade, which leaves the main page's closed wallet where
+/// that page has it (`WalletPlace`), and its top row's name and Settings button where it has them. That is all this
+/// page knows of the main page.
 ///
 /// `RootView` then puts the main page in this one's place in a single frame, with no fade between the two: a wallet
 /// that fades into another dims, and can show its cards through the leather. So the wallet, the name and the button
@@ -53,7 +54,7 @@ struct ConnectGmailPage: View {
     private static let underSlider: CGFloat = 40
 
     private static let slider = SlideToConfirm.Words(
-        label: "slide to connect", working: "Connecting", done: "Connected", name: "Connect Gmail",
+        label: "slide to connect", name: "Connect Gmail", working: "Connecting",
         spokenDone: "Connected, sample only")
 
     /// How the page's own parts go: as long as `RootView` takes to change a page.
@@ -89,7 +90,7 @@ struct ConnectGmailPage: View {
             // Gmail isn't connected yet, so there is nothing to disconnect.
             SettingsPage(lock: lock, disconnectMail: nil, signOut: { signsOutAfterSettings = true })
         }
-        // As a card landing in the splash, and lighter: the slider has just said "Connected" with a haptic of its own.
+        // As a card landing in the splash, and lighter: the slider has just drawn its tick with a haptic of its own.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.5), trigger: risen)
         // It stops if the owner signs out meanwhile.
         .task(id: attempt) { await connect() }

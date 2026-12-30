@@ -8,6 +8,11 @@ import SwiftUI
 /// ios style", "same size as in image"): a soft grey track 336 points by 84, a knob of clear glass 74 points across, and
 /// grey words that a band of light crosses. It keeps one size at every text size, as Apple's does.
 ///
+/// The knob leaves blue behind it as it goes, and slid to the end the track draws in from both ends to a blue circle
+/// in the middle (owner, 30 Dec 2026: "On sliding to rigth, it should shirk to middle with tick", with a film of a
+/// slider that does). The circle holds a spinner while `phase` is `.working`, and a tick that draws itself once it is
+/// `.done`: never a tick for work that isn't done. Back at `.ready`, the circle opens into the track again.
+///
 /// A debug build takes two launch arguments, to compare knobs in the Simulator: `-knobTint` and a number from 0 to 1
 /// darkens its glass, and `-knobSwells` gives it the glass's own answer to a finger in place of ours.
 struct SlideToConfirm: View {
@@ -16,10 +21,10 @@ struct SlideToConfirm: View {
     struct Words {
         /// On the track.
         let label: String
-        let working: String
-        let done: String
-        /// What VoiceOver calls the button, and what it says at the end.
+        /// What VoiceOver calls the button, and what it says while the work goes on and at the end. Nothing is
+        /// written on the screen for those two: the track is a circle by then, with a spinner and then a tick.
         let name: String
+        let working: String
         let spokenDone: String
     }
 
@@ -35,6 +40,10 @@ struct SlideToConfirm: View {
 
     @State private var progress = 0.0
     @State private var knobOpacity = 1.0
+    /// Slid to the end, with the work started: the track is a circle in the middle.
+    @State private var isShut = false
+    /// With Reduce Motion the slider fades out as it is and comes back as it will be.
+    @State private var isDim = false
     @State private var landings = 0
     @State private var confirms = 0
     @GestureState private var isHeld = false
@@ -52,14 +61,23 @@ struct SlideToConfirm: View {
     private static let reach: CGFloat = 8
     /// How much the knob grows under a finger. It stays inside the track.
     private static let held: CGFloat = 1.06
+    /// The tick in the circle: about half as wide as the circle, with a thin stroke, as on the owner's picture.
+    private static let tickSize: CGFloat = 34
+    /// The app's own blue, as on its other buttons that are filled.
+    private static let blue = Color.accentColor
+    /// What the knob leaves behind it: faint where it set off and strongest at the knob.
+    private static let trail = LinearGradient(
+        colors: [blue.opacity(0.18), blue.opacity(0.75)], startPoint: .leading, endPoint: .trailing)
 
     var body: some View {
         GeometryReader { proxy in
             let room = proxy.size.width - Self.knobSize - Self.edge * 2
             ZStack(alignment: .leading) {
-                label
+                track(width: proxy.size.width, room: room)
                 picture
-                    .opacity(knobOpacity)
+                    .opacity(isShut ? 0 : knobOpacity)
+                    // It goes once it has landed at the end, as the track starts to close.
+                    .animation(knobGoes, value: isShut)
                     .scaleEffect(isHeld && !reduceMotion && !KnobGlass.swells ? Self.held : 1)
                     .animation(.spring(duration: 0.3, bounce: 0.3), value: isHeld)
                     .padding(Self.reach)
@@ -67,13 +85,13 @@ struct SlideToConfirm: View {
                     .gesture(slide(room: room), isEnabled: phase == .ready)
                     .padding(-Self.reach)
                     .padding(.leading, Self.edge + progress * room)
+                mark
             }
             .frame(maxHeight: .infinity)
         }
         .frame(height: Self.height)
-        // The track is a quiet fill and only the knob is glass, so no glass lies on glass.
-        .background(.fill.tertiary, in: .capsule)
         .frame(maxWidth: Self.width)
+        .opacity(isDim ? 0 : 1)
         .onChange(of: isHeld) { _, held in
             // Also when the system takes the touch away, which ends no gesture.
             if held { grabbed() } else if phase == .ready, confirms == 0 { goBack() }
@@ -82,9 +100,14 @@ struct SlideToConfirm: View {
             switch phase {
             case .ready:
                 confirms = 0
+                shut(false)
                 goBack()
-            case .working: AccessibilityNotification.Announcement(words.working).post()
-            case .done: AccessibilityNotification.Announcement(words.spokenDone).post()
+            case .working:
+                shut(true)
+                AccessibilityNotification.Announcement(words.working).post()
+            case .done:
+                shut(true)
+                AccessibilityNotification.Announcement(words.spokenDone).post()
             }
         }
         .sensoryFeedback(.impact(flexibility: .soft), trigger: isHeld) { _, held in held }
@@ -134,42 +157,84 @@ struct SlideToConfirm: View {
             }
     }
 
-    /// What is going on is said in the middle of the whole track, whichever end the knob is at (owner, 30 Dec 2026:
-    /// "connecting etc in gmail page is not center aligned"). The words that say what to do sit beside the knob, where
-    /// "slide to power off" has its own: on the owner's picture their middle is 31 points past the track's. They have
-    /// faded out before the others come, so nothing is seen to shift.
-    private var label: some View {
-        ZStack {
-            switch phase {
-            case .ready:
-                ShimmeringText(text: words.label, isMoving: !reduceMotion)
-                    .opacity(SlideProgress.labelOpacity(at: progress))
-                    .padding(.leading, Self.edge + Self.knobSize + 7)
-                    .padding(.trailing, 24)
-                    .transition(.opacity)
-            case .working:
-                HStack(spacing: 10) {
-                    ProgressView().tint(Color(.inkSoft))
-                    Text(words.working)
-                }
-                .padding(.horizontal, Self.height + 8)
-                .transition(.opacity)
-            case .done:
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark")
-                    Text(words.done)
-                }
-                .foregroundStyle(Color(.ink))
-                .padding(.horizontal, Self.height + 8)
-                .transition(.opacity)
-            }
+    /// The track: a quiet fill, the blue the knob leaves behind it, and the words. Only the knob is glass, so no glass
+    /// lies on glass. Slid to the end it is blue all over, and draws in from both ends to a circle in the middle.
+    private func track(width: CGFloat, room: CGFloat) -> some View {
+        ZStack(alignment: .leading) {
+            Rectangle().fill(.fill.tertiary)
+            Capsule()
+                .fill(Self.trail)
+                .frame(width: CGFloat(SlideProgress.trail(at: progress, room: room, height: Self.height)))
+                .opacity(SlideProgress.trailOpacity(at: progress))
+            Rectangle()
+                .fill(Self.blue)
+                .opacity(isShut ? 1 : 0)
+            label
         }
-        .font(Typeface.regular.font(20))
-        .foregroundStyle(Color(.inkSoft))
-        .lineLimit(1)
-        .minimumScaleFactor(0.3)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .animation(.easeOut(duration: 0.25), value: phase)
+        .mask { Capsule().frame(width: isShut ? Self.height : width) }
+    }
+
+    /// The words that say what to do sit beside the knob, where "slide to power off" has its own: on the owner's
+    /// picture their middle is 31 points past the track's. They have faded out a third of the way along, long before
+    /// the track closes. Nothing is written while the work goes on or once it is done (owner, 30 Dec 2026): the circle
+    /// has a spinner and then a tick, and VoiceOver is told in words.
+    private var label: some View {
+        ShimmeringText(text: words.label, isMoving: !reduceMotion && phase == .ready)
+            .opacity(phase == .ready ? SlideProgress.labelOpacity(at: progress) : 0)
+            .padding(.leading, Self.edge + Self.knobSize + 7)
+            .padding(.trailing, 24)
+            .font(Typeface.regular.font(20))
+            .lineLimit(1)
+            .minimumScaleFactor(0.3)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// In the circle: the system's spinner while the work goes on, then a tick, drawn from its short stroke to its
+    /// long one as the spinner goes. The tick is only ever there for work that is done.
+    private var mark: some View {
+        ZStack {
+            ProgressView()
+                .controlSize(.large)
+                .tint(Color.white)
+                .opacity(phase == .working ? 1 : 0)
+                .animation(spinnerGoes, value: phase)
+            Image(systemName: "checkmark")
+                .font(.system(size: Self.tickSize, weight: .medium))
+                .foregroundStyle(Color.white)
+                .mask(alignment: .leading) {
+                    Rectangle()
+                        .scaleEffect(x: phase == .done ? 1 : 0, anchor: .leading)
+                        .animation(tickDraws, value: phase)
+                }
+                // Drawn the same way round wherever the page reads from.
+                .environment(\.layoutDirection, .leftToRight)
+        }
+        .opacity(isShut ? 1 : 0)
+        .animation(markComes, value: isShut)
+        .frame(maxWidth: .infinity)
+        .allowsHitTesting(false)
+    }
+
+    /// The knob fades as the track starts to close, and comes straight back if it opens again.
+    private var knobGoes: Animation? {
+        guard !reduceMotion else { return nil }
+        return Animation.easeOut(duration: SlideClose.knobFades).delay(isShut ? SlideClose.waits : 0)
+    }
+
+    /// The spinner comes in as the circle forms, and goes at once if the track opens again.
+    private var markComes: Animation? {
+        guard !reduceMotion else { return nil }
+        return Animation.easeOut(duration: 0.2).delay(isShut ? SlideClose.waits + SlideClose.markAfter : 0)
+    }
+
+    private var spinnerGoes: Animation? {
+        reduceMotion ? nil : Animation.easeOut(duration: SlideClose.spinnerGoes)
+    }
+
+    /// As the spinner has gone. With Reduce Motion the tick is there at once.
+    private var tickDraws: Animation? {
+        guard !reduceMotion else { return nil }
+        return Animation.easeOut(duration: SlideClose.tickDraws).delay(SlideClose.spinnerGoes)
     }
 
     private func slide(room: CGFloat) -> some Gesture {
@@ -192,6 +257,23 @@ struct SlideToConfirm: View {
         action()
     }
 
+    /// The track closes to a circle once the knob has landed at the end, and opens again if the work fails. With
+    /// Reduce Motion the slider fades out as it is and in as it will be.
+    private func shut(_ shuts: Bool) {
+        guard shuts != isShut else { return }
+        guard reduceMotion else {
+            let closes = Animation.smooth(duration: SlideClose.takes).delay(shuts ? SlideClose.waits : 0)
+            withAnimation(closes) { isShut = shuts }
+            return
+        }
+        withAnimation(.easeOut(duration: 0.15)) {
+            isDim = true
+        } completion: {
+            isShut = shuts
+            withAnimation(.easeOut(duration: 0.2)) { isDim = false }
+        }
+    }
+
     private func goBack() {
         guard progress > 0 else { return }
         // A knob that was only touched has nowhere to land from.
@@ -202,7 +284,10 @@ struct SlideToConfirm: View {
     /// With Reduce Motion it fades out where it is and in where it goes.
     private func move(to end: Double, then landed: @escaping () -> Void = {}) {
         guard reduceMotion else {
-            withAnimation(.spring(duration: 0.35, bounce: 0.15), completionCriteria: .logicallyComplete) {
+            let spring = SlideProgress.knobSpring
+            withAnimation(
+                .spring(duration: spring.duration, bounce: spring.bounce), completionCriteria: .logicallyComplete
+            ) {
                 set(end)
             } completion: {
                 landed()

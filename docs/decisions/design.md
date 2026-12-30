@@ -354,7 +354,7 @@ Proposed, for the way in:
 
 ## The slider's words are in the middle of the track (owner, 30 Dec 2026)
 
-"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change. That lasted until the slider took the power-off slider's look, where those words sit beside the knob ("The slider follows slide to power off", below). "Connecting" and "Connected" stay in the middle.
+"connecting etc in gmail page is not center aligned". The words were centred in the part of the track beside the knob, so "Connecting" and "Connected" sat left of the page's middle. They are now in the middle of the whole track. Proposed: "slide to connect" too, so the words stay in one place as they change. That lasted until the slider took the power-off slider's look, where those words sit beside the knob ("The slider follows slide to power off", below). "Connecting" and "Connected" stay in the middle. Neither is written since the slider closes to a circle ("The slider closes to a circle with a tick", below). VoiceOver still says both.
 
 ## No Face ID lock for now (owner, 30 Dec 2026)
 
@@ -861,7 +861,7 @@ The other choice was a wallet that stays still while the knob slides. The sinkin
 
 **A tap on this wallet does nothing** (proposed, 30 Dec 2026), as before. That goes against correction 13, "The wallet responds to touch wherever it is shown: a tap opens it", and the closed wallet here now looks like the one a tap opens on the first screen and on the main page. A sideways drag turns it here as there. It is kept because the owner asked for the cards to stay tucked in here and the page has one thing to do, the slide. The owner has not answered this: a question about it was put to them on 30 Dec 2026 and taken back within a minute, so that they can try the page first. They are told of the difference when the build with this page is on the iPhone. If a tap should open the wallet here too, it is a small change: a tap stands the cards up as on the first screen, and a second tap or the slide tucks them back in.
 
-**The knob rests at the far end** (owner, 30 Dec 2026): "So after sliding to the right, do you think that Gmail, the circle should move to the right, like completely to right?" It does, and did before this was asked. Let go anywhere from 85% of the way and the knob springs on to the end, 5 points inside the track as at the start. It stays there while the track says "Connecting" and "Connected", until the slider fades as the main page arrives. If Gmail doesn't connect it goes back. This is read in the code (`SlideToConfirm`: a let-go that counts calls `confirm`, which moves the knob to the end, and only a phase back at ready moves it away), and the knob is at the end on the Mac's picture of the track saying "Connected" and in the first frame of build 21's hand-over. A let-go just past 85% had not been tried by hand when this was written.
+**The knob rests at the far end** (owner, 30 Dec 2026): "So after sliding to the right, do you think that Gmail, the circle should move to the right, like completely to right?" It does, and did before this was asked. Let go anywhere from 85% of the way and the knob springs on to the end, 5 points inside the track as at the start. It stays there while the track says "Connecting" and "Connected", until the slider fades as the main page arrives. If Gmail doesn't connect it goes back. This is read in the code (`SlideToConfirm`: a let-go that counts calls `confirm`, which moves the knob to the end, and only a phase back at ready moves it away), and the knob is at the end on the Mac's picture of the track saying "Connected" and in the first frame of build 21's hand-over. A let-go just past 85% had not been tried by hand when this was written. Since "The slider closes to a circle with a tick", below, the knob still lands at the far end, and then fades as the track closes round the middle. It no longer stays until the main page arrives.
 
 ## The three dots are on the Connect Gmail page too (owner, 30 Dec 2026)
 
@@ -903,7 +903,7 @@ Measured on that picture, for an iPhone 402 points wide (`SlideToConfirm`):
 - **The track** is 336 points by 84, a soft grey: the system's tertiary fill. It was Liquid Glass, 64 tall and up to 375 wide.
 - **The knob** is clear glass 74 points across with a light rim, 5 points in from the track's edge. It was a white disc of 56. Gmail's logo is on it in its own colours, 40 points across. Apple's power symbol is 30. Under the glass is the page's own colour, so the knob is darker than the track, as on the picture. Straight on the track it came out lighter, #2A2A2C on #1C1C1F: glass lightens what is under it. The logo lies over the glass.
 - **The words** are 20 points and grey, with a band of light crossing them every 2.5 seconds. They are half as bright as the band, as Apple's are: 140 of 250 on the picture. They were two thirds as bright, so the band was hard to see.
-- **"slide to connect" sits beside the knob**, as "slide to power off" does: its middle is 31 points past the track's. "Connecting" and "Connected" stay in the middle of the track, which is what the owner asked for ("The slider's words are in the middle of the track", above). The first words have faded out before the others come.
+- **"slide to connect" sits beside the knob**, as "slide to power off" does: its middle is 31 points past the track's. "Connecting" and "Connected" stay in the middle of the track, which is what the owner asked for ("The slider's words are in the middle of the track", above). The first words have faded out before the others come. Those two are no longer written ("The slider closes to a circle with a tick", below).
 
 Proposed:
 
@@ -912,6 +912,45 @@ Proposed:
 - The slider tells the page how far the knob is, so the wallet's cards move with it. What is felt is unchanged.
 - The knob doesn't have the glass's own answer to a finger. That turned it milky grey, logo and all, and swelled it to the track's height. Under a finger it only grows by 6%, which keeps it inside the track.
 - A debug build takes `-knobTint` with a number from 0 to 1, which darkens the glass, and `-knobSwells`, which brings the glass's own answer back, so knobs can be compared in the Simulator. A release build ignores both.
+
+## The slider closes to a circle with a tick (owner, 30 Dec 2026)
+
+"slide to connect should be like this. On sliding to rigth, it should shirk to middle with tick", with a picture of a blue circle holding a white tick. Then, with a film of a "Slide to send" slider by Andrey Rybin (`x.com/rybinandy/status/2138264121757913194`): "Cant we do animations like this?" The film was watched frame by frame at the 21 seconds the owner pointed to.
+
+What the slider does now (`SlideToConfirm`, with its sums and times in `SlideProgress` and `SlideClose`):
+
+- **At rest** it is as it was: the power-off slider, with its shimmering words.
+- **The knob leaves blue behind it** as it slides, from the track's end to the knob, faint where it set off and strongest at the knob. The knob sits in the blue's round end. There is none at rest, and it is all there 8% of the way along. Let go before 85% and it shrinks back with the knob.
+- **Slid to the end, the track closes.** The knob lands at the far end first, as before. 0.2 seconds after letting go, the track turns blue all over and draws in from both ends to a circle in the middle, 84 points across, as the track is tall. That takes 0.4 seconds. The knob is left at the end and fades in the first half of it.
+- **The circle holds a spinner while Gmail connects**: the system's own, in white. It comes in as the circle forms.
+- **Connected, the tick draws itself** in white, from its short stroke to its long one, in 0.3 seconds as the spinner goes. The success haptic that came with "Connected" comes with it. The tick is Apple's `checkmark` symbol ("Apple's symbols for every icon", above), 34 points.
+- **Then the page goes on as before**: the owner's cards come up, the words and the circle fade, and the main page takes over. With three cards the tick is whole for about 0.9 seconds before the fade starts, and with one for 0.45.
+- **If Gmail doesn't connect**, the circle opens into the track again and the knob goes back to the start. The line under the slider says why, as before.
+- **Nothing is written on the track after the slide.** "Connecting" and "Connected" are gone from the screen. VoiceOver still says both.
+
+This replaces "The knob rests at the far end", above: the knob still goes all the way, and then gives way to the circle.
+
+Proposed:
+
+- **The tick never comes before Gmail is connected.** On the film the slider closes straight to a tick, because sending there takes no time. Here the answer takes about a second, and will take longer once it is real. So the circle waits with a spinner, and the tick is the answer. If connecting ever takes no time, the tick follows the circle at once.
+- **The blue is the app's own** (`AccentColor`, Apple's system blue, correction 3), not the picture's, which is a little darker and greyer: 67, 126, 242 against 0, 145, 255. The tick is white, as on the picture.
+- **The circle is blue from the moment it forms.** By the end of the slide the whole track is blue behind the knob, so the circle keeps that colour and changes only once more, to the tick. The other choice was a grey circle that turns blue at Connected. That keeps the colour for the news, but the blue would have to drain away as the track closes and come back a second later.
+- **Taken from the film:** the blue behind the knob, the track closing from both ends a moment after the knob lands, the knob left at the end to fade, and the tick drawing itself.
+- **Not taken from it:** its knob turns blue and grows a halo under the finger, where ours keeps its clear glass and Gmail's logo in Gmail's own colours. And its circle flashes and throws a ring of light as the next page comes, where ours hands the wallet over with nothing moving.
+- **The tick is drawn by uncovering the symbol from its leading side**, not with the system's draw-on effect for symbols (iOS 26). How that effect is switched on couldn't be checked without a Mac, and a thread on Apple's developer forums (802926) reports symbols left undrawn by it. The symbol's stroke runs from left to right all the way, so uncovering it looks the same.
+- **The tick is a little taller than the picture's**, which is wide and shallow: it is Apple's symbol, as the owner asked of every icon.
+- **The closing has no bounce**, so the circle is never squeezed narrower than it is tall.
+- **With Reduce Motion** nothing closes or draws: the slider fades out as a track and comes back as the circle, the tick is there at once, and the same the other way if Gmail doesn't connect.
+- **The times** (`SlideClose`). The sample answers 1.2 seconds after letting go. The circle is whole at 0.6, so its spinner is seen for over half a second before the tick. Tests hold these, and that the knob is within 3 points of the end when the track starts to close, even from the furthest let-go that counts.
+
+This follows Apple's "Feedback" page, "When it makes sense, confirm that a significant action or task has completed", and its "Progress indicators" page: "Keep progress indicators moving so people know something is continuing to happen", "Display a progress indicator in a consistent location", and, for a spinner with no words beside it, "Avoid vague terms like loading or authenticating because they seldom add value". And the "Motion" page again: "Aim for brevity and precision in feedback animations".
+
+Where it departs from Apple's guidelines:
+
+- "Connected" is no longer written. Apple asks that feedback doesn't come in one way only. It still comes in three: the tick, the success haptic and VoiceOver's words. And the tick is a shape, not only a colour.
+- The work can't be stopped, where Apple writes "When it's feasible, let people halt processing." As before: the sample takes about a second, and the real connection will need a way to stop it.
+
+Not compiled when written. No Mac was used (owner, 30 Dec 2026: "continue everything on cloud sessions"), so the sums and the times are tested, the page's code only parses, and nobody has seen it move on an iPhone. A film of it, drawn from the app's own sizes, springs and times, was made for the owner to judge the motion by.
 
 ## Hidden amounts are as big as the numbers (owner, 30 Dec 2026)
 
