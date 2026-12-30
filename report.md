@@ -1,6 +1,41 @@
 # Report
 
-## Latest: build 16 is on the iPhone: the card page (30 Dec 2026)
+## Latest: add card's second round, held back from the iPhone (30 Dec 2026)
+
+The iPhone still has build 16. Nothing private shows on any card, but the small iPhone has a flaw, and brief 30 says to leave it out then. Pictures: `addcard4-nine.jpg` (each photo beside its drawing), `-page-front`, `-page-back`, `-scanner`, `-kind-menu`, `-in-wallet`, `-card-page`, `-small-iphone`.
+
+**Merge and compile.** f0a56b7 and c702779 merged in a copy on this Mac. One conflict, in `docs/design.md`, settled as asked: add card's corrections are 74 to 77. It compiled the first time: no fixes. 116 tests in 19 suites pass, lint clean, Simulator and iPhone builds pass.
+
+**The gate: it holds.** Nine made-up cards: the sample straight, upside down, sideways, with the name above the number, and zephyr, and four new designs I drew: white with a dark number, a busy pattern behind the number, grey raised digits on black with the name at the top right and a CVV, and the number in four short rows.
+
+- No number, name, date or CVV can be read on any face, also with the contrast pushed far up on seven of the nine.
+- The backs hold only the fields. I turned over the sample, the black one and the stacked one. For the others I read the rows, which are what the back is made from.
+- In the app's folder, looked at after adding the sample: one picture, which is the drawing, and `cards.json` with bank, card, kind, network, last four, the back's colour and an id. No photo.
+
+**What looks off**
+
+1. Small iPhone: "Photos are processed on device" lies on top of the "Last four digits" row (`addcard4-small-iphone.jpg`). The 17 Pro is fine.
+2. A bank whose name doesn't say "Bank" isn't found, and its name isn't drawn: NORTHSTAR and Tamarind. The owner types the bank, but the face stays without it.
+3. The busy pattern comes out broken where the number and the name were: cut rings and small smudges. Nothing can be read, but it looks rough. "Voyager" is gone from it.
+4. The stacked number gives no last four, so it has to be typed.
+5. With the name above the number, the chip is drawn further right, and the contactless sign is lost.
+6. Colours shift: the pink half of the busy card turns purple, and Visa's blue and the bank's red come out much darker.
+
+**The time.** From the photo to the drawing, in the Simulator: 7.4 seconds, twice the same.
+
+- Reading the front 2.0, reading the back 3.6, the hint 0.2, drawing 0.3, reading the drawing again 1.2.
+- So the drawing is quick, and Apple's text reading is the wait. The iPhone may be much faster at it, which I couldn't measure.
+- The back is slowest as it has no number: it is read in four directions, then in four closer bands, twice each. Once the front has given the last four, the closer bands could be left out for the back.
+
+**As asked:** the card, the rows and the button share both edges. Five rows, the last is "Last four digits". The note is one line. "Add to wallet" is there from the start, and stays disabled without bank, kind or last four. A tap turns the card. Kind and Network open menus, Card opens a field. "Skip the back" is there from the start, disabled until the front is taken. The card that drops into the wallet has the same face.
+
+**Beside the example cards:** it belongs with them, in the wallet and on its page. Its letters are a little softer and rounder than theirs, and its CREDIT is smaller and fainter.
+
+**Not checked:** a real card, the camera, the time on the iPhone, large text, Reduce Motion.
+
+The merge, eb6f5b4, is only on this Mac. The build for the iPhone is made, still numbered 16.
+
+## Before that: build 16 is on the iPhone: the card page (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 16. Pictures: `card-page.jpg`, `card-page-millennia.jpg`, `card-page-hidden.jpg`, `card-page-small.jpg`, `card-sort-menu.jpg`, `card-filter-menu.jpg`, `card-search-open.jpg`.
 
