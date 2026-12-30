@@ -1,6 +1,20 @@
 # Report
 
-## Latest: build 12 is on the iPhone, with every figure on home in sight (30 Dec 2026)
+## Latest: build 13 is on the iPhone: home is three numbers (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 13. Build 12, with the tiles, was already on it when the new brief came, so the three numbers are a build of their own. The tiles are off home in a new commit, and their files stay.
+
+- **Made-up data:** Today ₹2,418, This week ₹4,445, This month ₹48,320. The Simulator's week starts on Sunday. With a Monday start the week is ₹3,266.
+- **iPhone 17 Pro** (`home-three.jpg`, `home-three-hidden.jpg`, `home-three-open.jpg`): the block is 183 points tall, with 55 clear above it and 57 under it down to the home bar's space.
+- **Small iPhone** (`home-three-small.jpg`, `home-three-small-open.jpg`): it fits at the same type sizes, and nothing scrolls.
+- Opening the wallet changes nothing under it. Hidden, the figures are asterisks and the names stay. VoiceOver's text is "Today, ₹2,418", or "Today, Hidden".
+- **At a launch** nothing moves and the figures don't roll. For about a twentieth of a second, as home fades in, the cards show faintly through the leather. I did not change it.
+
+**Not checked:** four cards or more with the new home, a very long amount, large text, VoiceOver itself, and the eye's change frame by frame.
+
+Head commit: 5a5ca53 on claude/project-thread-egqr1m. On it: lint clean, 106 tests in 18 suites pass, the Simulator and iPhone builds pass. On the iPhone: build 13.
+
+## Before that, and replaced by build 13: build 12 is on the iPhone, with every figure on home in sight (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 12. No dots, no swipe, and no tap changes anything under the wallet. Add card stays in, as it was already in build 11.
 
