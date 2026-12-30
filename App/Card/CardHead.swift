@@ -1,38 +1,25 @@
 import SwiftUI
 
-/// What stands still under the row of cards (owner, 30 Dec 2026): what is due on the front card, what was spent on it
-/// today, this week and this month, and the title of its activity with sort and filter. There is one for all the cards,
-/// so when another comes to the front, its figures roll to that card's.
+/// What stands still under the row of cards (owner, 30 Dec 2026): what is due on the front card, and what was spent on it
+/// today, this week and this month. There is one for all the cards, so when another comes to the front, its figures roll
+/// to that card's. `ActivityTitle` is under it.
 struct CardHead: View {
     /// The card nearest the front, also during a swipe.
     let card: CreditCard
     /// Nil while nothing is known to be spent on it.
     let spent: SpentSums?
-    /// The categories of the card the last swipe ended on. None turns sort and filter off.
-    let categories: [Category]
-    /// The search field is in use. What is over the title folds away, so the results start at the top.
-    let isSearching: Bool
-    /// The page is scrolled down, so nothing is seen to fold away.
-    let foldsAtOnce: Bool
-    @Binding var sort: CardHistory.Sort
-    /// Nil shows every category.
-    @Binding var category: Category?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 0) {
-            VStack(spacing: 22) {
-                due
-                sums
-            }
-            // Only here, so the cards and the lists keep their own movement.
-            .animation(reduceMotion ? .easeOut(duration: 0.3) : .snappy(duration: 0.35), value: card.id)
-            .padding(.top, 20)
-            .padding(.bottom, 31)
-            .foldsAway(isSearching, atOnce: foldsAtOnce, reduceMotion: reduceMotion)
-            title
+        VStack(spacing: 22) {
+            due
+            sums
         }
+        // Only here, so the cards and the lists keep their own movement.
+        .animation(reduceMotion ? .easeOut(duration: 0.3) : .snappy(duration: 0.35), value: card.id)
+        .padding(.top, 20)
+        .padding(.bottom, 31)
         .padding(.horizontal, CardSheet.sides)
     }
 
@@ -89,8 +76,17 @@ struct CardHead: View {
     private func sum(_ name: String, _ amount: Money?) -> some View {
         SpentPart(title: name, amount: amount, size: 23, tracking: -0.45).contentTransition(roll(amount))
     }
+}
 
-    private var title: some View {
+/// The title of a card's activity, with sort and filter. It stands still under the figures during a swipe.
+struct ActivityTitle: View {
+    /// The categories of the card the last swipe ended on. None turns sort and filter off.
+    let categories: [Category]
+    @Binding var sort: CardHistory.Sort
+    /// Nil shows every category.
+    @Binding var category: Category?
+
+    var body: some View {
         HStack(spacing: 0) {
             Text("Activity")
                 .font(Typeface.bold.font(22, relativeTo: .title2))
@@ -127,6 +123,7 @@ struct CardHead: View {
             .padding(.vertical, -Self.overGlass)
         }
         .frame(height: Self.glass)
+        .padding(.horizontal, CardSheet.sides)
     }
 
     private static let glass: CGFloat = 36

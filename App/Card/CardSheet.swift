@@ -82,6 +82,8 @@ extension View {
         compositingGroup()
             .opacity(isFolded ? 0 : 1)
             .animation(atOnce ? nil : .easeOut(duration: 0.25), value: isFolded)
+            // It keeps its own height while the frame closes, or its lines would be pushed into each other.
+            .fixedSize(horizontal: false, vertical: true)
             .frame(height: isFolded ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
             .allowsHitTesting(!isFolded)
             .accessibilityHidden(isFolded)

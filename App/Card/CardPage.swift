@@ -47,9 +47,16 @@ struct CardPage: View {
         GeometryReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
-                    row(width: max(0, proxy.size.width - Self.aside * 2))
-                        .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
-                    head
+                    // They fold away as one piece, so nothing in it passes over the rest.
+                    VStack(spacing: 0) {
+                        row(width: max(0, proxy.size.width - Self.aside * 2))
+                        head
+                    }
+                    .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
+                    ActivityTitle(
+                        categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
+                            ?? [],
+                        sort: $sort, category: $category)
                     sheets(width: proxy.size.width)
                 }
                 .padding(.top, 8)
@@ -67,7 +74,7 @@ struct CardPage: View {
             .onChange(of: isSearching) {
                 guard !isSearching else { return scroll.scrollTo(edge: .top) }
                 // Once the page has its full height again, or it would stop where the results end.
-                Task { scroll.scrollTo(y: wasAt) }
+                Task { wasAt < 1 ? scroll.scrollTo(edge: .top) : scroll.scrollTo(y: wasAt) }
             }
         }
         .background(Color(.page))
@@ -98,11 +105,7 @@ struct CardPage: View {
 
     @ViewBuilder private var head: some View {
         if let front = overview.cards.first(where: { $0.id == current }) {
-            CardHead(
-                card: front,
-                spent: overview.spent(on: front, firstWeekday: Calendar.current.firstWeekday),
-                categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories } ?? [],
-                isSearching: isSearching, foldsAtOnce: wasAt >= 1, sort: $sort, category: $category)
+            CardHead(card: front, spent: overview.spent(on: front, firstWeekday: Calendar.current.firstWeekday))
         }
     }
 

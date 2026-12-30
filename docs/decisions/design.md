@@ -686,7 +686,7 @@ Proposed:
 - Sort and filter belong to the card the swipe ended on, so they change at the landing.
 - A card with no spending keeps the head: "No statement yet", a grey "—" for each sum, and sort and filter turned off. The two due lines take turns, so they aren't read over each other.
 - **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
-- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once.
+- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
 
 ## Disconnect Gmail has no icon (owner, 30 Dec 2026)
 
