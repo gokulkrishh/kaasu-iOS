@@ -496,7 +496,7 @@ Proposed:
 
 - The wallet still moves from the launch picture's place to home's, in 0.42 seconds, as home fades in. A tap skips it.
 - The launch picture is the empty wallet. iOS fades it into the app's first frame, which brings the cards' tops in softly, so they have no fade of their own.
-- Home's figures are there at once too. They are hidden until the app is in front, and used to roll in as they showed. After the launch they still roll when the eye is tapped.
+- Home's figures are there at once too. They are hidden until the app is in front, and used to roll in as they showed. After that they still roll from one figure to the next.
 
 From Connect Gmail to home nothing fell before either, and Reduce Motion is unchanged.
 
