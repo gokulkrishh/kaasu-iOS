@@ -1,6 +1,28 @@
 # Report
 
-## Latest: build 22, a swipe on the activity moves the cards (30 Dec 2026)
+## Latest: build 23, add card's third pass (30 Dec 2026)
+
+Build 23 is on the iPhone, read back as 0.1.0 23. Head 1a8a8c5: 090d9ea merged onto build 22 without a conflict and with no fixes needed, then the build number and a line in progress.md. Lint clean, 153 tests in 23 suites pass (on the merge, before the number changed), the Simulator and iPhone builds pass.
+
+**The gate holds.** Ten made-up cards: no number, name, date or CVV on any front or back, also with the contrast pushed up 14 times (fronts: `addcard6-contrast`). A back shows the last four digits, as meant. After adding the sample card, the app's own folder holds one drawing and `cards.json` (last four, bank, name, kind, id, back tone). Everything else that changed is the system's own files.
+
+- The 4716 card has its chip again. So does the one like it that starts with 6.
+- The plain card's edges and corners: the near-black is gone, on all five photos of it. The bottom right is still a deep navy, a little deeper than in the photo. Colours are closer to the photo than in round 2.
+- Backs: "—" for Card where no name was read, on five cards.
+- The page on the 17 Pro: the note and the button are at round 2's height. On the small iPhone all fits without scrolling, and the note is clear of the last row.
+- NORTHSTAR typed as the bank comes onto the face.
+- Time: 4.8 to 4.9 s, as before (optimised, in the Simulator).
+
+Small things off, none private:
+- The 4716 card's last four digits aren't read, so the row says Add. The one that starts with 6 gives its own.
+- On the busy card the rings stop where the number was, and the short pieces show.
+- "Voyager" on the busy card and "Zephyr" are left off until typed, as decided.
+
+Pictures: `addcard6-nine` (all ten, each photo beside its drawing), `-backs`, `-contrast`, `-small-iphone`, `-page-front`, `-northstar`.
+
+Not tried: a real card.
+
+## Before that: build 22, a swipe on the activity moves the cards (30 Dec 2026)
 
 Build 22 is on the iPhone, read back as 0.1.0 22. Head a98c058, pushed. Lint clean, 150 tests in 23 suites pass, the Simulator and iPhone builds pass. Nothing is running.
 
