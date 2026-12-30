@@ -728,6 +728,23 @@ Proposed (30 Dec 2026):
 - Months opened stay open while the page is, in another order too.
 - Glass doesn't draw inside the effect that blurs the list at the bottom, so each month's rows have that effect by themselves. The button blurs and dims as one piece, by how deep it is.
 
+## A swipe on the activity moves the cards (owner, 30 Dec 2026)
+
+"swiping activity shouls also swipe the cards to next one".
+
+It is one movement, from either place. The rows stay under the finger, the cards follow at their own pace (a card is narrower than the page), and the figures, the tick and the landing are the ones a swipe on the cards has. The title, sort and filter stand still.
+
+Proposed (30 Dec 2026):
+
+- It begins anywhere under the cards: the due line, the sums, the title row, the list, and the empty page under a short list. A part that didn't answer, between the cards and the list, would be odd. It can begin on a button, which then isn't pressed.
+- Only a clearly sideways movement begins it, at least 1.5 times as far across as down. Anything else scrolls the page, also if the finger turns sideways later.
+- Letting go lands on the nearest card. A flick faster than 300 points a second goes to the card it points to. One swipe goes one card, and a second flick can come while the first is landing.
+- **Going back.** iOS 26 goes back with a swipe to the right anywhere on a page. Here that brings the previous card when there is one. On the first card it goes back, and so does the left edge (30 points) on every card.
+- Not while searching.
+- With Reduce Motion the rows fade where they are, as before. The cards still move.
+- The glide after letting go is worked out frame by frame, by the same path as the finger. Left to SwiftUI's own animation, the list that came back could stay where the finger had left it.
+- The app may now draw 120 frames a second on an iPhone that can (`CADisableMinimumFrameDurationOnPhone`), or the glide would run at half the rate of Apple's own scrolling.
+
 ## Home's three sums stand in one line (owner, 30 Dec 2026)
 
 The owner, on the Today figure: "make them in same line pls". Today, This week and This month are side by side, as on a card's page, and none is larger.

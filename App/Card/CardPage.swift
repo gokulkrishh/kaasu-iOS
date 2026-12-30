@@ -1,14 +1,14 @@
 import SwiftUI
 
 /// The details page (owner, 30 Dec 2026): the cards side by side, what is due and what was spent on the front one
-/// (`CardHead`), and its expenses (`CardSheet`). A swipe goes to the next card. Its expenses come with it, under the
-/// finger, and the figures roll to its own. A tap turns the card over.
+/// (`CardHead`), and its expenses (`CardSheet`). A swipe on the cards or anywhere under them goes to the next card. Its
+/// expenses come with it, under the finger, and the figures roll to its own. A tap turns the card over.
 struct CardPage: View {
     let overview: Overview
-    /// The card nearest the front, also during a swipe.
     /// For the blur at the bottom.
     @State private var screen: CGFloat = 0
     @State private var keyboard: CGFloat = 0
+    /// The card nearest the front, also during a swipe.
     @State private var current: CreditCard.ID
     /// The card the last swipe ended on. The page is as tall as its list, and the search and the filter are for it, so
     /// neither changes in the middle of a swipe.
@@ -30,9 +30,8 @@ struct CardPage: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// On each side of the card in front: the space between two cards, and the edge of the next.
-    private static let aside: CGFloat = 36
-    private static let gap: CGFloat = 12
+    /// Above the row of cards.
+    private static let top: CGFloat = 8
 
     /// 0 opens the row on the first card, 1 on the last.
     private let opensAt: Double
@@ -48,11 +47,22 @@ struct CardPage: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let place = CardsRow.Place(page: proxy.size.width)
             ScrollView {
                 VStack(spacing: 0) {
                     // They fold away as one piece, so nothing in it passes over the rest.
                     VStack(spacing: 0) {
-                        row(width: max(0, proxy.size.width - Self.aside * 2))
+                        CardsRow(
+                            cards: overview.cards, current: current, isFlipped: isFlipped, place: place,
+                            opensAt: opensAt, swipe: swipe
+                        ) {
+                            isFlipped.toggle()
+                            flips += 1
+                        } moved: {
+                            moved(to: $0)
+                        } rested: {
+                            rest()
+                        }
                         head
                     }
                     .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
@@ -62,11 +72,12 @@ struct CardPage: View {
                         sort: $sort, category: $category)
                     sheets(width: proxy.size.width)
                 }
-                .padding(.top, 8)
+                .padding(.top, Self.top)
                 // The last row clears the soft edge.
                 .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
             .scrollPosition($scroll)
+            .gesture(swipesCards(in: proxy, row: place))
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
             } action: {
@@ -152,46 +163,59 @@ struct CardPage: View {
         }
     }
 
-    private func row(width: CGFloat) -> some View {
-        let size = CGSize(width: width, height: width * WalletPose.card.height / WalletPose.card.width)
-        return ScrollView(.horizontal) {
-            HStack(spacing: Self.gap) {
-                ForEach(overview.cards) { card in
-                    FlippingCard(card: card, size: size, isFlipped: isFlipped && card.id == current) {
-                        // The edge of a card beside it does nothing: a swipe is what brings that one here.
-                        guard card.id == current else { return }
-                        isFlipped.toggle()
-                        flips += 1
-                    }
-                }
+    /// The movement from either place, frame by frame: the front card changes a little past half way.
+    private func moved(to progress: Double) {
+        swipe.progress = progress
+        let cards = overview.cards
+        guard let front = cards.firstIndex(where: { $0.id == current }),
+            let next = FrontCard.next(after: front, progress: progress, count: cards.count), next != front
+        else { return }
+        current = cards[next].id
+    }
+
+    /// A swipe on the activity (owner, 30 Dec 2026: "swiping activity shouls also swipe the cards to next one"). It begins
+    /// anywhere under the row, and a second one can begin while the first is landing.
+    private func swipesCards(in page: GeometryProxy, row: CardsRow.Place) -> SwipesCards {
+        let count = overview.cards.count
+        let width = page.size.width
+        let bottom = page.frame(in: .global).minY + Self.top + row.size.height
+        return SwipesCards { [swipe] at in
+            !isSearching && at.x > SwipesCards.edge && at.y > bottom - swipe.scrolled
+        } begins: { [swipe] speed in
+            !swipe.isRowHeld && ListSwipe.begins(x: speed.x, y: speed.y, card: swipe.card, count: count)
+        } moved: { [swipe] across in
+            if swipe.drag == nil {
+                swipe.drag = (swipe.card, swipe.landing?.progress(at: .now) ?? swipe.progress)
+                swipe.landing = nil
+                swipe.isMoving = true
             }
-            .scrollTargetLayout()
+            guard let drag = swipe.drag else { return }
+            let progress = ListSwipe.progress(
+                start: drag.start, card: drag.card, moved: across, width: width, count: count)
+            swipe.row.scrollTo(x: progress * row.pitch)
+            moved(to: progress)
+        } ended: { [swipe] speed in
+            guard let drag = swipe.drag else { return }
+            swipe.drag = nil
+            let from = swipe.progress
+            let card = ListSwipe.target(
+                start: drag.start, card: drag.card, progress: from, speed: speed, count: count)
+            let landing = CardSwipe.Landing(
+                card: card, from: from, push: ListSwipe.push(from: from, to: card, speed: speed, width: width),
+                began: .now)
+            swipe.land(landing) { progress in
+                swipe.row.scrollTo(x: progress * row.pitch)
+                moved(to: progress)
+            } landed: {
+                rest()
+            }
         }
-        .contentMargins(.horizontal, Self.aside, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .always))
-        // Where the tapped card is along the row.
-        .defaultScrollAnchor(UnitPoint(x: opensAt, y: 0.5), for: .initialOffset)
-        .onScrollGeometryChange(for: Double?.self) {
-            guard $0.contentSize.width > 0, width > 0 else { return nil }
-            return ($0.contentOffset.x + $0.contentInsets.leading) / (width + Self.gap)
-        } action: { _, progress in
-            // The system says 0 just after it has opened the row on another card, so only a swipe is listened to.
-            guard let progress, swipe.isMoving else { return }
-            swipe.progress = progress
-            let cards = overview.cards
-            guard let front = cards.firstIndex(where: { $0.id == current }),
-                let next = FrontCard.next(after: front, progress: progress, count: cards.count), next != front
-            else { return }
-            current = cards[next].id
-        }
-        .onScrollPhaseChange { _, phase in
-            swipe.isMoving = phase != .idle
-            if phase == .idle { land() }
-        }
-        .scrollIndicators(.hidden)
-        // A card turning over comes nearer than its frame.
-        .scrollClipDisabled()
-        .frame(height: size.height)
+    }
+
+    private func rest() {
+        swipe.isMoving = false
+        swipe.landing = nil
+        land()
     }
 
     /// Once the page has gone back, so another card isn't seen in its place on the way.

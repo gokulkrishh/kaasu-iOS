@@ -105,6 +105,7 @@ Read this before any UI work, and add each new correction.
 91. **The line under "Connect Gmail" is one line**: "this should be one line." (30 Dec 2026). It reads "Finds what you spent in bank emails."
 92. **Connect Gmail has the three dots, with Settings and Sign out**, where its Sign out button was: "show dot doot and settings and sigout here pls" (30 Dec 2026). They are home's, in the same place. Since correction 93 they are a Settings button.
 93. **The top right is a Settings button, with no menu**: "remove signout from dddot ddot dot meny and keep only settings icon" (30 Dec 2026). A gear, on home and on Connect Gmail. A tap opens Settings, and Sign out is only in Settings.
+94. **A swipe on the activity goes to the next card too**, as one on the cards does: "swiping activity shouls also swipe the cards to next one" (30 Dec 2026).
 
 ## Colours
 

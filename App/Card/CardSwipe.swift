@@ -1,16 +1,86 @@
 import SwiftUI
 
-/// Where the row of cards stands: 0 with the first card in front, 1 with the second. It changes in every frame of a
-/// swipe, and only `TravelsWithCard` reads it, so nothing else is built again.
+/// The one movement of the cards and their activity, whichever of the two is swiped. It changes in every frame of a swipe,
+/// and only `TravelsWithCard` and `CardsRow` read it, so nothing else is built again.
 @Observable
 final class CardSwipe {
+    /// Where the row of cards stands: 0 with the first card in front, 1 with the second.
     var progress: Double
+    /// Moves the row when it is the activity that is swiped.
+    var row = ScrollPosition()
     /// The row is being swiped, or is settling after it.
     @ObservationIgnored var isMoving = false
+    /// The finger is on the row, or has just thrown it.
+    @ObservationIgnored var isRowHeld = false
+    /// The swipe on the activity, while the finger is down: the card it began on, and where the row was.
+    @ObservationIgnored var drag: (card: Int, start: Double)? { didSet { lead() } }
+    /// What follows such a swipe.
+    @ObservationIgnored var landing: Landing? { didSet { lead() } }
+    /// The activity leads and the row follows, until it has landed.
+    private(set) var isLed = false
+    @ObservationIgnored private var frames: Frames?
+
+    /// The card in front, or on its way there.
+    var card: Int { landing?.card ?? Int(progress.rounded()) }
+
+    /// The glide to a card once the finger has let go of the activity.
+    struct Landing: Equatable {
+        let card: Int
+        let from: Double
+        /// The finger's speed, as a part of the way a second.
+        let push: Double
+        let began: Date
+
+        private static let spring = Spring.smooth(duration: ListSwipe.landing)
+
+        /// Where it is by now, and exactly on the card at the end.
+        func progress(at now: Date) -> Double {
+            let way = Double(card) - from
+            let time = max(0, now.timeIntervalSince(began))
+            let progress = from + Self.spring.value(target: way, initialVelocity: push * way, time: time)
+            return time >= ListSwipe.landing * 2 || abs(Double(card) - progress) < 0.0005 ? Double(card) : progress
+        }
+    }
+
+    private func lead() {
+        let leads = drag != nil || landing != nil
+        if isLed != leads { isLed = leads }
+    }
+
+    /// Glides to a card, frame by frame, as the finger moved it. `step` is given where it is.
+    func land(_ landing: Landing, step: @escaping (Double) -> Void, landed: @escaping () -> Void) {
+        self.landing = landing
+        frames = Frames { [weak self] in
+            // Caught on the way, by a finger on the activity or on the row.
+            guard let self, self.landing == landing else { return false }
+            let progress = landing.progress(at: .now)
+            step(progress)
+            guard progress == Double(landing.card) else { return true }
+            landed()
+            return false
+        }
+    }
     /// How far down the page is.
     @ObservationIgnored var scrolled: CGFloat = 0
 
     init(progress: Double) { self.progress = progress }
+}
+
+/// Calls `step` before every frame, until it says false.
+private final class Frames: NSObject {
+    private let step: () -> Bool
+
+    init(step: @escaping () -> Bool) {
+        self.step = step
+        super.init()
+        let link = CADisplayLink(target: self, selector: #selector(next))
+        link.preferredFrameRateRange = CAFrameRateRange(minimum: 60, maximum: 120, preferred: 120)
+        link.add(to: .main, forMode: .common)
+    }
+
+    @objc private func next(_ link: CADisplayLink) {
+        if !step() { link.invalidate() }
+    }
 }
 
 extension View {
