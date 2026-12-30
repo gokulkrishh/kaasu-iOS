@@ -1,6 +1,20 @@
 # Report
 
-## Latest: build 24, stars as big as the numbers (30 Dec 2026)
+## Latest: build 25, the scanner, Connect Gmail and one card a swipe
+
+Head 81f9ffb. Lint clean, 167 tests pass, built for the Simulator and the iPhone. Build 25 is on the iPhone (read back). Add card is at 03ce5b8, Connect Gmail at 4d94e5e.
+
+**The scanner crash.** The same camera frame was read for the picture while the screen changed its attachments. The picture is now made before the screen gets the frame (418cd17, CardCamera.swift alone, for add card's branch). Before: about one crash in 28 scans. After: 170 scans in a row, none (70 on the 17 Pro, 100 on the small iPhone).
+
+**One swipe, one card.** `alwaysByOne` alone did not do it: a hard flick on the first of four cards still went to the fourth and took about 1 s to settle. So the cards now have the activity's own swipe and landing, and the row no longer scrolls by itself (09bb7b3). On the cards and on the activity: a hard flick goes one card, two quick flicks go two, there and back stays. A long slow drag across the cards goes one. From letting go to rest: about 0.33 s. Turning a card over, scrolling the page from the cards, and a swipe home from the first card still work. Not tried: the long slow drag on the activity (its code didn't change), and VoiceOver's swipe, which is new code.
+
+**Add card.** Not black, front then back, the line stands still on a shaking picture. Spinner beside the words, gone with "Add to wallet", nothing jumps. "Skip" comes once the front is taken and goes on with the front alone. Ten made-up cards: no full number, name or date seen on the drawn ones. Network found on four, "Add" on the six that don't say it. 14 to 19 s from launch to the finished card on this Mac's Simulator. After adding a card the app's own files are one drawing and cards.json (bank, name, kind, last four, a colour); the rest is the system's.
+
+**Connect Gmail.** Tucked, on home's pixels. The tops sink with the knob and come back with it. Let go just past 85% or at the end: the knob ends at the far right and stays. The cards come up one by one to the tucked place. Home takes over with nothing moving, on both iPhones. A failed connection brings the knob and the tops back.
+
+Pictures: gmail7-rest.jpg, gmail7-mid-slide.jpg, gmail7-connected.jpg, addcard25-button.jpg, addcard25-skip.jpg, addcard25-small.jpg, card25-one-swipe.jpg.
+
+## Before that: build 24, stars as big as the numbers (30 Dec 2026)
 
 Pictures: `stars24-home`, `stars24-card`, `stars24-wallet`, shown on the left and hidden on the right.
 
