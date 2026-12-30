@@ -1,6 +1,112 @@
 # Report
 
-## Latest: build 9, with the Settings changes (30 Dec 2026, 9d58347)
+## Latest: add card compiles and runs, with one fault to fix first (30 Dec 2026)
+
+`addcard-as-written.jpg`, `addcard-scan.jpg`, `addcard-making.jpg`, `addcard-finished.jpg`, `addcard-drop.jpg`, `addcard-run.mp4`, `addcard-turn.patch`. All on the made-up card, in the iPhone 17 Pro Simulator, with no real account.
+
+**Only `addcard-as-written.jpg` shows the branch as it is.** The other pictures and the recording were made with `addcard-turn.patch`, a trial fix that is not on any branch.
+
+### The fault: a card can be taken for upside down, and then the holder's name stays on it
+
+In `addcard-as-written.jpg` the card came out turned over. "A SAMPLE", the holder's name, is still on it, above the line "The number, name and dates are gone from the picture." The last four digits are 1234 instead of 3452, the bank is missing, the card's name is "Sample", and the network is American Express, which is printed nowhere on the card. I typed a bank name and it went into the wallet like that.
+
+Why: `CardEyes.read` looks at the card both ways up and keeps the way that gives more letters. Vision reads upside-down words just as well. On a Mac, the whole sample picture gave 55 letters and digits one way and 54 the other, so it is close to a coin toss. The rules that decide what is private go by where a line is, so a wrong turn keeps the wrong things.
+
+A fix that worked, tried but not pushed, as it changes what is kept and wiped: count only the letters that run from left to right, by the corners Vision gives for each line. It is in `addcard-turn.patch`. With it, two runs out of two came out the right way up, with the right digits, bank, name and kind, and no number, date or name on the picture. I did not try it on a card that really is upside down or sideways.
+
+Worth a thought for its thread: the page says the name is gone without knowing that it is.
+
+### Compiling
+
+Two plain faults, fixed in d08013e on `claude/addcard-egqr1m`, a branch of my own, one commit on top of 1cf4c63. I did not push to `claude/project-thread-95k3d5`: it can be fast-forwarded to it. On d08013e: lint clean, 91 tests in 16 suites pass, the Simulator build passes. No iPhone build was made.
+
+1. The app. `box?.midX` is a `CGFloat?` where a `Double` is wanted:
+
+```
+App/AddCard/MakingPage.swift:172:91: error: cannot implicitly convert value of type 'CGFloat?' to expected type 'Double?'
+```
+
+2. `swift test` on a Mac. `CGRect` and `CGPoint` are Equatable only with CoreGraphics imported. Four files now import it where it exists, so Linux still uses Foundation alone:
+
+```
+App/Core/AddCard/CardCatch.swift:4:20: error: type 'CardQuad' does not conform to protocol 'Equatable'
+  2 | 
+  3 | /// The four corners of a card in the camera's picture, in parts of its width and height from the top left.
+  4 | nonisolated struct CardQuad: Equatable, Sendable {
+    |                    |- error: type 'CardQuad' does not conform to protocol 'Equatable'
+    |                    `- note: add stubs for conformance
+  5 |     var topLeft: CGPoint
+
+App/Core/AddCard/CardMaking.swift:53:20: error: type 'FacePlan' does not conform to protocol 'Equatable'
+51 | 
+52 | /// Where kaasu's own words go on the artwork: on places the bank's design leaves free, in parts of the card's size.
+53 | nonisolated struct FacePlan: Equatable, Sendable {
+   |                    |- error: type 'FacePlan' does not conform to protocol 'Equatable'
+   |                    `- note: add stubs for conformance
+54 |     /// The last four digits.
+
+App/Core/AddCard/CardPixels.swift:43:42: error: argument passed to call that takes no arguments
+41 | 
+42 |     /// The average colour of a part of the picture, each channel from 0 to 1.
+43 |     func average(in part: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)) -> SIMD3<Double> {
+   |                                          `- error: argument passed to call that takes no arguments
+44 |         guard let area = pixels(in: part) else { return .zero }
+45 |         var sum = SIMD3<Double>.zero
+
+App/Core/AddCard/CardWords.swift:5:20: error: type 'PrintedLine' does not conform to protocol 'Equatable'
+  3 | /// A line of words on a card, as Vision read it, and where it is in parts of the card's width and height from its top
+  4 | /// left corner.
+  5 | nonisolated struct PrintedLine: Equatable, Sendable {
+    |                    |- error: type 'PrintedLine' does not conform to protocol 'Equatable'
+    |                    `- note: add stubs for conformance
+  6 |     var text: String
+
+App/Core/AddCard/CardWords.swift:39:20: error: type 'CardReading' does not conform to protocol 'Equatable'
+ 37 | /// Everything taken from the two pictures. The full number, the dates and the holder's name are used here to find their
+ 38 | /// places and are not in it.
+ 39 | nonisolated struct CardReading: Equatable, Sendable {
+    |                    |- error: type 'CardReading' does not conform to protocol 'Equatable'
+    |                    `- note: add stubs for conformance
+ 40 |     var draft: CardDraft
+
+App/Core/AddCard/CardWords.swift:234:20: error: type 'CardNumber' does not conform to protocol 'Equatable'
+232 | 
+233 | /// The card's number, while the card is being read. Only the last four digits leave this file.
+234 | nonisolated struct CardNumber: Equatable {
+    |                    |- error: type 'CardNumber' does not conform to protocol 'Equatable'
+    |                    `- note: add stubs for conformance
+235 |     fileprivate let digits: String
+```
+
+`CardMaking.metal` compiled as written.
+
+### Seen, with the trial fix
+
+- **The scan** takes the front, then the back, by itself, and each picture flies to its slot.
+- **Reading** took about 5 seconds in this run, with the line of light going to and fro.
+- **The making** takes about three seconds, and each word rises off the card to its place.
+- **The finished card** has 3452, Sample Bank, Platinum and Credit. Network says "Add", which is right, as the card prints none.
+- **The drop:** the page closes, then the card falls into the wallet in front of the others.
+
+Small things, not changed:
+
+- "This iPhone has no camera to scan with." shows for a moment as the page opens. It may be only the Simulator.
+- A faint dashed line runs along the bottom edge of the finished card, where the orange meets it.
+- The plus is already on home in this branch, left of the eye.
+
+### Build times with -O in Debug
+
+On this Mac, for the Simulator: a clean build took 8 seconds with it and 7 without; a build after changing one file took 2 seconds either way. One run of each.
+
+### Privacy
+
+The code uses only `SystemLanguageModel`. `PrivateCloudComputeLanguageModel` appears once, in a comment that forbids it. A search of the add card code found no network call. The model did answer in the Simulator, or something close to it: that is where I think American Express came from, but I did not confirm it.
+
+**Not checked:** the camera, any real card, a card upside down or sideways, iOS 26, an iPhone without Apple Intelligence, haptics, a relaunch with the kept card, sign out clearing it, and large text or VoiceOver.
+
+Not merged, not on the owner's iPhone, and no build is running on my side.
+
+## Before that: build 9, with the Settings changes (30 Dec 2026, 9d58347)
 
 `settings2-open.jpg`, `settings2-gmail-menu.jpg`, `settings2-wallet-open.jpg`, `settings2-small-iphone.jpg` (at the top, and scrolled). Made-up data, no real account.
 
