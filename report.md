@@ -1,6 +1,23 @@
 # Report
 
-## Latest: the Settings page, from claude/project-thread-tiw0uv (30 Dec 2026, 854074d)
+## Latest: build 8, with the Settings page (30 Dec 2026, aa25605)
+
+**Installed on the owner's iPhone, which reads back 0.1.0, build 8.** Not seen running there.
+
+**The branch's head is aa25605.** Settings (854074d) came in as a fast-forward. One commit on top sets the build number to 8 and corrects the two doc lines. On it: lint clean, 63 tests in 12 suites pass with no expected value changed, the Simulator build and the iPhone build both pass.
+
+Seen in the Simulator. Nothing looked wrong, so there are no new pictures:
+
+- **Terms and Conditions** opens a page that says "Not written yet", and the back button returns.
+- **Pulling the sheet down** from its top closes it.
+- **Going to the background and back:** with "Hide amounts at start" off, the amounts were still showing. With it on, they were hidden. Switching it on hides nothing until then.
+- **The small iPhone:** the rows fit, the logo is cut off at the bottom of the screen, and the page scrolls cleanly to the version.
+
+**Not checked:** the picture in the app switcher, a real sign-in, a relaunch remembering that Gmail is connected, and large text or VoiceOver.
+
+Pull requests 4 and 5 are not merged. No build is running on my side.
+
+## Before that: the Settings page, from claude/project-thread-tiw0uv (30 Dec 2026, 854074d)
 
 `settings-open.jpg`, `settings-disconnect.jpg`, `settings-after-disconnect.jpg`, `settings-privacy.jpg`, `settings-after-sign-out.jpg`, `settings-hidden-at-start.jpg`. All from the iPhone 17 Pro Simulator, on made-up data, with no real account.
 
