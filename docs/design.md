@@ -13,7 +13,7 @@ Read this before any UI work, and add each new correction.
 1. **Cards must be the bank's real cards**, not invented colours (29 Dec 2026).
 2. **The wallet is leather**, not flat and not red. Worn brown at first, tan saddle calf since (29 Dec 2026).
 3. **The accent is Apple's own system blue**, not red, not green, and not a darker blue (29 Dec 2026).
-4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026). A card's history on its details page isn't folded (30 Dec 2026).
+4. **Long lists show 3 items**, with Show more and Show less (29 Dec 2026). A month on a card's page shows 5: see 85 (30 Dec 2026).
 5. **Every button is Liquid Glass**, small ones inside a card too (29 Dec 2026).
 6. **Hidden amounts are asterisks**, `****`, not a blur (29 Dec 2026), and with no currency sign: "when hidden remove the currentcy as well" (30 Dec 2026).
 7. **No screen just to choose a setting.** The lock is a switch in settings, not a sign-up step (29 Dec 2026).
@@ -93,6 +93,9 @@ Read this before any UI work, and add each new correction.
 81. **Disconnect Gmail has no icon**: "remove icon in disconnect gmail in settings when its open" (30 Dec 2026).
 82. **A list blurs into the bottom of the screen**: "In details page, the blurb in the bottom is missing." (30 Dec 2026). Read as the progressive blur of 52. A fade that leaves the words sharp isn't enough.
 83. **A card's activity is by month**: "list in details should be by month" (30 Dec 2026).
+84. **Home's three sums stand in one line**: "make them in same line pls" (30 Dec 2026).
+85. **A month on a card's page shows 5, with a small Show more in the centre**: "show 5 items by default and add small show more button in cetter to show more items per month" (30 Dec 2026).
+86. **No lines between the rows on a card's page**: "acvtivituy after sowing is showing lines on 1st and last item but not in middle. Reove lines pls or maek sure considetnetli nes are shown for itesm" (30 Dec 2026).
 
 ## Colours
 

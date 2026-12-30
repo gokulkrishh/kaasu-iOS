@@ -84,6 +84,29 @@ struct CardHistoryTests {
         #expect(titles == ["January", "December 2026", "December 2025"])
     }
 
+    @Test func aMonthShowsItsFirstFive() throws {
+        let regalia = try history("regalia")
+        for group in regalia.groups() {
+            let count = group.expenses.count
+            #expect(count > 5)
+            let fold = try #require(CardHistory.fold(group, isOpen: false, search: "", only: nil))
+            #expect(fold.shown == 5)
+            #expect(fold.label == "Show \(count - 5) more")
+            #expect(CardHistory.fold(group, isOpen: true, search: " ", only: nil)?.shown == count)
+        }
+        let december = try #require(try history("swiggy").groups().first)
+        #expect(CardHistory.fold(december, isOpen: false, search: "", only: nil)?.hasButton == false)
+    }
+
+    @Test func aSearchAFilterAndAnOrderByAmountShowAll() throws {
+        let regalia = try history("regalia")
+        let december = try #require(regalia.groups().first)
+        #expect(CardHistory.fold(december, isOpen: false, search: "a", only: nil) == nil)
+        #expect(CardHistory.fold(december, isOpen: false, search: "", only: .food) == nil)
+        let highest = try #require(regalia.groups(sort: .highest).first)
+        #expect(CardHistory.fold(highest, isOpen: false, search: "", only: nil) == nil)
+    }
+
     @Test func tiesStayNewestFirstUnlessOldestIsAsked() {
         func expense(_ id: String, _ day: Int) -> Expense {
             Expense(id: id, merchant: id, category: .food, date: Day(2026, 12, day), amount: .rupees(100))

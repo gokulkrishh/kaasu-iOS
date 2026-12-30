@@ -37,7 +37,7 @@ The full list, with what is only proposed: `docs/dos-and-donts.md`.
 
 - **Every amount goes through `PrivateText`**, so it is hidden while locked. That includes an amount inside a sentence, and a chart's shape.
 - **Every figure says where it came from and when.** "≈" marks a calculated or estimated one.
-- **Lists show 3 items**, then "Show 4 more" (`FoldingRows`). A card's history on its details page isn't folded.
+- **Lists show 3 items**, then "Show 4 more" (`FoldingRows`). A month on a card's page shows 5.
 - **Dark only, for now** (owner, 29 Dec 2026). The colours keep their light versions. Check the largest text size too. VoiceOver reads figures as words. Reduce Motion replaces movement with a fade.
 - Rupees are written the Indian way: ₹64,59,170 (`Money`).
 - Words are plain, short and calm. No hype, no exclamation marks.

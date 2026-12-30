@@ -18,6 +18,8 @@ struct CardSheet: View {
     let remove: () -> Void
 
     @State private var asksToRemove = false
+    /// The months that show more than their first 5.
+    @State private var openMonths: Set<YearMonth?> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
@@ -36,18 +38,29 @@ struct CardSheet: View {
         .padding(.horizontal, Self.sides)
     }
 
-    /// By month. Not folded to 3 items: this page is the list.
+    /// By month, each with its first 5 and a button for the rest. No lines between them (owner, 30 Dec 2026).
     private func rows(_ groups: [CardHistory.Group]) -> some View {
         // With Reduce Motion the list fades into its place as a search starts, and doesn't move there.
         let fades = reduceMotion && isSearching
         return ZStack(alignment: .top) {
-            LazyVStack(spacing: 0) {
+            VStack(spacing: 0) {
                 ForEach(groups) { group in
-                    if let title = group.title(today: today) {
-                        MonthTitle(title: title, isFirst: group.id == groups.first?.id)
+                    let fold = CardHistory.fold(
+                        group, isOpen: openMonths.contains(group.id), search: typed, only: category)
+                    // Each month's rows soften by themselves: glass doesn't draw inside that effect, and the button is glass.
+                    RowStack(isLazy: fold == nil) {
+                        if let title = group.title(today: today) {
+                            MonthTitle(title: title, isFirst: group.id == groups.first?.id)
+                        }
+                        ForEach(group.expenses.prefix(fold?.shown ?? group.expenses.count)) { expense in
+                            ActivityRow(expense: expense, today: today)
+                        }
                     }
-                    ForEach(group.expenses) { expense in
-                        ActivityRow(expense: expense, today: today, hasLine: expense.id != group.expenses.last?.id)
+                    .softensAtBottom(screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
+                    if let fold, fold.hasButton {
+                        FoldButton(fold: fold, what: group.title(today: today) ?? "", isOpen: isOpen(group.id))
+                            .softensWholeAtBottom(
+                                screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
                     }
                 }
                 if groups.isEmpty {
@@ -57,11 +70,18 @@ struct CardSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 54)
                 }
             }
-            .softensAtBottom(screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
             .id(fades)
             .transition(.opacity)
         }
         .animation(.easeOut(duration: 0.3), value: fades)
+    }
+
+    private func isOpen(_ month: YearMonth?) -> Binding<Bool> {
+        Binding {
+            openMonths.contains(month)
+        } set: {
+            if $0 { openMonths.insert(month) } else { openMonths.remove(month) }
+        }
     }
 
     /// A card the owner has just added has no spending, and here it can be taken out again.
@@ -118,17 +138,27 @@ private struct MonthTitle: View {
     }
 }
 
-/// One expense on one line (owner, 30 Dec 2026), with a symbol for the kind of spend.
+/// A lazy stack takes a row away as soon as a month opening above it will push the row off the screen, so it blinks out before
+/// it has moved. Only a list that shows everything, which can be long, is lazy.
+private struct RowStack<Rows: View>: View {
+    let isLazy: Bool
+    @ViewBuilder let rows: Rows
+
+    var body: some View {
+        if isLazy { LazyVStack(spacing: 0) { rows } } else { VStack(spacing: 0) { rows } }
+    }
+}
+
+/// One expense on one line (owner, 30 Dec 2026), with a symbol for the kind of spend. Nothing in it goes by its place in the
+/// list: a lazy list may keep a row as it was when the order changes.
 private struct ActivityRow: View {
     let expense: Expense
     let today: Day
-    let hasLine: Bool
 
     private static let circle: CGFloat = 36
-    private static let gap: CGFloat = 12
 
     var body: some View {
-        HStack(spacing: Self.gap) {
+        HStack(spacing: 12) {
             Image(systemName: expense.category.symbol)
                 .font(.system(size: 16))
                 .foregroundStyle(Color(.inkSoft))
@@ -149,9 +179,6 @@ private struct ActivityRow: View {
         .font(Typeface.regular.font(17))
         .lineLimit(1)
         .frame(minHeight: 54)
-        .overlay(alignment: .bottom) {
-            if hasLine { RowLine().padding(.leading, Self.circle + Self.gap) }
-        }
         .accessibilityElement(children: .combine)
     }
 }

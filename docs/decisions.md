@@ -127,6 +127,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - On a card's page only the rows move, and the figures roll. The search field is the app's own (owner, 30 Dec 2026)
 - A card's activity blurs into the bottom of the screen (owner, 30 Dec 2026)
 - A card's activity is by month (owner, 30 Dec 2026)
+- A month on a card's page shows 5, with no lines (owner, 30 Dec 2026)
+- Home's three sums stand in one line (owner, 30 Dec 2026)
 - Disconnect Gmail has no icon (owner, 30 Dec 2026)
 
 ## [Release](decisions/release.md)

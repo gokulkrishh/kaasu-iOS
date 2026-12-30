@@ -10,6 +10,12 @@ extension View {
         modifier(SoftBottom(keyboard: keyboard, screen: screen, reduceTransparency: reduceTransparency))
     }
 
+    /// The same for one small piece of glass among those rows, which doesn't draw inside a shader's effect: all of it blurs
+    /// and dims by how deep its middle is.
+    func softensWholeAtBottom(screen: CGFloat, keyboard: CGFloat, reduceTransparency: Bool) -> some View {
+        modifier(SoftPiece(keyboard: keyboard, screen: screen, reduceTransparency: reduceTransparency))
+    }
+
     /// The screen's height and how much of it the keyboard covers, for `softensAtBottom`. From the keyboard's own notice,
     /// because the safe area hears of it too early or too late, and the blur would jump.
     func readsEdge(screen: Binding<CGFloat>, keyboard: Binding<CGFloat>) -> some View {
@@ -36,10 +42,33 @@ nonisolated enum SoftEdge {
     /// A little over one row.
     static let depth: CGFloat = 62
     static let radius: CGFloat = 8
+    /// The brightness at the edge.
+    static let dim: CGFloat = 0.15
 
     /// The home indicator's height, from the page's safe area. With the keyboard up that is the keyboard's, and there is no
     /// home indicator to go under.
     static func homeIndicator(in inset: CGFloat) -> CGFloat { inset < 60 ? inset : 0 }
+}
+
+private struct SoftPiece: ViewModifier, Animatable {
+    var keyboard: CGFloat
+    let screen: CGFloat
+    let reduceTransparency: Bool
+
+    var animatableData: CGFloat {
+        get { keyboard }
+        set { keyboard = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.visualEffect { [keyboard, screen, reduceTransparency] content, proxy in
+            let edge = screen - keyboard - proxy.frame(in: .global).midY
+            let into = min(max(1 - edge / SoftEdge.depth, 0), 1)
+            // As `softEdge` dims.
+            let dim = 1 - (1 - SoftEdge.dim) * into * into * (3 - 2 * into)
+            return content.blur(radius: reduceTransparency ? 0 : SoftEdge.radius * into).opacity(dim)
+        }
+    }
 }
 
 private struct SoftBottom: ViewModifier, Animatable {
@@ -67,7 +96,7 @@ private struct SoftBottom: ViewModifier, Animatable {
                 )
                 .layerEffect(
                     ShaderLibrary.softEdge(
-                        .float(edge), .float(SoftEdge.depth), .float(radius), .float2(0, 1), .float(0.15)),
+                        .float(edge), .float(SoftEdge.depth), .float(radius), .float2(0, 1), .float(SoftEdge.dim)),
                     maxSampleOffset: CGSize(width: 0, height: reach), isEnabled: isOn)
         }
     }

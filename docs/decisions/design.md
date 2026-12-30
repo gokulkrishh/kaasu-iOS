@@ -458,7 +458,7 @@ What the owner asked for, in their words:
 - **The back is about the card, not the money.** "it should show card details not apayment or due here", on a drawing whose back had the due, the statement date and the spending. It has the number as far as kaasu knows it, "•••• •••• •••• 4021", and under it Bank, Card, Kind and Network, two by two. kaasu keeps only the last four digits, so there is no full number, expiry, name or CVV.
 - **A swipe goes to the next card.** "like this i should be able to move to next card with swipe right. Show show main card and next card liek this so i csn swipe to move next card dertails", with a picture of the card row in Wise. The edges of the cards on either side show, and everything under the row changes with the card.
 - **What is due is one big figure** with its date under it: "but this should A like cost and due date".
-- **The history is every expense on that card**, newest first: "History search, filter and sort", "list of history ertc". This is the exception to "Long lists show 3 items": the page is the list, so it isn't folded.
+- **The history is every expense on that card**, newest first: "History search, filter and sort", "list of history ertc". Each month now shows its first 5: "A month on a card's page shows 5".
 - **The list fades at the bottom of the screen**: "i lke the progressive blur here."
 
 **Where the controls sit.** The owner picked "A · Search at the bottom", and then moved two of its buttons: "actually elts move this filter and sort top top and keep the search bar at the bottom".
@@ -615,7 +615,7 @@ Net worth, card dues, bank, investments, things and loans are off home. Their co
 
 Proposed:
 
-- Today leads, large, and the week and the month stand under it side by side. The names say when.
+- Today led, large, with the week and the month under it. The owner has since put the three in one line: "Home's three sums stand in one line".
 - What counts as spent is every expense the app knows: cards, UPI and payments from the bank. A transfer to the owner's own account and a card bill payment don't count. The owner has been asked about these and has not answered.
 - The week starts on the day the phone's calendar has it start.
 - At the start of a month the week can be more than the month, as it began in the month before. That is correct.
@@ -700,7 +700,7 @@ So the last 62 points of the page, a little over one row, blur and dim the rows 
 
 ## A card's activity is by month (owner, 30 Dec 2026)
 
-The owner: "list in details should be by month". Read as a heading for each month, "December", then "November", with that month's expenses under it. All of them are open, with nothing to tap.
+The owner: "list in details should be by month". Read as a heading for each month, "December", then "November", with that month's expenses under it. Each shows 5 and opens to the rest: the next section.
 
 - The heading is small and grey, in line with "Activity". It moves with the rows in a swipe and as the page scrolls.
 - A filter or a search leaves out the months with nothing to show.
@@ -709,6 +709,28 @@ The owner: "list in details should be by month". Read as a heading for each mont
   - A month has its year only when that isn't this year.
   - The headings have no totals.
   - They aren't pinned to the top, where the back and search buttons are.
+
+## A month on a card's page shows 5, with no lines (owner, 30 Dec 2026)
+
+The owner: "show 5 items by default and add small show more button in cetter to show more items per month". So under Newest and Oldest a month shows its first 5 in the list's order. A longer one has the app's small button centred under it, "Show 3 more" and then "Show less", which opens only that month.
+
+And: "acvtivituy after sowing is showing lines on 1st and last item but not in middle. Reove lines pls or maek sure considetnetli nes are shown for itesm". The lines are gone.
+
+**Why some lines were missing.** A month's last row had no line under it. The list kept its rows as they were when the order changed, so under Highest and Lowest the rows that had ended a month still had none, in the middle of the list. It was the change of order, not the drawing. Nothing in a row goes by its place in the list now, so it can't come back in another form.
+
+Proposed (30 Dec 2026):
+
+- A search or a filter shows every match, with no button. Highest and Lowest stay one whole list.
+- The three sums always count every expense, shown or not.
+- Removing the lines, of the owner's two ways. The rows keep their 54 points.
+- Months opened stay open while the page is, in another order too.
+- Glass doesn't draw inside the effect that blurs the list at the bottom, so each month's rows have that effect by themselves. The button blurs and dims as one piece, by how deep it is.
+
+## Home's three sums stand in one line (owner, 30 Dec 2026)
+
+The owner, on the Today figure: "make them in same line pls". Today, This week and This month are side by side, as on a card's page, and none is larger.
+
+Proposed (30 Dec 2026): equal thirds, at the card page's 23 points, so a six figure month still fits and all three stay one size. The line's middle is 45% down the space under the wallet. The wallet doesn't move.
 
 ## Disconnect Gmail has no icon (owner, 30 Dec 2026)
 

@@ -69,6 +69,13 @@ nonisolated struct CardHistory: Sendable {
         }
     }
 
+    /// How much of a group shows: a month's first 5, and a button for the rest (owner, 30 Dec 2026). Nil shows all of it: a
+    /// search and a filter show every match, and by amount it is one whole list.
+    static func fold(_ group: Group, isOpen: Bool, search typed: String, only category: Category?) -> Fold? {
+        guard group.month != nil, category == nil, typed.allSatisfy(\.isWhitespace) else { return nil }
+        return Fold(count: group.expenses.count, isOpen: isOpen, limit: 5)
+    }
+
     /// Those that tie keep the order they came in, which Swift's own sort doesn't promise.
     private static func sorted(_ expenses: [Expense], by isBefore: (Expense, Expense) -> Bool) -> [Expense] {
         expenses.enumerated().sorted { one, other in
