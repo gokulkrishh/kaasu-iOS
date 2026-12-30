@@ -1,5 +1,47 @@
 # Report
 
+## Latest: build 15 is on the iPhone: hidden amounts without the ₹, a solid wallet at launch, no line in the menu (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 15.
+
+**Hidden amounts** (`home-three-hidden2.jpg`, `wallet-open-hidden.jpg`, `card-hidden.jpg`)
+
+- A currency sign right before a number goes with it, with or without a space. One place: `HiddenText.mask`.
+- Six expected values changed in `MoneyTests`, as every `₹****` or `$****` in them is now `****`. One was added: "€ 1,200.50 paid" gives "**** paid".
+- Home, the open wallet, a card's page and its history read well. "Due on 12 Jan" stays. By the code, a card with nothing due keeps its "—". Settings shows no amount. Add card wasn't opened.
+- One thing to judge: without the ₹ beside them the asterisks look small for their place, most of all under "Today" and at the right edge of a list.
+
+**The menu** (`home-menu2.jpg`): no line between Settings and Sign out, and the system adds none. Gmail's menu in Settings has its one row and no line.
+
+### Home never fades its wallet
+
+**The cause:** the whole page was faded in with `.opacity` in `RootView`. On a slow launch the fade was still going when home's wallet took over, and home's `NavigationStack` fades each layer by itself.
+
+**What changed, and where**
+
+- `RootView`: the `.opacity(stage == .splash ? 0 : 1)` on the page is gone. `isIn` (`stage != .splash`) is passed to `HomeView` and `SignUpView` instead. The Connect Gmail page, with no wallet, keeps the fade on itself.
+- `App/Design/ArrivesWithPage.swift`, new: `.arrives(isIn)` is a 0.35 second fade for one part. It sets its own animation, because `RootView` turns home's animations off until the launch is over.
+- `HomeView`: the name, the glass and the three numbers have `.arrives`. The wallet has only `showsWallet`, which changes in one frame.
+- `SignUpView`: its words and its button fade by the same `isIn`. Its wallet doesn't.
+- `SplashView`: on the way to home a tap no longer skips the 0.42 second move, as home's wallet can only take over in its place. On the first screen a tap still skips.
+
+**For the Connect Gmail thread**
+
+- `HomeView(..., nameIsThere: true)` keeps the name whole from home's first frame. The default is false, and `RootView` doesn't pass it. It comes right after `showsWallet`.
+- It is not enough by itself. `RootView` still has `.transition(.opacity)` on the page, so home fades in whole when it follows another page, and there the cards still show through the leather. That thread has to take home's insertion out of that transition.
+- When home follows another page `isIn` is already true, so the glass and the figures would then be there at once. For them to fade, `isIn` has to go from false to true after home is in.
+
+**Looked at frame by frame**
+
+- Signed in, three launches (`launch-home2.jpg`) and signed out, one launch: the leather is solid in every frame.
+- With `nameIsThere` on, by a temporary launch argument: the name comes in with the wallet, as iOS fades from the launch picture to the app's first frame (`launch-home2-name-there.jpg`). Off, it fades with the rest.
+- Sign out, then Connect Gmail, then home, walked by a temporary switch, as no account is signed in here: the first screen's leather is solid. Home after Connect Gmail still shows its cards through the leather, as before, left for that thread.
+- Not done: skipping the splash on the first screen still fades one wallet into the other, as before.
+
+**Not checked:** Reduce Motion with these changes, the small iPhone, a real Sign out and sign in.
+
+Head commit: b5b06dd on claude/project-thread-egqr1m. On it: lint clean, 109 tests in 18 suites pass, the Simulator and iPhone builds pass. On the iPhone: build 15.
+
 ## Connect Gmail, first compile: it builds, but the hand-over into home doesn't hold (30 Dec 2026)
 
 26be1e4 is **not merged and not on the iPhone**. It needed no compile fix: lint clean, 82 tests pass, the Simulator build passes. Merged in my own copy with home's three numbers, only docs conflict and 121 tests pass. That merge was thrown away, and the pictures of the hand-over are from it.
@@ -27,7 +69,7 @@ The wallet doesn't shift and nothing falls. The name, the glass, "Today" and the
 
 **Not checked:** the slider's haptics (nobody has felt them on a phone), the small iPhone, Sign out from this page, a failed connect, VoiceOver itself, large text.
 
-## Latest: build 14 is on the iPhone: Settings' two fixes, and the open wallet stays under the top row (30 Dec 2026)
+## Before that: build 14 is on the iPhone: Settings' two fixes, and the open wallet stays under the top row (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 14. Build 13, with the three numbers, was already on it when the Settings notes came.
 
