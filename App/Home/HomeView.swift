@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The screens the page opens.
+/// The screens the page opens. None is opened for now: the card page is built again next.
 nonisolated enum HomeRoute: Hashable, Sendable {
     /// From the wallet, where the card grows into its page.
     case walletCard(CreditCard.ID)
@@ -9,169 +9,116 @@ nonisolated enum HomeRoute: Hashable, Sendable {
     case review
 }
 
-/// The one page: net worth, the wallet, bank accounts, spending, investments, things you own and loans.
+/// The main page, in direction A (owner, 30 Dec 2026): one number, the wallet, and five lines that open. Nothing has a
+/// card behind it.
 struct HomeView: View {
-    @Binding var overview: Overview
+    let overview: Overview
     let lock: AppLock
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     @Binding var walletFrame: CGRect
     let signOut: () -> Void
 
-    @State private var path: [HomeRoute] = []
     @State private var asksToSignOut = false
-    @Namespace private var zoom
+    @Environment(\.amountsHidden) private var isHidden
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    private static let sides: CGFloat = 24
+    private static let walletSides: CGFloat = 22
+    /// The height of the first row and of the glass that floats level with it.
+    private static let topRow: CGFloat = 46
+    private static let top: CGFloat = 4
+
     var body: some View {
-        NavigationStack(path: $path) {
-            page
-                .background(Color(.page))
-                .navigationTitle("kaasu")
-                .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(for: HomeRoute.self) { screen($0) }
-        }
-        .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
-            Button("Sign out", role: .destructive, action: signOut)
-        }
-    }
-
-    @ViewBuilder private func screen(_ route: HomeRoute) -> some View {
-        switch route {
-        case .walletCard(let id):
-            if let card = card(id) {
-                CardPage(card: card, overview: overview, lock: lock)
-                    .navigationTransition(.zoom(sourceID: card.art, in: zoom))
-            }
-        case .card(let id):
-            if let card = card(id) { CardPage(card: card, overview: overview, lock: lock) }
-        case .search: SearchView(overview: overview, lock: lock, close: closeSearch)
-        case .review: NeedsReviewView(overview: $overview, lock: lock)
-        }
-    }
-
-    /// Only while Search is on top: a card opened from it stays. A moment later, because a step back asked for while
-    /// the search field is still closing is dropped.
-    private func closeSearch() {
-        Task {
-            if path.last == .search { path.removeLast() }
-        }
-    }
-
-    private func card(_ id: CreditCard.ID) -> CreditCard? { overview.cards.first { $0.id == id } }
-
-    private var page: some View {
         GeometryReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: 30) {
+                VStack(spacing: 0) {
                     header
-                    WalletView(
-                        cards: overview.cards, dues: overview.cardDues, width: proxy.size.width - 32, zoom: zoom
-                    )
-                    .compositingGroup()
-                    .opacity(showsWallet ? 1 : 0)
-                    .onGeometryChange(for: CGRect.self) {
-                        $0.frame(in: .global)
-                    } action: {
-                        walletFrame = $0
-                    }
-                    if typeSize > .xLarge { CardDuesList(cards: overview.cards, dues: overview.cardDues) }
-                    if !overview.reviews.isEmpty { reviewRow }
-                    banks
-                    SpendingSection(spending: $overview.spending, today: overview.today)
-                    holdings("Investments", overview.investments)
-                    holdings("Things you own", overview.things)
-                    holdings("Loans", overview.loans)
-                    Text("Every amount here is made up, and your changes are cleared when kaasu closes.")
-                        .font(.footnote)
+                        .padding(.horizontal, Self.sides)
+                    wallet(width: min(WalletPose.width, proxy.size.width - Self.walletSides * 2))
+                        .padding(.top, 18)
+                    LedgerList(lines: lines)
+                        .padding(.horizontal, Self.sides)
+                        .padding(.top, 22)
+                    Text("Every amount here is made up.")
+                        .font(Typeface.regular.font(13, relativeTo: .footnote))
                         .foregroundStyle(Color(.inkSoft))
-                        .frame(maxWidth: .infinity)
                         .multilineTextAlignment(.center)
+                        .padding(.horizontal, Self.sides)
+                        .padding(.top, 30)
                 }
-                .padding(.horizontal, 16)
-                .padding(.top, 12)
+                .frame(maxWidth: .infinity)
+                .padding(.top, Self.top)
                 .padding(.bottom, 32)
             }
         }
         .fadesUnderClock()
         .overlay(alignment: .topTrailing) { topButtons }
         .safeAreaInset(edge: .bottom) {
-            if lock.isLocked { UnlockBar(lock: lock) } else { searchButton }
+            if lock.isLocked { UnlockBar(lock: lock) }
+        }
+        .confirmationDialog("Sign out of kaasu?", isPresented: $asksToSignOut, titleVisibility: .visible) {
+            Button("Sign out", role: .destructive, action: signOut)
         }
     }
 
-    private var reviewRow: some View {
-        let count = overview.reviews.count
-        return NavigationLink(value: HomeRoute.review) {
-            HStack(spacing: 12) {
-                Text(count == 1 ? "1 email to review" : "\(count) emails to review")
-                    .fontWeight(.medium)
-                    .foregroundStyle(Color(.ink))
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.footnote.bold())
-                    .foregroundStyle(Color(.inkSoft))
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: 48)
-            .pageCard()
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
+    /// The words on the leather don't grow with the text size, so at the largest sizes a line says the same.
+    private var lines: [LedgerLine] {
+        (typeSize.isAccessibilitySize ? [overview.cardDuesLine] : []) + overview.ledger
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(alignment: .leading, spacing: 0) {
             Text("Net worth")
-                .font(.headline)
+                .font(Typeface.regular.font(15, relativeTo: .subheadline))
                 .foregroundStyle(Color(.inkSoft))
                 .accessibilityAddTraits(.isHeader)
-            PrivateText(overview.netWorth.text(estimate: true))
-                .font(.system(.largeTitle, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .foregroundStyle(Color(.ink))
+                .frame(minHeight: Self.topRow)
+                // Room for the two buttons that float over the corner.
+                .padding(.trailing, 100)
             PrivateText(
-                "↑ \(overview.changeThisMonth.text) this month",
-                spoken: "Up \(overview.changeThisMonth.text) this month")
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) { afterDues }
-                VStack(alignment: .leading, spacing: 2) { afterDues }
-            }
-        }
-        .font(.subheadline)
-        .foregroundStyle(Color(.inkSoft))
-        .padding(.horizontal, 4)
-        // Room for the two buttons that float over the top corner.
-        .padding(.trailing, 100)
-    }
-
-    @ViewBuilder private var afterDues: some View {
-        Text("Bank and investments, after dues")
-        PrivateText(overview.bankAndInvestments.text)
-            .fontWeight(.semibold)
-            .lineLimit(1)
-            .minimumScaleFactor(0.5)
+                overview.netWorth.text(estimate: true), signFont: Typeface.regular.font(28, relativeTo: .largeTitle)
+            )
+            .font(Typeface.bold.font(54, relativeTo: .largeTitle))
+            .tracking(-1.4)
             .foregroundStyle(Color(.ink))
+            .padding(.top, 6)
+            change
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.3)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var banks: some View {
-        PageSection(title: "Bank accounts", total: overview.banksTotal.text(estimate: true)) {
-            FoldingRows(items: overview.banks, what: "bank accounts") { account in
-                AmountRow(
-                    name: account.name, note: account.source,
-                    value: account.balance.text(estimate: account.isEstimate), detail: account.detail
-                ) { BankMark(bank: account.bank) }
+    private var change: some View {
+        let amount = overview.changeThisMonth
+        let isUp = amount.minorUnits >= 0
+        let size = Money(minorUnits: abs(amount.minorUnits)).text
+        return HStack(spacing: 5) {
+            Image(systemName: isUp ? "arrow.up" : "arrow.down")
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(Color(isUp ? .gain : .inkSoft))
+            PrivateText(size)
+                .font(Typeface.semibold.font(15, relativeTo: .subheadline))
+                .foregroundStyle(Color(.ink))
+            Text("this month")
+                .font(Typeface.regular.font(15, relativeTo: .subheadline))
+                .foregroundStyle(Color(.inkSoft))
+        }
+        .frame(minHeight: 22)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isHidden ? "Hidden" : "\(isUp ? "Up" : "Down") \(size) this month")
+    }
+
+    private func wallet(width: CGFloat) -> some View {
+        WalletView(cards: overview.cards, dues: overview.cardDues, width: width)
+            .compositingGroup()
+            .opacity(showsWallet ? 1 : 0)
+            .onGeometryChange(for: CGRect.self) {
+                $0.frame(in: .global)
+            } action: {
+                walletFrame = $0
             }
-        }
-    }
-
-    private func holdings(_ title: String, _ items: [Holding]) -> some View {
-        PageSection(
-            title: title, total: items.map(\.value).total.text(estimate: items.contains(where: \.isEstimate))
-        ) {
-            FoldingRows(items: items, what: title.lowercased()) { AmountRow($0) }
-        }
     }
 
     /// The eye and the menu, side by side in one piece of glass.
@@ -181,7 +128,7 @@ struct HomeView: View {
                 if lock.isLocked { Task { await lock.unlock() } } else { lock.hide() }
             } label: {
                 Image(systemName: lock.isLocked ? "eye.slash" : "eye")
-                    .frame(width: 46, height: 46)
+                    .frame(width: 46, height: Self.topRow)
                     .contentShape(.rect)
             }
             .accessibilityLabel(lock.isLocked ? "Show amounts" : "Hide amounts")
@@ -196,7 +143,7 @@ struct HomeView: View {
                 Button("Sign out", role: .destructive) { asksToSignOut = true }
             } label: {
                 Image(systemName: "slider.horizontal.3")
-                    .frame(width: 46, height: 46)
+                    .frame(width: 46, height: Self.topRow)
                     .contentShape(.rect)
             }
             .accessibilityLabel("Settings")
@@ -207,51 +154,6 @@ struct HomeView: View {
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .glassEffect(.regular.interactive(), in: .capsule)
         .padding(.trailing, 16)
-        .padding(.top, 4)
-    }
-
-    private var searchButton: some View {
-        Button {
-            path.append(.search)
-        } label: {
-            Image(systemName: "magnifyingglass")
-        }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        .accessibilityLabel("Search")
-        .font(.headline)
-        .controlSize(.extraLarge)
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .padding(.horizontal, 20)
-        .padding(.bottom, 8)
-    }
-}
-
-private struct BankMark: View {
-    let bank: BankAccount.Bank
-
-    var body: some View {
-        Text(letter)
-            .font(.system(size: 17, weight: .bold))
-            .foregroundStyle(.white)
-            .frame(width: 38, height: 38)
-            .background(colour, in: .rect(cornerRadius: 12))
-            .accessibilityHidden(true)
-    }
-
-    private var letter: String {
-        switch bank {
-        case .hdfc: "H"
-        case .icici: "I"
-        case .wise: "W"
-        }
-    }
-
-    private var colour: Color {
-        switch bank {
-        case .hdfc: Color(.bankHDFC)
-        case .icici: Color(.bankICICI)
-        case .wise: Color(.bankWise)
-        }
+        .padding(.top, Self.top)
     }
 }

@@ -1,12 +1,14 @@
 import SwiftUI
 
-/// The splash over the first screen, and a sample page to connect Gmail after sign-in. That is all kaasu shows for now
-/// (owner, 29 Dec 2026): the main page, card page, Search, Needs review and the lock are written but not shown, so nothing here may
-/// make an `AppLock`, or a lock switched on by an earlier build would come back with no switch to turn it off.
-/// The first screen is laid out from the start, unseen, so the splash knows where its wallet has to end up.
+/// The splash over the first screen, the sample page to connect Gmail, and the main page, with the lock over its amounts.
+/// It is a demo on made-up data, with no server (owner, 30 Dec 2026). The page the splash ends on is laid out from the
+/// start, unseen, so the splash knows where its wallet has to end up.
 struct RootView: View {
     private enum Stage { case splash, arriving, done }
+    private enum Place { case signUp, connect, home }
 
+    @State private var lock = AppLock()
+    @State private var isMailConnected = MailFlag.isConnected
     @State private var session = Session()
     @State private var stage = Stage.splash
     @State private var walletFrame = CGRect.zero
@@ -16,50 +18,78 @@ struct RootView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private let cards = Overview.sample.cards
+    private let overview = Overview.sample
+
+    private var place: Place {
+        guard session.isSignedIn else { return .signUp }
+        return isMailConnected ? .home : .connect
+    }
 
     var body: some View {
         ZStack {
             Color(.page).ignoresSafeArea()
             Group {
-                if session.isSignedIn {
-                    ConnectGmailPage(connector: DebugLaunch.mailConnector, signOut: signOut)
-                } else {
+                switch place {
+                case .signUp:
                     SignUpView(
-                        session: session, cards: cards, showsWallet: showsWallet, rest: rest,
+                        session: session, cards: overview.cards, showsWallet: showsWallet, rest: rest,
                         walletFrame: $walletFrame, hasSettled: $walletHasSettled)
+                case .connect:
+                    ConnectGmailPage(
+                        connector: DebugLaunch.mailConnector, signOut: session.signOut, finish: connectMail)
+                case .home:
+                    HomeView(
+                        overview: overview, lock: lock, showsWallet: showsWallet, walletFrame: $walletFrame,
+                        signOut: session.signOut)
                 }
             }
             .transition(.opacity)
             .opacity(stage == .splash ? 0 : 1)
-            // Signed in, it only fades the launch picture out, which Reduce Motion allows.
-            if stage != .done, session.isSignedIn || !reduceMotion {
+            // With no wallet to end on it only fades the launch picture out, which Reduce Motion allows.
+            if stage != .done, place == .connect || !reduceMotion {
                 SplashView(
-                    cards: cards.map(\.art), home: walletFrame, isSignedIn: session.isSignedIn, settle: arrive,
+                    cards: overview.cards.map(\.art), home: walletFrame, ending: ending, settle: arrive,
                     finish: finish
                 )
                 .compositingGroup()
                 .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.3), value: session.isSignedIn)
+        .animation(.easeOut(duration: 0.3), value: place)
+        // The app switcher's picture is taken while the scene is inactive, so amounts are hidden then too.
+        .environment(\.amountsHidden, lock.isLocked || scenePhase != .active)
         // Here and not on the first screen, which is gone by then.
         .sensoryFeedback(.success, trigger: session.isSignedIn) { _, isSignedIn in isSignedIn }
         .onChange(of: followsTilt, initial: true) { _, follows in
             if follows { Tilt.shared.start() } else { Tilt.shared.stop() }
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { lock.leave() }
+        }
+        // Also when Apple says the owner has stopped using their sign-in, and at a launch signed out.
+        .onChange(of: session.isSignedIn, initial: true) { _, isSignedIn in
+            if !isSignedIn { forget() }
         }
         .task { await session.check() }
         .task {
             Typeface.checkInstalled()
             if DebugLaunch.skipsSplash {
                 stage = .done
-            } else if reduceMotion, !session.isSignedIn {
+            } else if reduceMotion, place != .connect {
                 withAnimation(.easeOut(duration: 0.3)) { finish() }
             }
         }
     }
 
     private var showsWallet: Bool { stage == .done || reduceMotion }
+
+    private var ending: SplashView.Ending {
+        switch place {
+        case .signUp: .open
+        case .connect: .fade
+        case .home: .closed
+        }
+    }
 
     /// With Reduce Motion there is no splash for the cards to have stood through.
     private var rest: Double {
@@ -69,7 +99,7 @@ struct RootView: View {
 
     /// The light on the wallet follows how the phone is held, only while the app is in front with a wallet to light,
     /// and never with Reduce Motion.
-    private var followsTilt: Bool { scenePhase == .active && !reduceMotion && !session.isSignedIn }
+    private var followsTilt: Bool { scenePhase == .active && !reduceMotion && place != .connect }
 
     private func arrive() {
         withAnimation(.easeOut(duration: 0.35)) { stage = .arriving }
@@ -79,21 +109,43 @@ struct RootView: View {
         // Before the wallet has moved to its place, only a tap ends the splash.
         wasSkipped = stage == .splash
         stage = .done
+        if place == .home { Task { await lock.unlock() } }
     }
 
-    private func signOut() {
-        session.signOut()
-        // The next owner starts with the lock off, once there is a lock again.
-        AppLock().reset()
+    private func connectMail() {
+        isMailConnected = true
+        MailFlag.save(true)
+        Task { await lock.unlock() }
+    }
+
+    /// Signed out: the next owner starts with the lock off and no Gmail.
+    private func forget() {
+        lock.reset()
+        isMailConnected = false
+        MailFlag.save(false)
     }
 }
 
-/// Launch arguments for screenshots: `-signedIn`, `-locked`, `-openWallet`, `-skipSplash`, and `-turned`, which shows
+/// Whether the owner has been through the Connect Gmail page. Only that: nothing is connected yet.
+private enum MailFlag {
+    private static let key = "mailIsConnected"
+
+    /// `-signedIn` goes by `-mailConnected` alone, whatever an earlier run saved.
+    static var isConnected: Bool {
+        DebugLaunch.signedIn ? DebugLaunch.mailConnected : UserDefaults.standard.bool(forKey: key)
+    }
+
+    static func save(_ isConnected: Bool) { UserDefaults.standard.set(isConnected, forKey: key) }
+}
+
+/// Launch arguments for screenshots: `-signedIn`, which shows the Connect Gmail page, or with `-mailConnected` the main
+/// page, `-locked`, `-openWallet`, `-skipSplash`, and `-turned`, which shows
 /// the wallet turned 20 degrees with the light where that puts it. `-mailOutcome` followed by `cancelled`,
 /// `permissionMissing` or `failed` picks how connecting Gmail ends. A release build ignores them, and the data is made up
 /// either way.
 enum DebugLaunch {
     static let signedIn = has("-signedIn")
+    static let mailConnected = has("-mailConnected")
     static let locked = has("-locked")
     static let walletOpen = has("-openWallet")
     static let skipsSplash = has("-skipSplash")

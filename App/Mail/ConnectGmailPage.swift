@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// The page after sign-in for now: slide to connect Gmail (owner, 29 Dec 2026). It is a sample. `connector` makes its
-/// answer up, and the line under the slider says so.
+/// answer up, and the line under the slider says so. Once it says Connected, the main page follows by itself.
 struct ConnectGmailPage: View {
     let connector: any MailConnecting
     let signOut: () -> Void
+    let finish: () -> Void
 
     @State private var phase = SlideToConfirm.Phase.ready
     @State private var problem: String?
@@ -14,6 +15,8 @@ struct ConnectGmailPage: View {
     private static let sides: CGFloat = 24
     /// The space under the slider, as under the first screen's button. One line is always in it, so nothing moves.
     private static let underSlider: CGFloat = 40
+    /// How long "Connected" is read before the page moves on.
+    private static let readable = Duration.seconds(0.9)
 
     private static let slider = SlideToConfirm.Words(
         label: "slide to connect", working: "Connecting", done: "Connected", name: "Connect Gmail",
@@ -24,6 +27,7 @@ struct ConnectGmailPage: View {
             ScrollView {
                 words
                     .padding(.horizontal, Self.sides)
+                    .padding(.bottom, 26)
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .bottom)
             }
             .scrollBounceBehavior(.basedOnSize)
@@ -35,7 +39,6 @@ struct ConnectGmailPage: View {
         }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 0) {
-                startAgain
                 SlideToConfirm(
                     words: Self.slider, knob: .gmailLogo, phase: phase, grabbed: { problem = nil }, action: start
                 )
@@ -59,16 +62,6 @@ struct ConnectGmailPage: View {
                 .foregroundStyle(Color(.inkSoft))
         }
         .multilineTextAlignment(.center)
-    }
-
-    /// Its room is kept while it is away.
-    private var startAgain: some View {
-        SmallButton("Start again") { phase = .ready }
-            .opacity(phase == .done ? 1 : 0)
-            .disabled(phase != .done)
-            .accessibilityHidden(phase != .done)
-            .animation(.easeOut(duration: 0.25), value: phase)
-            .padding(.vertical, 12)
     }
 
     private var note: some View {
@@ -100,6 +93,12 @@ struct ConnectGmailPage: View {
         guard !Task.isCancelled else { return }
         problem = outcome.problem
         phase = outcome.problem == nil ? .done : .ready
-        if let problem { AccessibilityNotification.Announcement(problem).post() }
+        if let problem {
+            AccessibilityNotification.Announcement(problem).post()
+            return
+        }
+        try? await Task.sleep(for: Self.readable)
+        guard !Task.isCancelled else { return }
+        finish()
     }
 }

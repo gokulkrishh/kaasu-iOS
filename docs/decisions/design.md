@@ -324,3 +324,28 @@ That is fine on the owner's own phone. As it stands it does not follow Google's 
 - **Apple's guideline 5.2.1** says the same of any company's marks, as "No bank's name before sign-in" records.
 
 Proposed, for before a public release: ask Google, or put a plain envelope on the knob and keep the name Gmail in words, with the real sign-in opening Google's own page. Until then kaasu's own name and wallet stay more in sight than the logo, which is one small mark on one control.
+
+## A demo that works on made-up data, starting with the main page (owner, 30 Dec 2026)
+
+"lets build a demo app. We will think of gmail and how to get data later", "nothing will connect to gmail for now", "we will keep the page", "after login which will simply work in local", "no db or anything for now".
+
+So kaasu works from the first screen to the main page on the made-up data, page by page as before. There is no server, no database and no Gmail. After Sign in with Apple comes the Connect Gmail page, and after its slide the main page. This replaces "Only the icon and the first screen, for now".
+
+The main page is in direction A, Quiet, which the owner picked from the canvas: one number, the wallet, and five lines that open. It is dark only and in Geist, the words on the leather too.
+
+Proposed:
+
+- **What is on it, from the top:** net worth with this month's change, in green with an arrow when it went up (`Gain`), the wallet with its dues, then Bank, Spent in December, Investments, Things you own and Loans. No card is drawn behind anything: the page is black, with words and hairlines.
+- **A line opens in place** to its items and one note on where the figures came from. Several can be open at once. The rule of 3 items and "Show more" holds, and Spent shows the latest five expenses. Opening is felt as a selection tick, and with Reduce Motion nothing moves.
+- **What is left out for now:** the emails to review, Search, the card page, the bars by month and the figure for bank and investments after dues. A tap opens and closes the wallet, and a card in it opens nothing yet. The files of the other pages stay.
+- **The notes' wording,** made up like the figures, in `SampleData`. A note that names an amount is hidden with the rest, which hides its dates too.
+- **Two more made-up expenses,** Rent, ₹18,000 on 1 December, and Electricity, ₹4,772 on 6 December, so the month's expenses add up to the ₹48,320 the page says. A test keeps it so, and another that net worth is the sum of its parts.
+- **At the largest text sizes** a line's name goes above its total, and a Card dues line comes first, since the words on the leather don't grow.
+- **The menu and the lock are back** as they were: the eye, "Lock with Face ID", and Sign out, which asks first. Amounts are asterisks while they are hidden and whenever the app isn't in front.
+
+Proposed, for the way in:
+
+- **From Connected to the main page:** "Connected" stays for 0.9 seconds, then the main page fades in. The page moves on by itself, so "Start again" is gone. This replaces what "Slide to connect Gmail, a sample for now" says about it.
+- **How the slide feels:** letting go at the end is a firm tap, and the success haptic now comes with "Connected".
+- **It is asked once.** One switch saved on the iPhone says the page has been passed, so the next launch goes to the main page. Nothing else is saved. Signing out clears it and the lock, and so does Apple saying the owner no longer uses their sign-in here.
+- **The splash** ends on the main page's wallet, with the owner's own cards tucked in. For the Connect Gmail page it still only fades.

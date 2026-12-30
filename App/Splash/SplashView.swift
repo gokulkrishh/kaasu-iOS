@@ -3,15 +3,21 @@ import SwiftUI
 /// Three cards drop into the leather wallet, then the wallet moves to its place on the first screen (`SplashTimeline`).
 /// It starts as the launch picture, the empty wallet in the middle of the screen, and ends as that screen's own
 /// wallet, so neither hand-over shows. The cards land as a stack standing out of the wallet, each a little lower than
-/// the last (owner, 29 Dec 2026). A tap skips it. Signed in there is no wallet to end on for now, so no card falls: the
-/// launch picture's empty wallet fades out to the page.
+/// the last (owner, 29 Dec 2026), and slide in later; on the main page only their tops show. A tap skips it.
 struct SplashView: View {
+    enum Ending {
+        /// The first screen: plain cards, with no bank's mark, standing out of the wallet.
+        case open
+        /// The main page: the owner's own cards, tucked in.
+        case closed
+        /// A page with no wallet to end on. No card falls: the launch picture's empty wallet fades out.
+        case fade
+    }
+
     let cards: [CreditCard.Art]
     /// The first screen's wallet, in the window. Zero until it is laid out.
     let home: CGRect
-    /// Before sign-in the cards are plain, with no bank's mark, and land as the open stack. Both are as the first
-    /// screen has them.
-    let isSignedIn: Bool
+    let ending: Ending
     let settle: () -> Void
     let finish: () -> Void
 
@@ -35,7 +41,7 @@ struct SplashView: View {
             .impact(flexibility: .solid, intensity: SplashTimeline.strength(count - 1))
         }
         .task {
-            guard !isSignedIn else {
+            guard ending != .fade else {
                 withAnimation(.easeOut(duration: 0.35)) { finish() }
                 return
             }
@@ -59,7 +65,7 @@ struct SplashView: View {
 
     private func wallet(at time: Double, in screen: CGSize) -> some View {
         let closed = WalletPose.closed(cards.count)
-        let end = isSignedIn ? closed : WalletPose.open(cards.count)
+        let end = ending == .open ? WalletPose.open(cards.count) : closed
         // The launch picture has the empty pocket where the closed wallet's would be, in the middle of the screen. The
         // pocket stays there while the cards fall, whichever way they end.
         let pocket = (screen.height - closed.height) / 2 + closed.pocket
@@ -79,7 +85,7 @@ struct SplashView: View {
                 mix(above, end.cards[index], SplashTimeline.fallen(index, at: time)) + press * 0.6
         }
         return WalletArt(
-            cards: cards, pose: pose, plain: !isSignedIn, scale: scale,
+            cards: cards, pose: pose, plain: ending == .open, scale: scale,
             tilt: cards.indices.map { SplashTimeline.tilt($0, at: time) }, press: press, shadow: part
         ) { EmptyView() }
         .offset(x: mix(middle.minX, target.minX, part), y: mix(middle.minY, target.minY, part))

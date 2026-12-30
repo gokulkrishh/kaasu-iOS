@@ -135,7 +135,7 @@ struct WalletView: View {
             if let next = cards.first {
                 VStack(alignment: .trailing, spacing: 2) {
                     Text("Next, \(next.dueDate.short)")
-                    PrivateText(next.due.text).fontWeight(.semibold)
+                    PrivateText(next.due.text).font(font(15, .semibold))
                 }
                 .font(font(15))
             }
@@ -157,11 +157,11 @@ struct WalletView: View {
                         .frame(width: 27 * scale, height: 17 * scale)
                         .clipShape(.rect(cornerRadius: 2 * scale))
                         .accessibilityHidden(true)
-                    Text("\(Text(card.name).fontWeight(.semibold)) \(card.lastFour)")
+                    Text("\(Text(card.name).font(font(15, .semibold))) \(card.lastFour)")
                     Spacer(minLength: 4)
                     Text(card.dueDate.short).font(font(13))
                     PrivateText(card.due.text)
-                        .fontWeight(.semibold)
+                        .font(font(15, .semibold))
                         .frame(minWidth: 62 * scale, alignment: .trailing)
                 }
                 .frame(height: 30 * scale)
@@ -185,8 +185,8 @@ struct WalletView: View {
         .frame(maxHeight: .infinity, alignment: .top)
     }
 
-    private func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        .system(size: size * scale, weight: weight)
+    private func font(_ size: CGFloat, _ face: Typeface = .regular) -> Font {
+        face.font(fixed: size * scale)
     }
 }
 

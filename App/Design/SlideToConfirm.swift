@@ -73,7 +73,8 @@ struct SlideToConfirm: View {
         }
         .sensoryFeedback(.impact(weight: .light), trigger: isFarEnough) { _, isFar in isFar }
         .sensoryFeedback(.impact(flexibility: .soft), trigger: landings)
-        .sensoryFeedback(.success, trigger: confirms) { _, count in count > 0 }
+        .sensoryFeedback(.impact(flexibility: .rigid), trigger: confirms) { _, count in count > 0 }
+        .sensoryFeedback(.success, trigger: phase) { _, phase in phase == .done }
         .accessibilityElement()
         .accessibilityLabel(words.name)
         .accessibilityValue(spokenState)

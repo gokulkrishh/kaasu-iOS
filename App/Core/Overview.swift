@@ -13,6 +13,7 @@ nonisolated struct Overview: Sendable {
     var loans: [Holding]
     /// Emails that need an answer from the owner.
     var reviews: [ReviewItem]
+    var notes: LedgerNotes
 
     var cardDues: Money { cards.map(\.due).total }
     var banksTotal: Money { banks.map(\.balance).total }

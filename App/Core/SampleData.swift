@@ -77,8 +77,14 @@ nonisolated extension Overview {
                     id: "13", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
                     date: Day(2026, 12, 8), amount: .rupees(729)),
                 Expense(
+                    id: "16", merchant: "Electricity", category: .bills, paidWith: "HDFC Bank",
+                    date: Day(2026, 12, 6), amount: .rupees(4_772)),
+                Expense(
                     id: "14", merchant: "Decathlon", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 12, 4), amount: .rupees(4_500)),
+                Expense(
+                    id: "17", merchant: "Rent", category: .bills, paidWith: "HDFC Bank", date: Day(2026, 12, 1),
+                    amount: .rupees(18_000)),
                 Expense(
                     id: "15", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
                     date: Day(2026, 11, 28), amount: .rupees(540)),
@@ -117,5 +123,15 @@ nonisolated extension Overview {
                 inRupees: .rupees(10_800)),
             ReviewItem(
                 id: "d", from: "HDFC Bank", date: Day(2026, 12, 18), question: .ownAccount, amount: .rupees(5_000)),
-        ])
+        ],
+        notes: LedgerNotes(
+            bank: .init(
+                text: "From alerts, 29 Dec. Wise from a file added 20 Dec, \(Money.dollars(640).text).",
+                showsAmount: true),
+            investments: .init(text: "Prices from 28 Dec. EPF and PPF are calculated."),
+            things: .init(
+                text: "Land at what you paid. Estimate today \(Money.rupees(2_950_000).text(estimate: true)). "
+                    + "Car from its insurance, March 2026.",
+                showsAmount: true),
+            loans: .init(text: "Next EMI 5 Jan, \(Money.rupees(14_200).text).", showsAmount: true)))
 }
