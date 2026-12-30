@@ -106,6 +106,11 @@ Read this before any UI work, and add each new correction.
 92. **Connect Gmail has the three dots, with Settings and Sign out**, where its Sign out button was: "show dot doot and settings and sigout here pls" (30 Dec 2026). They are home's, in the same place. Since correction 93 they are a Settings button.
 93. **The top right is a Settings button, with no menu**: "remove signout from dddot ddot dot meny and keep only settings icon" (30 Dec 2026). A gear, on home and on Connect Gmail. A tap opens Settings, and Sign out is only in Settings.
 94. **A swipe on the activity goes to the next card too**, as one on the cards does: "swiping activity shouls also swipe the cards to next one" (30 Dec 2026).
+95. **The line round a card being scanned stands still, and is thick**: "The scanning is like bit of wobbly, even though the camera is pointed and not shaking. The lines forming the card is very thin." (30 Dec 2026). White, turning green as it closes.
+96. **The camera is steady in a hand that shakes**: "Let's make the camera stable even if I shake, so that scanning is easy." (30 Dec 2026). Shaking makes a scan slower, never impossible.
+97. **Add card's button says what is happening**: "Reading card", "Processing", then "Add to wallet", with words that roll as a counter does, and "somewhat yellowish to green once it's processed, and then it changes to blue" (30 Dec 2026).
+98. **The note about the photos is under the button, not above it**: "photos are processed on device. Should be below the add wallet button." (30 Dec 2026).
+100. **The network is read from the scan, not asked for**: "you're asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning." (30 Dec 2026).
 
 ## Colours
 

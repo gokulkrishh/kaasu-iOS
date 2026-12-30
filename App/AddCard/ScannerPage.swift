@@ -19,9 +19,6 @@ struct ScannerPage: View {
     /// The camera's place on the screen, all of it.
     @State private var screen = CGSize.zero
     @State private var takes = 0
-    #if DEBUG
-        @State private var sample: UIImage?
-    #endif
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -40,7 +37,7 @@ struct ScannerPage: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                lens(in: proxy.size)
+                CameraPicture(camera: camera)
                 LinearGradient(
                     stops: [
                         .init(color: .black.opacity(0), location: 0.45),
@@ -56,7 +53,7 @@ struct ScannerPage: View {
                 if let flying { flight(flying) }
             }
             .onChange(of: proxy.size, initial: true) { screen = $1 }
-            .animation(.linear(duration: 0.08), value: sight?.quad)
+            .animation(.linear(duration: 0.1), value: sight?.quad)
             .animation(.linear(duration: 0.1), value: sight?.progress)
         }
         .ignoresSafeArea()
@@ -71,19 +68,6 @@ struct ScannerPage: View {
     }
 
     // MARK: The camera
-
-    @ViewBuilder private func lens(in size: CGSize) -> some View {
-        #if DEBUG
-            if let sample {
-                Image(uiImage: sample).resizable().scaledToFill().frame(width: size.width, height: size.height)
-                    .clipped()
-            } else {
-                CameraPicture(session: camera.session)
-            }
-        #else
-            CameraPicture(session: camera.session)
-        #endif
-    }
 
     private func open() async {
         #if DEBUG
@@ -122,7 +106,7 @@ struct ScannerPage: View {
             withAnimation(.easeOut(duration: 0.25)) { front = taken }
             camera.look(for: taken.glance)
             #if DEBUG
-                if sample != nil { pretend(.back) }
+                if DebugLaunch.samplesCard { pretend(.back) }
             #endif
         } else if let front {
             withAnimation(.easeOut(duration: 0.25)) { back = taken }
@@ -137,7 +121,6 @@ struct ScannerPage: View {
             guard let picture = UIImage(named: side == .front ? "SampleCardFront.jpg" : "SampleCardBack.jpg"),
                 let image = CIImage(image: picture)
             else { return }
-            withAnimation(.easeOut(duration: 0.3)) { sample = picture }
             camera.pretend(image)
         }
     #endif
@@ -210,7 +193,7 @@ struct ScannerPage: View {
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 24)
-        .padding(.bottom, 20)
+        .padding(.bottom, AddCardFoot.bottom)
     }
 
     private var isStuck: Bool { access == .noCamera }
@@ -228,17 +211,14 @@ struct ScannerPage: View {
 
     /// The button is always there, and can be used once the front is taken (owner, 30 Dec 2026).
     private var bottom: some View {
-        VStack(spacing: 14) {
-            Label("Stays on this iPhone.", systemImage: "lock")
-                .font(Typeface.regular.font(15))
-                .foregroundStyle(Color(.inkSoft))
-                .lineLimit(1)
+        VStack(spacing: AddCardFoot.spacing) {
             SmallButton("Skip the back") {
                 guard let front else { return }
                 camera.stop()
                 done(front, nil)
             }
             .disabled(front == nil || back != nil || flying != nil)
+            AddCardNote("Stays on this iPhone")
         }
         .padding(.top, 22)
     }
@@ -299,18 +279,21 @@ struct ScannerPage: View {
     }
 }
 
-/// The line round the card: faint all the way, and bright as far as it has closed.
+/// The line round the card: thick and white from when the card is found, and green as far as it has closed. All green is
+/// when the picture is taken. A dark line under it shows it on a white card and a white table too.
 private struct CardLine: View {
     let quad: CardQuad
     let progress: Double
 
     var body: some View {
         let shape = CardOutline(quad: quad)
+        let width: CGFloat = 6.5
         ZStack {
-            shape.stroke(.white.opacity(0.4), lineWidth: 2.5)
+            shape.stroke(.black.opacity(0.35), lineWidth: width + 3)
+            shape.stroke(.white, lineWidth: width)
             shape.trim(from: 0, to: progress)
-                .stroke(.white, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                .shadow(color: .white.opacity(0.7), radius: 8)
+                .stroke(Color(.gain), style: StrokeStyle(lineWidth: width, lineCap: .round))
+                .opacity(progress > 0 ? 1 : 0)
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
@@ -356,20 +339,21 @@ nonisolated private struct CardOutline: Shape {
     }
 }
 
-/// The camera's own picture.
+/// The camera's picture. It shows the very frames the card is looked for in, so the line is always on the card, also
+/// when the picture is held steady. Apple's own preview has a steadying of its own, which can be cut differently.
 private struct CameraPicture: UIViewRepresentable {
-    let session: AVCaptureSession
+    let camera: CardCamera
 
     final class Screen: UIView {
-        override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
-        var preview: AVCaptureVideoPreviewLayer? { layer as? AVCaptureVideoPreviewLayer }
+        override class var layerClass: AnyClass { AVSampleBufferDisplayLayer.self }
+        var display: AVSampleBufferDisplayLayer? { layer as? AVSampleBufferDisplayLayer }
     }
 
     func makeUIView(context: Context) -> Screen {
         let screen = Screen()
         screen.backgroundColor = .black
-        screen.preview?.videoGravity = .resizeAspectFill
-        screen.preview?.session = session
+        screen.display?.videoGravity = .resizeAspectFill
+        if let display = screen.display { camera.show(on: display.sampleBufferRenderer) }
         return screen
     }
 

@@ -525,7 +525,7 @@ After scanning a real card: "scannign u9 is good but i dont like after. UI is no
 - **What it is stands in a list** under the card: Bank, Card, Kind, Network, Last four digits. The loose grid is out: "I dont like this ui, its bad i guess. i mean how e represt the values". What is missing says "Add" in blue.
 - **One left edge** for the card, the list and the button.
 - **The button is always there**, and disabled until it can be used: "Add to wallet" here and "Skip the back" on the scanner.
-- **One line above the button**: "text above button should be 1 liner". It says "Photos are processed on device", in the owner's words.
+- **One line, under the button** (above it at first; "The scanner is steady, and its button says what is happening", below): "text above button should be 1 liner". It says "Photos are processed on device", in the owner's words.
 - **The back is used too.** A tap on the card turns it over, as on its own page. The back's colour is from the photo of the back, and a number printed there gives the last four digits.
 - The scanning and the drop into the wallet stay as they were: both were liked.
 
@@ -536,7 +536,25 @@ Proposed:
 - A fine pattern over the whole card is kept, and fades out where the number, the words and the chip are: continued through them, its icons and rings came out broken. A card covered by a picture keeps the picture, continued from what is round the number, which can show as soft patches. Very faint lines are lost.
 - A bank or a card name kaasu doesn't know is left off the face, as it can't be told from a person's name. When the owner types it in the list, the card is drawn again with it. The photos stay in memory until the page closes, for this.
 - A word whose letters can't be told from a busy picture is set in Geist.
-- The network is what is seen on the front: its word, or Mastercard's circles. Only then does the number's first digits say it. The back's small print doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
+- The network is found from the scan, not asked for: "asking me whether it's Maestro or Visa or anything like that, but it should be easy to identify as well when it's scanning" (owner, 30 Dec 2026). First what is plain on the front: its word, or Mastercard's circles. Then the number's first digits, on either side, also of a worn number of which only the start was read (`CardNumber.network`). Then the mark, looked for closely in the corners of both sides, with a letter allowed to be off (`CardWords.mark`). It is asked for only when all of these fail. Small print on the back doesn't count. A number that can't belong to the network seen was misread, and the last four digits are asked for. The first real scan said Visa on a Mastercard.
+
+## The scanner is steady, and its button says what is happening (owner, 30 Dec 2026)
+
+After scanning with build 23: "The scanning is like bit of wobbly, even though the camera is pointed and not shaking. The lines forming the card is very thin. Maybe we can make it thick or different color." "Let's make the camera stable even if I shake, so that scanning is easy." And on the page after it: "Add to wallet should be reading card and proiessing and change to add to wallet it shoudl counter like sniamaiton to move up or down". "Maybe somewhat yellowish to green once it's processed, and then it changes to blue. And photos are processed on device. Should be below the add wallet button."
+
+- **The line stands still on the card** (`SteadyQuad`): it takes the middle of the last five frames, hardly moves for a small change, follows a real one, and ignores a frame that shows something else or nothing.
+- **It is thick**: white, turning green as it closes, with a dark edge so it shows on a white card.
+- **The camera's picture is held steady** by the system's own video stabilisation.
+- **One button says how far the card is**: "Reading card" and "Processing" in yellow, green as the finished card appears, then "Add to wallet" in blue. The old words roll up and out as the new ones come from below.
+- **The note is under the button**, on the scanner too, so that the button is in one place on both.
+
+Proposed:
+
+- Shaking no longer takes the line back, it only waits. The sharpest frame from while the line closed is the picture, not the last one (`CardCatch.Verdict`). It waits 1.2 seconds at most for the camera to be in focus.
+- Up to five pictures of a side are taken, the sharpest of each fifth of the 0.9 seconds it is held, with the light and white balance locked meanwhile (`CardSide.frames`). A reflection is in another place in each, so the drawing can leave it out. Like the photo, they stay in memory only until the page closes.
+- An exposure is 1/60 second at most, against blur. In a dark room the picture has more grain.
+- The page shows the same frames the card is looked for in (`AVSampleBufferDisplayLayer`), not Apple's preview layer, so the line can't be beside the card. Stabilisation is "low latency" where the camera has it, else "standard", which Apple says adds some delay. The cinematic ones are left out for theirs.
+- A card with something missing goes from yellow to a grey "Add to wallet", without green, which would say all is well.
 
 ## Add card is a scanner for both sides (owner, 30 Dec 2026)
 

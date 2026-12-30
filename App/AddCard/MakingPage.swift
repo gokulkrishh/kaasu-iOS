@@ -19,6 +19,8 @@ struct MakingPage: View {
     /// When the reading began, and when the making does.
     @State private var began = Date.now
     @State private var making: Date?
+    /// The photos are read, and the card is being made from them.
+    @State private var isProcessing = false
     @State private var isDone = false
     @State private var isFlipped = false
     /// An iPhone SE has no room to spare. Drawn a little closer it all fits, without scrolling.
@@ -82,6 +84,7 @@ struct MakingPage: View {
         // Taken upside down, it is turned the right way up here, before the line has gone far.
         if read.front.face != front.face { withAnimation(.smooth(duration: 0.4)) { photo = read.front.face.image } }
         self.read = read
+        isProcessing = true
         if let large = read.front.fine.image {
             hint = await CardModel.hint(front: large, words: read.frontLines, back: read.backLines)
         }
@@ -290,31 +293,33 @@ struct MakingPage: View {
 
     // MARK: Under it all
 
-    /// The note is one line, and the button is always there, disabled until the card has all it needs (owner, 30 Dec
-    /// 2026).
+    /// The button says how far the card is, and is always there: it can be used once the card has all it needs. The note
+    /// is one line, under it (owner, 30 Dec 2026).
     private var keep: some View {
-        VStack(spacing: isShort ? 12 : 14) {
-            Text(isDone ? "Photos are processed on device" : making == nil ? "Reading the card" : "Making your card")
-                .font(Typeface.regular.font(14, relativeTo: .footnote))
-                .foregroundStyle(Color(.inkSoft))
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .contentTransition(reduceMotion ? .opacity : .numericText())
-                .animation(.smooth(duration: 0.35), value: isDone)
-                .animation(.smooth(duration: 0.35), value: making)
+        VStack(spacing: AddCardFoot.spacing) {
             Button(action: add) {
-                Text("Add to wallet")
+                RollingWords(words: words)
                     .font(Typeface.semibold.font(17, relativeTo: .headline))
+                    .foregroundStyle(inkOnButton)
                     .frame(maxWidth: .infinity, minHeight: 38)
             }
             .buttonStyle(.glassProminent)
             .buttonBorderShape(.capsule)
-            .disabled(!isDone || !draft.isComplete)
+            .tint(tint)
+            // Grey only when something is missing. While it works it keeps its colour, and does nothing.
+            .disabled(isDone && !draft.isComplete)
+            .allowsHitTesting(isDone)
+            .accessibilityRemoveTraits(isDone ? [] : .isButton)
+            .animation(.smooth(duration: 0.5), value: isDone)
+            .animation(.smooth(duration: 0.5), value: draft.isComplete)
+            // Green comes slowly, as the card does.
+            .animation(.easeInOut(duration: reduceMotion ? 0.3 : CardMaking.length * 0.8), value: making)
+            AddCardNote("Photos are processed on device")
         }
         .frame(maxWidth: 460)
         .padding(.horizontal, Self.margin)
         .padding(.top, 8)
-        .padding(.bottom, isShort ? 16 : 24)
+        .padding(.bottom, AddCardFoot.bottom)
         .frame(maxWidth: .infinity)
         // With large text the list scrolls, and goes out of sight under this.
         .background(alignment: .top) {
@@ -329,7 +334,22 @@ struct MakingPage: View {
         }
     }
 
+    private var words: String { isDone ? "Add to wallet" : isProcessing ? "Processing" : "Reading card" }
+
+    /// Yellow while it works, green as the finished card appears, and blue when it can be added. A card with something
+    /// missing stays yellow until the end, as green would say that all is well.
+    private var tint: Color {
+        if isDone { return .accentColor }
+        return Color(making != nil && draft.isComplete ? .gain : .busy)
+    }
+
+    /// Dark on yellow and green. The system's own on blue, and on grey.
+    private var inkOnButton: AnyShapeStyle {
+        isDone ? AnyShapeStyle(draft.isComplete ? Color.white : Color(.inkSoft)) : AnyShapeStyle(Color(white: 0.08))
+    }
+
     private func add() {
+        guard isDone, draft.isComplete else { return }
         guard let made, let artwork, let card = AddedCard(draft: draft, backTone: made.backTone) else { return }
         // Drawn once at three pixels a point, words and all, and kept as a picture from then on.
         let picture = ImageRenderer(
