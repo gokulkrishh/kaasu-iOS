@@ -79,6 +79,10 @@ Read this before any UI work, and add each new correction.
 67. **Values in a list line up**, also where only one row has a sign after its value: "alignment is missing in apple account" (30 Dec 2026).
 68. **A hidden amount has no currency sign**, only its asterisks: "when hidden remove the currentcy as well" (30 Dec 2026).
 69. **No line between Settings and Sign out in the menu**: "and remove the line in setting butotn popover" (30 Dec 2026).
+70. **A card's page has today, this week and this month, a title, and a symbol on each row**: "This should also use today, this week, this month. And title is missing, activity, and the icon is also missing." (30 Dec 2026).
+71. **Going to the next card doesn't roll or cross-fade the text**: "the activity for the cards when I swipe to next card is not good" (30 Dec 2026). Each card's list moves with it.
+72. **Sort and filter are beside "Activity", and search is at the top right.** This replaces 51: "let's show the sort and filter on the right side of activity title", "and move the search to where sorting and filter is there" (30 Dec 2026).
+73. **Sort reads Newest, Oldest, Highest, Lowest**: "Sort should be newest, oldest, highest, lowest." (30 Dec 2026).
 
 ## Colours
 

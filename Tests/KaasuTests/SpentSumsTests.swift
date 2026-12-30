@@ -32,6 +32,16 @@ struct SpentSumsTests {
         #expect(sums(from: 3) == [2_418, 2_418, 48_320])
     }
 
+    /// The same three sums, over one card's own expenses.
+    @Test(arguments: [
+        ("regalia", [1_932, 1_932, 21_340]), ("millennia", [0, 1_179, 1_179]), ("swiggy", [0, 0, 1_695]),
+    ])
+    func oneCard(id: String, expected: [Int]) throws {
+        let card = try #require(sample.cards.first { $0.id == id })
+        let sums = SpentSums(sample.history(of: card).expenses, today: sample.today, firstWeekday: sunday)
+        #expect([sums.today, sums.week, sums.month].map { $0.minorUnits / 100 } == expected)
+    }
+
     @Test func tomorrowCountsNowhere() {
         var expenses = sample.spending.expenses
         expenses.append(
