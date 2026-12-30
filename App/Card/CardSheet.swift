@@ -7,6 +7,10 @@ struct CardSheet: View {
     let history: CardHistory
     let today: Day
     let typed: String
+    /// What the words typed were read as, when they aren't looked for as they are.
+    let filter: SpendFilter?
+    /// The words are with the model on the iPhone.
+    let isAsking: Bool
     /// The search field is in use.
     let isSearching: Bool
     let sort: CardHistory.Sort
@@ -31,7 +35,7 @@ struct CardSheet: View {
             if history.expenses.isEmpty {
                 nothingYet
             } else {
-                rows(history.groups(search: typed, sort: sort, only: category))
+                rows(history.groups(search: typed, as: filter, sort: sort, only: category))
             }
         }
         .padding(.top, 8)
@@ -44,6 +48,7 @@ struct CardSheet: View {
         let fades = reduceMotion && isSearching
         return ZStack(alignment: .top) {
             VStack(spacing: 0) {
+                if let filter { ReadAs(text: filter.text(today: today)) }
                 ForEach(groups) { group in
                     let fold = CardHistory.fold(
                         group, isOpen: openMonths.contains(group.id), search: typed, only: category)
@@ -64,7 +69,7 @@ struct CardSheet: View {
                     }
                 }
                 if groups.isEmpty {
-                    Text("Nothing matches.")
+                    Text(isAsking ? "Looking…" : "Nothing matches.")
                         .font(Typeface.regular.font(17))
                         .foregroundStyle(Color(.inkSoft))
                         .frame(maxWidth: .infinity, minHeight: 54)
@@ -117,6 +122,21 @@ extension View {
             .frame(height: isFolded ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
             .allowsHitTesting(!isFolded)
             .accessibilityHidden(isFolded)
+    }
+}
+
+/// What a search in plain words was read as, "Food, 21 to 27 Dec", so a wrong reading is easy to see. The field's own Clear
+/// takes it away.
+private struct ReadAs: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(Typeface.medium.font(17))
+            .foregroundStyle(Color(.ink))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 2)
+            .padding(.bottom, 10)
     }
 }
 

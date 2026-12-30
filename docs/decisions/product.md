@@ -72,3 +72,18 @@ Open: an expense added by hand and then read from an email would count twice. Th
 "We don't want too many screens. Uh, Login, connecting, home page, details page. That's it. Maybe settings."
 
 So kaasu is sign-in, Connect Gmail, home, one details page, and maybe Settings. There are no separate Search and Needs review pages. Their files stay in the project, unused. The details page opens with a tap on a card in the wallet (see design.md).
+
+## Search reads plain words (owner, 30 Dec 2026)
+
+Asked what Apple's on-device model could do here, the owner picked three uses, one of them: "Searching in plain words, like 'food last week'."
+
+How it works (proposed, 30 Dec 2026):
+
+- It is the search already on a card's page, on that card's expenses. No new page and no new button. Whether it should look through every card is still a question for the owner.
+- The words as they are come first. A shop's name is found at once, as before.
+- When nothing has those words, plain rules read them (`App/Core/Search`): kinds of spend, shops, dates, amounts and refunds. "Shopping over 2000", "petrol in November", "10 to 20 Dec", "last 7 days".
+- Only a phrase of two words or more that the rules can't read goes to the model on the iPhone, half a second after the typing stops, for 3 seconds at most. An iPhone without Apple Intelligence has the rules alone.
+- The model puts the words into places (kind, shop, time, amount) and nothing more. It isn't given any expense. The rules' own reading stands, the calendar works out the days, a shop has to be one that was typed, and plain code finds the rows.
+- A small line over the list says what was understood: "Shopping, over ₹2,000".
+- "Not food" and "the biggest" can't be said as a filter, so they find nothing and aren't sent to the model.
+- "Last week" is the calendar's week, starting on the day the iPhone's settings say. "Past week" and "last 7 days" end today.
