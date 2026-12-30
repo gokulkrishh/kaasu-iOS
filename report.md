@@ -1,6 +1,21 @@
 # Report
 
-## Latest: build 11 is on the iPhone, with the name, the plus and add card (30 Dec 2026)
+## Latest: build 12 is on the iPhone, with every figure on home in sight (30 Dec 2026)
+
+The iPhone reads back 0.1.0, build 12. No dots, no swipe, and no tap changes anything under the wallet. Add card stays in, as it was already in build 11.
+
+- **iPhone 17 Pro, three cards** (`home-all.jpg`, `home-all-hidden.jpg`, `home-all-open.jpg`): all six tiles in sight, nothing scrolls. 23 points are left under the last tile.
+- **The line saying where the figures came from did not go in.** There is no room for it.
+- **Two spaces are 4 points smaller than the brief:** 27 over net worth where it said 31, and 19 over the tiles where it said 23. With the brief's own numbers the last tiles stood 15 points from the bottom edge, by the home bar.
+- **iPhone 17 Pro, four cards** (`home-all-four-cards.jpg`): the wallet stands lower with each card, so the last tile ends 9 points from the bottom edge, level with the home bar, and the page scrolls a little. All six are still in sight. Five cards were not tried.
+- **Small iPhone** (`home-all-small.jpg`, `home-all-small-scrolled.jpg`, both with four cards): the last row is under the edge, and the page scrolls to it. The name and the glass scroll with the page.
+- At a launch the wallet doesn't move and home's words fade in with no roll.
+
+**Not checked:** an iPhone 393 by 852 points, five cards or more, large text, VoiceOver itself. That the eye still rolls the figures was not looked at frame by frame: it hides and shows them.
+
+Head commit: 88e4b7f on claude/project-thread-egqr1m. On it: lint clean, 100 tests in 17 suites pass, the Simulator and iPhone builds pass. On the iPhone: build 12.
+
+## Before that: build 11 is on the iPhone, with the name, the plus and add card (30 Dec 2026)
 
 The iPhone reads back 0.1.0, build 11. No build with a blue plus was ever on it.
 
