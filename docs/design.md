@@ -63,6 +63,7 @@ Read this before any UI work, and add each new correction.
 51. **Sort and filter are two controls**: "can do sort and filter seperately?" They sit at the top right, and search stays at the bottom: "actually elts move this filter and sort top top and keep the search bar at the bottom" (30 Dec 2026).
 52. **The history fades out at the bottom of the screen**: "i lke the progressive blur here." (30 Dec 2026).
 53. **The Gmail slider is felt while it slides**, not only at its end: "I do like slide to conenct but haptis is missing for sliding" (30 Dec 2026).
+54. **Settings is a full sheet, and looks like a proper app's settings**: the account, privacy and terms, and the app's logo with its build number at the bottom. "Settings will be a full sheet drawer, right?", "Make it proper settings for app" (30 Dec 2026).
 
 ## Colours
 

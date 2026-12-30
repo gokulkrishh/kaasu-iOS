@@ -395,15 +395,20 @@ Proposed, what Settings holds: a sheet at half height that can be pulled to full
 
 At half height the system's own sheet is Liquid Glass, with home showing through it, and it has no background of ours. The close button is the system's glass too, as the lock's switch will be. The rows keep the standard grouped background and are not glass: Apple's Materials page says "Don't use Liquid Glass in the content layer".
 
-## Settings is a short glass sheet with two rows (proposed, 30 Dec 2026)
+## Settings is a full sheet (owner, 30 Dec 2026)
 
-Drawn two ways, with the owner's pick still to come. This is the one built: the sheet is only as tall as its rows, so there is no blank half and the wallet stays in sight. It replaces the half height above. The other drawing was a half sheet with a group for each row, like the iPhone's own Settings.
+"Settings will be a full sheet drawer, right? And we'll have account and some info about the app and the logo of the app in the bottom with some bill numbers, etc., privacy, terms and condition links, etc., etc. You can follow Apple's design guidelines. Make it proper settings for app. We can work on the settings. The details of the settings later, but settings page will be there and whatever I told you."
 
-- **Gmail, Connected**, with a small glass Disconnect. It asks once and goes back to the Connect Gmail page, still signed in. As a sample, it disconnects nothing real.
-- **Hide amounts at start** hides every amount each time kaasu opens, or comes back from the background, until the eye is tapped. It asks for no Face ID, and it is off until switched on. Signing out turns it off.
-- **The version** is one small line under the rows, which also says the amounts are made up.
+This replaces the half height above, and two drawings made the same day, a short sheet and a half sheet. "Bill numbers" is read as build numbers.
 
-Apple's [Settings page](https://developer.apple.com/design/human-interface-guidelines/settings) says to offer few settings. The sheet has one height, so it has no grabber: Apple asks for one only on a sheet that can be resized. It closes with the X or a swipe down.
+Proposed, what it holds, in Apple's own grouped form:
+
+- **Account:** Apple Account, "Signed in", as kaasu asks Apple for no name or email. Gmail, "Connected", with a small glass Disconnect that asks once and goes back to the Connect Gmail page. As a sample, it disconnects nothing real. Sign out, which asks first and is still in the menu too.
+- **Privacy:** Hide amounts at start hides every amount each time kaasu opens, or comes back from the background, until the eye is tapped. It asks for no Face ID and is off until switched on. Signing out turns it off.
+- **About:** Privacy Policy and Terms and Conditions. Neither is written, so each opens a page that says "Not written yet".
+- **At the bottom:** the app's icon, "kaasu", its line, and the version with the build number. "Every amount here is made up." is gone.
+
+At full height the system makes the sheet solid instead of clear glass. The buttons on it are still Liquid Glass.
 
 ## A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 

@@ -106,7 +106,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The look first, large text and VoiceOver later (owner, 30 Dec 2026)
 - Home is one number under the wallet (owner, 30 Dec 2026)
 - Settings sits above Sign out in the menu (owner, 30 Dec 2026)
-- Settings is a short glass sheet with two rows (proposed, 30 Dec 2026)
+- Settings is a full sheet (owner, 30 Dec 2026)
 - A tap on a card's name tucks it into the wallet (owner, 30 Dec 2026)
 - Apple's symbols for every icon (owner, 30 Dec 2026)
 - No 'Sample only' line (owner, 30 Dec 2026)
