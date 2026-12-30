@@ -7,7 +7,7 @@ The iPhone reads back 0.1.0, build 15.
 **Hidden amounts** (`home-three-hidden2.jpg`, `wallet-open-hidden.jpg`, `card-hidden.jpg`)
 
 - A currency sign right before a number goes with it, with or without a space. One place: `HiddenText.mask`.
-- Six expected values changed in `MoneyTests`, as every `₹****` or `$****` in them is now `****`. One was added: "€ 1,200.50 paid" gives "**** paid".
+- Seven expected values changed in `MoneyTests`, as every `₹****` or `$****` in them is now `****`. One was added: "€ 1,200.50 paid" gives "**** paid". "$7,000 at ₹90.00, 9:00 am" gives "**** at ****, **** am": the "am" is a word, so it stays.
 - Home, the open wallet, a card's page and its history read well. "Due on 12 Jan" stays. By the code, a card with nothing due keeps its "—". Settings shows no amount. Add card wasn't opened.
 - One thing to judge: without the ₹ beside them the asterisks look small for their place, most of all under "Today" and at the right edge of a list.
 
