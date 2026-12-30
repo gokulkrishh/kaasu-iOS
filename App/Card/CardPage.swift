@@ -6,6 +6,9 @@ import SwiftUI
 struct CardPage: View {
     let overview: Overview
     /// The card nearest the front, also during a swipe.
+    /// For the blur at the bottom.
+    @State private var screen: CGFloat = 0
+    @State private var keyboard: CGFloat = 0
     @State private var current: CreditCard.ID
     /// The card the last swipe ended on. The page is as tall as its list, and the search and the filter are for it, so
     /// neither changes in the middle of a swipe.
@@ -45,7 +48,6 @@ struct CardPage: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let under = SoftEdge.under(proxy.safeAreaInsets.bottom)
             ScrollView {
                 VStack(spacing: 0) {
                     // They fold away as one piece, so nothing in it passes over the rest.
@@ -58,11 +60,11 @@ struct CardPage: View {
                         categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
                             ?? [],
                         sort: $sort, category: $category)
-                    sheets(width: proxy.size.width, under: under)
+                    sheets(width: proxy.size.width)
                 }
                 .padding(.top, 8)
                 // The last row clears the soft edge.
-                .padding(.bottom, SoftEdge.depth - under + 10)
+                .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
             .scrollPosition($scroll)
             .onScrollGeometryChange(for: CGFloat.self) {
@@ -91,6 +93,7 @@ struct CardPage: View {
         // The page's own field, in the top bar's place and as tall. Apple's (`searchable`) also comes with a pull on the
         // page, which the owner doesn't want (30 Dec 2026), and one added only for a search goes to the bottom.
         .toolbarVisibility(isSearching ? .hidden : .automatic, for: .navigationBar)
+        .readsEdge(screen: $screen, keyboard: $keyboard)
         .safeAreaBar(edge: .top, spacing: 0) {
             if isSearching {
                 SearchBar(text: $typed) {
@@ -111,7 +114,7 @@ struct CardPage: View {
     }
 
     /// The front card's sheet and the ones beside it. The rest aren't made.
-    private func sheets(width: CGFloat, under: CGFloat) -> some View {
+    private func sheets(width: CGFloat) -> some View {
         let front = overview.cards.firstIndex { $0.id == current } ?? 0
         return SheetStack {
             ForEach(Array(overview.cards.enumerated()), id: \.element.id) { index, card in
@@ -119,7 +122,7 @@ struct CardPage: View {
                     CardSheet(
                         card: card, history: overview.history(of: card), today: overview.today,
                         typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
-                        category: card.id == landed ? category : nil, under: under
+                        category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
                     ) { remove(card.id) }
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)

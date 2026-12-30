@@ -692,7 +692,7 @@ Proposed:
 
 The owner on build 17: "In details page, the blurb in the bottom is missing." Read as the progressive blur they had liked there. It was the system's, and came with the search field. When the field moved to the top it went too, and the rows ran sharp to the edge.
 
-So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softensAtBottom`), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard.
+So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softensAtBottom`), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard, and rises and falls with it.
 
 - **It is the app's own, drawn with Metal.** The system's soft edge was tried first, with an empty bar at the bottom. A clear bar gets no edge at all, and one with something unseen in it only dims the words, and leaves them sharp.
 - **This departs from Apple's guidelines, by the owner's choice.** Scroll views says to use a scroll edge effect only behind floating controls, and that it isn't decoration.

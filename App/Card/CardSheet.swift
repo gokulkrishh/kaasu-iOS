@@ -12,8 +12,9 @@ struct CardSheet: View {
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
-    /// How far the page goes on under its safe area.
-    let under: CGFloat
+    /// The screen's height, and how much of it the keyboard covers.
+    let screen: CGFloat
+    let keyboard: CGFloat
     let remove: () -> Void
 
     @State private var asksToRemove = false
@@ -51,7 +52,7 @@ struct CardSheet: View {
                         .frame(maxWidth: .infinity, minHeight: 54)
                 }
             }
-            .softensAtBottom(under: under, reduceTransparency: reduceTransparency)
+            .softensAtBottom(screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
             .id(fades)
             .transition(.opacity)
         }
