@@ -6,14 +6,17 @@ import SwiftUI
 struct CardTopBar: View {
     @Binding var text: String
     let isSearching: Bool
-    /// The name of the card in front, when it can be removed.
-    let removable: String?
+    /// The card in front, when it can be removed.
+    let removable: CreditCard?
     let back: () -> Void
     let search: () -> Void
     let close: () -> Void
-    let remove: () -> Void
+    let remove: (CreditCard.ID) -> Void
 
     @State private var asksToRemove = false
+    /// The card the question is about. Confirm is heard only once the question has closed, and by then a swipe may have
+    /// brought another card to the front.
+    @State private var asked: CreditCard?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isTyping: Bool
@@ -64,8 +67,9 @@ struct CardTopBar: View {
 
     /// A piece of glass of its own, so a tap meant for Search can't hit it. It asks first, and the button there says Confirm,
     /// as at Sign out (owner, 30 Dec 2026).
-    private func removeButton(_ name: String) -> some View {
+    private func removeButton(_ card: CreditCard) -> some View {
         Button {
+            asked = card
             asksToRemove = true
         } label: {
             sign("trash")
@@ -73,9 +77,11 @@ struct CardTopBar: View {
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel("Remove card")
-        .confirmationDialog("Remove \(name)?", isPresented: $asksToRemove, titleVisibility: .visible) {
-            Button("Confirm", role: .destructive, action: remove)
-        } message: {
+        .confirmationDialog(
+            "Remove \((asked ?? card).name)?", isPresented: $asksToRemove, titleVisibility: .visible, presenting: asked
+        ) { asked in
+            Button("Confirm", role: .destructive) { remove(asked.id) }
+        } message: { _ in
             Text("Its picture is deleted from this iPhone.")
         }
     }

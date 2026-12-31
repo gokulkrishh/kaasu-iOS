@@ -5,6 +5,10 @@ import Observation
 /// at once (`SpendSearch`). The model on the iPhone is asked only when they can't, after a pause in the typing.
 @Observable
 final class SpendSearcher {
+    /// Off for build 26 (31 Dec 2026): measured on the Mac, 5 of 40 phrases showed a list nobody had asked for. The rules
+    /// still answer at once, and what they can't read is looked for as the words are.
+    private static let asksModel = false
+
     /// The words are with the model.
     private(set) var isAsking = false
     /// What the model made of a search, until the page closes. Nothing of it is saved.
@@ -17,7 +21,10 @@ final class SpendSearcher {
     }
 
     /// As the search field opens, so the model is loaded by the time it is needed.
-    func prepare() { model.prewarm() }
+    func prepare() {
+        guard Self.asksModel else { return }
+        model.prewarm()
+    }
 
     /// What to show for the words typed. Nil looks for the words as they are.
     func filter(_ typed: String, card: String, in history: CardHistory, today: Day, firstWeekday: Int) -> SpendFilter? {
@@ -33,7 +40,7 @@ final class SpendSearcher {
         let question = Question(typed: typed, card: card)
         // The words before these may have been stopped with the model still on them.
         isAsking = false
-        guard PhoneModel.isReady, answers[question] == nil,
+        guard Self.asksModel, PhoneModel.isReady, answers[question] == nil,
             case .unclear(let reading, asksModel: true) = SpendSearch(
                 typed, in: history, today: today, firstWeekday: firstWeekday)
         else { return }

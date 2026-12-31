@@ -43,6 +43,7 @@ Built on 30 Dec 2026 ("Lets do it", owner, on "Sorting spends into food, fuel, s
 - The model never adds up. Totals come from plain code.
 - **Measured** on the owner's Mac (31 Dec 2026, macOS 27.2.1, 119 shop names): the rules had 52 of 53 right. The model had 35 of the other 66 right, 18 left as Other and 13 wrong. It doesn't know most Indian shops, so the rules got about 300 more names that day, and other ways of asking are to be measured (`scripts/shops`). A person's name that is also a shop's, such as Sangeetha, isn't a rule by itself.
 - Salons are Health (proposed).
+- **The menu that takes the owner's word isn't in build 26** (31 Dec 2026). On the Mac each row's symbol drew as a yellow square with a red "not allowed" sign, and a tap opened nothing: the rows go through a `layerEffect` for the soft top and bottom, and SwiftUI can't draw a `Menu` inside one. `ActivityRow.hasMenu` is off and the menu's code is kept. It comes back with the symbols left in the softened rows and the menus laid over them, outside the effect.
 
 ## Family later (owner, 29 Dec 2026)
 
@@ -84,8 +85,17 @@ How it works (proposed, 30 Dec 2026):
 - It is the search already on a card's page, on that card's expenses. No new page and no new button. Whether it should look through every card is still a question for the owner.
 - The words as they are come first. A shop's name is found at once, as before.
 - When nothing has those words, plain rules read them (`App/Core/Search`): kinds of spend, shops, dates, amounts and refunds. "Shopping over 2000", "petrol in November", "10 to 20 Dec", "last 7 days". One wrong letter in a long word is forgiven.
-- When the rules read everything but a few words, and have no kind or shop yet, those words alone go to the model on the iPhone: "pizza nights". It says which kind of spend they are, or none. That is half a second after the typing stops, for 3 seconds at most. An iPhone without Apple Intelligence has the rules alone.
+- When the rules read everything but a few words, and have no kind or shop yet, those words alone go to the model on the iPhone: "pizza nights". It says which kind of spend they are, or none. That is half a second after the typing stops, for 3 seconds at most. An iPhone without Apple Intelligence has the rules alone. Since build 26 every iPhone has: "Search asks no model for now", below.
 - The model gives no date, amount or shop. It did until 31 Dec 2026, when 20 phrases were tried on a Mac: 11 were right, and four of the rest came back with a kind or a month nobody had typed, which hides spends without a word.
 - What can't be read is never left out in silence. "Diwali shopping", "start of December", "not food" and "the biggest" find nothing.
 - A small line over the list says what was understood: "Shopping, over ₹2,000".
 - "Last week" is the calendar's week, starting on the day the iPhone's settings say. "Past week" and "last 7 days" end today.
+
+## Search asks no model for now (proposed, 31 Dec 2026)
+
+The owner said yes to search in plain words with Apple's on-device model (above). Since build 26 only the rules answer, and the owner was told so with the build.
+
+- **Why.** On the Mac, on 31 Dec 2026, 40 phrases were tried with the model that only names a kind of spend. 33 were right. Five came back with a kind that wasn't asked for: "ravi last month" showed November's food. A list like that leaves spends out without a word, which is worse than finding nothing. The model was to be switched off unless that count was near 0.
+- **What the owner sees.** Words the rules can't read find nothing. "Pizza nights" and "tablets for my cold" were read by the model, and aren't now. The rules get more everyday words instead.
+- **How.** One switch, `SpendSearcher.asksModel`. The model's code and its measure (`scripts/search/run.sh`) stay.
+- **It comes back** when the model says "none" for words that name no kind of spend, on the same 40 phrases.
