@@ -12,6 +12,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Straight to main (owner, 29 Dec 2026)
 - Development data (proposed, 29 Dec 2026)
 - Pull requests from the Claude project (owner, 29 Dec 2026)
+- The app is not being built any further (owner, 31 Dec 2026)
 
 ## [Product](decisions/product.md)
 
@@ -160,3 +161,5 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - iOS 26 as the minimum (proposed, 29 Dec 2026)
 - The bundle ID (owner, 29 Dec 2026)
 - A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)
+- The repository goes public (owner, 31 Dec 2026)
+- The MIT licence (proposed, 31 Dec 2026)

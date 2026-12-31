@@ -23,3 +23,7 @@ Redacted samples and a test database. No AI tool touches live data.
 ## Pull requests from the Claude project (owner, 29 Dec 2026)
 
 In the kaasu project on Claude, the owner asked for work that ends in a pull request they can merge. So a thread there works on its own branch and doesn't push to `main`.
+
+## The app is not being built any further (owner, 31 Dec 2026)
+
+"i am not building this app any further". The README says so.
