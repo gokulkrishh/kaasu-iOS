@@ -7,7 +7,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 
 **Do**
 - Keep your financial data away from cloud AI. **[You]**
-- Read bank emails and statements with fixed rules, one parser per bank and email type. No AI. **[Proposed]**
+- Read bank emails with fixed rules first, one per bank and email type. Apple's on-device model helps with wording the rules don't know. **[You]** Plain code reads every amount, and what isn't certain is asked about. **[Proposed]**
 - Sort expenses with your own corrections first, then a merchant list, then rules. **[Proposed]**
 - If a merchant is still unknown, use Apple's on-device model where the iPhone supports it. Otherwise ask with one tap. **[Proposed]**
 - Put emails the parser can't read in a "needs review" list. **[Proposed]**
@@ -45,7 +45,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Lock the data key behind Face ID too, so the asterisks aren't the only protection. **[Proposed]**
 - Encrypt sensitive fields in the database, and keep the key outside the database. **[Proposed]**
 - Delete the raw email once it has been read correctly. **[Proposed]**
-- For cards, store only the bank, network, last four digits and a nickname. **[Proposed]**
+- For cards, store only the bank, network, last four digits, a nickname, and the card's face as kaasu drew it, with nothing private on it. **[Proposed]**
 
 **Don't**
 - Don't put amounts or email text in server logs or push notifications. **[Proposed]**
@@ -61,7 +61,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Show both purchase price and estimated value for land. **[You]** Count the purchase price in net worth. **[Proposed]**
 - Count a car or land purchase in that month's spending. **[You]**
 - Include loans and card dues. **[You]**
-- Show 3 items in every list, with Show more and Show less. **[You]**
+- Show 3 items in every list, with Show more and Show less. A month on a card's page shows 5. **[You]**
 - Show where each figure came from and when it was last updated. **[Proposed]**
 - Design for family accounts later. **[You]**
 - Use Apple's Metal for a few really good animations, including on cards and banks. **[You]** See "Animation plan" below.
@@ -73,6 +73,7 @@ Last updated 29 December 2026. The reasons are in [decisions](decisions.md).
 - Don't count card bill payments or transfers between your own accounts as spending. **[Proposed]**
 - Use Liquid Glass on every button. **[You]** Don't use it on balances, lists or charts. **[Proposed]**
 - Don't let an animation delay reading a balance. **[Proposed]**
+- Don't redraw, recolour or crop another company's logo, and don't put one in the app's icon. **[Proposed]**
 
 ## Animation plan
 
@@ -101,6 +102,7 @@ Everything here is **[Proposed]**, except that cards and banks get animation **[
 
 - Decide whether to register a company. You have none for now. **[You]** Apple's guidelines expect one for apps like this. **[Proposed]**
 - Don't use INDmoney data for other users without its written permission. **[Proposed]**
+- Get Google's yes for Gmail's logo on the slide to connect, or put a plain envelope there. The banks' and networks' marks on the cards need the same: permission, or a plainer drawing. **[Proposed]**
 - Get legal advice on India's data protection law before other people sign up. **[Proposed]**
 
 ## When we create the repo

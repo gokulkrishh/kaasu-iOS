@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Apple's privacy manifest. This version sends nothing and shows made-up data. It keeps Apple's ID for the owner in the
+<!-- Apple's privacy manifest. This version sends nothing and shows made-up data. A card
+     the owner scans is kept on the iPhone only, without its number. It keeps Apple's ID for the owner in the
      Keychain and the lock's two settings in UserDefaults, for this app alone (CA92.1). Update it when the app first
      talks to the server or uses another API Apple asks a reason for. -->
 <plist version="1.0">

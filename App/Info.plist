@@ -2,6 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
@@ -24,6 +26,8 @@
 	<false/>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>kaasu uses the camera to scan a card you add. The pictures stay on this iPhone.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>kaasu keeps your amounts hidden until Face ID knows it's you.</string>
 	<!-- Geist, and Anek Tamil for the Tamil word (App/Design/Typeface.swift). Both are under the SIL Open Font License,

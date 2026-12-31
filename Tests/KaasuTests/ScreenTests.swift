@@ -10,11 +10,12 @@ struct ScreenTests {
         let regalia = page.cards[0]
         #expect(page.expenses(on: regalia).map(\.amount).total == .rupees(21_340))
         #expect(page.nextBill(for: regalia) == .rupees(8_431))
-        #expect(regalia.dueDate.distance(from: page.today) == "in 14 days")
+        #expect(regalia.dueDate?.distance(from: page.today) == "in 14 days")
     }
 
     @Test(arguments: [
-        ("Swiggy", 1, 5, 2_721), ("november", 0, 1, 540), ("swiggy december", 0, 4, 2_181), ("Regalia", 1, 7, 21_340),
+        ("Swiggy", 1, 5, 2_721), ("november", 0, 9, 14_964), ("swiggy december", 0, 4, 2_181),
+        ("Regalia", 1, 15, 35_764),
         ("upi", 0, 3, 1_334), ("  ", 0, 0, 0), ("nobody", 0, 0, 0),
     ])
     func searchFinds(typed: String, cards: Int, expenses: Int, total: Int) {

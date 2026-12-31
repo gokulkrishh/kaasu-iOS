@@ -19,6 +19,15 @@ nonisolated struct Day: Hashable, Comparable, Sendable {
 
     var yearMonth: YearMonth { YearMonth(year: year, month: month) }
 
+    /// 1 for Sunday to 7 for Saturday.
+    var weekday: Int { Self.calendar.component(.weekday, from: date) }
+
+    func back(_ days: Int) -> Day {
+        let date = Self.calendar.date(byAdding: .day, value: -days, to: date) ?? date
+        let parts = Self.calendar.dateComponents([.year, .month, .day], from: date)
+        return Day(parts.year ?? year, parts.month ?? month, parts.day ?? day)
+    }
+
     static func < (one: Day, other: Day) -> Bool {
         (one.year, one.month, one.day) < (other.year, other.month, other.day)
     }

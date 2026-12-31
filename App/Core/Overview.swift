@@ -13,8 +13,9 @@ nonisolated struct Overview: Sendable {
     var loans: [Holding]
     /// Emails that need an answer from the owner.
     var reviews: [ReviewItem]
+    var notes: LedgerNotes
 
-    var cardDues: Money { cards.map(\.due).total }
+    var cardDues: Money { cards.compactMap(\.due).total }
     var banksTotal: Money { banks.map(\.balance).total }
 
     /// Money you could use: bank and investments, after card dues.
@@ -35,23 +36,71 @@ nonisolated struct Overview: Sendable {
         spending.expenses.filter { $0.cardID == card.id && $0.date.yearMonth == today.yearMonth }
     }
 
+    /// Every expense on a card, whatever its month.
+    func history(of card: CreditCard) -> CardHistory {
+        CardHistory(expenses: spending.expenses.filter { $0.cardID == card.id })
+    }
+
+    /// Nil for a card with no expenses. The app doesn't know that nothing was spent on one just added, so it doesn't
+    /// say ₹0.
+    func spent(on card: CreditCard, firstWeekday: Int) -> SpentSums? {
+        let expenses = history(of: card).expenses
+        return expenses.isEmpty ? nil : SpentSums(expenses, today: today, firstWeekday: firstWeekday)
+    }
+
     /// Spent on a card since its last statement.
     func nextBill(for card: CreditCard) -> Money {
-        spending.expenses.filter { $0.cardID == card.id && $0.date > card.statementDate }.map(\.amount).total
+        guard let statementDate = card.statementDate else { return .rupees(0) }
+        return spending.expenses.filter { $0.cardID == card.id && $0.date > statementDate }.map(\.amount).total
     }
 }
 
 nonisolated struct CreditCard: Identifiable, Sendable {
     /// The picture of the card, by the bank's real design.
-    enum Art: Sendable { case regaliaGold, millennia, swiggy }
+    enum Art: Sendable {
+        case regaliaGold, millennia, swiggy
+        /// A card the owner added, by a picture of their own.
+        case scanned(Scan)
+
+        struct Scan: Equatable, Sendable {
+            let id: String
+            /// The colour of its back: red, green and blue, 0 to 1.
+            let back: SIMD3<Double>
+        }
+    }
+
+    enum Kind: String, CaseIterable, Codable, Sendable {
+        case credit = "Credit"
+        case debit = "Debit"
+        case prepaid = "Prepaid"
+    }
+
+    /// As the card's picture names it.
+    enum Network: String, CaseIterable, Codable, Sendable {
+        case visa = "Visa"
+        case visaPlatinum = "Visa Platinum"
+        case visaSignature = "Visa Signature"
+        case visaInfinite = "Visa Infinite"
+        case mastercard = "Mastercard"
+        case mastercardWorld = "Mastercard World"
+        case maestro = "Maestro"
+        case rupay = "RuPay"
+        case americanExpress = "American Express"
+        case dinersClub = "Diners Club"
+    }
 
     let id: String
     var bank = "HDFC Bank"
     let name: String
+    var kind = Kind.credit
+    /// Nil when a card the owner added doesn't say.
+    let network: Network?
+    /// The only part of the card's number the app keeps.
     let lastFour: String
-    let due: Money
-    let dueDate: Day
-    let statementDate: Day
+    /// What is due, and the two dates, from the bank's statement. Nil until there is one.
+    let due: Money?
+    let dueDate: Day?
+    let statementDate: Day?
     let art: Art
 }
 
@@ -84,6 +133,7 @@ nonisolated struct Spending: Sendable {
 
     var thisMonth: Money { months.last?.spent ?? .rupees(0) }
     var monthName: String { months.last?.month.name ?? "" }
+    var shortMonthName: String { months.last?.month.short ?? "" }
 
     /// "₹5,780 below November so far".
     var comparison: String? {
@@ -108,7 +158,7 @@ nonisolated struct Spending: Sendable {
 nonisolated struct Expense: Identifiable, Sendable {
     let id: String
     let merchant: String
-    let category: Category
+    var category: Category
     /// The card, app or account that paid. For UPI, nil when the bank's message doesn't say which app.
     var paidWith: String?
     var isUPI = false

@@ -21,9 +21,18 @@ settings:
     # Xcode Cloud puts its own run number here for an upload (docs/xcode-cloud.md).
     # Raise it when the launch picture changes. An iPhone that already has kaasu keeps its old pictures for the launch
     # screen until this goes up, and shows a blank one if the picture's name is new. Xcode Cloud sets its own.
-    CURRENT_PROJECT_VERSION: "4"
+    CURRENT_PROJECT_VERSION: "27"
     DEVELOPMENT_TEAM: 68X3ZF8C95
     CODE_SIGN_STYLE: Automatic
+  configs:
+    # A card's picture is worked on pixel by pixel in Swift (App/Core/AddCard/PictureWipe.swift): half a second with
+    # the optimiser on, about 25 with it off. So a Debug build has it on too, or trying add card on the iPhone would be
+    # a wait. DEBUG is still set.
+    Debug:
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+    # The made-up card for the Simulator stays out of the app that ships.
+    Release:
+      EXCLUDED_SOURCE_FILE_NAMES: "SampleCard*"
 
 targets:
   Kaasu:

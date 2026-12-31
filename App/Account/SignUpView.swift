@@ -7,6 +7,8 @@ import SwiftUI
 struct SignUpView: View {
     let session: Session
     let cards: [CreditCard]
+    /// Off until the splash's wallet sets off for its place. Then the words and the button fade in.
+    let isIn: Bool
     /// Off while the splash's own wallet stands in for this one.
     let showsWallet: Bool
     /// Seconds from then until the cards slide in.
@@ -14,7 +16,10 @@ struct SignUpView: View {
     @Binding var walletFrame: CGRect
     /// The cards have slid into the wallet, or the owner has touched it (`WalletView`).
     @Binding var hasSettled: Bool
+    /// Home was the page before. This one is then there at once, and all but its wallet fades in (`RootView`).
+    let followsHome: Bool
 
+    @State private var hasAppeared = false
     @State private var wordsHeight: CGFloat = 0
     @State private var showsEnglish = true
     /// Taps on the leather's காசு, and on the Apple button. Each is felt.
@@ -46,6 +51,7 @@ struct SignUpView: View {
                         .padding(.top, spare * Self.lowered)
                         .frame(height: room)
                     words
+                        .opacity(showsParts ? 1 : 0)
                         .onGeometryChange(for: CGFloat.self) {
                             $0.size.height
                         } action: {
@@ -76,10 +82,14 @@ struct SignUpView: View {
             .padding(.bottom, Self.underButton)
             .overlay(alignment: .bottom) { problem }
             .padding(.horizontal, Self.sides)
+            .opacity(showsParts ? 1 : 0)
         }
+        .onAppear { withAnimation(followsHome ? .easeOut(duration: 0.3) : nil) { hasAppeared = true } }
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: taps)
         .sensoryFeedback(.error, trigger: session.problem) { _, problem in problem != nil }
     }
+
+    private var showsParts: Bool { isIn && (hasAppeared || !followsHome) }
 
     /// It fades in and out in a space of its own, so nothing moves.
     private var problem: some View {
@@ -129,31 +139,10 @@ struct SignUpView: View {
 
     private var words: some View {
         VStack(spacing: 2) {
-            title
+            AppName(isTamil: !showsEnglish, size: titleSize)
             subtitle
         }
         .frame(maxWidth: .infinity)
-    }
-
-    /// The letters roll from one word to the other like a counter's figures, and back the other way. Both words stand
-    /// on the same line: Anek's letters are given more room below their line than Geist's, so the Tamil word is moved
-    /// down by the difference.
-    private var title: some View {
-        Text(showsEnglish ? "kaasu" : "காசு")
-            .font((showsEnglish ? Typeface.bold : .tamil).font(fixed: titleSize))
-            .tracking(showsEnglish ? -0.034 * titleSize : -0.5)
-            .contentTransition(roll)
-            .offset(y: showsEnglish ? 0 : 0.13 * titleSize)
-            .lineLimit(1)
-            .foregroundStyle(Color(.ink))
-            .frame(height: 1.22 * titleSize, alignment: .bottom)
-            // As wide as the page, so the box doesn't cut the end of the wider word as one changes to the other.
-            .frame(maxWidth: .infinity)
-            .clipped()
-            // Both words are read as "kaasu".
-            .accessibilityElement()
-            .accessibilityLabel("kaasu")
-            .accessibilityAddTraits(.isHeader)
     }
 
     /// The line under the name, in the name's language. It keeps room for the longer of the two, at a size where both
@@ -193,11 +182,9 @@ struct SignUpView: View {
             .multilineTextAlignment(.center)
     }
 
-    private var change: Animation {
-        reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.6)
-    }
+    private var change: Animation { AppName.change(reduceMotion: reduceMotion) }
 
-    private var roll: ContentTransition { reduceMotion ? .opacity : .numericText(countsDown: !showsEnglish) }
+    private var roll: ContentTransition { AppName.roll(toTamil: !showsEnglish, reduceMotion: reduceMotion) }
 
     private func changeTitle() {
         taps += 1

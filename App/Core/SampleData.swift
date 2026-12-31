@@ -7,13 +7,16 @@ nonisolated extension Overview {
         changeThisMonth: .rupees(41_300),
         cards: [
             CreditCard(
-                id: "regalia", name: "Regalia Gold", lastFour: "4021", due: .rupees(18_460), dueDate: Day(2027, 1, 12),
+                id: "regalia", name: "Regalia Gold", network: .mastercardWorld, lastFour: "4021", due: .rupees(18_460),
+                dueDate: Day(2027, 1, 12),
                 statementDate: Day(2026, 12, 23), art: .regaliaGold),
             CreditCard(
-                id: "millennia", name: "Millennia", lastFour: "7718", due: .rupees(6_240), dueDate: Day(2027, 1, 18),
+                id: "millennia", name: "Millennia", network: .visaSignature, lastFour: "7718", due: .rupees(6_240),
+                dueDate: Day(2027, 1, 18),
                 statementDate: Day(2026, 12, 26), art: .millennia),
             CreditCard(
-                id: "swiggy", name: "Swiggy", lastFour: "3305", due: .rupees(2_380), dueDate: Day(2027, 1, 21),
+                id: "swiggy", name: "Swiggy", network: .mastercardWorld, lastFour: "3305", due: .rupees(2_380),
+                dueDate: Day(2027, 1, 21),
                 statementDate: Day(2026, 12, 27), art: .swiggy),
         ],
         banks: [
@@ -56,7 +59,7 @@ nonisolated extension Overview {
                     id: "6", merchant: "Croma", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 12, 24), amount: .rupees(6_499)),
                 Expense(
-                    id: "7", merchant: "Indian Oil", category: .travel, paidWith: "Regalia Gold", cardID: "regalia",
+                    id: "7", merchant: "Indian Oil", category: .fuel, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 12, 22), amount: .rupees(2_500)),
                 Expense(
                     id: "8", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
@@ -77,11 +80,44 @@ nonisolated extension Overview {
                     id: "13", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
                     date: Day(2026, 12, 8), amount: .rupees(729)),
                 Expense(
+                    id: "16", merchant: "Electricity", category: .bills, paidWith: "HDFC Bank",
+                    date: Day(2026, 12, 6), amount: .rupees(4_772)),
+                Expense(
                     id: "14", merchant: "Decathlon", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
                     date: Day(2026, 12, 4), amount: .rupees(4_500)),
                 Expense(
+                    id: "17", merchant: "Rent", category: .bills, paidWith: "HDFC Bank", date: Day(2026, 12, 1),
+                    amount: .rupees(18_000)),
+                Expense(
+                    id: "18", merchant: "BookMyShow", category: .entertainment, paidWith: "Regalia Gold",
+                    cardID: "regalia",
+                    date: Day(2026, 11, 29), amount: .rupees(1_200)),
+                Expense(
                     id: "15", merchant: "Swiggy", category: .food, paidWith: "Swiggy card", cardID: "swiggy",
                     date: Day(2026, 11, 28), amount: .rupees(540)),
+                Expense(
+                    id: "19", merchant: "Apollo Pharmacy", category: .health, paidWith: "Regalia Gold",
+                    cardID: "regalia",
+                    date: Day(2026, 11, 27), amount: .rupees(851)),
+                Expense(
+                    id: "20", merchant: "IRCTC", category: .travel, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 25), amount: .rupees(3_500)),
+                Expense(
+                    id: "21", merchant: "Amazon", category: .shopping, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 20), amount: .rupees(2_340)),
+                Expense(
+                    id: "22", merchant: "Shell", category: .fuel, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 16), amount: .rupees(2_000)),
+                Expense(
+                    id: "23", merchant: "Blinkit", category: .groceries, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 11), amount: .rupees(684)),
+                Expense(
+                    id: "24", merchant: "Lenskart", category: .health, paidWith: "Regalia Gold", cardID: "regalia",
+                    date: Day(2026, 11, 6), amount: .rupees(3_200)),
+                Expense(
+                    id: "25", merchant: "Netflix", category: .entertainment, paidWith: "Regalia Gold",
+                    cardID: "regalia",
+                    date: Day(2026, 11, 2), amount: .rupees(649)),
             ]),
         investments: [
             Holding(id: "mf", name: "Mutual funds", source: "Prices from 28 Dec", value: .rupees(985_000)),
@@ -117,5 +153,17 @@ nonisolated extension Overview {
                 inRupees: .rupees(10_800)),
             ReviewItem(
                 id: "d", from: "HDFC Bank", date: Day(2026, 12, 18), question: .ownAccount, amount: .rupees(5_000)),
-        ])
+        ],
+        notes: LedgerNotes(
+            bank: .init(
+                text: "From alerts, 29 Dec. Wise from a file added 20 Dec, \(Money.dollars(640).text).",
+                short: "from alerts on 29 Dec", showsAmount: true),
+            investments: .init(
+                text: "Prices from 28 Dec. EPF and PPF are calculated.", short: "prices from 28 Dec"),
+            things: .init(
+                text: "Land at what you paid. Estimate today \(Money.rupees(2_950_000).text(estimate: true)). "
+                    + "Car from its insurance, March 2026.",
+                short: "land and car", showsAmount: true),
+            loans: .init(
+                text: "Next EMI 5 Jan, \(Money.rupees(14_200).text).", short: "next EMI on 5 Jan", showsAmount: true)))
 }
