@@ -975,7 +975,16 @@ This follows Apple's "Motion" page, "feedback motion that doesn't make sense can
 
 Shutting, the same rule may take the knob to the middle in the time its fade takes, and not at the closing end's pace. Both are inside the track, and the knob fades as it goes in both. The film and the pictures for the owner draw it at the closing end's pace: they are drawn again, or replaced by the Mac's own, once a screen shows which it is.
 
-Not compiled when written, and not seen on a screen: the Mac was stopped (owner, 30 Dec 2026: "continue everything on cloud sessions"), and when the fault was found it could not be reached. The sums are tested: the knob is inside the track at every step of the closing, at either pace, and of the opening. The film for the owner was drawn again with it.
+Not compiled when written, and not seen on a screen then: the Mac was stopped (owner, 30 Dec 2026: "continue everything on cloud sessions"), and when the fault was found it could not be reached. The sums are tested: the knob is inside the track at every step of the closing, at either pace, and of the opening. The film for the owner was drawn again with it.
+
+**Compiled and seen since (31 Dec 2026, build 26).** With Xcode it had no error and no warning, and no line of it was changed: the slider, the page and `RootView` in build 26 are as the cloud session wrote them. On the Mac, in the Simulator, Gmail connecting and failing was seen right, and its report says "The logo stays inside the track". The one picture kept is the slider at rest again after Gmail didn't connect, on an iPhone 17 Pro (`build26-gmail-failed.jpg` on `claude/shots-egqr1m`). There is no picture or film of the track closing or opening in this build, so the film for the owner is still the drawn one. After the install the Mac also saw the page right with Reduce Motion, "where the three cards come up one by one without sliding", and Sign out.
+
+Still for a screen to show, on this page:
+
+- Which pace the knob has as the track closes. By the sums it hardly changes what is seen. On a track at its full width the knob has 126 points to go to the middle: in the 0.15 seconds its fade takes it covers about 86 of them at the closing end's pace, and all of them at its own.
+- The slider closing on the small iPhone.
+- The Settings button's glass after Disconnect Gmail. Its cure was written in the same pull request ("Home lists the latest spends", below) and is in build 26, and the Mac's report says nothing of it.
+- All of it on the iPhone itself, where nobody has looked yet.
 
 ## Hidden amounts are as big as the numbers (owner, 30 Dec 2026)
 
