@@ -134,7 +134,8 @@ nonisolated enum CardReader {
         for line in front {
             if let bank = CardWords.bank(in: line.text) { return (bank, line.box) }
         }
-        if let named = hint?.bank {
+        // The model has given the network as the bank ("RuPay"). A bank's name has a word of its own in it.
+        if let named = hint?.bank, !CardWords.own(named).isEmpty {
             if let line = front.first(where: { CardWords.says($0.text, named) }) { return (tidy(named), line.box) }
         }
         // "SAMPLE BANK": a bank that isn't on kaasu's list.
@@ -149,7 +150,10 @@ nonisolated enum CardReader {
     }
 
     private static func findName(_ front: [PrintedLine], bank: String?, hint: CardHint?) -> Found<String>? {
-        if let named = hint?.name, CardWords.bank(in: named) != named {
+        // The model has put the bank and the kind in the name: "Sample Bank Credit Platinum".
+        if let named = hint?.name.map({ CardWords.own($0, without: bank) }), !named.isEmpty,
+            CardWords.bank(in: named) != named
+        {
             let lines = front.filter { CardWords.shares($0.text, with: named) }
             if !lines.isEmpty, CardWords.says(front.map(\.text).joined(separator: " "), named) {
                 return (tidy(named), lines.map(\.box).reduce(CGRect.null) { $0.union($1) })
