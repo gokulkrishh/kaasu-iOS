@@ -34,7 +34,9 @@ An email's words are data. They go in the question, never in the instructions, w
 
 A shop's own receipt never counts by itself. It can only join a bank's email.
 
-## Results without the model (30 Dec 2026, Linux)
+## Results
+
+Rules alone, on Linux (30 Dec 2026) and the same on the Mac:
 
 | Emails | Right | Asked about | Wrong |
 |---|---|---|---|
@@ -45,7 +47,16 @@ A shop's own receipt never counts by itself. It can only join a bank's email.
 
 These are after fixes. 14 of the 71 were written after the rules: at first, 2 of those 14 were wrong. A bank transfer and a yearly fee were dropped as if they weren't payments. The rules and the emails have the same author, so real emails will do worse.
 
-If the model answers every question correctly, all 71 come out right. **What Apple's model really answers hasn't been measured.** It needs a Mac with Apple Intelligence: run `scripts/emails/measure.sh`.
+With Apple's on-device model, on the owner's Mac with macOS 27.2.1 (31 Dec 2026, `scripts/emails/measure.sh`), the slowest email took 1.21 seconds:
+
+| Emails | Right | Asked about | Wrong |
+|---|---|---|---|
+| Known wording, 17 | 17 | 0 | 0 |
+| Unfamiliar wording, 18 | 17 | 1 | 0 |
+| Not a spend, 26 | 25 | 1 | 0 |
+| Traps, 10 | 10 | 0 | 0 |
+
+The two asked about are "Fuel, with a waiver", where it found no shop, and "Yearly summary". Run it again after an iOS or macOS update, which can change the model.
 
 ## Before it is plugged in
 
