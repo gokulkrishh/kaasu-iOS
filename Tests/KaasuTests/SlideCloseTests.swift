@@ -22,7 +22,7 @@ struct SlideCloseTests {
     }
 
     /// The knob is gone and the spinner is in before the circle is whole. The knob has gone as the spinner starts to
-    /// come in: by then the track has taken it most of the way to the middle, where the spinner is.
+    /// come in: by then it is in the middle, where the spinner is, or most of the way there.
     @Test func theCircleFormsWithItsSpinnerAndNoKnob() {
         #expect(SlideClose.knobFades < SlideClose.takes)
         #expect(SlideClose.markAfter < SlideClose.takes)
@@ -30,15 +30,24 @@ struct SlideCloseTests {
         #expect(abs(SlideClose.whole - 0.6) < 0.001)
     }
 
-    /// The closing track takes the knob with it, so the knob is as far inside the track's end as it is at rest, all
-    /// the way to the middle. Left at the end, it stood outside the track while it faded.
+    /// As the track closes the knob goes to the middle, so it is never outside the track. Left at the end, it stood
+    /// outside the track while it faded. SwiftUI may move it at the closing end's pace or in the time its fade takes,
+    /// which a screen has yet to show: it is inside the track both ways.
     @Test func theKnobIsInsideTheClosingTrackAllTheWay() {
         let carried = SlideClose.carries(room: Self.room)
+        // At the closing end's pace it is as far inside that end as it is at rest, all the way.
         for step in 0...20 {
             let shut = Double(step) / 20
-            let trackEnd = Self.width - shut * (Self.width - Self.height) / 2
-            let knobEnd = Self.edge + Self.room + Self.knob - shut * carried
-            #expect(abs(trackEnd - knobEnd - Self.edge) < 0.001)
+            let inside = Self.knobInsideTheClosingEnd(knobGone: shut, shut: shut, carried: carried)
+            #expect(abs(inside - Self.edge) < 0.001)
+        }
+        // In the time its fade takes it is ahead of that end, and so further inside.
+        for step in 0...40 {
+            let seconds = SlideClose.takes * Double(step) / 40
+            let knobGone = 1 - Self.easeOutStillToGo(seconds / SlideClose.knobFades)
+            let shut = 1 - Self.trackStillToGo(after: seconds)
+            let inside = Self.knobInsideTheClosingEnd(knobGone: knobGone, shut: shut, carried: carried)
+            #expect(inside > Self.edge - 0.001)
         }
         // Shut, the circle is round the knob's place.
         let knobMiddle = Self.edge + Self.room + Self.knob / 2 - carried
@@ -46,20 +55,32 @@ struct SlideCloseTests {
         #expect(SlideClose.carries(room: -10) == 0)
     }
 
-    /// If the work fails, one animation opens the track and sends the knob back, so the knob is inside the opening
+    /// If the work fails, the track opens and the knob goes back on one animation, so the knob is inside the opening
     /// track's leading end all the way to the start.
     @Test func theKnobComesBackInsideTheOpeningTrack() {
         let carried = SlideClose.carries(room: Self.room)
         for step in 0...20 {
             let stillShut = 1 - Double(step) / 20
-            let past = Self.knobPastTheOpeningEnd(knobToGo: stillShut, stillShut: stillShut, carried: carried)
+            let past = Self.knobPastTheOpeningEnd(
+                knobToGo: stillShut, carryToGo: stillShut, stillShut: stillShut, carried: carried)
             #expect(abs(past) < 0.001)
         }
         // Why it is one animation: on the spring the knob has elsewhere it would be out past that end a tenth of a
         // second in, by about a third of its own width.
-        let ahead = Self.knobPastTheOpeningEnd(
-            knobToGo: Self.knobStillToGo(after: 0.1), stillShut: Self.trackStillToGo(after: 0.1), carried: carried)
-        #expect(ahead < -20)
+        let track = Self.trackStillToGo(after: 0.1)
+        let onItsSpring = Self.knobPastTheOpeningEnd(
+            knobToGo: Self.knobStillToGo(after: 0.1), carryToGo: track, stillShut: track, carried: carried)
+        #expect(onItsSpring < -20)
+        // Why the knob's own animation is the track's while it opens: on the quick one its fade has for shutting it
+        // would be out past that end by more than half its width, whether SwiftUI moved all of its way on that one or
+        // only its way back along the track.
+        let quick = Self.easeOutStillToGo(0.1 / SlideClose.knobFades)
+        let allOfIt = Self.knobPastTheOpeningEnd(
+            knobToGo: quick, carryToGo: quick, stillShut: track, carried: carried)
+        let alongOnly = Self.knobPastTheOpeningEnd(
+            knobToGo: quick, carryToGo: track, stillShut: track, carried: carried)
+        #expect(allOfIt < -40)
+        #expect(alongOnly < -40)
     }
 
     /// The sample takes long enough to answer that the circle is whole, and its spinner seen, before the tick.
@@ -73,13 +94,41 @@ struct SlideCloseTests {
         #expect(untilFade - SlideClose.ticked > 0.4)
     }
 
+    /// How far the knob's far side is inside the closing track's far end, in points. `knobGone` is how much of its
+    /// way to the middle the knob has gone, and `shut` how much of its closing the track has done.
+    private static func knobInsideTheClosingEnd(knobGone: Double, shut: Double, carried: Double) -> Double {
+        let trackEnd = width - shut * (width - height) / 2
+        let knobEnd = edge + room + knob - knobGone * carried
+        return trackEnd - knobEnd
+    }
+
     /// How far the knob's leading side is from where it belongs, the edge inside the opening track's leading end, in
-    /// points. Below 0 it is out past that end. `knobToGo` is how much of its way back the knob still has, and
-    /// `stillShut` how much of its opening the track still has.
-    private static func knobPastTheOpeningEnd(knobToGo: Double, stillShut: Double, carried: Double) -> Double {
+    /// points. Below 0 it is out past that end. `knobToGo` is how much of its way back along the track the knob still
+    /// has, `carryToGo` how much of its way out of the middle, and `stillShut` how much of its opening the track
+    /// still has.
+    private static func knobPastTheOpeningEnd(
+        knobToGo: Double, carryToGo: Double, stillShut: Double, carried: Double
+    ) -> Double {
         let trackStart = stillShut * (width - height) / 2
-        let knobStart = edge + knobToGo * room - stillShut * carried
+        let knobStart = edge + knobToGo * room - carryToGo * carried
         return knobStart - trackStart - edge
+    }
+
+    /// How much of an ease-out is still to go this far through its time, from 1 at the start to 0 at the end. It is
+    /// the curve SwiftUI calls ease out: a cubic from (0, 0) to (1, 1) whose control points are (0, 0) and (0.58, 1).
+    private static func easeOutStillToGo(_ part: Double) -> Double {
+        guard part > 0 else { return 1 }
+        guard part < 1 else { return 0 }
+        // Where along the curve this much of its time has gone, found by halving.
+        var low = 0.0
+        var high = 1.0
+        for _ in 0..<40 {
+            let middle = (low + high) / 2
+            let time = 1.74 * middle * middle - 0.74 * middle * middle * middle
+            if time < part { low = middle } else { high = middle }
+        }
+        let along = (low + high) / 2
+        return 1 - (3 * along * along - 2 * along * along * along)
     }
 
     /// How much of its opening or closing the track still has this long into it: a spring with no bounce.
