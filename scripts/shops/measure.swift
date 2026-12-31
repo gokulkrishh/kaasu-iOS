@@ -4,8 +4,8 @@ import FoundationModels
 /// How often the rules, and Apple's on-device model after them, put a shop in the right category. Runs on a Mac with Apple
 /// Intelligence, with nothing sent anywhere: `scripts/shops/measure.sh`.
 ///
-/// It tries three ways of asking. Pick one by `names.txt`, which the rules were written with, and trust its score on
-/// `names-unseen.txt`, which they weren't. A wrong category is worse than Other, so they are counted apart.
+/// It tries three ways of asking, on the names the rules don't know. A wrong category is worse than Other, so they are
+/// counted apart.
 @main
 struct Measure {
     struct Shop {
@@ -15,24 +15,20 @@ struct Measure {
 
     static func main() async throws {
         guard PhoneModel.isReady else { return print("No model on this Mac: is Apple Intelligence on?") }
-        let seen = try shops(CommandLine.arguments[1])
-        let unseen = try shops(CommandLine.arguments[2])
-        // Half of the first list, whether the rules know the name or not: the model doesn't, and more names say more.
-        let half = seen.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
-        var unknown: [Shop] = []
-        var right = 0
-        for shop in unseen {
-            guard let rule = ShopRules.match(shop.name)?.category.rawValue else {
-                unknown.append(shop)
-                continue
+        for path in CommandLine.arguments.dropFirst() {
+            var unknown: [Shop] = []
+            var known = 0
+            var right = 0
+            for shop in try shops(path) {
+                guard let rule = ShopRules.match(shop.name)?.category.rawValue else {
+                    unknown.append(shop)
+                    continue
+                }
+                known += 1
+                if shop.right.contains(rule) { right += 1 } else { print("RULES \(shop.name.text): \(rule)") }
             }
-            if shop.right.contains(rule) { right += 1 } else { print("RULES \(shop.name.text): \(rule)") }
-        }
-        print(
-            "Rules on the unseen list: \(right) of \(unseen.count - unknown.count) right, \(unknown.count) not known.")
-        for way in Way.allCases {
-            await measure(way, half, "names.txt, every second name")
-            await measure(way, unknown, "UNSEEN, what the rules don't know")
+            print("\n\(path)\nRules: \(right) of \(known) right, \(unknown.count) not known.")
+            for way in Way.allCases { await measure(way, unknown) }
         }
     }
 
@@ -43,7 +39,7 @@ struct Measure {
         }
     }
 
-    private static func measure(_ way: Way, _ shops: [Shop], _ list: String) async {
+    private static func measure(_ way: Way, _ shops: [Shop]) async {
         var right = 0, left = 0, wrong = 0, silent = 0
         var misses: [String] = []
         let start = ContinuousClock.now
@@ -60,7 +56,7 @@ struct Measure {
             }
         }
         let each = (ContinuousClock.now - start) / .seconds(1) / Double(max(1, shops.count))
-        print("\n\(way.rawValue) | \(list)")
+        print("\n\(way.rawValue)")
         print(
             "  \(right) of \(shops.count) right, \(left) left as Other, \(wrong) wrong, \(silent) no answer.",
             terminator: " ")
