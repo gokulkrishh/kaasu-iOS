@@ -68,6 +68,8 @@ struct CardSheet: View {
                         }
                     }
                     .softens(at: edges, reduceTransparency: reduceTransparency)
+                    // Over the rows and not in them: inside that effect a menu is drawn as a yellow sign, and opens nothing.
+                    .overlayPreferenceValue(SymbolPlaces.self) { CategoryMenus(places: $0) }
                     if let fold, fold.hasButton {
                         FoldButton(fold: fold, what: group.title(today: today) ?? "", isOpen: isOpen(group.id))
                             .softensWhole(at: edges, reduceTransparency: reduceTransparency)
@@ -280,18 +282,11 @@ private struct ActivityRow: View {
     let expense: Expense
     let today: Day
 
-    @Environment(ShopShelf.self) private var shops
-
-    /// Off for build 26 (31 Dec 2026): a menu doesn't draw inside the shader that blurs the list's edges. SwiftUI put a yellow
-    /// sign in its place, and a tap opened nothing.
-    private static let hasMenu = false
     private static let circle: CGFloat = 36
-    /// How far a tap reaches round the symbol, which makes 44 points.
-    private static let roundCircle: CGFloat = 4
 
     var body: some View {
         HStack(spacing: 12) {
-            kind
+            symbol
             Text(verbatim: expense.merchant)
                 .foregroundStyle(Color(.ink))
                 // A name that nearly fits gets a little smaller before it is cut.
@@ -311,37 +306,66 @@ private struct ActivityRow: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// The symbol, and a tap on it to say the shop is another kind. It counts for every spend there, from now on.
-    @ViewBuilder private var kind: some View {
-        if Self.hasMenu {
-            Menu {
-                Picker("Category", selection: category) {
-                    ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
-                }
-            } label: {
-                symbol
-                    .padding(Self.roundCircle)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .menuOrder(.fixed)
-            .padding(-Self.roundCircle)
-            .accessibilityLabel(expense.category.rawValue)
-            .accessibilityHint("Changes the category")
-        } else {
-            symbol.accessibilityHidden(true)
-        }
-    }
-
+    /// Only the picture. The menu that changes the kind lies over it, outside the list's soft edges (`CategoryMenus`).
     private var symbol: some View {
         Image(systemName: expense.category.symbol)
             .font(.system(size: 16))
             .foregroundStyle(Color(.inkSoft))
             .frame(width: Self.circle, height: Self.circle)
             .background(Color(.card), in: .circle)
+            .accessibilityHidden(true)
+            .anchorPreference(key: SymbolPlaces.self, value: .bounds) { [SymbolPlace(expense: expense, bounds: $0)] }
+    }
+}
+
+/// Where one row's round symbol is.
+nonisolated private struct SymbolPlace {
+    let expense: Expense
+    let bounds: Anchor<CGRect>
+}
+
+/// The symbols of a month's rows, for the menus that lie over them.
+nonisolated private struct SymbolPlaces: PreferenceKey {
+    static var defaultValue: [SymbolPlace] { [] }
+
+    static func reduce(value: inout [SymbolPlace], nextValue: () -> [SymbolPlace]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+/// A tap on a row's symbol says the shop is another kind. It counts for every spend there, from now on. Each menu is clear
+/// and lies over its symbol, which the row draws: a menu can't be drawn inside the shader that blurs the list's edges. In
+/// build 26 SwiftUI put a yellow sign in its place there, and a tap opened nothing (31 Dec 2026).
+private struct CategoryMenus: View {
+    let places: [SymbolPlace]
+
+    @Environment(ShopShelf.self) private var shops
+
+    /// How far a tap reaches round the symbol, which makes 44 points.
+    private static let reach: CGFloat = 4
+
+    var body: some View {
+        GeometryReader { proxy in
+            ForEach(places, id: \.expense.id) { place in
+                let frame = proxy[place.bounds].insetBy(dx: -Self.reach, dy: -Self.reach)
+                Menu {
+                    Picker("Category", selection: category(of: place.expense)) {
+                        ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
+                    }
+                } label: {
+                    Color.clear.contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .menuOrder(.fixed)
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX, y: frame.midY)
+                .accessibilityLabel("\(place.expense.merchant), \(place.expense.category.rawValue)")
+                .accessibilityHint("Changes the category")
+            }
+        }
     }
 
-    private var category: Binding<Category> {
+    private func category(of expense: Expense) -> Binding<Category> {
         Binding {
             expense.category
         } set: {
