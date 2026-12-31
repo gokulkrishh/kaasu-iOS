@@ -278,6 +278,9 @@ private struct ActivityRow: View {
 
     @Environment(ShopShelf.self) private var shops
 
+    /// Off for build 26 (31 Dec 2026): a menu doesn't draw inside the shader that blurs the list's edges. SwiftUI put a yellow
+    /// sign in its place, and a tap opened nothing.
+    private static let hasMenu = false
     private static let circle: CGFloat = 36
     /// How far a tap reaches round the symbol, which makes 44 points.
     private static let roundCircle: CGFloat = 4
@@ -303,25 +306,33 @@ private struct ActivityRow: View {
     }
 
     /// The symbol, and a tap on it to say the shop is another kind. It counts for every spend there, from now on.
-    private var kind: some View {
-        Menu {
-            Picker("Category", selection: category) {
-                ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
+    @ViewBuilder private var kind: some View {
+        if Self.hasMenu {
+            Menu {
+                Picker("Category", selection: category) {
+                    ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
+                }
+            } label: {
+                symbol
+                    .padding(Self.roundCircle)
+                    .contentShape(.rect)
             }
-        } label: {
-            Image(systemName: expense.category.symbol)
-                .font(.system(size: 16))
-                .foregroundStyle(Color(.inkSoft))
-                .frame(width: Self.circle, height: Self.circle)
-                .background(Color(.card), in: .circle)
-                .padding(Self.roundCircle)
-                .contentShape(.rect)
+            .buttonStyle(.plain)
+            .menuOrder(.fixed)
+            .padding(-Self.roundCircle)
+            .accessibilityLabel(expense.category.rawValue)
+            .accessibilityHint("Changes the category")
+        } else {
+            symbol.accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
-        .menuOrder(.fixed)
-        .padding(-Self.roundCircle)
-        .accessibilityLabel(expense.category.rawValue)
-        .accessibilityHint("Changes the category")
+    }
+
+    private var symbol: some View {
+        Image(systemName: expense.category.symbol)
+            .font(.system(size: 16))
+            .foregroundStyle(Color(.inkSoft))
+            .frame(width: Self.circle, height: Self.circle)
+            .background(Color(.card), in: .circle)
     }
 
     private var category: Binding<Category> {
