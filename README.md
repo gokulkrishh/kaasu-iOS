@@ -8,7 +8,7 @@
 
 A quiet iPhone app that shows what you spent and what your cards are owed, in one leather wallet.
 
-<img src="docs/media/kaasu.gif" width="320" alt="A film of kaasu: the wallet opens and closes, the list under it scrolls, and a brass coin rolls in on the page of a card with no spending">
+<img src="docs/media/kaasu.gif" width="320" alt="A film of kaasu: cards fall into a leather wallet, the wallet opens on the main page, a swipe goes from one card's page to the next, and a brass coin rolls in on the page of a card with no spending">
 
 </div>
 
@@ -59,8 +59,8 @@ You need:
 - An iPhone or a Simulator with **iOS 26 or later**.
 
 ```sh
-git clone https://github.com/gokulkrishh/kaasu.git
-cd kaasu
+git clone https://github.com/gokulkrishh/kaasu-iOS.git
+cd kaasu-iOS
 brew install xcodegen
 xcodebuild -downloadComponent MetalToolchain
 xcodegen generate
@@ -77,7 +77,7 @@ Sign in with Apple needs an Apple Account on the Simulator. A Debug build can st
 -signedIn -mailConnected
 ```
 
-Or from Terminal, with a Simulator already open:
+Or from Terminal, with one Simulator open:
 
 ```sh
 xcodebuild build -project Kaasu.xcodeproj -scheme Kaasu \

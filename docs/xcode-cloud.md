@@ -20,12 +20,12 @@ Apple only allows the first workflow to be made in Xcode, on a Mac ([Apple: Conf
 1. Get the project and open it:
 
    ```sh
-   git clone https://github.com/gokulkrishh/kaasu.git && cd kaasu && xcodegen generate && open Kaasu.xcodeproj
+   git clone https://github.com/gokulkrishh/kaasu-iOS.git && cd kaasu-iOS && xcodegen generate && open Kaasu.xcodeproj
    ```
 
 2. Open the Report navigator (the last sidebar icon), then Cloud, then Get Started. Pick the Kaasu app.
 3. Edit the workflow to match the list above.
-4. Allow Apple's GitHub app on `gokulkrishh/kaasu` when asked. Let Xcode make the app record in App Store Connect, with the bundle ID `com.gokulkrishh.kaasu`.
+4. Allow Apple's GitHub app on `gokulkrishh/kaasu-iOS` when asked. Let Xcode make the app record in App Store Connect, with the bundle ID `com.gokulkrishh.kaasu`.
 5. The app uses Sign in with Apple. If Xcode shows a signing error, open the Kaasu target, then Signing & Capabilities, and let it register the App ID.
 6. Start the first build.
 
@@ -33,7 +33,7 @@ Apple only allows the first workflow to be made in Xcode, on a Mac ([Apple: Conf
 
 Only when the owner says so. Push a tag on `main`'s latest commit: `testflight-<version>-<date>`, such as `testflight-0.1.0-2026-12-30`. Xcode Cloud signs with Apple's own cloud certificates, so no key of ours is there, and it sets the build number itself.
 
-The result shows on the commit in GitHub, readable with `gh api repos/gokulkrishh/kaasu/commits/<sha>/check-runs`.
+The result shows on the commit in GitHub, readable with `gh api repos/gokulkrishh/kaasu-iOS/commits/<sha>/check-runs`.
 
 ## Budget
 
