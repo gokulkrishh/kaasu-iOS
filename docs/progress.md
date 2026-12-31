@@ -79,7 +79,7 @@ Build 25 (`81f9ffb`) is the one on the owner's iPhone. What follows it on `claud
 
 Not looked at by anyone yet: four and five cards, a standing card opening its page, Reduce Motion, the rest on the small iPhone, add card after PR 15, the category menu and the search in the app, and the read-again check in item 3.
 
-**For the Mac, in this order.** The owner said it may run again on 31 Dec 2026, and that the build may go on the iPhone if the checks are right. Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone before item 3 has passed.
+**For the Mac, in this order.** The owner said it may run again on 31 Dec 2026, and that the build may go on the iPhone if the checks are right. Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone before item 3 has passed on the very commit that is installed: if this branch has moved since item 3 was run, it is run again (PR 23 changed what is kept of a scanned card).
 
 1. **Start from this branch.** The Mac's own two branches are pushed. `claude/egqr1m-mac-build-26` is merged here, so it isn't merged again. `claude/egqr1m-mac-parked-faults` is item 11.
 2. **Compile it**: `xcodegen generate`, the Simulator build, `swift test` and the style check (`AGENTS.md`, Checks). An error goes to the thread that wrote the file, in the compiler's own words. The card page's files and `SpendSearcher.swift` are the ones that changed.
