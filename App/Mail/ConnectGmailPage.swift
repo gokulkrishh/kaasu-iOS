@@ -160,6 +160,14 @@ struct ConnectGmailPage: View {
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
         .padding(.top, Self.aboveGlass)
+        // After home this row only has to be there: home had the name and the button in the same places a frame
+        // before. Glass that is put in while an animation is going comes in with a transition of its own, as Apple
+        // has it, and the Settings button was seen to go and form again over about a third of a second (on the Mac,
+        // 31 Dec 2026). `RootView` changes the page with no animation then, and none reaches this row either: this
+        // page's own, for its words, starts in the same moment.
+        .transaction { transaction in
+            if followsHome { transaction.animation = nil }
+        }
     }
 
     private var words: some View {

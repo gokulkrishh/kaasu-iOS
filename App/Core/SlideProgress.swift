@@ -40,20 +40,26 @@ nonisolated enum SlideProgress {
 
 /// How a slide to confirm closes once it has been slid to the end (owner, 30 Dec 2026: "On sliding to rigth, it should
 /// shirk to middle with tick"): the track draws in from both ends to a circle in the middle, which holds a spinner
-/// while the work goes on and a tick once it is done. Times are in seconds.
+/// while the work goes on and a tick once it is done. The knob goes to the middle with the end of the track it is in,
+/// fading on the way, so it is never left standing outside the track. Times are in seconds.
 nonisolated enum SlideClose {
     /// From letting go until the track starts to close. The knob lands at the end first.
     static let waits = 0.2
     /// The spring that closes it, and opens it again if the work fails.
     static let takes = 0.4
-    /// The knob has faded out this far into the closing.
-    static let knobFades = 0.2
+    /// The knob has faded out this far into the closing: as the spinner starts to come in, near where it has got to.
+    static let knobFades = 0.15
     /// The spinner comes in as the circle forms, this long after the track starts to close.
     static let markAfter = 0.15
     /// The spinner goes this fast, and the tick starts as it has gone.
     static let spinnerGoes = 0.1
     /// How long the tick takes to draw, from its short stroke to its long one.
     static let tickDraws = 0.3
+
+    /// How far the closing track takes the knob with it: from its end to its middle, where the circle forms round the
+    /// knob. `room` is how far the knob can go, which is the track less the circle. Half of it keeps the knob as far
+    /// inside the closing end as it is at rest, all the way.
+    static func carries(room: Double) -> Double { max(room, 0) / 2 }
 
     /// From letting go until the track is a circle.
     static var whole: Double { waits + takes }

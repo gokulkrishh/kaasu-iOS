@@ -113,7 +113,10 @@ struct RootView: View {
                 .transition(.opacity)
             }
         }
-        .animation(.easeOut(duration: 0.3), value: place)
+        // After home nothing fades (`followsHome`), so that change of page has no animation. With one going, glass
+        // that is put in comes in with a transition of its own, as Apple has it: the next page's Settings button, in
+        // the place of home's, was seen to go and form again (on the Mac, 31 Dec 2026).
+        .animation(followsHome ? nil : .easeOut(duration: 0.3), value: place)
         // The Connect Gmail page went another way than to the main page: signed out by Apple as it left, for one.
         .onChange(of: place) { _, place in
             if place != .home { handsOver = false }

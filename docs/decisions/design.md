@@ -921,11 +921,11 @@ What the slider does now (`SlideToConfirm`, with its sums and times in `SlidePro
 
 - **At rest** it is as it was: the power-off slider, with its shimmering words.
 - **The knob leaves blue behind it** as it slides, from the track's end to the knob, faint where it set off and strongest at the knob. The knob sits in the blue's round end. There is none at rest, and it is all there 8% of the way along. Let go before 85% and it shrinks back with the knob.
-- **Slid to the end, the track closes.** The knob lands at the far end first, as before. 0.2 seconds after letting go, the track turns blue all over and draws in from both ends to a circle in the middle, 84 points across, as the track is tall. That takes 0.4 seconds. The knob is left at the end and fades in the first half of it.
+- **Slid to the end, the track closes.** The knob lands at the far end first, as before. 0.2 seconds after letting go, the track turns blue all over and draws in from both ends to a circle in the middle, 84 points across, as the track is tall. That takes 0.4 seconds. The track takes the knob with it to the middle, and the knob fades on the way (below, 31 Dec 2026). At first the knob was left at the end to fade.
 - **The circle holds a spinner while Gmail connects**: the system's own, in white. It comes in as the circle forms.
 - **Connected, the tick draws itself** in white, from its short stroke to its long one, in 0.3 seconds as the spinner goes. The success haptic that came with "Connected" comes with it. The tick is Apple's `checkmark` symbol ("Apple's symbols for every icon", above), 34 points.
 - **Then the page goes on as before**: the owner's cards come up, the words and the circle fade, and the main page takes over. With three cards the tick is whole for about 0.9 seconds before the fade starts, and with one for 0.45.
-- **If Gmail doesn't connect**, the circle opens into the track again and the knob goes back to the start. The line under the slider says why, as before.
+- **If Gmail doesn't connect**, the circle opens into the track again and the knob comes back out of it to the start. The line under the slider says why, as before.
 - **Nothing is written on the track after the slide.** "Connecting" and "Connected" are gone from the screen. VoiceOver still says both.
 
 This replaces "The knob rests at the far end", above: the knob still goes all the way, and then gives way to the circle.
@@ -935,12 +935,12 @@ Proposed:
 - **The tick never comes before Gmail is connected.** On the film the slider closes straight to a tick, because sending there takes no time. Here the answer takes about a second, and will take longer once it is real. So the circle waits with a spinner, and the tick is the answer. If connecting ever takes no time, the tick follows the circle at once.
 - **The blue is the app's own** (`AccentColor`, Apple's system blue, correction 3), not the picture's, which is a little darker and greyer: 67, 126, 242 against 0, 145, 255. The tick is white, as on the picture.
 - **The circle is blue from the moment it forms.** By the end of the slide the whole track is blue behind the knob, so the circle keeps that colour and changes only once more, to the tick. The other choice was a grey circle that turns blue at Connected. That keeps the colour for the news, but the blue would have to drain away as the track closes and come back a second later.
-- **Taken from the film:** the blue behind the knob, the track closing from both ends a moment after the knob lands, the knob left at the end to fade, and the tick drawing itself.
+- **Taken from the film:** the blue behind the knob, the track closing from both ends a moment after the knob lands, and the tick drawing itself. Its knob is left at the end to fade. Ours was too at first, and isn't since 31 Dec 2026 (below).
 - **Not taken from it:** its knob turns blue and grows a halo under the finger, where ours keeps its clear glass and Gmail's logo in Gmail's own colours. And its circle flashes and throws a ring of light as the next page comes, where ours hands the wallet over with nothing moving.
 - **The tick is drawn by uncovering the symbol from its leading side**, not with the system's draw-on effect for symbols (iOS 26). How that effect is switched on couldn't be checked without a Mac, and a thread on Apple's developer forums (802926) reports symbols left undrawn by it. The symbol's stroke runs from left to right all the way, so uncovering it looks the same.
 - **The tick is a little taller than the picture's**, which is wide and shallow: it is Apple's symbol, as the owner asked of every icon.
 - **The closing has no bounce**, so the circle is never squeezed narrower than it is tall.
-- **With Reduce Motion** nothing closes or draws: the slider fades out as a track and comes back as the circle, the tick is there at once, and the same the other way if Gmail doesn't connect.
+- **With Reduce Motion** nothing closes or draws: the slider fades out as a track and comes back as the circle, the tick is there at once, and the same the other way if Gmail doesn't connect. If the work fails while the slider is still fading out, it comes back as the track (31 Dec 2026). As first written it could have come back as the circle with the knob at rest. The sample never answers that fast, so it was never seen.
 - **The times** (`SlideClose`). The sample answers 1.2 seconds after letting go. The circle is whole at 0.6, so its spinner is seen for over half a second before the tick. Tests hold these, and that the knob is within 3 points of the end when the track starts to close, even from the furthest let-go that counts.
 
 This follows Apple's "Feedback" page, "When it makes sense, confirm that a significant action or task has completed", and its "Progress indicators" page: "Keep progress indicators moving so people know something is continuing to happen", "Display a progress indicator in a consistent location", and, for a spinner with no words beside it, "Avoid vague terms like loading or authenticating because they seldom add value". And the "Motion" page again: "Aim for brevity and precision in feedback animations".
@@ -951,6 +951,24 @@ Where it departs from Apple's guidelines:
 - The work can't be stopped, where Apple writes "When it's feasible, let people halt processing." As before: the sample takes about a second, and the real connection will need a way to stop it.
 
 Not compiled when written. No Mac was used (owner, 30 Dec 2026: "continue everything on cloud sessions"), so the sums and the times are tested, the page's code only parses, and nobody has seen it move on an iPhone. A film of it, drawn from the app's own sizes, springs and times, was made for the owner to judge the motion by.
+
+Compiled on the Mac on 31 Dec 2026 with no fix, and seen on an iPhone 17 Pro Simulator, connecting and failing: the blue, the circle, the spinner and the tick are as written. Two things were seen and left for this page's thread. One is the next section. The other is the Settings button's glass after Disconnect Gmail ("Home lists the latest spends", below).
+
+## The Gmail knob stays inside the track as it closes (proposed, 31 Dec 2026)
+
+Seen on the Mac the first time the slider above ran on a screen: as the track closed, the knob was left at the far end to fade, and for about a tenth of a second Gmail's logo stood outside the track, half faded. The film the owner sent does the same, but its knob is blue on a blue track. Ours is clear glass with Gmail's logo in Gmail's colours, so it showed. It showed again when Gmail didn't connect: the knob came in at the far end, outside the circle, and went back across the opening track on its own spring.
+
+What the slider does now (`SlideToConfirm`, `SlideClose`):
+
+- **The closing track takes the knob with it.** The knob is 5 points inside the track's end, as at rest, all the way to the middle, where the circle forms round it. It fades on the way, in 0.15 seconds, and has gone as the spinner starts to come in.
+- **If Gmail doesn't connect, the knob comes back out of the circle.** One animation opens the track and sends the knob back, so the knob is 5 points inside the track's leading end all the way to the start. The spinner goes in 0.1 seconds, as it does before a tick.
+- **The rest is as it was**: the 0.2 seconds before the track closes, the 0.4 seconds it takes, the spinner and the tick.
+
+The other way was to fade the knob before the track's end reaches it. That end is on the knob 0.02 seconds after it starts to move, so the knob would have to go while it lands, and the landing the owner asked for ("like completely to right?") would hardly be seen.
+
+This follows Apple's "Motion" page, "feedback motion that doesn't make sense can make them feel disoriented": a logo standing outside the control it belongs to is that. Where it departs from the same page, "Strive for realistic feedback motion that follows people's gestures and expectations": for a moment the knob moves back towards the middle, against the slide. It goes with the whole track, which closes from both ends, and it fades as it goes, so it is meant to read as the track closing and not as the knob coming back. That is for a screen to show.
+
+Not compiled when written, and not seen on a screen: the Mac was stopped (owner, 30 Dec 2026: "continue everything on cloud sessions"). The sums are tested: the knob is inside the track at every step of the closing, and of the opening. The film for the owner was drawn again with it.
 
 ## Hidden amounts are as big as the numbers (owner, 30 Dec 2026)
 
@@ -993,6 +1011,7 @@ Proposed:
 - At a launch the wallet is at its place from the first frame, so the splash's wallet flies straight to it. After the Connect Gmail page, home's first frame has the wallet where that page had it, as before. Once that page has gone, the wallet glides up, and the sums and the list come in with it. With Reduce Motion it is there in one step.
 - Disconnect Gmail and Sign out go to pages that have the wallet lower. The wallet goes back down first, in 0.3 seconds, and the sums and the list go, so two wallets are never in sight as one page fades into the next.
 - Proposed (31 Dec 2026), found by filming both: home can't fade out, because its `NavigationStack` empties the moment it is taken away, and the screen was black for about a tenth of a second. So the next page comes at once, with its wallet where home has just put its own, and only its words and its slider or button fade in. The plus and the eye go first on the way to Connect Gmail, and the whole top row on the way to the first screen. After Sign out from home the first screen's wallet is closed from the start. Left to cure: on Connect Gmail the Settings button's glass forms again, over about a third of a second.
+- Written for that on 31 Dec 2026 in a cloud session, and not seen on a screen yet: after home the page changes with no animation (`RootView`), and none reaches Connect Gmail's top row. Apple's page "Applying Liquid Glass to custom views" has glass come in with a transition of its own when it is put in during an animation: its transitions "only affect their content during view hierarchy transitions or animations". Home had the name and the button in the same places a frame before, so the row only has to be there. The same page gives the choice of transition to glass in a `GlassEffectContainer`, which that button isn't in. That may be why `glassEffectTransition(.identity)` changed nothing on the Mac. If the glass still forms, the next to try are that container round the button, and then one button kept by `RootView` for both pages.
 - Written in a cloud session on the night of 30 Dec 2026. The logic is tested (`HomeListTests`). The page has not been compiled with Xcode or seen on a screen yet.
 
 ## Removing a card stays on its page, from a bin beside Search (owner, 30 Dec 2026)
