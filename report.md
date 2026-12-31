@@ -1,6 +1,113 @@
 # Report
 
-## Latest: build 25, the scanner, Connect Gmail and one card a swipe
+## Latest: the night's cloud work on a screen, stopped partway (31 Dec 2026)
+
+Head 012ee93 on claude/project-thread-egqr1m. Lint clean, Simulator build passes with no warning. 249 tests pass on 0c24da1; they were not run again after 012ee93, which touches no file in App/Core. Nothing new is on the iPhone: it still has build 25. Nothing is running. Seen on an iPhone 17 Pro Simulator unless it says otherwise.
+
+**Home.** The wallet's bottom edge is about 489 points down (488 asked). The three sums are on the same pixels open and closed, and the fifth row ends above the home indicator. A tap under "Card dues" puts the card down, and closing the wallet forgets it. The two lists are never readable at once. Hidden amounts are stars in every row. The small iPhone, wallet open: three rows. Pictures: home27-closed.jpg, home27-open.jpg, home27-tucked.jpg, home27-hidden.jpg, home27-small.jpg, home27-opening.jpg.
+
+**The launch, cured (0c24da1).** Two wallets were seen while iOS faded its launch picture. Then the wallet stood still in front of the sums and jumped. It now waits 0.2 seconds, and the figures wait for it. Three launches filmed clean. Home is whole about 0.6 seconds later than before. Picture: home27-launch.jpg.
+
+**Disconnect Gmail and Sign out, cured (012ee93).** The wallet came down first, as asked, but then the screen was black for about 0.1 seconds: a NavigationStack empties the moment it is taken away, so home can't fade. The next page now comes at once with its wallet in the same place, and its words fade in. After Sign out from home the first screen's wallet is closed from the start. Left: on Connect Gmail the Settings button's glass forms again, over about a third of a second. Pictures: home27-disconnect.jpg, home27-sign-out.jpg.
+
+**Connect Gmail.** Blue follows the knob, the track closes to a circle with the spinner, and the tick is drawn from its leading side. One wallet in every frame to home, and it glides up once that page has gone. A failure opens the circle, sends the knob back and brings the cards up. As the track closes, the logo is left outside it for about 0.1 seconds while it fades. That is what the decision says, but it can be seen. Pictures: home27-hand-over.jpg, gmail27-failed.jpg.
+
+**Not looked at:** four and five cards, a standing card opening its page and coming back, Reduce Motion, the small iPhone beyond one picture, "nothing private" on the made-up cards, the card page's bin, add card, the category menu and search in the app.
+
+**The measures** (macOS 27.2.1), whole:
+
+Shops
+```
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+MODEL VIDYARTHI BHAVAN	Food -> Other
+MODEL SUKKUBHAI	Food -> Other
+MODEL IBACO	Food -> Other
+MODEL SOCIAL INDIRANAGAR	Food -> Other
+MODEL PAZHAMUDHIR NILAYAM	Groceries -> Food
+RULES WAYCOOL FOODS SUNNY BEE	Groceries -> Food
+MODEL MODERN BAZAAR	Groceries -> Shopping
+MODEL TENDERCUTS	Groceries -> Food
+MODEL SRI VENKATESWARA AGENCIES HPCL	Fuel -> Other
+MODEL COCO THIRUVANMIYUR	Fuel,Other -> Food
+MODEL LEMON TREE HOTELS	Travel -> Food
+MODEL GINGER HOTEL OMR	Travel -> Food
+MODEL CLUB MAHINDRA	Travel -> Other
+MODEL BOUNCE INFINITY	Travel,Shopping -> Other
+MODEL MIOT INTERNATIONAL	Health -> Shopping
+MODEL NAIDU HALL	Shopping -> Food
+MODEL GIRIAS INVESTMENT	Shopping -> Other
+MODEL SATHYA AGENCIES	Shopping -> Other
+MODEL RATHNA STORES	Shopping -> Groceries
+MODEL ODYSSEY INDIA	Shopping -> Other
+MODEL PETER ENGLAND	Shopping -> Other
+MODEL JOYALUKKAS INDIA	Shopping -> Food
+MODEL FERNS N PETALS	Shopping -> Other
+MODEL NATIONAL ELECTRICAL AND HARDW	Shopping -> Groceries
+MODEL BLACKBERRYS	Shopping -> Other
+MODEL WAKEFIT INNOVATIONS	Shopping -> Health
+MODEL MY GATE SOCIETY MAINTENANCE	Bills -> Other
+MODEL CHENNAI CORPORATION PROPERTY	Bills -> Other
+MODEL DREAM11	Entertainment -> Other
+MODEL SUN NXT	Entertainment -> Other
+MODEL VGP UNIVERSAL KINGDOM	Entertainment -> Other
+MODEL PAYTM INSIDER	Entertainment -> Bills
+Rules: 52 of 53 right.
+Model, on names the rules don't know: 35 of 66 right, 18 wrongly left as Other.
+Together: 87 of 119.
+Time for one: 0.58 s on average, 2.08 s at most.
+exit 0
+```
+Search
+```
+right  pizza nights last month: Food, November, wanted Food, November. 1,947 ms
+right  grocries last week: Groceries, 21 to 27 Dec, wanted Groceries, 21 to 27 Dec. 1,367 ms
+right  swiggy last week: Swiggy, 21 to 27 Dec, wanted Swiggy, 21 to 27 Dec. 1,337 ms
+WRONG  zomato orders in november: Food, Zomato, November, wanted Zomato, November. 1,378 ms
+right  uber rides: Travel, Uber, wanted Travel, Uber. 1,367 ms
+right  spectacles last month: Health, November, wanted Health, November. 1,344 ms
+WRONG  sports stuff: nothing, wanted Shopping. 1,355 ms
+right  tablets for my cold: Health, wanted Health. 1,318 ms
+right  filled the tank in december: Fuel, December, wanted Fuel, December. 1,395 ms
+WRONG  diwali shopping: nothing, wanted Shopping. 1,311 ms
+WRONG  last few days: Food, wanted 27 to 29 Dec. 1,381 ms
+right  vacation bookings in november: Travel, November, wanted Travel, November. 1,315 ms
+WRONG  series and films last month: nothing, wanted Entertainment, November. 1,320 ms
+right  things for the house this month: Shopping, December, wanted Shopping, December. 1,328 ms
+WRONG  a few hundred on veggies: nothing, wanted Groceries. 1,345 ms
+WRONG  spends of a couple thousand or more: Groceries, November, over ₹2,000, wanted Over ₹2,000. 1,412 ms
+WRONG  decathalon last month: Shopping, November, wanted nothing. 1,393 ms
+right  big spends this month: nothing, wanted nothing. 1,275 ms
+WRONG  start of december: Groceries, December, wanted nothing. 1,392 ms
+right  hello there: nothing, wanted nothing. 1,353 ms
+11 of 20 right. Each time has the half second the app waits after the last letter.
+exit 0
+```
+Bank emails
+```
+Rules alone, of 71 made-up emails:
+  known: right 17, asked 0, wrong 0
+  unfamiliar: right 4, asked 14, wrong 0
+  notSpend: right 22, asked 4, wrong 0
+  trap: right 9, asked 1, wrong 0
+  The slowest took 0.00 s.
+
+asked | Fuel, with a waiver | review(Optional(measure.EmailSpend(amount: measure.EmailAmount(minorUnits: 200000, currency: "INR"), direction: measure.EmailSpend.Direction.spent, shop: nil, day: measure.Day(year: 2026, month: 12, day: 24), isDayPrinted: true, received: 2026-12-24 04:01:00 +0000, digits: Optional("2210"), reference: nil, isUPI: false, stamp: nil, source: measure.EmailSender(kind: measure.EmailSender.Kind.bank, name: "ICICI Bank"), reader: measure.EmailSpend.Reader.rules, emails: ["Fuel, with a waiver"])), Set([measure.EmailReading.Doubt.noShop, measure.EmailReading.Doubt.unfamiliar]))
+
+asked | Yearly summary | review(nil, Set([measure.EmailReading.Doubt.unfamiliar]))
+
+With the model, of 71 made-up emails:
+  known: right 17, asked 0, wrong 0
+  unfamiliar: right 17, asked 1, wrong 0
+  notSpend: right 25, asked 1, wrong 0
+  trap: right 10, asked 0, wrong 0
+  The slowest took 1.21 s.
+
+exit 0
+```
+
+## Before that: build 25, the scanner, Connect Gmail and one card a swipe
 
 Head 81f9ffb. Lint clean, 167 tests pass, built for the Simulator and the iPhone. Build 25 is on the iPhone (read back). Add card is at 03ce5b8, Connect Gmail at 4d94e5e.
 
