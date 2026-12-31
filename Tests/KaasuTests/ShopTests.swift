@@ -16,7 +16,8 @@ struct ShopTests {
     }
 
     @Test(arguments: [
-        ("SWIGGY LIMITED BANGALORE", Category.food), ("SWIGGY INSTAMART", .groceries), ("Amazon Fresh", .groceries),
+        ("SWIGGY LIMITED BANGALORE", Kaasu.Category.food), ("SWIGGY INSTAMART", .groceries),
+        ("Amazon Fresh", .groceries),
         ("AMAZON PRIME", .entertainment), ("IND*AMAZON PAY INDIA PVT LTD", .shopping), ("RELIANCE DIGITAL", .shopping),
         ("RELIANCE SMART POINT", .groceries), ("RELIANCE JIO INFOCOMM", .bills), ("H&M", .shopping),
         ("SRI BALAJI AUTO FUELS", .fuel), ("KAVERI MEDICALS", .health), ("INDIAN OIL CORP LTD", .fuel),
@@ -26,7 +27,7 @@ struct ShopTests {
         ("GREEN TRENDS SALON", .health),
         ("CHENNAI METRO WATER SUPPLY", .bills), ("NETC FASTAG RECHARGE", .travel),
     ])
-    func theRulesKnow(name: String, category: Category) {
+    func theRulesKnow(name: String, category: Kaasu.Category) {
         #expect(ShopRules.match(name)?.category == category)
     }
 

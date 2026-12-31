@@ -61,7 +61,7 @@ struct SplashView: View {
                     try await clock.sleep(until: began + .seconds(landing))
                     landed = card + 1
                 }
-                try await clock.sleep(until: began + .seconds(motion.settleStart))
+                try await clock.sleep(until: began + .seconds(motion.arrival))
                 settle()
                 try await clock.sleep(until: began + .seconds(motion.length))
                 finish()
