@@ -1,5 +1,15 @@
 # Report
 
+## The README's steps, from a fresh clone (31 Dec 2026)
+
+main at 4a29535 (e6a0392 plus the README; no app code differs). XcodeGen and the Metal Toolchain were already on this Mac, so those two steps were not tried. `xcodegen generate` and the README's build command pass. The app opens on home with made-up data, and with `-sampleCard` add card opens on the made-up card, reads it and offers Add to wallet.
+
+One difference: with more than one Simulator open, `booted` may pick another one, so this run used the Simulator's id.
+
+readme-film.mp4: 16 seconds, one take, iPhone 17 Pro at 9:41. The cards fall on the first screen, the app is started again with the arguments, then home, the wallet opening, a card's page and a swipe to the next card. The Simulator's home screen shows for a moment at the restart.
+
+**Not looked at:** add card through a real camera, and anything of the queue on an iPhone.
+
 ## Latest: build 27 is ready, and the work queued after it (31 Dec 2026)
 
 **Build 27** (dc38b6f): build 26 plus the fix for the wrong card being removed. Lint clean, 269 tests pass, Simulator and iPhone builds pass, signed. Not installed: the iPhone still has build 26.
