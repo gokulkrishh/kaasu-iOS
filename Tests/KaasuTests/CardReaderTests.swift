@@ -91,6 +91,26 @@ struct CardReaderTests {
         )
     }
 
+    /// Both seen on the Mac on made-up cards, 31 December 2026.
+    @Test func theModelsNetworkIsNoBankAndItsNameIsOnlyTheName() {
+        let rupay = CardReader.read(
+            front: [line("TAMARIND", 0.3, 0.4), line("RuPay", 0.8, 0.8)], back: [],
+            hint: CardHint(bank: "RuPay", name: "Tamarind"))
+        #expect(rupay.draft.bank == nil && rupay.draft.network == .rupay)
+        let whole = CardReader.read(
+            front: [line("SAMPLE BANK", 0.05, 0.08), line("CREDIT", 0.7, 0.08), line("PLATINUM", 0.7, 0.4)], back: [],
+            hint: CardHint(bank: "Sample Bank", name: "Sample Bank Credit Platinum"))
+        #expect(whole.draft.bank == "Sample Bank" && whole.draft.name == "Platinum")
+        let club = CardReader.read(
+            front: [line("HDFC BANK", 0.05, 0.08), line("DINERS CLUB BLACK", 0.3, 0.4)], back: [],
+            hint: CardHint(bank: "HDFC Bank", name: "Diners Club Black"))
+        #expect(club.draft.name == "Diners Club Black")
+        let gold = CardReader.read(
+            front: [line("HDFC BANK", 0.05, 0.08), line("REGALIA", 0.3, 0.4), line("GOLD", 0.3, 0.5)], back: [],
+            hint: CardHint(bank: "HDFC Bank", name: "HDFC Bank Regalia Gold"))
+        #expect(gold.draft.name == "Regalia Gold")
+    }
+
     // MARK: Credit or debit
 
     /// However it is set and wherever it stands, the card's own word for its kind is taken.

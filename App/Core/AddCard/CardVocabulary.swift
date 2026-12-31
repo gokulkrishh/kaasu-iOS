@@ -172,6 +172,15 @@ nonisolated enum CardWords {
         }?.1
     }
 
+    /// A name without its bank's words, the kind and the network. Everyday words stay, as in "Diners Club Black".
+    static func own(_ name: String, without bank: String? = nil) -> String {
+        let taken = Set(["BANK", "CARD", "CREDIT", "DEBIT", "PREPAID", "VISA", "MASTERCARD", "RUPAY", "MAESTRO"]).union(
+            bankWords(bank)
+        ).union(
+            bank.map { Set(words($0).split(separator: " ").map(String.init)) } ?? [])
+        return name.split(separator: " ").filter { !taken.contains(words(String($0))) }.joined(separator: " ")
+    }
+
     /// Whether every word of `part` is in `text`.
     static func says(_ text: String, _ part: String) -> Bool {
         let all = Set(words(text).split(separator: " "))
