@@ -58,7 +58,7 @@ Build 25 (`81f9ffb`) is the one on the owner's iPhone. What follows it on `claud
 | Card page: its own top bar, the soft top, the search in one movement, a bin next to Search, and removing a card stays on the page | the Mac's `8af94e7`, merged here | 103, 112, 113 |
 | Connect Gmail: the slider closes to a circle with a tick | PR 19 | 116 |
 
-**Compiled on the Mac, 31 Dec 2026, up to `012ee93`.** All of it compiled with Xcode, with no warning, and the app needed no fix. The Mac then stopped partway through its looks, as the owner had asked for the work to stay in cloud sessions. Seen on an iPhone 17 Pro Simulator:
+**Compiled on the Mac, 31 Dec 2026, up to `012ee93`.** All of it compiled with Xcode with no warning, and no file of the app had to change for that. The Mac then stopped partway through its looks, as the owner had asked for the work to stay in cloud sessions. Seen on an iPhone 17 Pro Simulator:
 
 - Home, closed and open, a card put down, the launch, and the way in from Connect Gmail. The launch, Disconnect Gmail and Sign out each had a fault on film and were cured.
 - Connect Gmail's slider, connecting and failing. As the track closes, Gmail's logo is left outside it for about a tenth of a second while it fades, as decided.
