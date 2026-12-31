@@ -405,8 +405,8 @@ nonisolated struct SpendReader {
         if let named = attempt({ $0.named() }) { return named }
         // "the 14th" is the last one there was.
         if let number = attempt({ reader -> Int? in
-            let number = reader.dayNumber()
-            return ["st", "nd", "rd", "th"].contains(reader.words[reader.at - (number == nil ? 0 : 1)]) ? number : nil
+            guard let number = reader.dayNumber() else { return nil }
+            return ["st", "nd", "rd", "th"].contains(reader.words[reader.at - 1]) ? number : nil
         }) {
             return (0..<3).compactMap { back in
                 let month = today.yearMonth.back(back)

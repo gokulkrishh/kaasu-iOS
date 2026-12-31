@@ -150,6 +150,46 @@ struct SpendSearchTests {
         #expect(asksModel == asks)
     }
 
+    /// The app closed at "shopping over", on the way to "shopping over 2000" (31 Dec 2026). A search is read again at every
+    /// letter, so it can stop after any word.
+    @Test func aSearchCanStopAnywhere() throws {
+        #expect(try line("shopping over 2000") == "Shopping, over ₹2,000")
+        let words = [
+            "food", "shopping", "big", "over", "under", "above", "below", "between", "since", "after", "before",
+            "until", "up",
+            "from", "to", "and", "of", "or", "in", "on", "the", "a", "last", "past", "this", "first", "week", "month",
+            "year",
+            "days", "ago", "back", "weekend", "friday", "today", "dec", "november", "couple", "few", "more", "than",
+            "less",
+            "not", "except", "refund", "upi", "new", "filled", "fees", "tank", "hotel", "eye", "gas", "cylinder",
+            "laptop", "swiggy", "2", "14", "31", "2000", "2026", "999", "99999999999999999999",
+            "1.5",
+            "k", "lakh", "st", "th", "/", ",", "₹", "rs", "<", ">", "=", "+", "-",
+        ]
+        let history = try regalia()
+        for one in words {
+            for other in words {
+                for typed in [one, "\(one) \(other)", "food \(one) \(other)"] {
+                    let search = SpendSearch(typed, in: history, today: Self.today, firstWeekday: 2)
+                    if case .read(let filter) = search { _ = filter.text(today: Self.today) }
+                }
+            }
+        }
+    }
+
+    /// Each of the words for a kind, letter by letter, as it is typed.
+    @Test func everyKindCanBeTypedLetterByLetter() throws {
+        let history = try regalia()
+        for (words, _, _) in SpendWords.kinds {
+            let whole = "since the \(words.joined(separator: " ")) over 2000 last month"
+            for count in 10...whole.count {
+                let search = SpendSearch(
+                    String(whole.prefix(count)), in: history, today: Self.today, firstWeekday: 2)
+                if case .read(let filter) = search { _ = filter.text(today: Self.today) }
+            }
+        }
+    }
+
     @Test func theWeekStartsWhereThePhoneSaysItDoes() throws {
         #expect(try line("last week", firstWeekday: 1) == "20 to 26 Dec")
         #expect(try line("this week", firstWeekday: 1) == "27 to 29 Dec")

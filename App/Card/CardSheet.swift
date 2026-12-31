@@ -16,6 +16,8 @@ struct CardSheet: View {
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
+    /// The page has come to rest on this card.
+    let isInFront: Bool
     /// Where the page blurs into its top and its bottom.
     let edges: SoftEdges
 
@@ -30,7 +32,7 @@ struct CardSheet: View {
     var body: some View {
         Group {
             if history.expenses.isEmpty {
-                nothingYet
+                NothingYet(isInFront: isInFront, isSearching: isSearching, edges: edges)
             } else {
                 rows(history.groups(search: typed, as: filter, sort: sort, only: category))
             }
@@ -88,15 +90,62 @@ struct CardSheet: View {
             if $0 { openMonths.insert(month) } else { openMonths.remove(month) }
         }
     }
+}
 
-    /// A card the owner has just added has no spending. The bin that takes it out again is at the top of the page, beside
-    /// Search (owner, 30 Dec 2026).
-    private var nothingYet: some View {
+/// A card the owner has just added has no spending. The words and the coin over them stand together in the middle of the
+/// empty space (`EmptyCardPlace`). A search takes the coin away, and the words go to the middle of what the keyboard leaves.
+/// The bin that takes the card out again is at the top of the page, beside Search (owner, 30 Dec 2026).
+private struct NothingYet: View {
+    let isInFront: Bool
+    let isSearching: Bool
+    let edges: SoftEdges
+
+    /// Where the coin goes.
+    @State private var place: EmptyCardPlace?
+    /// The page has come to rest on this card since, at its top. From then on the place stays, so the coin doesn't change
+    /// size while the page is pulled or folded.
+    @State private var isKept = false
+    /// Where the space begins on the screen.
+    @State private var top: CGFloat = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private static let row: CGFloat = 54
+
+    var body: some View {
         Text("No spending yet.")
             .font(Typeface.regular.font(17))
             .foregroundStyle(Color(.inkSoft))
-            .frame(maxWidth: .infinity, minHeight: 54)
+            .frame(maxWidth: .infinity, minHeight: Self.row)
+            .offset(y: isSearching ? 0 : CGFloat(place?.words ?? 0))
+            .overlay {
+                if let place {
+                    EmptyCardCoin(place: place, isInFront: isInFront && !isSearching)
+                        // As wide as the page: it rolls in from the edge.
+                        .padding(.horizontal, -CardSheet.sides)
+                        .offset(y: -CGFloat(place.coin))
+                        .opacity(isSearching ? 0 : 1)
+                }
+            }
+            .animation(reduceMotion ? nil : CardTopBar.movement, value: isSearching)
             .standsInTheMiddle(above: edges)
+            // Down to the bottom of the coin, so a tap on it is a tap on the page's content. That is above the bottom of the
+            // screen, so the page still doesn't scroll.
+            .frame(minHeight: place.map { max(Self.row, CGFloat($0.reach)) }, alignment: .top)
+            .onGeometryChange(for: CGFloat.self) {
+                $0.frame(in: .global).minY
+            } action: {
+                find(top: $0)
+            }
+            .onChange(of: edges.screen) { find(top: top) }
+            .onChange(of: isInFront) { find(top: top) }
+    }
+
+    private func find(top: CGFloat) {
+        guard !isKept else { return }
+        self.top = top
+        guard !isSearching, edges.keyboard == 0, top > 0, edges.screen > top else { return }
+        place = EmptyCardPlace(room: Double(edges.screen - top))
+        isKept = isInFront
     }
 }
 
@@ -229,6 +278,9 @@ private struct ActivityRow: View {
 
     @Environment(ShopShelf.self) private var shops
 
+    /// Off for build 26 (31 Dec 2026): a menu doesn't draw inside the shader that blurs the list's edges. SwiftUI put a yellow
+    /// sign in its place, and a tap opened nothing.
+    private static let hasMenu = false
     private static let circle: CGFloat = 36
     /// How far a tap reaches round the symbol, which makes 44 points.
     private static let roundCircle: CGFloat = 4
@@ -254,25 +306,33 @@ private struct ActivityRow: View {
     }
 
     /// The symbol, and a tap on it to say the shop is another kind. It counts for every spend there, from now on.
-    private var kind: some View {
-        Menu {
-            Picker("Category", selection: category) {
-                ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
+    @ViewBuilder private var kind: some View {
+        if Self.hasMenu {
+            Menu {
+                Picker("Category", selection: category) {
+                    ForEach(Category.forShops) { Label($0.rawValue, systemImage: $0.symbol) }
+                }
+            } label: {
+                symbol
+                    .padding(Self.roundCircle)
+                    .contentShape(.rect)
             }
-        } label: {
-            Image(systemName: expense.category.symbol)
-                .font(.system(size: 16))
-                .foregroundStyle(Color(.inkSoft))
-                .frame(width: Self.circle, height: Self.circle)
-                .background(Color(.card), in: .circle)
-                .padding(Self.roundCircle)
-                .contentShape(.rect)
+            .buttonStyle(.plain)
+            .menuOrder(.fixed)
+            .padding(-Self.roundCircle)
+            .accessibilityLabel(expense.category.rawValue)
+            .accessibilityHint("Changes the category")
+        } else {
+            symbol.accessibilityHidden(true)
         }
-        .buttonStyle(.plain)
-        .menuOrder(.fixed)
-        .padding(-Self.roundCircle)
-        .accessibilityLabel(expense.category.rawValue)
-        .accessibilityHint("Changes the category")
+    }
+
+    private var symbol: some View {
+        Image(systemName: expense.category.symbol)
+            .font(.system(size: 16))
+            .foregroundStyle(Color(.inkSoft))
+            .frame(width: Self.circle, height: Self.circle)
+            .background(Color(.card), in: .circle)
     }
 
     private var category: Binding<Category> {

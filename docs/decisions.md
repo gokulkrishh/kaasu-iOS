@@ -28,6 +28,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - No Add for now (owner, 29 Dec 2026)
 - Few screens (owner, 30 Dec 2026)
 - Search reads plain words (owner, 30 Dec 2026)
+- Search asks no model for now (proposed, 31 Dec 2026)
 
 ## [Getting the data](decisions/data.md)
 
@@ -150,6 +151,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Both swipes back work under the page's own bar (proposed, 30 Dec 2026)
 - The open wallet's list has the dues and the spends (owner, 31 Dec 2026)
 - A card with nothing to show (owner, 31 Dec 2026)
+- The coin on an empty card's page (owner, 31 Dec 2026)
 
 ## [Release](decisions/release.md)
 
