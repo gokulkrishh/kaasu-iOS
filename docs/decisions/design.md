@@ -1121,7 +1121,7 @@ Proposed:
 
 The owner pinned two notes on the empty space of an added card's page: "add some little delight here pls. think of something" and "when its empty". They saw an 11-second film and a page to try, and chose "Yes, build it".
 
-- **One unspent brass coin.** kaasu means coin, so a coin that is still there says "no spending yet" without a word more. One side has காசு, the other a kolam.
+- **One unspent brass coin.** kaasu means coin, so a coin that is still there says "no spending yet" without a word more. One side has காசு, the other a vel, Murugan's spear: "Coin back should be this", with a picture of a golden one (owner, 31 Dec 2026; it was a kolam before). Its white lines and red stone keep their colours, everything else is the coin's brass, and the shaft is shorter than the picture's so the head can be read at 100 points (proposed, 31 Dec 2026). The back is struck upside down to the front, as on a real coin, so the vel is upright when a toss lands on it.
 - **It rolls in once**, from the left edge, curls round, wobbles and lies down over the words: 2.8 seconds. Then it is still. It never loops.
 - **A tap tosses it**, and it lands on either side.
 - **Tipping the iPhone moves the light on it**, as on the wallet.

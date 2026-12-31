@@ -114,7 +114,10 @@ struct CoinTests {
         var coin = Self.arrived()
         let toss3 = coin.toss(at: 10, halfTurns: 5)
         #expect(toss3)
-        #expect(try #require(coin.pose(at: 20)).front.z < -0.9999)
+        let back = try #require(coin.pose(at: 20))
+        #expect(back.front.z < -0.9999)
+        // The picture on the back is struck upside down to the front, so this is the vel upright: tip away from you.
+        #expect(back.up.y < -0.98 && back.right.x > 0.98)
         let toss4 = coin.toss(at: 20, halfTurns: 6)
         #expect(toss4)
         #expect(try #require(coin.pose(at: 30)).front.z < -0.9999)
