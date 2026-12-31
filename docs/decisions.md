@@ -12,6 +12,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Straight to main (owner, 29 Dec 2026)
 - Development data (proposed, 29 Dec 2026)
 - Pull requests from the Claude project (owner, 29 Dec 2026)
+- The app is not being built any further (owner, 31 Dec 2026)
 
 ## [Product](decisions/product.md)
 

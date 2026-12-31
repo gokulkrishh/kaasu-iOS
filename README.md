@@ -13,7 +13,7 @@ A quiet iPhone app that shows what you spent and what your cards are owed, in on
 </div>
 
 > [!NOTE]
-> **This is a demo.** Every amount, card number and shop visit in it is made up. Gmail isn't connected, there is no server, and no bank is involved. See [what is real](#what-is-real).
+> **This is a demo.** Every amount, card number and shop visit in it is made up. Gmail isn't connected, there is no server, and no bank is involved. It is no longer being developed. See [what is real](#what-is-real).
 
 ## What it does
 
