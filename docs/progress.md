@@ -93,7 +93,7 @@ Not looked at by anyone yet: four and five cards, a standing card opening its pa
 10. **Bank emails**: measured, 69 of 71 right and none wrong (`docs/research/reading-emails.md`). Nothing left.
 11. **The two parked fixes** (`claude/egqr1m-mac-parked-faults`, written on build 23): the next card's list comes in at its top after a swipe from far down a long list, and a long shop name gets smaller before it is cut. Bring them onto today's code and film them again.
 
-**Only the owner, on the iPhone, with a real card.** Hold the front still, put it down and pick it up, turn it half round: none of these is taken as the back. Then the back, within about a second. Credit or debit is filled in from the card. The test of two repair models for scanned cards needs downloads to the Mac. The owner typed "yes" in the thread on 31 Dec 2026, just after being asked to for these downloads, and the test comes after the build, on the four made-up pictures.
+**Only the owner, on the iPhone, with a real card.** Hold the front still, put it down and pick it up, turn it half round: none of these is taken as the back. Then the back, within about a second. Credit or debit is filled in from the card. The test of two repair models for scanned cards needs downloads to the Mac: LaMa and MI-GAN, and from PyPI onnxruntime, numpy and pillow with what they need. The owner typed "yes" in the thread on 31 Dec 2026, just after being asked for a yes to these downloads, but the Mac takes only a line of the owner's that names a download, and they have been asked for one. The test comes after the build. Its pictures and commands are in `lama-test/` at `62ea8d6` on `claude/project-thread-5iu0hz`, which is never merged.
 
 ## Server
 
