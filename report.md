@@ -4,6 +4,8 @@
 
 Head 2259ed0, pushed to claude/project-thread-egqr1m as a fast-forward from 8c9a22f. Lint clean, 269 tests pass, Simulator and iPhone builds pass. Build 26 is on the iPhone 17 Pro, read back as 0.1.0 26. kaasu was no longer on that iPhone before the install (build 25 had been), so this is a fresh start there: nothing added earlier is kept. Seen on an iPhone 17 Pro and an iPhone SE Simulator with made-up data, not yet by eye on the iPhone.
 
+**A fault in build 26: the wrong card can be removed.** Tap the bin, Confirm, and swipe to another card within about half a second. If that is another added card, that one is deleted. If it is a bank's card, nothing is deleted. Without a quick swipe the right card goes. Cured on claude/egqr1m-remove-fix (f233658, on 2259ed0), not on the iPhone: seen right with a swipe to an added card, a swipe to a bank's card, Back right behind Confirm, and Confirm while the coin rolls. 269 tests pass, lint clean, Simulator build passes. A Confirm tapped while the question is still opening is not heard, and the question stays: that is iOS's.
+
 **Changed on the Mac, on top of the coin and its vel.** Search asks no model, only the rules (ffdd65f). The open wallet's list ends clear of the home indicator (d03a56f). The category menu is off (63bfdf0). A search could crash the app when typing stopped at "over"; cured, with a test (2699121).
 
 **Pictures**
@@ -24,10 +26,11 @@ Head 2259ed0, pushed to claude/project-thread-egqr1m as a fast-forward from 8c9a
 **Search by the model** (build26-search.txt): 19 of 20 on the first list, 14 of 20 on the new one with 5 filters nobody asked for. That is why it is off.
 
 **After the install**
-- Shop names (build26-shops.txt), 117 names the rules don't settle or that were left out for the test: as the app asks now, 82 right and 12 wrong; with examples, 90 right and 17 wrong; with examples and only the category, 87 right and 13 wrong. The rest were left as Other, or had no answer (one each for the last two). About half a second a name.
-- The two parked fixes, on claude/egqr1m-parked-26 (26e6c9a, on 2259ed0), not in build 26: parked-next-list.mp4, after a swipe on a page scrolled down, the next card's list comes in at its first row and goes down with the page as it glides to its top, with no hop; parked-long-name.jpg, on the small iPhone every name shown fits whole. 269 tests pass, lint clean, Simulator build passes. Not seen: the same swipe with Reduce Motion, or on the small iPhone.
+- Shop names (build26-shops.txt), 117 names the rules don't settle or that were left out for the test: as the app asks now, 82 right and 12 wrong; with examples, 90 right and 17 wrong; with examples and only the category, 87 right and 13 wrong. The rest were left as Other, or had no answer (one each for the last two). About half a second a name. The rules alone, on names they had not seen: 26 of 28 right. "sree ganesh auto gas" and "music academy madras" went to Bills.
+- The two parked fixes, on claude/egqr1m-parked-26 (26e6c9a, on 2259ed0), not in build 26. parked-next-list.mp4 and parked-next-list-small.mp4 (small iPhone): after a swipe on a page scrolled down, the next card's list comes in at its first row and goes down with the page, with no hop. parked-long-name-small.jpg: on the small iPhone "Saravana Bhavan" is cut in build 26 (left) and whole with the fix (right). parked-long-name.jpg shows the fix alone. Wrong there: with Reduce Motion the lists fade, but the page then still glides to its top. 269 tests pass, lint clean, Simulator build passes.
+- Seen later, right: the left-edge swipe goes back; Back with the question open only closes the question; the coin draws nothing once still; Sign out; Connect Gmail with Reduce Motion, where the three cards come up one by one without sliding; Reduce Transparency on home and the card page; Add card's button from "Reading card" to "Processing" to "Add to wallet", about 13 seconds from the second side to the finished card in the Simulator, with the network left to add by hand.
 
-**Not looked at:** a wallet with one card, or an added card as the only one; the swipe back from the left edge and Back with the question open; removing a card while the coin rolls; Reduce Transparency; Sign out again; Connect Gmail with Reduce Motion; the scan's time; that the coin stops drawing once still.
+**Not looked at:** a wallet with one card, or an added card as the only one: the made-up data always has the bank's three.
 
 ## Before that: the night's cloud work on a screen, stopped partway (31 Dec 2026)
 
