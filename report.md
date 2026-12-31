@@ -1,6 +1,31 @@
 # Report
 
-## Latest: the night's cloud work on a screen, stopped partway (31 Dec 2026)
+## Latest: build 26, on the iPhone (31 Dec 2026)
+
+Head 2259ed0, pushed to claude/project-thread-egqr1m as a fast-forward from 8c9a22f. Lint clean, 269 tests pass, Simulator and iPhone builds pass. Build 26 is on the iPhone 17 Pro, read back as 0.1.0 26. kaasu was no longer on that iPhone before the install (build 25 had been), so this is a fresh start there: nothing added earlier is kept. Seen on an iPhone 17 Pro and an iPhone SE Simulator with made-up data, not yet by eye on the iPhone.
+
+**Changed on the Mac, on top of the coin and its vel.** Search asks no model, only the rules (ffdd65f). The open wallet's list ends clear of the home indicator (d03a56f). The category menu is off (63bfdf0). A search could crash the app when typing stopped at "over"; cured, with a test (2699121).
+
+**Pictures**
+- build26-home-closed.jpg, build26-home-open.jpg: right. Recent activity shows in both.
+- build26-home-open-end.jpg: right. The last row is 41 points above the bottom. Known: the upper half of the "Recent activity" title is a little dim there; softTop left as it is.
+- build26-home-five.jpg: right, five cards, four dues rows and part of the fifth.
+- build26-home-film.mp4: opening, scrolling, closing while scrolled, opening, closing. Smooth, no jump. Small: for about 0.1 seconds a fading dues row crosses the moving "Recent activity" title.
+- build26-card-page.jpg, build26-card-search.jpg, build26-search-rules.jpg: right.
+- build26-coin.jpg, build26-coin-vel.jpg, build26-coin-film.mp4: right. Small: the coin starts while the page is still sliding in, so it is cut at the page's left edge for a moment.
+- build26-category-menu-fault.jpg: the fault, before the menu was turned off. Yellow signs instead of symbols, and a tap opened nothing: a Menu can't be drawn inside the list's blur.
+- build26-card-remove.jpg, build26-card-remove-middle.jpg: right. A tap elsewhere keeps the card. Confirm brings the next card forward, the page stays, the picture's file is gone, and the wallet has one fewer after a relaunch.
+- build26-gmail-failed.jpg: right. The logo stays inside the track.
+- build26-small-home-end.jpg, build26-small-dues.jpg, build26-small-card.jpg, build26-small-coin.jpg: right. A dues row puts its card down.
+- Reduce Motion: home only fades. The coin lies there at once and a tap fades it to the vel. The page itself still slides in, which is iOS's own push.
+
+**The privacy check** (build26-kept-*, build26-photos-all.jpg, build26-read-again.txt), on 8c9a22f: nothing readable was left on the twelve kept pictures. Known: patches on a patterned or photographic card can be seen.
+
+**Search by the model** (build26-search.txt): 19 of 20 on the first list, 14 of 20 on the new one with 5 filters nobody asked for. That is why it is off.
+
+**Not looked at:** a wallet with one card, or an added card as the only one; the swipe back from the left edge and Back with the question open; removing a card while the coin rolls; Reduce Transparency; Sign out again; Connect Gmail with Reduce Motion; the scan's time; that the coin stops drawing once still.
+
+## Before that: the night's cloud work on a screen, stopped partway (31 Dec 2026)
 
 Head 012ee93 on claude/project-thread-egqr1m. Lint clean, Simulator build passes with no warning. 249 tests pass on 0c24da1; they were not run again after 012ee93, which touches no file in App/Core. Nothing new is on the iPhone: it still has build 25. Nothing is running. Seen on an iPhone 17 Pro Simulator unless it says otherwise.
 
