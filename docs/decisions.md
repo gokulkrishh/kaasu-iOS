@@ -160,3 +160,5 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - iOS 26 as the minimum (proposed, 29 Dec 2026)
 - The bundle ID (owner, 29 Dec 2026)
 - A check on GitHub's Mac, by hand only (proposed, 29 Dec 2026)
+- The repository goes public (owner, 31 Dec 2026)
+- The MIT licence (proposed, 31 Dec 2026)

@@ -25,3 +25,13 @@ Liquid Glass starts there. Built with the iOS 27 SDK.
 A cloud session runs on Linux and can't compile the screens, and Xcode Cloud's hours are kept for uploads. So `.github/workflows/checks.yml` runs the four checks in `AGENTS.md` on GitHub's Mac with Xcode 27.2, and a warning in our own files fails it too.
 
 It has never run. GitHub refused the first try on 29 Dec 2026: "recent account payments have failed or your spending limit needs to be increased". The owner also turned GitHub Actions off for the Uplink iPhone app after its Mac minutes were billed (5 Dec 2026). So it starts only by hand, never on a push or a pull request, until the owner decides otherwise.
+
+## The repository goes public (owner, 31 Dec 2026)
+
+"We are going to open this repo to public." The README says what the app is, what in it is made up, and how to build it, with a film and pictures from the Simulator in `docs/media`. The film is a GIF, since GitHub shows no video file from the repository inside a README.
+
+So nothing personal goes in a commit, a pull request or a picture: no real card, amount, email, account or path on a Mac.
+
+## The MIT licence (proposed, 31 Dec 2026)
+
+For the code. The fonts keep their own licence (SIL Open Font License), and other companies' names, logos and card designs aren't ours to license. The README says both.
