@@ -1,0 +1,48 @@
+busy: read 1389.9 model 1.9 make 1.9 s, peak 515 MB, hint yes
+  draft CardDraft(bank: Optional("Kaveri Bank"), name: nil, kind: nil, network: Optional(check.CreditCard.Network.mastercard), lastFour: Optional("2093"))
+  read again: ["Kaveri Bank"]
+  WITH DIGITS: []
+dark: read 1443.8 model 1.9 make 3.0 s, peak 311 MB, hint yes
+  draft CardDraft(bank: nil, name: Optional("Reserve"), kind: Optional(check.CreditCard.Kind.credit), network: Optional(check.CreditCard.Network.rupay), lastFour: Optional("7306"))
+  read again: ["CREDIT", "RESERVE", "pik"]
+  WITH DIGITS: []
+light: read 1414.0 model 3.6 make 1.4 s, peak 328 MB, hint yes
+  draft CardDraft(bank: Optional("Meridian Bank"), name: Optional("Visa"), kind: Optional(check.CreditCard.Kind.debit), network: Optional(check.CreditCard.Network.visa), lastFour: Optional("9010"))
+  read again: ["DEBIT", "MERIDIAN BANK", "VISA"]
+  WITH DIGITS: []
+name-above: read 1.2 model 3.5 make 2.2 s, peak 376 MB, hint yes
+  draft CardDraft(bank: Optional("Sample Bank"), name: Optional("Sample Bank Credit Platinum"), kind: Optional(check.CreditCard.Kind.credit), network: nil, lastFour: Optional("3452"))
+  read again: ["CREDIT", "PLATINUM", "SAMPLE BANK", "• SAMPLE BANK"]
+  WITH DIGITS: []
+pattern: read 5.9 model 2.1 make 4.6 s, peak 600 MB, hint yes
+  draft CardDraft(bank: Optional("Kaveri Bank"), name: nil, kind: nil, network: Optional(check.CreditCard.Network.mastercard), lastFour: nil)
+  read again: ["Kaveri Bank"]
+  WITH DIGITS: []
+picture: read 4.2 model 3.2 make 6.3 s, peak 544 MB, hint yes
+  draft CardDraft(bank: Optional("Meridian Bank"), name: nil, kind: nil, network: Optional(check.CreditCard.Network.visa), lastFour: nil)
+  read again: ["MER DIAN BANK", "MERIDIAN BANK", "VISA"]
+  WITH DIGITS: []
+plain: read 1.4 model 6.0 make 1.1 s, peak 381 MB, hint yes
+  draft CardDraft(bank: Optional("Sample Bank"), name: Optional("Platinum"), kind: Optional(check.CreditCard.Kind.credit), network: nil, lastFour: Optional("3452"))
+  read again: ["CREDIT", "PLATINUM", "SAMPLE BANK", "• SAMPLE BANK"]
+  WITH DIGITS: []
+stacked: read 4.7 model 2.4 make 1.0 s, peak 499 MB, hint yes
+  draft CardDraft(bank: Optional("RuPay"), name: nil, kind: nil, network: Optional(check.CreditCard.Network.rupay), lastFour: nil)
+  read again: ["RuPay"]
+  WITH DIGITS: []
+stacked6: read 3.9 model 2.3 make 1.4 s, peak 457 MB, hint yes
+  draft CardDraft(bank: Optional("RuPay"), name: nil, kind: nil, network: Optional(check.CreditCard.Network.rupay), lastFour: Optional("6122"))
+  read again: ["RuPay"]
+  WITH DIGITS: []
+t90p: read 1.7 model 3.9 make 2.5 s, peak 355 MB, hint yes
+  draft CardDraft(bank: Optional("Sample Bank"), name: Optional("Credit Platinum"), kind: Optional(check.CreditCard.Kind.credit), network: nil, lastFour: Optional("3452"))
+  read again: [">SAMPLE BANK", "CREDIT", "PLATINUM", "SAMPLE BANK", "• SAMPLE BANK"]
+  WITH DIGITS: []
+turn180: read 3.2 model 2.7 make 2.6 s, peak 422 MB, hint yes
+  draft CardDraft(bank: Optional("Sample Bank"), name: Optional("Sample Bank Credit Platinum"), kind: Optional(check.CreditCard.Kind.credit), network: nil, lastFour: Optional("3452"))
+  read again: ["> SAMPLE BANK", "CREDIT", "PLATINUM", "SAMPLE BANK", "• SAMPLE BANK"]
+  WITH DIGITS: []
+zephyr: read 1.4 model 2.3 make 2.2 s, peak 356 MB, hint yes
+  draft CardDraft(bank: Optional("Sample Bank"), name: nil, kind: Optional(check.CreditCard.Kind.credit), network: nil, lastFour: Optional("3452"))
+  read again: ["CREDIT", "SAMPLE BANK", "• SAMPLE BANK"]
+  WITH DIGITS: []

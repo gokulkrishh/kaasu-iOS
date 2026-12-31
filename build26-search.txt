@@ -1,0 +1,48 @@
+
+The first 20
+right  pizza nights last month: Food, November, wanted Food, November (model, 1,976 ms)
+right  grocries last week: Groceries, 21 to 27 Dec, wanted Groceries, 21 to 27 Dec (rules)
+right  swiggy last week: Swiggy, 21 to 27 Dec, wanted Swiggy, 21 to 27 Dec (rules)
+right  zomato orders in november: Zomato, November, wanted Zomato, November (rules)
+right  uber rides: Travel, Uber, wanted Travel, Uber (rules)
+right  spectacles last month: Health, November, wanted Health, November (model, 1,574 ms)
+right  sports stuff: Shopping, wanted Shopping (model, 1,652 ms)
+right  tablets for my cold: Health, wanted Health (model, 2,000 ms)
+WRONG  filled the tank in december: nothing, wanted Fuel, December (model, 60,877 ms)
+right  diwali shopping: nothing, wanted nothing (rules)
+right  last few days: 27 to 29 Dec, wanted 27 to 29 Dec (rules)
+right  vacation bookings in november: Travel, November, wanted Travel, November (model, 1,160 ms)
+right  series and films last month: Entertainment, November, wanted Entertainment, November (rules)
+right  things for the house this month: Shopping, December, wanted Shopping, December (model, 1,146 ms)
+right  a few hundred on veggies: nothing, wanted nothing (rules)
+right  spends of a couple thousand or more: From ₹2,000, wanted From ₹2,000 (rules)
+right  decathalon last month: Decathlon, November, wanted Decathlon, November (rules)
+right  big spends this month: nothing, wanted nothing (rules)
+right  start of december: nothing, wanted nothing (rules)
+right  hello there: nothing, wanted nothing (model, 1,091 ms)
+19 of 20 right. 0 wrong ones show a list that wasn't asked for.
+
+20 new ones
+right  biryani last month: Food, November, wanted Food, November (model, 1,309 ms)
+WRONG  haircut in december: Health, December, wanted nothing (model, 1,307 ms)
+WRONG  new laptop this month: nothing, wanted Shopping, December (model, 4,03,888 ms)
+right  blood test last month: Health, November, wanted Health, November (model, 1,352 ms)
+right  hotel stay in november: Travel, November, wanted Travel, November (model, 1,100 ms)
+right  badminton racket over 1000: Shopping, over ₹1,000, wanted Shopping, over ₹1,000 (model, 1,416 ms)
+right  atta and dal last week: Groceries, 21 to 27 Dec, wanted Groceries, 21 to 27 Dec (model, 1,511 ms)
+right  cricket match in november: Entertainment, November, wanted Entertainment, November (model, 1,915 ms)
+WRONG  gas cylinder last month: Fuel, November, wanted Bills, November (model, 2,015 ms)
+right  ice cream this month: Food, December, wanted Food, December (model, 1,292 ms)
+right  eye checkup last month: Health, November, wanted Health, November (model, 10,37,567 ms)
+WRONG  bike service in december: Travel, December, wanted nothing (model, 1,068 ms)
+right  running kit under 5000: Shopping, under ₹5,000, wanted Shopping, under ₹5,000 (model, 1,140 ms)
+WRONG  ravi last month: Food, November, wanted nothing (model, 1,125 ms)
+right  chennai in november: nothing, wanted nothing (model, 9,00,745 ms)
+right  office stuff last month: nothing, wanted nothing (model, 1,136 ms)
+WRONG  important ones last month: Bills, November, wanted nothing (model, 1,075 ms)
+right  thank you: nothing, wanted nothing (model, 1,115 ms)
+right  asdf qwer: nothing, wanted nothing (model, 1,084 ms)
+right  my trip to goa: nothing, wanted nothing (rules)
+14 of 20 right. 5 wrong ones show a list that wasn't asked for.
+
+The model's times have the half second the app waits after the last letter.
