@@ -191,7 +191,7 @@ nonisolated enum ShopRules {
                 """
                 medicine medicines pharmacy pharma pharmacies chemist chemists druggist druggists medical medicals doctor \
                 hospital hospitals clinic clinics dentist dental gym fitness diagnostics diagnostic pathlabs scans optical \
-                opticals opticians physiotherapy ayurveda nethralaya yoga salon salons parlour spa
+                opticals opticians physiotherapy ayurveda nethralaya yoga salon salons beauty spa
                 """
             ),
             (

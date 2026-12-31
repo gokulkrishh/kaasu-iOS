@@ -43,6 +43,7 @@ Built on 30 Dec 2026 ("Lets do it", owner, on "Sorting spends into food, fuel, s
 - The model never adds up. Totals come from plain code.
 - **Measured** on the owner's Mac (31 Dec 2026, macOS 27.2.1, 119 shop names): the rules had 52 of 53 right. The model had 35 of the other 66 right, 18 left as Other and 13 wrong. It doesn't know most Indian shops, so the rules got about 300 more names that day, and other ways of asking are to be measured (`scripts/shops`). A person's name that is also a shop's, such as Sangeetha, isn't a rule by itself.
 - Salons are Health (proposed).
+- **Three ways of asking, measured** (31 Dec 2026, 117 names): as the app asks now, 82 right and 12 wrong; with examples, 90 and 17; with examples and only the category, 87 and 13. The two lists don't agree on the best, and a wrong category is worse than Other, so a third list settles it (`names-third.txt`, which says how).
 - **The menu that takes the owner's word isn't in build 26** (31 Dec 2026). On the Mac each row's symbol drew as a yellow square with a red "not allowed" sign, and a tap opened nothing: the rows go through a `layerEffect` for the soft top and bottom, and SwiftUI can't draw a `Menu` inside one. `ActivityRow.hasMenu` is off and the menu's code is kept. It comes back with the symbols left in the softened rows and the menus laid over them, outside the effect.
 
 ## Family later (owner, 29 Dec 2026)

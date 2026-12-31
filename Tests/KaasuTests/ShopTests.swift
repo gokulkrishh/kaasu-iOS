@@ -25,7 +25,7 @@ struct ShopTests {
         ("SREE ANNAPOORNA", .food),
         ("WAYCOOL FOODS SUNNY BEE", .groceries),
         ("GRACE SUPER MARKET", .groceries), ("SANGEETHA MOBILES", .shopping), ("LEMON TREE HOTELS", .travel),
-        ("GREEN TRENDS SALON", .health),
+        ("GREEN TRENDS SALON", .health), ("AAVIN MILK PARLOUR", .groceries),
         ("CHENNAI METRO WATER SUPPLY", .bills), ("NETC FASTAG RECHARGE", .travel),
     ])
     func theRulesKnow(name: String, category: Kaasu.Category) {
