@@ -133,6 +133,16 @@ nonisolated private struct Canvas {
         self.values = values
     }
 
+    /// The colour between pixels.
+    func at(_ place: SIMD2<Float>) -> SIMD3<Float> {
+        let (x, y) = (min(max(Int(place.x), 0), width - 2), min(max(Int(place.y), 0), height - 2))
+        let (u, v) = (place.x - Float(x), place.y - Float(y))
+        let index = y * width + x
+        let top = values[index] * (1 - u) + values[index + 1] * u
+        let bottom = values[index + width] * (1 - u) + values[index + width + 1] * u
+        return top * (1 - v) + bottom * v
+    }
+
     init(_ picture: CardPixels, halved: Bool) {
         let step = halved ? 2 : 1
         width = picture.width / step
@@ -771,7 +781,7 @@ nonisolated private struct Sheet {
     /// The drawing is held against the photo wherever neither words nor the owner's details are. A pattern, a picture or a
     /// blend of colours that flat shapes can't tell shows up as parts that differ. Then the photo is kept, in its own
     /// colours, with the owner's details taken out and filled from the rest of the card (`PatternRepair`,
-    /// `PictureWipe`).
+    /// `EdgeRepair`, `PictureWipe`).
     func artwork(scan: CardDrawing.Scan, mark: CGRect?, on face: inout Canvas) -> Print {
         let holes = scan.secrets.map { $0.insetBy(dx: -0.006, dy: -0.01) } + [scan.unsure].compactMap(\.self)
         let others =
@@ -803,28 +813,40 @@ nonisolated private struct Sheet {
             scan.words.map { $0.insetBy(dx: -0.008, dy: -0.012) } + chip
             + (mark.map { [$0.insetBy(dx: -0.012, dy: -0.018)] } ?? [])
         let repaired = PatternRepair.repaired(scan.photo, holes: holes, avoid: notPattern, edge: Self.rim + 1)
-        let whole = Canvas(repaired ?? PictureWipe.wipe(scan.photo, holes: holes), halved: false).calmed()
+        let whole = Canvas(repaired ?? Self.filled(scan.photo, holes: holes, avoid: notPattern), halved: false).calmed()
         for y in 0..<height {
             for x in 0..<width {
-                let (u, v) = inside(x, y, rim: repaired == nil ? Self.rim : 0)
-                face.values[y * width + x] = whole.values[v * width + u]
+                // A repaired pattern already runs to the edge.
+                face.values[y * width + x] =
+                    repaired == nil ? whole.at(inside(x, y)) : whole.values[y * width + x]
             }
         }
         return .artwork
     }
 
+    /// A picture with its holes filled: the edges of its shapes joined up where they can be followed, and the rest copied
+    /// from beside the hole.
+    private static func filled(_ photo: CardPixels, holes: [CGRect], avoid: [CGRect]) -> CardPixels {
+        let (joined, left) = EdgeRepair.repaired(photo, holes: holes, avoid: avoid)
+        return left.isEmpty ? joined : PictureWipe.wipe(joined, holes: left)
+    }
+
     /// How many pixels at the card's edge may show the table.
     private static let rim = 9
 
-    /// The place itself, or for the outermost pixels, where the table may show, the nearest one that is surely the card's.
-    private func inside(_ x: Int, _ y: Int, rim: Int = rim) -> (Int, Int) {
-        let round = 34
-        let near = rim + round
-        let (cx, cy) = (min(max(x, near), width - 1 - near), min(max(y, near), height - 1 - near))
-        let far = hypot(Double(x - cx), Double(y - cy))
-        guard far > Double(round) else { return (x, y) }
-        let part = Double(round) / far
-        return (cx + Int(Double(x - cx) * part), cy + Int(Double(y - cy) * part))
+    /// The place itself, or near the edge, where the table may show, one a little further in. The card's last pixels are
+    /// stretched over the rim, so a line that runs to the edge goes on to it.
+    private func inside(_ x: Int, _ y: Int) -> SIMD2<Float> {
+        // Nothing moves further in than four times the rim.
+        let (still, near) = (Float(14), Float(14 + Self.rim * 4))
+        let spot = SIMD2(Float(x), Float(y))
+        let middle = SIMD2(
+            min(max(spot.x, near), Float(width - 1) - near), min(max(spot.y, near), Float(height - 1) - near))
+        let step = spot - middle
+        let far = (step * step).sum().squareRoot()
+        guard far > still else { return spot }
+        let moved = still + (min(far, near) - still) * 0.75
+        return middle + step * (moved / far)
     }
 
     private static func smooth(_ values: [Float], across: Int, radius: Int) -> [Float] {
