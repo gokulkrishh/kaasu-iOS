@@ -12,6 +12,20 @@ nonisolated struct SpendReader {
 
         /// All of it was understood, and it asks for something.
         var isWhole: Bool { unread.isEmpty && !isBeyondAFilter && !filter.isEmpty }
+
+        /// All that is left are a few words that may name a kind of spend. With a kind or a shop already read, what is left
+        /// is something else, and leaving it out would show the wrong list.
+        var isAboutAKind: Bool {
+            !unread.isEmpty && unread.count <= 4 && !isBeyondAFilter && filter.kinds.isEmpty && filter.shops.isEmpty
+                && unread.allSatisfy { $0.count > 1 && $0.allSatisfy(\.isLetter) }
+        }
+
+        /// With the model's answer for the words left over. The rest stays as the rules read it.
+        func filter(with kind: Category) -> SpendFilter {
+            var filter = filter
+            filter.kinds = [kind]
+            return filter
+        }
     }
 
     private let words: [String]
@@ -148,6 +162,12 @@ nonisolated struct SpendReader {
                 at += 1
             } else if let shop = shop() {
                 if !reading.filter.shops.contains(shop) { reading.filter.shops.append(shop) }
+            } else if SpendWords.vague.contains(word) {
+                reading.isBeyondAFilter = true
+                at += 1
+            } else if let kind = misspeltKind() {
+                if !reading.filter.kinds.contains(kind) { reading.filter.kinds.append(kind) }
+                wasKind = true
             } else {
                 reading.unread.append(word)
                 at += 1
@@ -168,8 +188,59 @@ nonisolated struct SpendReader {
 
     private func isShop(_ word: String) -> Bool { shops.contains { SpendFilter.Shop.has(word, in: $0.plain) } }
 
+    /// "Grocries". Not while a shop is spelt like it, which `shop` has looked for by then.
+    private mutating func misspeltKind() -> Category? {
+        guard let word = word(),
+            let near = SpendWords.kinds.first(where: { $0.words.count == 1 && Self.isMisspelt(word, $0.words[0]) })
+        else { return nil }
+        at += 1
+        return near.kind
+    }
+
+    /// One letter too many, too few, wrong or swapped, in a word long enough for that to mean nothing else.
+    static func isMisspelt(_ typed: String, _ word: String) -> Bool {
+        let (typed, word) = (Array(typed), Array(word))
+        guard typed.count > 5, word.count > 5, abs(typed.count - word.count) <= 1, typed != word else { return false }
+        let start = zip(typed, word).prefix { $0 == $1 }.count
+        let (one, other) = (typed.dropFirst(start), word.dropFirst(start))
+        return switch typed.count - word.count {
+        case 1: one.dropFirst() == other
+        case -1: one == other.dropFirst()
+        default:
+            one.dropFirst() == other.dropFirst()
+                || (one.count > 1 && Array(one.prefix(2)) == other.prefix(2).reversed()
+                    && one.dropFirst(2) == other.dropFirst(2))
+        }
+    }
+
+    private mutating func shop() -> SpendFilter.Shop? { shopHere() ?? knownShop() ?? misspeltShop() }
+
+    /// A shop everyone knows that isn't on this card, so nothing is found, which is the truth.
+    private mutating func knownShop() -> SpendFilter.Shop? {
+        for length in (1...3).reversed() where at + length <= words.count {
+            let taken = Array(words[at..<(at + length)])
+            let name = taken.joined(separator: " ")
+            guard ShopRules.match(name)?.brand == name else { continue }
+            at += length
+            return SpendFilter.Shop(words: taken, name: name.capitalized)
+        }
+        return nil
+    }
+
+    /// "Decathalon" is Decathlon, when that is on this card.
+    private mutating func misspeltShop() -> SpendFilter.Shop? {
+        guard let word = word() else { return nil }
+        for shop in shops {
+            let parts = shop.plain.split(whereSeparator: { !$0.isLetter }).map(String.init)
+            guard let part = parts.first(where: { Self.isMisspelt(word, $0) }) else { continue }
+            at += 1
+            return SpendFilter.Shop(words: [part], name: shop.name)
+        }
+        return nil
+    }
+
     /// As many words as are together in one shop's name: "Saravana Bhavan" is one, "Amazon Croma" is two.
-    private mutating func shop() -> SpendFilter.Shop? {
+    private mutating func shopHere() -> SpendFilter.Shop? {
         var taken: [String] = []
         var found = shops
         while let word = word() {
@@ -215,7 +286,12 @@ nonisolated struct SpendReader {
         if take("<") { return money().map(AmountLimit.under) }
         // By itself it has to be written in figures.
         let start = at
-        guard let low = money(), words[start..<at].contains(where: { $0.first?.isNumber == true }) else { return nil }
+        guard let low = money() else { return nil }
+        let figure = words[start..<at]
+        guard
+            figure.contains(where: { $0.first?.isNumber == true })
+                || (figure.count > 1 && figure.contains { SpendWords.multipliers[$0] != nil })
+        else { return nil }
         if take("+", "or more", "and above", "or above", "and more") { return .atLeast(low) }
         if take("or less", "and below", "or below", "and under", "or under") { return .atMost(low) }
         if let high = attempt({ $0.take("to") ? $0.money().flatMap { $0.minorUnits < low.minorUnits ? nil : $0 } : nil }
@@ -240,6 +316,10 @@ nonisolated struct SpendReader {
             } else if let number = SpendWords.numbers[word], !hasSign {
                 figure = Decimal(number)
                 at += 1
+            } else if word == "couple", !hasSign {
+                figure = 2
+                at += 1
+                _ = take("of")
             } else if word == "a", self.word(1).map({ SpendWords.multipliers[$0] != nil }) == true {
                 at += 1
             }
@@ -453,6 +533,9 @@ nonisolated struct SpendReader {
     }
 
     private mutating func count() -> Int? {
+        // The line under the field says how many days that came to.
+        if take("couple of", "couple") { return 2 }
+        if take("few") { return 3 }
         guard let word = word(), let count = Int(word) ?? SpendWords.numbers[word], (1...999).contains(count) else {
             return nil
         }

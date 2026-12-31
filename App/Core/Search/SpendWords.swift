@@ -40,7 +40,8 @@ nonisolated enum SpendWords {
             ]
         case .entertainment:
             [
-                "movie", "movies", "cinema", "film", "films", "concert", "concerts", "games", "gaming", "streaming",
+                "movie", "movies", "series", "shows", "cinema", "film", "films", "concert", "concerts", "games",
+                "gaming", "streaming",
                 "fun",
             ]
         case .bigPurchase: ["big purchases", "large purchase", "large purchases"]
@@ -75,6 +76,14 @@ nonisolated enum SpendWords {
         """
         not no except excluding exclude without besides but dont didnt non never \
         most least biggest largest highest costliest smallest lowest cheapest
+        """)
+
+    /// Words about a time, a size or a number that can't be pinned down. The model would only make something up.
+    static let vague: Set<String> = set(
+        """
+        start starting beginning middle mid end ending early late recent recently lately few couple several some big small \
+        huge large little lot lots usual regular often first last next tomorrow day days week weeks month months year years \
+        quarter time times morning evening night
         """)
 
     static let numbers: [String: Int] = [

@@ -42,10 +42,9 @@ final class SpendSearcher {
         do {
             try await Task.sleep(for: .seconds(0.5))
             let answer = try await model.ask(
-                SpendQuestion.prompt(for: typed), for: SpendAnswer.self, within: .seconds(3))
+                SpendQuestion.prompt(for: reading.unread), for: SpendAnswer.self, within: .seconds(3))
             try Task.checkCancellation()
-            answers[question] = answer.hint.filter(
-                completing: reading, typed: typed, in: history, today: today, firstWeekday: firstWeekday)
+            if let kind = SpendQuestion.kind(for: answer.kind) { answers[question] = reading.filter(with: kind) }
         } catch {
             // No answer: nothing matches, as before.
         }
@@ -56,18 +55,9 @@ final class SpendSearcher {
 
 @Generable
 nonisolated struct SpendAnswer {
-    @Guide(description: "The kind of spend the words name, or none", .anyOf(SpendQuestion.choices))
+    // First, so the choice after it follows from it.
+    @Guide(description: "What these words mean, in a few words")
+    var means: String
+    @Guide(description: "The kind of spend they name", .anyOf(SpendQuestion.choices))
     var kind: String
-    @Guide(description: "The shop the words name, exactly as typed, or none")
-    var shop: String
-    @Guide(
-        description:
-            "The time the words give, such as today, last week, last 3 days, November or 5 to 10 December, or none")
-    var when: String
-    @Guide(description: "More than this many rupees, or 0")
-    var over: Int
-    @Guide(description: "Less than this many rupees, or 0")
-    var under: Int
-
-    var hint: SpendHint { SpendQuestion.hint(kind: kind, shop: shop, when: when, over: over, under: under) }
 }

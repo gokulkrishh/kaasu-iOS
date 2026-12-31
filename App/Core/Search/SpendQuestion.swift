@@ -1,31 +1,33 @@
 import Foundation
 
-/// What the model on the iPhone is asked about a search the rules can't read. It is told the words typed and nothing else: no
-/// expense, amount or shop from the list.
+/// What the model on the iPhone is asked about a search the rules can't read: what kind of spend the words left over name.
+/// It isn't asked for a date, an amount or a shop. On 31 Dec 2026 it made those up when it was: "last few days" came back as
+/// Food, and "a couple thousand" as Groceries in November, which hides spends without a word.
+///
+/// It gets those words and nothing else: no expense, amount or shop from the list.
 nonisolated enum SpendQuestion {
-    static let none = "none"
+    static let none = "None"
 
-    static let choices = Category.allCases.map(\.rawValue) + [none]
+    /// The only answers it can give.
+    static let choices = Category.forShops.filter { $0 != .other }.map(\.rawValue) + [none]
 
     static let instructions = """
-        You sort the words of a search through someone's card payments into places. You never answer the search. \
-        Write "none" for a place the words say nothing about, and 0 for an amount they don't give. Never guess.
-        Kinds: Food is eating out and food delivery. Groceries is food to cook at home. Fuel is petrol and diesel. \
-        Travel is cabs, trains and flights. Health is medicines, doctors and glasses. Shopping is clothes, gadgets and \
-        things for the home. Bills is phone, internet, power and rent. Entertainment is films, shows and games.
-        Correct a misspelt word first. "grocries last week" has the kind Groceries and the time "last week".
-        "swiggy orders last month" has the shop Swiggy and the time "last month", and the kind "none", because a shop's \
-        name isn't a kind.
+        Someone in India searches their card payments. You get a few words of the search and say which kind of spend \
+        they name.
+        Food: eating out, food delivery, dishes and drinks.
+        Groceries: food to cook at home.
+        Fuel: petrol, diesel, filling a vehicle.
+        Travel: taxis, trains, flights, hotels, holidays.
+        Health: medicines, doctors, glasses, gyms.
+        Shopping: clothes, gadgets, sports goods, things for the home.
+        Bills: phone, internet, electricity, rent, insurance.
+        Entertainment: films, series, games, events.
+        None: words that don't name something to buy, such as a greeting, a time, a size, a person or a place.
         """
 
-    static func prompt(for typed: String) -> String { "Search: \(typed.prefix(120))" }
+    static func prompt(for words: [String]) -> String { "Words: \(words.joined(separator: " "))" }
 
-    static func hint(kind: String, shop: String, when: String, over: Int, under: Int) -> SpendHint {
-        SpendHint(kind: known(kind), shop: known(shop), when: known(when), over: over, under: under)
-    }
-
-    private static func known(_ word: String) -> String? {
-        let word = word.trimmingCharacters(in: .whitespacesAndNewlines)
-        return word.isEmpty || word.lowercased() == none ? nil : word
+    static func kind(for answer: String) -> Category? {
+        choices.contains(answer) ? Category(rawValue: answer) : nil
     }
 }
