@@ -23,6 +23,10 @@ Head 2259ed0, pushed to claude/project-thread-egqr1m as a fast-forward from 8c9a
 
 **Search by the model** (build26-search.txt): 19 of 20 on the first list, 14 of 20 on the new one with 5 filters nobody asked for. That is why it is off.
 
+**After the install**
+- Shop names (build26-shops.txt), 117 names the rules don't settle or that were left out for the test: as the app asks now, 82 right and 12 wrong; with examples, 90 right and 17 wrong; with examples and only the category, 87 right and 13 wrong. The rest were left as Other, or had no answer (one each for the last two). About half a second a name.
+- The two parked fixes, on claude/egqr1m-parked-26 (26e6c9a, on 2259ed0), not in build 26: parked-next-list.mp4, after a swipe on a page scrolled down, the next card's list comes in at its first row and goes down with the page as it glides to its top, with no hop; parked-long-name.jpg, on the small iPhone every name shown fits whole. 269 tests pass, lint clean, Simulator build passes. Not seen: the same swipe with Reduce Motion, or on the small iPhone.
+
 **Not looked at:** a wallet with one card, or an added card as the only one; the swipe back from the left edge and Back with the question open; removing a card while the coin rolls; Reduce Transparency; Sign out again; Connect Gmail with Reduce Motion; the scan's time; that the coin stops drawing once still.
 
 ## Before that: the night's cloud work on a screen, stopped partway (31 Dec 2026)

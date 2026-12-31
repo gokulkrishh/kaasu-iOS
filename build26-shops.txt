@@ -1,0 +1,27 @@
+RULES sree ganesh auto gas: Bills
+RULES music academy madras: Bills
+Rules on the unseen list: 26 of 28 right, 57 not known.
+
+A, as the app asks now | names.txt, every second name
+  44 of 60 right, 10 left as Other, 6 wrong, 0 no answer. 0.60 s each.
+  sukkubhai: Other; waycool foods sunny bee: Food; sri venkateswara agencies hpcl: Other; ginger hotel omr: Food; miot international: Shopping; aarthi scans: Other; naidu hall: Food; sathya agencies: Other; odyssey: Other; ferns n petals: Other; blackberrys: Other; wakefit innovations: Health; indane gas agency: Fuel; chennai corporation property: Other; pvr ltd phoenix: Other; sun nxt: Other
+
+A, as the app asks now | UNSEEN, what the rules don't know
+  38 of 57 right, 13 left as Other, 6 wrong, 0 no answer. 0.57 s each.
+  kailash parbat: Other; mainland china: Other; seravanaa selvam: Other; wrapafella: Other; safal outlet: Shopping; the leela palace: Food; zostel hospitality: Food; jockey exclusive: Other; neerus: Other; raymond shop: Other; unilet stores: Other; chermas: Other; tikona infinet: Other; greater chennai corp tax: Other; cesc: Other; sriram apartments owners assn: Travel; byjus learning: Other; altius digital cable tv: Entertainment; fun city phoenix: Food
+
+B, with examples | names.txt, every second name
+  44 of 60 right, 5 left as Other, 11 wrong, 0 no answer. 0.58 s each.
+  sukkubhai: Other; waycool foods sunny bee: Food; hap daily: Health; sri venkateswara agencies hpcl: Food; uber india systems: Other; nhai toll plaza: Fuel; get my parking: Fuel; miot international: Shopping; aarthi scans: Other; naidu hall: Food; sathya agencies: Other; odyssey: Other; blackberrys: Food; wakefit innovations: Health; chennai corporation property: Shopping; sun nxt: Shopping
+
+B, with examples | UNSEEN, what the rules don't know
+  46 of 57 right, 4 left as Other, 6 wrong, 1 no answer. 0.56 s each.
+  kailash parbat: Other; mainland china: Other; hotel junior kuppanna: Travel; safal outlet: Shopping; blu smart mobility: Fuel; neerus: Food; unilet stores: Other; chermas: Food; tikona infinet: Shopping; cesc: Other
+
+C, with examples and only the category | names.txt, every second name
+  42 of 60 right, 9 left as Other, 9 wrong, 0 no answer. 0.43 s each.
+  hotel annapoorna gowrishank: Travel; sukkubhai: Other; waycool foods sunny bee: Food; hap daily: Food; sri venkateswara agencies hpcl: Other; uber india systems: Other; nhai toll plaza: Fuel; get my parking: Fuel; miot international: Other; aarthi scans: Other; naidu hall: Food; sathya agencies: Other; odyssey: Other; blackberrys: Food; wakefit innovations: Other; indane gas agency: Fuel; chennai corporation property: Shopping; sun nxt: Other
+
+C, with examples and only the category | UNSEEN, what the rules don't know
+  45 of 57 right, 7 left as Other, 4 wrong, 1 no answer. 0.42 s each.
+  kailash parbat: Other; mainland china: Other; hotel junior kuppanna: Travel; safal outlet: Shopping; blu smart mobility: Fuel; jockey exclusive: Other; neerus: Other; unilet stores: Groceries; chermas: Other; tikona infinet: Other; cesc: Other
