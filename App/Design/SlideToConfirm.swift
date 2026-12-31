@@ -11,7 +11,9 @@ import SwiftUI
 /// The knob leaves blue behind it as it goes, and slid to the end the track draws in from both ends to a blue circle
 /// in the middle (owner, 30 Dec 2026: "On sliding to rigth, it should shirk to middle with tick", with a film of a
 /// slider that does). The circle holds a spinner while `phase` is `.working`, and a tick that draws itself once it is
-/// `.done`: never a tick for work that isn't done. Back at `.ready`, the circle opens into the track again.
+/// `.done`: never a tick for work that isn't done. Back at `.ready`, the circle opens into the track again. The knob is
+/// inside the track all the way: the closing end takes it to the middle as it fades, and the opening end takes it back
+/// to the start.
 ///
 /// A debug build takes two launch arguments, to compare knobs in the Simulator: `-knobTint` and a number from 0 to 1
 /// darkens its glass, and `-knobSwells` gives it the glass's own answer to a finger in place of ours.
@@ -44,6 +46,8 @@ struct SlideToConfirm: View {
     @State private var isShut = false
     /// With Reduce Motion the slider fades out as it is and comes back as it will be.
     @State private var isDim = false
+    /// What it will be then: shut or open, as last asked.
+    @State private var shutNext = false
     @State private var landings = 0
     @State private var confirms = 0
     @GestureState private var isHeld = false
@@ -85,6 +89,11 @@ struct SlideToConfirm: View {
                     .gesture(slide(room: room), isEnabled: phase == .ready)
                     .padding(-Self.reach)
                     .padding(.leading, Self.edge + progress * room)
+                    // The closing track takes the knob to the middle with it, where the circle forms round it, so
+                    // the knob is never left outside the track. An offset is animated by itself: it moves in the
+                    // track's animation while the padding above still moves in the knob's own. Like the padding,
+                    // it is towards the leading side wherever the page reads from.
+                    .offset(x: isShut ? -CGFloat(SlideClose.carries(room: room)) : 0)
                 mark
             }
             .frame(maxHeight: .infinity)
@@ -100,8 +109,12 @@ struct SlideToConfirm: View {
             switch phase {
             case .ready:
                 confirms = 0
-                shut(false)
-                goBack()
+                if isShut, !reduceMotion {
+                    comeBack()
+                } else {
+                    shut(false)
+                    goBack()
+                }
             case .working:
                 shut(true)
                 AccessibilityNotification.Announcement(words.working).post()
@@ -215,16 +228,19 @@ struct SlideToConfirm: View {
         .allowsHitTesting(false)
     }
 
-    /// The knob fades as the track starts to close, and comes straight back if it opens again.
+    /// The knob fades as the track starts to close, on its way to the middle with it, and comes straight back if it
+    /// opens again.
     private var knobGoes: Animation? {
         guard !reduceMotion else { return nil }
         return Animation.easeOut(duration: SlideClose.knobFades).delay(isShut ? SlideClose.waits : 0)
     }
 
-    /// The spinner comes in as the circle forms, and goes at once if the track opens again.
+    /// The spinner comes in as the circle forms. If the track opens again it goes as fast as it does before a tick, so
+    /// it has gone as the knob comes out of the circle.
     private var markComes: Animation? {
         guard !reduceMotion else { return nil }
-        return Animation.easeOut(duration: 0.2).delay(isShut ? SlideClose.waits + SlideClose.markAfter : 0)
+        guard isShut else { return Animation.easeOut(duration: SlideClose.spinnerGoes) }
+        return Animation.easeOut(duration: 0.2).delay(SlideClose.waits + SlideClose.markAfter)
     }
 
     private var spinnerGoes: Animation? {
@@ -260,17 +276,33 @@ struct SlideToConfirm: View {
     /// The track closes to a circle once the knob has landed at the end, and opens again if the work fails. With
     /// Reduce Motion the slider fades out as it is and in as it will be.
     private func shut(_ shuts: Bool) {
-        guard shuts != isShut else { return }
         guard reduceMotion else {
+            guard shuts != isShut else { return }
             let closes = Animation.smooth(duration: SlideClose.takes).delay(shuts ? SlideClose.waits : 0)
             withAnimation(closes) { isShut = shuts }
             return
         }
+        shutNext = shuts
+        // Asked again while it fades out, by work that failed at once: it comes back as last asked, and not shut
+        // with the knob at rest.
+        guard !isDim, shuts != isShut else { return }
         withAnimation(.easeOut(duration: 0.15)) {
             isDim = true
         } completion: {
-            isShut = shuts
+            isShut = shutNext
             withAnimation(.easeOut(duration: 0.2)) { isDim = false }
+        }
+    }
+
+    /// The work failed: the circle opens into the track again, and the knob goes back to the start with the track's
+    /// leading end. One animation moves both, which keeps the knob inside that end all the way. On its own spring it
+    /// came in at the far end, outside the circle, and then ran ahead of the opening track.
+    private func comeBack() {
+        withAnimation(.smooth(duration: SlideClose.takes), completionCriteria: .logicallyComplete) {
+            isShut = false
+            set(0)
+        } completion: {
+            if !isHeld { landings += 1 }
         }
     }
 

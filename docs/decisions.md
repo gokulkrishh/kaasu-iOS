@@ -142,6 +142,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - The top right is a Settings button (owner, 30 Dec 2026)
 - The slider follows slide to power off (owner, 30 Dec 2026)
 - The slider closes to a circle with a tick (owner, 30 Dec 2026)
+- The Gmail knob stays inside the track as it closes (proposed, 31 Dec 2026)
 - Hidden amounts are as big as the numbers (owner, 30 Dec 2026)
 - Home lists the latest spends, and the cards' dues while the wallet is open (owner, 30 Dec 2026)
 - Removing a card stays on its page, from a bin beside Search (owner, 30 Dec 2026)
