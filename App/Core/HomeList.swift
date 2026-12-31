@@ -1,9 +1,9 @@
 import Foundation
 
 /// The list under home's three sums (owner, 30 Dec 2026: "show 5 recetn activity in home page?", then "Yes, build it" on
-/// the drawing): the five latest spends, and the cards' dues in their place while the wallet is open. The rows need more
-/// room than the wallet leaves where the other pages have it (`WalletPlace`), so on home the wallet stands higher, by
-/// `lift`, and only by as much as the rows need.
+/// the drawing): the five latest spends, with the cards' dues over them while the wallet is open (owner, 31 Dec 2026).
+/// The rows need more room than the wallet leaves where the other pages have it (`WalletPlace`), so on home the wallet
+/// stands higher, by `lift`, and only by as much as the rows need.
 nonisolated struct HomeList: Equatable, Sendable {
     /// How far above its place on the other pages the wallet stands on home.
     let lift: CGFloat

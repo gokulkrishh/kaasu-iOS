@@ -72,6 +72,7 @@ struct CardSheet: View {
                         .font(Typeface.regular.font(17))
                         .foregroundStyle(Color(.inkSoft))
                         .frame(maxWidth: .infinity, minHeight: 54)
+                        .standsInTheMiddle(above: edges)
                 }
             }
             .id(fades)
@@ -95,6 +96,32 @@ struct CardSheet: View {
             .font(Typeface.regular.font(17))
             .foregroundStyle(Color(.inkSoft))
             .frame(maxWidth: .infinity, minHeight: 54)
+            .standsInTheMiddle(above: edges)
+    }
+}
+
+extension View {
+    /// For the one line that says a card's activity has nothing to show (owner, 31 Dec 2026: "move this text to center").
+    /// It is drawn in the middle of the empty space under the Activity row, down to the screen's bottom edge, or to the
+    /// keyboard. In the page it stays where a first row would be, so the page is no taller for it and doesn't scroll.
+    fileprivate func standsInTheMiddle(above edges: SoftEdges) -> some View { modifier(InTheMiddle(edges: edges)) }
+}
+
+private struct InTheMiddle: ViewModifier, Animatable {
+    var edges: SoftEdges
+
+    /// The keyboard comes up under it frame by frame, as it does under the soft edge.
+    var animatableData: CGFloat {
+        get { edges.keyboard }
+        set { edges.keyboard = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content.visualEffect { [edges] content, proxy in
+            let frame = proxy.frame(in: .global)
+            let room = edges.screen - edges.keyboard - frame.minY
+            return content.offset(y: max(0, (room - frame.height) / 2))
+        }
     }
 }
 

@@ -737,7 +737,7 @@ Proposed:
 - The words around the figures stay. The due line is centred, so its words shift by a few points when the amount is longer or shorter.
 - Hidden amounts stay stars, and nothing rolls. With Reduce Motion the figures fade.
 - Sort and filter belong to the card the swipe ended on, so they change at the landing.
-- A card with no spending keeps the head: "No statement yet", a grey "—" for each sum, and sort and filter turned off. The two due lines take turns, so they aren't read over each other.
+- A card with no spending keeps the head: a grey "—" for each sum, and sort and filter turned off. Its due line said "No statement yet" until 31 Dec 2026, and is empty since: "A card with nothing to show", below.
 - **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Since 31 Dec 2026 the whole top bar is the page's own, and the field is part of it: "A card's page has its own top bar, and blurs into the top", below. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
 - The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second (0.4 seconds, and under the top bar, since the page has its own). From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
 
@@ -970,6 +970,8 @@ Proposed:
 
 ## Home lists the latest spends, and the cards' dues while the wallet is open (owner, 30 Dec 2026)
 
+Since 31 Dec 2026 the spends stay under the dues while the wallet is open: "The open wallet's list has the dues and the spends", below. What this section says of one list taking the other's place, and of the cards' rows scrolling under their own title, is as it was built on 30 Dec.
+
 Two of the owner's notes, built together.
 
 "In the home page, when I tap the wallet, it shows the card names, right? Maybe we should show it below the card. Use the space below the card, not in the wallet itself. What do you think? And also the texts are big, so it's kind of pushing out of pushing it to the date region. Maybe we need to fix that?"
@@ -1053,3 +1055,38 @@ With its bar hidden, iOS stops both of its swipes back on a page: the one from t
 - The other way is the system's bar, which is what made the page jump.
 
 Seen in the Simulator on an iPhone 17 Pro with the bar it was written for. Not tried on an iPhone.
+
+## The open wallet's list has the dues and the spends (owner, 31 Dec 2026)
+
+The owner saw the page in the Simulator's pictures, closed and open, and pinned a note on the empty space under the three cards' dues: "reven t activity sgoykd aks ve shown". It is read as "recent activity should also be shown".
+
+- **Open, the list is "Card dues" and then "Recent activity"**, one under the other. Closed, it is "Recent activity" alone, as before.
+- **The two don't fit together, so the open wallet's list scrolls.** This is the one thing on home that scrolls, and only while the wallet is open. Nothing is swiped or tapped to see a figure the closed page shows.
+
+Proposed:
+
+- 16 points between the dues and the spends' title, where the list has 26 over it. On the owner's iPhone that leaves the first spend whole under three cards: two whole under two cards, three under one, and only the title under four.
+- The list runs to the bottom edge of the screen, under the home indicator, and fades over that last part: a row going out of sight says there is more. With the wallet closed nothing is there, so the closed page is as it was, to the pixel. On an iPhone with a Home button the fade is the 12 points kept free at the bottom.
+- Once a row is under the list's top edge, the top fades over 14 points. Without that a row's words would be cut in half under the three sums.
+- **Both fades are the app's own, and this departs from Apple's scroll edge effect.** Apple: "Only use a scroll edge effect when a scroll view is behind floating interface elements". Nothing floats here: the sums stand over the list and the screen ends under it. So it is a plain fade, as the cards' rows had before.
+- As the wallet opens the spends move down in 0.4 seconds and the dues fade in over them once there is room. As it closes the dues are gone first and the spends come back up. A list that was scrolled goes back to its top first, in a quarter of a second. With Reduce Motion nothing moves: the list fades out, changes and fades in.
+- Not looked at: a second layout that would keep all five spends in sight, with the dues as three small columns like the sums. It is a new look, and would go to the owner as a drawing first.
+- Written in a cloud session on 31 Dec 2026. Not compiled with Xcode and not seen on a screen yet.
+
+## A card with nothing to show (owner, 31 Dec 2026)
+
+Three notes of the owner's on a drawing of an added card's page, which has no statement and no spending.
+
+On "No spending yet.": "move this text to center". It was in the middle from side to side already, so the coordinator read it as from top to bottom too.
+
+On "No statement yet": "Either we say no statements" and "letes remove no statemetns yet or show rfresh icon next to it?" The coordinator picked removing it, and told the owner: there is nothing to refresh until Gmail is connected.
+
+- **"No spending yet." stands half way between the Activity row and the bottom of the screen.** So do "Nothing matches." and "Looking…", above the keyboard during a search.
+- **A card with no statement has no line about it.** The three sums show a grey "—" each, which says the same.
+
+Proposed:
+
+- The middle is taken down to the screen's bottom edge, or to the keyboard's top, and it follows the keyboard and the cards folding away, frame by frame. The words are only drawn there: in the page they are still where a first row would be, so the page is no taller and doesn't start to scroll.
+- The empty due line keeps its height. Without it the sums and the Activity row would go up by a line as that card comes to the front, and the owner asked that they stand still ("On a card's page only the rows move, and the figures roll", above).
+- Another thread is drawing a small moment for this empty space, for the owner to see as a film first. It is not in this change.
+- Written in a cloud session on 31 Dec 2026. Not compiled with Xcode and not seen on a screen yet.

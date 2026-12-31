@@ -1,87 +1,146 @@
 import SwiftUI
 
 /// Under home's three sums (owner, 30 Dec 2026: "show 5 recetn activity in home page?"): the latest spends from every
-/// card, UPI and bank account, five where they fit. While the wallet is open the cards' dues stand in their place and not
-/// on the leather, where the names ran into the dates (owner, the same day: "Use the space below the card, not in the
-/// wallet itself"). The sums stay, and one list fades into the other where it is.
+/// card, UPI and bank account, five where they fit. While the wallet is open the cards' dues are here too, and not on the
+/// leather, where the names ran into the dates (owner, the same day: "Use the space below the card, not in the wallet
+/// itself"). They stand over the spends, which stay in sight (owner, 31 Dec 2026, on a picture of the open wallet). The
+/// two don't fit together, so the open wallet's list scrolls, and runs off the bottom of the screen as a list does.
 ///
 /// A spend's row opens nothing: most of them were paid by UPI and have no page. A card's row puts that card down in the
 /// wallet, or brings it back up, as its row on the leather did.
 struct HomeListView: View {
-    /// Newest first, and no more than fit.
+    /// Newest first, and no more than fit under the closed wallet.
     let spends: [Expense]
     let cards: [CreditCard]
     let today: Day
-    /// How many rows fit whole.
-    let rows: Int
     let isOpen: Bool
     /// The cards put down in the open wallet.
     let tucked: Set<CreditCard.ID>
+    /// The home indicator's part of the screen, under the page. The list runs into it.
+    let indicator: CGFloat
+    /// What stays free under the last row on an iPhone whose screen ends at the page's bottom edge.
+    let air: CGFloat
     let tuck: (CreditCard.ID) -> Void
 
-    /// One list has gone before the other comes.
-    private static let fade = 0.15
-    /// How much of the cards' rows fades into the page's bottom, where there are more of them than fit.
-    private static let softBottom: CGFloat = 22
+    /// The dues are in the list. It follows the wallet, a moment later where the list first goes back to its top.
+    @State private var showsDues = false
+    /// What the wallet last asked for, for a change that waits.
+    @State private var wantsDues = false
+    @State private var place = ScrollPosition(edge: .top)
+    /// A row is partly under the list's top edge.
+    @State private var isScrolled = false
+    /// With Reduce Motion the list is out of sight while it changes.
+    @State private var isBetween = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Between the cards' dues and the spends: less than over the list, so on the owner's iPhone the first spend is
+    /// whole under three cards.
+    private static let between: CGFloat = 16
+    /// How much of the list's top fades, once a row is under it.
+    private static let softTop: CGFloat = 14
+    /// The spends make room for the dues, and close over where they were.
+    private static let move = Animation.smooth(duration: 0.4)
+
+    /// The dues come once the spends have made room, and are gone before the spends are back.
+    private static let dues = AnyTransition.asymmetric(
+        insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.15)),
+        removal: .opacity.animation(.easeOut(duration: 0.12)))
 
     var body: some View {
-        ZStack(alignment: .top) {
-            part("Recent activity", isIn: !isOpen) {
-                VStack(spacing: 0) {
-                    ForEach(spends) { SpendRow(expense: $0, today: today) }
+        ScrollView {
+            lists.opacity(isBetween ? 0 : 1)
+        }
+        .scrollPosition($place)
+        // Closed, everything fits, and nothing on the page scrolls.
+        .scrollDisabled(!showsDues)
+        .scrollBounceBehavior(.basedOnSize)
+        .scrollIndicators(.hidden)
+        .contentMargins(.bottom, air, for: .scrollContent)
+        .onScrollGeometryChange(for: Bool.self) {
+            $0.contentOffset.y + $0.contentInsets.top > 1
+        } action: {
+            isScrolled = $1
+        }
+        .mask { softEdges }
+        // To the screen's bottom edge, under the home indicator.
+        .ignoresSafeArea(.container, edges: .bottom)
+        .onChange(of: isOpen, initial: true) { follow(was: $0, opens: $1) }
+    }
+
+    /// The cards' dues while the wallet is open, and the spends under them.
+    private var lists: some View {
+        VStack(spacing: Self.between) {
+            if showsDues {
+                part("Card dues") {
+                    ForEach(cards) { card in
+                        let isTucked = tucked.contains(card.id)
+                        Button {
+                            tuck(card.id)
+                        } label: {
+                            DueRow(card: card, isTucked: isTucked)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(isTucked ? "Brings the card back up" : "Puts the card down in the wallet")
+                    }
                 }
+                .transition(Self.dues)
             }
-            part("Card dues", isIn: isOpen) { dues }
+            part("Recent activity") {
+                ForEach(spends) { SpendRow(expense: $0, today: today) }
+            }
         }
         .lineLimit(1)
     }
 
-    private func part<Content: View>(_ title: String, isIn: Bool, @ViewBuilder content: () -> Content) -> some View {
+    private func part<Rows: View>(_ title: String, @ViewBuilder rows: () -> Rows) -> some View {
         VStack(spacing: HomeList.underTitle) {
             Text(title)
                 .font(Typeface.medium.font(15))
                 .foregroundStyle(Color(.inkSoft))
                 .frame(maxWidth: .infinity, minHeight: HomeList.title, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            content()
-                .frame(height: CGFloat(rows) * HomeList.row, alignment: .top)
+            VStack(spacing: 0) { rows() }
         }
-        .opacity(isIn ? 1 : 0)
-        .animation(.easeOut(duration: Self.fade).delay(isIn ? Self.fade : 0), value: isIn)
-        .allowsHitTesting(isIn)
-        .accessibilityHidden(!isIn)
     }
 
-    /// A row for each card. With more cards than rows fit they scroll under the title, and the last in sight fades into
-    /// the page's bottom.
-    @ViewBuilder private var dues: some View {
-        let list = VStack(spacing: 0) {
-            ForEach(cards) { card in
-                let isTucked = tucked.contains(card.id)
-                Button {
-                    tuck(card.id)
-                } label: {
-                    DueRow(card: card, isTucked: isTucked)
-                }
-                .buttonStyle(.plain)
-                .accessibilityHint(isTucked ? "Brings the card back up" : "Puts the card down in the wallet")
+    /// All of the list but its edges. The bottom fades over what is under the last row that fits, where only the open
+    /// wallet's list has rows. The top fades once a row is under it.
+    private var softEdges: some View {
+        VStack(spacing: 0) {
+            ZStack {
+                LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
+                Color.black.opacity(isScrolled ? 0 : 1)
             }
+            .frame(height: Self.softTop)
+            Color.black
+            LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                .frame(height: indicator + air)
         }
-        if cards.count > rows {
-            ScrollView {
-                list
+        .animation(.easeOut(duration: 0.15), value: isScrolled)
+    }
+
+    /// The wallet has opened or closed. The spends move down as the dues come, and back up as they go.
+    private func follow(was: Bool, opens: Bool) {
+        wantsDues = opens
+        // The first time: as the wallet is.
+        guard was != opens else { return showsDues = opens }
+        guard !reduceMotion else {
+            // Nothing moves: the list goes, changes and comes back.
+            withAnimation(.easeOut(duration: 0.15)) {
+                isBetween = true
+            } completion: {
+                place.scrollTo(edge: .top)
+                showsDues = wantsDues
+                withAnimation(.easeOut(duration: 0.15)) { isBetween = false }
             }
-            .scrollIndicators(.hidden)
-            .contentMargins(.bottom, Self.softBottom, for: .scrollContent)
-            .mask {
-                VStack(spacing: 0) {
-                    Color.black
-                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                        .frame(height: Self.softBottom)
-                }
-            }
-        } else {
-            list
+            return
+        }
+        // A list that was scrolled goes back to its top first, so the spends don't jump as the dues go.
+        guard !opens, isScrolled else { return withAnimation(Self.move) { showsDues = opens } }
+        withAnimation(.smooth(duration: 0.25)) {
+            place.scrollTo(edge: .top)
+        } completion: {
+            withAnimation(Self.move) { showsDues = wantsDues }
         }
     }
 }

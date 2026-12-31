@@ -147,6 +147,8 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Removing a card stays on its page, from a bin beside Search (owner, 30 Dec 2026)
 - A card's page has its own top bar, and blurs into the top (owner, 30 Dec 2026)
 - Both swipes back work under the page's own bar (proposed, 30 Dec 2026)
+- The open wallet's list has the dues and the spends (owner, 31 Dec 2026)
+- A card with nothing to show (owner, 31 Dec 2026)
 
 ## [Release](decisions/release.md)
 

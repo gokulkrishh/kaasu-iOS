@@ -10,8 +10,8 @@ nonisolated enum HomeRoute: Hashable, Sendable {
 /// The main page (owner, 30 Dec 2026: "it should be super simple"): the wallet, the app's name at the top left, three
 /// numbers under the wallet (spent today, this week and this month), and under them the latest spends, five where they
 /// fit (owner, the same day). Nothing scrolls, and nothing is swiped or tapped to see a figure. The wallet stands a little
-/// higher than on the other pages, by what the rows need (`HomeList`). While it is open, the list says what is due on
-/// each card.
+/// higher than on the other pages, by what the rows need (`HomeList`). While it is open, the list first says what is due
+/// on each card, with the spends under that (owner, 31 Dec 2026), and only then does it scroll.
 struct HomeView: View {
     let overview: Overview
     let lock: AppLock
@@ -33,7 +33,7 @@ struct HomeView: View {
     @State private var isAddingCard = DebugLaunch.samplesCard
     /// What Settings asked for as it closed. Both of its answers take this page away, so the sheet goes first.
     @State private var afterSettings: (() -> Void)?
-    /// The wallet is open: the list under the sums is the cards' dues then.
+    /// The wallet is open: the list under the sums begins with the cards' dues then.
     @State private var walletIsOpen = DebugLaunch.walletOpen
     /// The cards put down in the open wallet, to see the ones behind them. Closing it forgets them.
     @State private var tucked: Set<CreditCard.ID> = []
@@ -98,7 +98,9 @@ struct HomeView: View {
                     if list.rows > 0 {
                         HomeListView(
                             spends: overview.spending.latest(list.rows, upTo: overview.today), cards: overview.cards,
-                            today: overview.today, rows: list.rows, isOpen: walletIsOpen, tucked: tucked, tuck: tuck)
+                            today: overview.today, isOpen: walletIsOpen, tucked: tucked,
+                            indicator: proxy.safeAreaInsets.bottom,
+                            air: proxy.safeAreaInsets.bottom > 0 ? 0 : Self.bottomAir, tuck: tuck)
                     }
                 }
                 .padding(.top, HomeList.gap)

@@ -28,14 +28,13 @@ struct CardHead: View {
         reduceMotion ? .opacity : .numericText(value: Double(amount?.minorUnits ?? 0))
     }
 
-    /// The line that goes is gone before the other one shows, so they are never read over each other.
-    private static let oneAfterTheOther = AnyTransition.asymmetric(
-        insertion: .opacity.animation(.easeOut(duration: 0.15).delay(0.15)),
-        removal: .opacity.animation(.easeOut(duration: 0.15)))
-
-    /// One quiet line: the sums under it are what the page is about.
+    /// One quiet line: the sums under it are what the page is about. A card with no statement says nothing here (owner,
+    /// 31 Dec 2026). The line keeps its room, so the sums and the Activity row stay where they are as that card comes to
+    /// the front.
     private var due: some View {
         ZStack {
+            // The line's height, also when nothing is written on it.
+            Text(verbatim: " ")
             if let due = card.due, let date = card.dueDate {
                 HStack(spacing: 0) {
                     PrivateText(due.text)
@@ -45,9 +44,7 @@ struct CardHead: View {
                     Text(" due on \(date.short)")
                         .contentTransition(reduceMotion ? .opacity : .numericText())
                 }
-                .transition(Self.oneAfterTheOther)
-            } else {
-                Text("No statement yet").transition(Self.oneAfterTheOther)
+                .transition(.opacity)
             }
         }
         .font(Typeface.regular.font(16))
@@ -55,6 +52,7 @@ struct CardHead: View {
         .lineLimit(1)
         .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
+        .accessibilityHidden(card.due == nil || card.dueDate == nil)
     }
 
     private var sums: some View {
