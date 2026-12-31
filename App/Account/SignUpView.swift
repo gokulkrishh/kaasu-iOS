@@ -16,7 +16,10 @@ struct SignUpView: View {
     @Binding var walletFrame: CGRect
     /// The cards have slid into the wallet, or the owner has touched it (`WalletView`).
     @Binding var hasSettled: Bool
+    /// Home was the page before. This one is then there at once, and all but its wallet fades in (`RootView`).
+    let followsHome: Bool
 
+    @State private var hasAppeared = false
     @State private var wordsHeight: CGFloat = 0
     @State private var showsEnglish = true
     /// Taps on the leather's காசு, and on the Apple button. Each is felt.
@@ -48,7 +51,7 @@ struct SignUpView: View {
                         .padding(.top, spare * Self.lowered)
                         .frame(height: room)
                     words
-                        .opacity(isIn ? 1 : 0)
+                        .opacity(showsParts ? 1 : 0)
                         .onGeometryChange(for: CGFloat.self) {
                             $0.size.height
                         } action: {
@@ -79,11 +82,14 @@ struct SignUpView: View {
             .padding(.bottom, Self.underButton)
             .overlay(alignment: .bottom) { problem }
             .padding(.horizontal, Self.sides)
-            .opacity(isIn ? 1 : 0)
+            .opacity(showsParts ? 1 : 0)
         }
+        .onAppear { withAnimation(followsHome ? .easeOut(duration: 0.3) : nil) { hasAppeared = true } }
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.6), trigger: taps)
         .sensoryFeedback(.error, trigger: session.problem) { _, problem in problem != nil }
     }
+
+    private var showsParts: Bool { isIn && (hasAppeared || !followsHome) }
 
     /// It fades in and out in a space of its own, so nothing moves.
     private var problem: some View {

@@ -22,7 +22,7 @@ Designs: [the canvas](https://claude.ai/artifact/L1TNCk2EkgsKT9QpmVMLRy), privat
 | Search, Needs review | Not shown for now. Approved (owner, 29 Dec 2026) and written, in the earlier look |
 | Add card | In build 15, and tried on a real card (30 Dec 2026): the scanning and the drop into the wallet were liked, the page after was not. Second round written: the card is drawn from its photo, a list of rows, the back with a tap, buttons that stay. Run on made-up cards in the Simulator, where nothing private was left on a drawn card. In build 17. The fixes from that run are in builds 18 and 23: lighter edges, the chip always found, "—" on the back where no name was read. Checked again on ten made-up cards, with nothing private left. Next: a real card, by the owner. Then a steadier scanner and a button that says what is happening (30 Dec 2026), with a spinner, and Skip at the top right. Tried on the made-up cards: 170 scans in a row without the crash the camera had, and nothing private kept. In build 25, tried on a real card: the front was taken as the back too, and credit wasn't filled in. Both are written, with the button white in every state, and not yet built. The face is made closer to the real card (30 Dec 2026): the room's light taken out, artwork kept on patterned cards, a pattern put back where the number was, five photos joined. Tested on Linux with made-up cards, not yet compiled with Xcode |
 | Categories | Written (30 Dec 2026): each shop is sorted by rules, then by Apple's model on the iPhone, and a tap on a row's symbol corrects it. Measured (31 Dec 2026): the rules are nearly always right, the model about half the time, so the rules know more shops now. Next: measure three ways of asking the model, and see the menu in the Simulator |
-| Reading bank emails | Written (30 Dec 2026), and nothing calls it yet: Gmail isn't connected. Tested on 71 made-up emails, none checked against a real one. Without the model, none was read wrong. Next: measure Apple's model on a Mac with `scripts/emails/measure.sh` (`docs/research/reading-emails.md`) |
+| Reading bank emails | Written (30 Dec 2026), and nothing calls it yet: Gmail isn't connected. Tested on 71 made-up emails, none checked against a real one. With Apple's model on the Mac (31 Dec 2026), 69 were read right, 2 asked about and none wrong. It compiles. Next: compare the wording with real emails, by the owner, once Gmail is connected (`docs/research/reading-emails.md`) |
 | Dark mode | Approved with them. The colours are in the app |
 | Settings | Built (30 Dec 2026) and seen in the Simulator, in build 15: a full sheet from the Settings button, with the account, Gmail with Disconnect in a menu (or "Not connected", from the Connect Gmail page, seen in the Simulator on 30 Dec 2026), Hide amounts as one setting with the eye, Sign out in a group of its own, and at the bottom a small wallet, its cards a little out, that opens with a tap and the build number. Privacy Policy and Terms and Conditions have rows but no words yet |
 | All expenses ("See all") | Not designed |
@@ -55,6 +55,14 @@ Build 25 (`81f9ffb`) is the last state compiled with Xcode, and the one on the o
 | Home: the five latest spends, and the cards' dues while the wallet is open | `a82d724` | 104, 109 |
 | Card page: a bin beside Search, and removing a card stays on the page | `984c2be` | 112, 113 |
 | Connect Gmail: the slider closes to a circle with a tick | PR 19 | 116 |
+
+**On the Mac, 31 Dec 2026, stopped partway.** All of it compiled with Xcode, with no warning. Seen on an iPhone 17 Pro Simulator:
+
+- Home, closed and open, a card put down, the launch, and the way in from Connect Gmail. The launch, Disconnect Gmail and Sign out each had a fault on film and were cured.
+- Connect Gmail's slider, connecting and failing. As the track closes, Gmail's logo is left outside it for about a tenth of a second while it fades, as decided.
+- The small iPhone: only home with the wallet open.
+
+Not looked at yet: four and five cards, a standing card opening its page, Reduce Motion, the rest on the small iPhone, and items 3, 5, 7, 8 and 9 below, except the measures in 8, 9 and 10, which are done. The last commit's screens were compiled and filmed, and the logic tests were last run on the one before it.
 
 **For the Mac, in this order.** Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone until the owner says so again.
 
