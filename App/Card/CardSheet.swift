@@ -16,9 +16,8 @@ struct CardSheet: View {
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
-    /// The screen's height, and how much of it the keyboard covers.
-    let screen: CGFloat
-    let keyboard: CGFloat
+    /// Where the page blurs into its top and its bottom.
+    let edges: SoftEdges
 
     /// The months that show more than their first 5.
     @State private var openMonths: Set<YearMonth?> = []
@@ -46,7 +45,10 @@ struct CardSheet: View {
         let fades = reduceMotion && isSearching
         return ZStack(alignment: .top) {
             VStack(spacing: 0) {
-                if let filter { ReadAs(text: filter.text(today: today)) }
+                if let filter {
+                    // It goes under the top bar with the rows.
+                    ReadAs(text: filter.text(today: today)).softens(at: edges, reduceTransparency: reduceTransparency)
+                }
                 ForEach(groups) { group in
                     let fold = CardHistory.fold(
                         group, isOpen: openMonths.contains(group.id), search: typed, only: category)
@@ -59,11 +61,10 @@ struct CardSheet: View {
                             ActivityRow(expense: expense, today: today)
                         }
                     }
-                    .softensAtBottom(screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
+                    .softens(at: edges, reduceTransparency: reduceTransparency)
                     if let fold, fold.hasButton {
                         FoldButton(fold: fold, what: group.title(today: today) ?? "", isOpen: isOpen(group.id))
-                            .softensWholeAtBottom(
-                                screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
+                            .softensWhole(at: edges, reduceTransparency: reduceTransparency)
                     }
                 }
                 if groups.isEmpty {
@@ -98,19 +99,55 @@ struct CardSheet: View {
 }
 
 extension View {
-    /// Kept while it is folded, so it comes back as it was. It goes upwards, or with Reduce Motion fades where it is.
-    /// `atOnce` is for a page that is scrolled down, where it would flash by.
-    func foldsAway(_ isFolded: Bool, atOnce: Bool, reduceMotion: Bool) -> some View {
-        // One picture, so all of it fades together.
-        compositingGroup()
-            .opacity(isFolded ? 0 : 1)
-            .animation(atOnce ? nil : .easeOut(duration: 0.25), value: isFolded)
-            // It keeps its own height while the frame closes, or its lines would be pushed into each other.
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(height: isFolded ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
-            .allowsHitTesting(!isFolded)
-            .accessibilityHidden(isFolded)
+    /// Kept while it is folded, so it comes back as it was. It goes up under the top bar, and what is under it comes along,
+    /// frame by frame, so the soft edge sees where it is. With Reduce Motion it fades where it is.
+    func foldsAway(_ isFolded: Bool, reduceMotion: Bool) -> some View {
+        FoldsUp(folded: isFolded ? 1 : 0, staysPut: reduceMotion) {
+            // One picture, so all of it fades together.
+            compositingGroup()
+                .modifier(GoneAtTheEnd(folded: isFolded && !reduceMotion ? 1 : 0))
+                .opacity(isFolded && reduceMotion ? 0 : 1)
+                .animation(.easeOut(duration: 0.3), value: isFolded && reduceMotion)
+        }
+        .allowsHitTesting(!isFolded)
+        .accessibilityHidden(isFolded)
     }
+}
+
+/// Closes over its one view from below, which keeps its own height.
+private struct FoldsUp: Layout {
+    /// 0 is open, 1 folded.
+    var folded: CGFloat
+    let staysPut: Bool
+
+    var animatableData: CGFloat {
+        get { folded }
+        set { folded = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: size.width, height: size.height * (1 - folded))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: CGPoint(x: bounds.minX, y: staysPut ? bounds.minY : bounds.maxY),
+            anchor: staysPut ? .topLeading : .bottomLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: nil))
+    }
+}
+
+/// The end of the fold is behind the top bar's glass, where the soft edge leaves a little of it to be seen.
+private struct GoneAtTheEnd: ViewModifier, Animatable {
+    var folded: CGFloat
+
+    var animatableData: CGFloat {
+        get { folded }
+        set { folded = newValue }
+    }
+
+    func body(content: Content) -> some View { content.opacity(min(1, (1 - folded) / 0.07)) }
 }
 
 /// What a search in plain words was read as, "Food, 21 to 27 Dec", so a wrong reading is easy to see. The field's own Clear

@@ -3,8 +3,8 @@ import SwiftUI
 /// The details page (owner, 30 Dec 2026): the cards side by side, what is due and what was spent on the front one
 /// (`CardHead`), and its expenses (`CardSheet`). A swipe on the cards or anywhere under them goes to the next card. Its
 /// expenses come with it, under the finger, and the figures roll to its own. A tap turns the card over. A card the owner
-/// added has a bin at the top, beside Search, which takes it out again, and the page stays, on the card next to it (owner,
-/// 30 Dec 2026).
+/// added has a bin at the top, next to Search, which takes it out again, and the page stays, on the card next to it (owner,
+/// 30 Dec 2026). The top bar is the page's own (`CardTopBar`).
 struct CardPage: View {
     let overview: Overview
     /// For the blur at the bottom.
@@ -30,15 +30,12 @@ struct CardPage: View {
     @State private var sort = CardHistory.Sort.newest
     /// Nil shows every category.
     @State private var category: Category?
-    @State private var asksToRemove = false
-    /// The card on its way out of the wallet, while the row goes to the card before it. It is taken out once that one is
-    /// in front.
-    @State private var leaving: CreditCard.ID?
-    /// The page's width, for what begins outside its layout: the bin is in the top bar.
-    @State private var width: CGFloat = 0
+    /// With Reduce Motion the page fades to the next card as one is removed.
+    @State private var isBetweenCards = false
     @Environment(CardShelf.self) private var shelf
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// Above the row of cards.
     private static let top: CGFloat = 8
@@ -59,35 +56,42 @@ struct CardPage: View {
     var body: some View {
         GeometryReader { proxy in
             let place = CardsRow.Place(page: proxy.size.width)
+            let edges = SoftEdges(
+                screen: screen, keyboard: keyboard, top: proxy.safeAreaInsets.top - CardTopBar.under)
             ScrollView {
                 VStack(spacing: 0) {
                     // They fold away as one piece, so nothing in it passes over the rest.
                     VStack(spacing: 0) {
                         CardsRow(
                             cards: overview.cards, current: current, isFlipped: isFlipped, place: place,
-                            opensAt: opensAt, swipe: swipe
+                            edges: edges, opensAt: opensAt, swipe: swipe
                         ) {
                             isFlipped.toggle()
                             flips += 1
                         } go: { isOnward in
                             let card = swipe.card + (isOnward ? 1 : -1)
-                            guard leaving == nil, overview.cards.indices.contains(card) else { return }
+                            guard overview.cards.indices.contains(card) else { return }
                             glide(to: card, speed: 0, width: proxy.size.width, row: place)
                         }
-                        head
+                        head.softens(at: edges, reduceTransparency: reduceTransparency)
                     }
-                    .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
+                    .foldsAway(isSearching, reduceMotion: reduceMotion)
                     ActivityTitle(
                         categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
                             ?? [],
-                        sort: $sort, category: $category)
-                    sheets(width: proxy.size.width)
+                        sort: $sort, category: $category
+                    )
+                    .softensWhole(at: edges, reduceTransparency: reduceTransparency)
+                    sheets(width: proxy.size.width, edges: edges)
                 }
+                .opacity(isBetweenCards ? 0 : 1)
                 .padding(.top, Self.top)
                 // The last row clears the soft edge.
                 .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
             .scrollPosition($scroll)
+            // The page has its own, the same at the top as at the bottom.
+            .scrollEdgeEffectHidden(true, for: .top)
             .gesture(swipesCards(in: proxy, row: place))
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
@@ -95,7 +99,8 @@ struct CardPage: View {
                 swipe.scrolled = $1
             }
             // The cards fold away from the top of the page. Further down they are out of sight, so the results are just there.
-            .animation(reduceMotion || wasAt >= 1 ? nil : .easeOut(duration: 0.25), value: isSearching)
+            .animation(reduceMotion || wasAt >= 1 ? nil : CardTopBar.movement, value: isSearching)
+            .onChange(of: place.pitch, initial: true) { swipe.pitch = $1 }
             .task(id: typed) { await ask() }
             .onChange(of: isSearching) {
                 if isSearching { searcher.prepare() }
@@ -104,66 +109,36 @@ struct CardPage: View {
                 Task { wasAt < 1 ? scroll.scrollTo(edge: .top) : scroll.scrollTo(y: wasAt) }
             }
         }
-        .onGeometryChange(for: CGFloat.self) {
-            $0.size.width
-        } action: {
-            width = $0
-        }
         .background(Color(.page))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            // Beside Search (owner, 30 Dec 2026), in a piece of glass of its own, so a tap for one can't land on the other.
-            if let card = removable {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Remove card", systemImage: "trash") { asksToRemove = true }
-                        // It stays while the card goes, so the question has the bin to close into.
-                        .disabled(leaving != nil)
-                        .confirmationDialog(
-                            "Remove \(card.name)?", isPresented: $asksToRemove, titleVisibility: .visible
-                        ) {
-                            // As under "Sign out of kaasu?" (owner, 30 Dec 2026): the question has the action's name.
-                            Button("Confirm", role: .destructive) { remove(card.id) }
-                        } message: {
-                            Text("Its picture is deleted from this iPhone.")
-                        }
-                }
-                ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            }
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Search", systemImage: "magnifyingglass") {
-                    wasAt = max(0, swipe.scrolled)
-                    isSearching = true
-                }
-            }
-        }
-        // The page's own field, in the top bar's place and as tall. Apple's (`searchable`) also comes with a pull on the
-        // page, which the owner doesn't want (30 Dec 2026), and one added only for a search goes to the bottom.
-        .toolbarVisibility(isSearching ? .hidden : .automatic, for: .navigationBar)
+        // The page's own, so its height never changes and the glass can turn into the field. Apple's search (`searchable`)
+        // also comes with a pull on the page, which the owner doesn't want (30 Dec 2026).
+        .toolbarVisibility(.hidden, for: .navigationBar)
+        .swipesBack(true)
         .readsEdge(screen: $screen, keyboard: $keyboard)
         .safeAreaBar(edge: .top, spacing: 0) {
-            if isSearching {
-                SearchBar(text: $typed) {
-                    typed = ""
-                    isSearching = false
-                }
+            CardTopBar(text: $typed, isSearching: isSearching, removable: removable) {
+                dismiss()
+            } search: {
+                wasAt = max(0, swipe.scrolled)
+                isSearching = true
+            } close: {
+                typed = ""
+                isSearching = false
+            } remove: {
+                remove(current)
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: flips)
         .sensoryFeedback(.selection, trigger: current)
         .onChange(of: current) { isFlipped = false }
-        // Gone back while the card was still on its way out: it is taken out all the same.
-        .onDisappear {
-            guard let card = leaving else { return }
-            leaving = nil
-            shelf.remove(card)
-        }
     }
 
-    /// The card the page is on, when it is one the owner added: only those can be taken out again. As with the search and
-    /// the filter, it is the card the last swipe ended on, so the top bar doesn't change in the middle of a swipe.
-    private var removable: CreditCard? {
-        guard let card = overview.cards.first(where: { $0.id == landed }), case .scanned = card.art else { return nil }
-        return card
+    /// The front card's name, when it is one the owner added.
+    private var removable: String? {
+        guard let front = overview.cards.first(where: { $0.id == current }), case .scanned = front.art else {
+            return nil
+        }
+        return front.name
     }
 
     @ViewBuilder private var head: some View {
@@ -188,7 +163,7 @@ struct CardPage: View {
     }
 
     /// The front card's sheet and the ones beside it. The rest aren't made.
-    private func sheets(width: CGFloat) -> some View {
+    private func sheets(width: CGFloat, edges: SoftEdges) -> some View {
         let front = overview.cards.firstIndex { $0.id == current } ?? 0
         return SheetStack {
             ForEach(Array(overview.cards.enumerated()), id: \.element.id) { index, card in
@@ -197,12 +172,14 @@ struct CardPage: View {
                         card: card, history: overview.history(of: card), today: overview.today,
                         typed: card.id == landed ? typed : "", filter: card.id == landed ? filter : nil,
                         isAsking: card.id == landed && searcher.isAsking, isSearching: isSearching, sort: sort,
-                        category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
+                        category: card.id == landed ? category : nil, edges: edges
                     )
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)
                     .accessibilityHidden(card.id != current)
                     .layoutValue(key: SheetStack.SetsHeight.self, value: card.id == landed)
+                    // A removed card's goes before the next one is there.
+                    .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
         }
@@ -212,13 +189,12 @@ struct CardPage: View {
     /// jump.
     private func land() {
         let card = current
-        guard card != landed else { return takeOut() }
+        guard card != landed else { return }
         let settle = {
             landed = card
             // The next card has other categories. The order stays.
             typed = ""
             category = nil
-            takeOut()
         }
         guard swipe.scrolled >= 1 else { return settle() }
         withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.35)) {
@@ -248,8 +224,7 @@ struct CardPage: View {
         let bottom = page.frame(in: .global).minY + Self.top + row.size.height
         return SwipesCards { [swipe] at in
             swipe.isOnCards = at.y <= bottom - swipe.scrolled
-            // Not while a card is on its way out: the row is moving by itself.
-            return !isSearching && leaving == nil && at.x > SwipesCards.edge
+            return !isSearching && at.x > SwipesCards.edge
         } begins: { [swipe] speed in
             ListSwipe.begins(x: speed.x, y: speed.y, card: swipe.card, count: count)
         } moved: { [swipe] across in
@@ -289,98 +264,36 @@ struct CardPage: View {
         land()
     }
 
-    /// Takes a card the owner added out of the wallet, and stays on the page (owner, 30 Dec 2026: "When I remove the card,
-    /// it comes out of the details page. It shouldn't do that. It should move to the next card."). The card after it
-    /// takes its place: the row closes over the gap, and that card's figures and activity come in as after a swipe. The
-    /// last card of the row has none after it, so the row goes to the one before it first, and the card is taken out
-    /// once it is at the row's far end.
+    /// The next card comes to the front (owner, 30 Dec 2026): the row closes over the place of the one that goes, and the
+    /// figures and the activity change as after a swipe.
     private func remove(_ card: CreditCard.ID) {
         let cards = overview.cards
         guard let index = cards.firstIndex(where: { $0.id == card }) else { return }
-        // The only card has none to move to. Without the page's width the row can't be moved, so that goes back too.
-        guard let next = FrontCard.afterRemoving(index, of: cards.count), next > index || width > 0 else {
-            return leaveWith(card)
+        guard let next = FrontCard.afterRemoving(index, count: cards.count) else {
+            dismiss()
+            return shelf.remove(card)
         }
-        guard next > index else {
-            leaving = card
-            return glide(to: next, speed: 0, width: width, row: CardsRow.Place(page: width))
-        }
-        let front = cards[next].id
-        withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .smooth(duration: 0.4)) {
+        let front = cards.filter { $0.id != card }[next].id
+        let change = {
+            shelf.remove(card)
             current = front
             landed = front
-            // As after a swipe: the next card has other categories.
             typed = ""
             category = nil
-            shelf.remove(card)
+            scroll.scrollTo(edge: .top)
+            // The last one: the row goes back to the one before.
+            guard next != index else { return }
+            swipe.progress = Double(next)
+            swipe.row.scrollTo(x: Double(next) * swipe.pitch)
         }
-    }
-
-    /// The row has come to rest on the card before the one that is leaving, which is now only an edge at the row's end.
-    private func takeOut() {
-        guard let card = leaving else { return }
-        leaving = nil
-        // Never the card in front: the page would have nothing to show.
-        guard card != current else { return }
-        withAnimation(.easeOut(duration: 0.25)) { shelf.remove(card) }
-    }
-
-    /// There is no card to move to. The page goes back first, so nothing is seen in the card's place on the way.
-    private func leaveWith(_ card: CreditCard.ID) {
-        dismiss()
-        Task {
-            try? await Task.sleep(for: .seconds(0.45))
-            withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.5, bounce: 0.2)) {
-                shelf.remove(card)
-            }
+        swipe.drag = nil
+        swipe.landing = nil
+        guard reduceMotion else { return withAnimation(.smooth(duration: 0.35).delay(0.1), change) }
+        withAnimation(.easeOut(duration: 0.15)) {
+            isBetweenCards = true
+        } completion: {
+            change()
+            withAnimation(.easeOut(duration: 0.2)) { isBetweenCards = false }
         }
-    }
-}
-
-/// The search field while it is in use, and the button that ends the search. The keyboard is up at once.
-private struct SearchBar: View {
-    @Binding var text: String
-    let close: () -> Void
-    @FocusState private var isTyping: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(Color(.inkSoft))
-                    .accessibilityHidden(true)
-                TextField("Search", text: $text)
-                    .focused($isTyping)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .accessibilityAddTraits(.isSearchField)
-                if !text.isEmpty {
-                    Button("Clear", systemImage: "xmark.circle.fill") { text = "" }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Color(.inkSoft))
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .contentShape(.capsule)
-            .onTapGesture { isTyping = true }
-            .glassEffect(.regular.interactive(), in: .capsule)
-            Button(action: close) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Color(.ink))
-                    .frame(width: 44, height: 44)
-                    .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .accessibilityLabel("Close")
-        }
-        .font(.body)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
-        .onAppear { isTyping = true }
     }
 }

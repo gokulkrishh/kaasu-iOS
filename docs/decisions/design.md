@@ -738,14 +738,14 @@ Proposed:
 - Hidden amounts stay stars, and nothing rolls. With Reduce Motion the figures fade.
 - Sort and filter belong to the card the swipe ended on, so they change at the landing.
 - A card with no spending keeps the head: "No statement yet", a grey "—" for each sum, and sort and filter turned off. The two due lines take turns, so they aren't read over each other.
-- **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
-- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second. From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
+- **The search field is the app's own, and this departs from using system components first.** It has Liquid Glass and stands where the top bar was, with its X beside it. Since 31 Dec 2026 the whole top bar is the page's own, and the field is part of it: "A card's page has its own top bar, and blurs into the top", below. Apple's field (`searchable`) always comes with a pull on the page. Two ways to keep it were tried on 30 December 2026. Added only for a search, it went to the bottom of the screen. Through UIKit's search controller it stood at the top, but without the keyboard, and it slid over the card on its way out.
+- The X brings the page back to where it was. From the top of the page the cards fold away and come back in a quarter of a second (0.4 seconds, and under the top bar, since the page has its own). From further down they are out of sight, so the change is at once. The card, its due line and its sums fold as one piece, so nothing passes over anything else on the way.
 
 ## A card's activity blurs into the bottom of the screen (owner, 30 Dec 2026)
 
 The owner on build 17: "In details page, the blurb in the bottom is missing." Read as the progressive blur they had liked there. It was the system's, and came with the search field. When the field moved to the top it went too, and the rows ran sharp to the edge.
 
-So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softensAtBottom`), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard, and rises and falls with it.
+So the last 62 points of the page, a little over one row, blur and dim the rows more the nearer they are to the edge (`softens`, which does the top as well since 31 Dec 2026), with nothing on top. The oldest expense scrolls clear of it. During a search the edge is the top of the keyboard, and rises and falls with it.
 
 - **It is the app's own, drawn with Metal.** The system's soft edge was tried first, with an empty bar at the bottom. A clear bar gets no edge at all, and one with something unseen in it only dims the words, and leaves them sharp.
 - **This departs from Apple's guidelines, by the owner's choice.** Scroll views says to use a scroll edge effect only behind floating controls, and that it isn't decoration.
@@ -1009,13 +1009,47 @@ Two of the owner's notes on build 25, built together.
 Proposed:
 
 - **It is a bin**, the system's `trash` symbol, with no words. Apple's toolbar guidance prefers a symbol to a text label, and has the bin for deleting. VoiceOver reads it as "Remove card".
-- **It is a piece of glass by itself**, a fixed space from Search (`ToolbarSpacer`), as the main page's plus is ("plus should be diff button i mean not group", owner, 30 Dec 2026). So a tap meant for Search can't land on it. Apple allows either: its guidance shows a bin in one group with other buttons, and asks for no more than three groups, which this page now has with the back button.
-- **Search stays in the corner.** The bin comes in on its left once a swipe has ended on an added card, and goes once one has ended on a bank's card, so Search never moves and the bar doesn't change in the middle of a swipe.
+- **It is a piece of glass by itself**, 10 points from Search, as the main page's plus is ("plus should be diff button i mean not group", owner, 30 Dec 2026). So a tap meant for Search can't land on it. Apple allows either: its guidance shows a bin in one group with other buttons, and asks for no more than three groups, which this page now has with the back button.
+- **Search stays in the corner.** The bin fades in on its left as a card the owner added comes to the front, a little past half way in a swipe, and fades out as a bank's card does. It is gone while the search is open.
 - **It still asks first**: "Remove" and the card's name as a question, with "Its picture is deleted from this iPhone." under it. This is what Apple's guidance on action sheets asks for an intended action that destroys something. The question is tied to the bin, so since iOS 26 it opens right over the bin, with no Cancel button: a tap anywhere else leaves the card in (Apple, WWDC 2025, "Build a UIKit app with the new design").
 - **The button under the question reads "Confirm"**, in red, as under "Sign out of kaasu?" ("Signing out is confirmed with "Confirm"", above). It read "Remove card" before. That one was the owner's choice for signing out, and it is carried over here so the app asks in one way. It departs from Apple's guidance in the same way: Apple names the button after what it does.
-- **A card with one after it** is closed over: the row's other cards move up by one place in 0.4 seconds, the next card's figures roll in, and its activity comes in from the right, as after a swipe.
-- **The last card** goes as a swipe would take it: the row glides to the card before it, and the card's edge, left at the row's end, then fades in 0.25 seconds. No swipe begins and the bin does nothing while it does. Going back in that moment still takes the card out.
-- **With only that card in the wallet** there is none to move to, so the page goes back as it did before. It can't happen yet: the made-up cards are always there.
-- The bin is in the system's top bar for now. When the page has a bar of its own (`design.md`, 103, begun on the Mac), the bin moves into it, in the same place.
-- With Reduce Motion the activity changes with a fade, in place, as after a swipe. The row of cards still moves, as it does under a finger and for VoiceOver's swipe, with a plain ease.
-- Written in a cloud session on the night of 30 Dec 2026. Which card comes next is tested (`FrontCardTests`). The page has not been compiled with Xcode or seen on a screen yet.
+- **The card that goes** gets a little smaller and fades, in a quarter of a second, and its activity fades with it. The row closes over its place in 0.35 seconds, the next card's figures roll in, its activity comes in from the right as after a swipe, and the page goes to its top.
+- **The last card** has none after it, so the row goes back to the card before it, in the same movement.
+- **With only that card in the wallet** there is none to move to, so the page goes back as it did before, and the card is taken out as it does. It can't happen yet: the made-up cards are always there, so this is the one path nobody has seen.
+- The bin is in the page's own top bar (the next section), in the place it had in the system's.
+- With Reduce Motion nothing moves: the page under the bar fades out, changes, and fades in on the next card.
+- Written twice on the night of 30 Dec 2026: on the Mac, in the page's own bar, and in a cloud session, in the system's. The Mac's is the one kept, because it had run on a screen. Which card comes next is tested (`FrontCardTests`). Seen in the Simulator on an iPhone 17 Pro, on a card at the end of the row. Not seen yet: a card taken from the middle, the small iPhone, Reduce Motion.
+
+## A card's page has its own top bar, and blurs into the top (owner, 30 Dec 2026)
+
+The owner on build 25: "When clicking the search, cards are moving up. Maybe we need to add a blur on the top so that the cards moving up is smooth."
+
+Until then the system's bar held Back and Search. On Search it went away and the app's field took its place. The page under them jumped, and the cards went up in the open.
+
+- **The bar is the page's own** (`CardTopBar`), where the system's stood and as tall: 44 points of glass and 10 under it. It is always there, so the page under it never changes its height, and at rest everything is where build 25 has it. The system's bar is hidden on this page.
+- **Back is at the left and Search at the right**, each a circle of glass, with the bin left of Search for a card the owner added.
+- **On Search, Back's glass stretches into the field**, and the magnifying glass turns into the cross where it stands. The keyboard comes up at once, and the cross puts it down with the rest.
+- **It is one movement of 0.4 seconds**: the glass, the cards and figures going up under the bar, and the list coming up. Closing runs it back. From further down the page the cards are out of sight, so the list changes at once, as before.
+- **What goes under the bar blurs and dims into it**, as at the bottom of the page and by the same amounts (`SoftEdge`). The band begins at the lower edge of the bar's glass, grows over 62 points, and stays full above that. It is on the cards, the figures, the Activity row, the months' rows, Show more, and the line that says what a search was read as.
+- **The cards keep their height as they go**: the space closes from below, they slide up under the bar, and they are gone in the last part of the way, behind the glass.
+- With Reduce Motion the cards fade where they are, the two symbols change with a fade, and the glass takes a quarter of a second. With Reduce Transparency the top only dims, as the bottom does.
+
+Where it leaves Apple's ways, and why:
+
+- **The bar isn't the system's.** `AGENTS.md` asks for system components first, and Apple's Toolbars page says "Prefer using standard components in a toolbar." The system's bar can't turn into the field, and swapping it for the field is what made the page jump. Apple's own search field was tried on 30 Dec 2026 and always comes with a pull on the page, which the owner doesn't want ("On a card's page only the rows move", above). Apple on a Back button of one's own: "make sure it still looks the same, behaves as people expect, and matches the rest of your interface". It is the same symbol in the same place, in a circle of glass.
+- **The soft edge at the top is the app's own**, and the system's is hidden there. The place is Apple's: "Only use a scroll edge effect when a scroll view is behind floating interface elements", and the bar floats over the page. The look is the bottom's, which the owner asked for, so the two ends of the page match. Apple: "Prefer the automatic scroll edge effect style."
+- **The swipes back** are the next section.
+
+Written on the Mac on 30 Dec 2026 and seen in the Simulator on an iPhone 17 Pro: the search opens and closes in one movement, and at rest everything under the bar is where it was. On 31 Dec it was brought together in a cloud session with the search in plain words and the category menu, which were written without it. That mix passes the logic tests and has not been compiled. Not seen yet: the small iPhone, a search from a scrolled page, Reduce Motion, Reduce Transparency.
+
+## Both swipes back work under the page's own bar (proposed, 30 Dec 2026)
+
+With its bar hidden, iOS stops both of its swipes back on a page: the one from the left edge, and iOS 26's from anywhere on the page. A card's page needs both, as every other page has them. Apple's Gestures page: "many apps also offer a shortcut gesture — such as swiping from the side of a window or touchscreen — while continuing to provide the Back button."
+
+- **The page gives them back** (`swipesBack`). A small UIKit part in the page's background finds the navigation it is in. While the page shows, it answers for the two swipes when they ask whether they may begin: yes, when there is a page to go back to.
+- **The swipes themselves are the system's.** They follow the finger and finish or return as on any page. Everything else they ask goes on to the system's own answerer.
+- **When the page goes**, both are handed back as they were.
+- **This leaves the system's ways.** UIKit gives the two swipes to an app (`interactivePopGestureRecognizer`, `interactiveContentPopGestureRecognizer`), but standing in for their answerer isn't something Apple writes down. Only calls that are in UIKit's public list are passed on, and no private name is used. If a later iOS changes how these swipes ask, they could stop working on this page, and the Back button would still go back. So it is looked at again with each new iOS.
+- The other way is the system's bar, which is what made the page jump.
+
+Seen in the Simulator on an iPhone 17 Pro with the bar it was written for. Not tried on an iPhone.

@@ -8,6 +8,8 @@ final class CardSwipe {
     var progress: Double
     /// Moves the row.
     var row = ScrollPosition()
+    /// From one card to the next.
+    @ObservationIgnored var pitch: CGFloat = 0
     /// The swipe, while the finger is down: the card it began on, and where the row was.
     @ObservationIgnored var drag: (card: Int, start: Double)?
     /// What follows it.

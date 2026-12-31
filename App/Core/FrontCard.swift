@@ -8,11 +8,10 @@ nonisolated enum FrontCard {
         return min(max(nearest, 0), count - 1)
     }
 
-    /// The card that takes the front once the one at `index` is taken out of a row of `count` (owner, 30 Dec 2026: "It
-    /// should move to the next card"): the one after it, or the one before it when it was the last. Nil when it was the
-    /// only card, or isn't in the row.
-    static func afterRemoving(_ index: Int, of count: Int) -> Int? {
+    /// Which card comes to the front once the one at `index` is removed, counted without it: the next one, or the one before
+    /// if it was the last. Nil when it was the only one.
+    static func afterRemoving(_ index: Int, count: Int) -> Int? {
         guard count > 1, (0..<count).contains(index) else { return nil }
-        return index < count - 1 ? index + 1 : index - 1
+        return min(index, count - 2)
     }
 }
