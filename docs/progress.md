@@ -43,7 +43,7 @@ The data is made up and the day is fixed at 29 Dec 2026. Changes are cleared whe
 
 ## Written since build 25
 
-Build 25 (`81f9ffb`) is the one on the owner's iPhone. What follows it on `claude/project-thread-egqr1m` was written and merged in cloud sessions from the night of 30 Dec 2026 (owner: "Carry over all the work in cloud. I will check it in tomorrow."). Nothing of it has been on the iPhone. Xcode Cloud built nothing: the one workflow written down for it uploads to TestFlight (`docs/xcode-cloud.md`), so none was started.
+Build 25 (`81f9ffb`) is the one on the owner's iPhone. What follows it on `claude/project-thread-egqr1m` was written and merged in cloud sessions from the night of 30 Dec 2026 (owner: "Carry over all the work in cloud. I will check it in tomorrow."). Nothing of it has been on the iPhone. On 31 Dec 2026 the owner let the Mac finish the checks and install it ("Finish checks, then install"). Xcode Cloud built nothing: the one workflow written down for it uploads to TestFlight (`docs/xcode-cloud.md`), so none was started.
 
 | Written | Where | `design.md` |
 |---|---|---|
@@ -58,6 +58,9 @@ Build 25 (`81f9ffb`) is the one on the owner's iPhone. What follows it on `claud
 | Card page: its own top bar, the soft top, the search in one movement, a bin next to Search, and removing a card stays on the page | the Mac's `8af94e7`, merged here | 103, 112, 113 |
 | Connect Gmail: the slider closes to a circle with a tick | PR 19 | 116 |
 | Connect Gmail: the knob stays inside the closing track, and the page follows home with no animation | PR 24 | |
+| A scanned card's picture runs on where the number was | PR 23 | |
+| Home: the spends stay under the cards' dues while the wallet is open | `126f822` | 117 |
+| Card page: nothing to show is said in the middle, and no line for a card with no statement | `126f822` | 118, 119 |
 
 **Compiled on the Mac, 31 Dec 2026, up to `012ee93`.** All of it compiled with Xcode with no warning, and no file of the app had to change for that. The Mac then stopped partway through its looks, as the owner had asked for the work to stay in cloud sessions. Seen on an iPhone 17 Pro Simulator:
 
@@ -65,16 +68,18 @@ Build 25 (`81f9ffb`) is the one on the owner's iPhone. What follows it on `claud
 - Connect Gmail's slider, connecting and failing. As the track closes, Gmail's logo is left outside it for about a tenth of a second while it fades, as decided. Changed since (PR 24).
 - The small iPhone: only home with the wallet open.
 
-**Merged since, in cloud sessions, and not compiled.** 251 logic tests, the style check and a parse of every Swift file pass on Linux. No screen of these has been type-checked or run:
+**Merged since, in cloud sessions, and not compiled.** 256 logic tests, the style check and a parse of every Swift file pass on Linux. No screen of these has been type-checked or run:
 
 - The card page's own top bar, soft top and bin. The Mac wrote them on build 25 (`claude/egqr1m-mac-build-26`) and saw them on the iPhone 17 Pro Simulator. Here they are brought together with the search in plain words and the category menu, which were written without them. The cloud's own bin in the system's bar (`984c2be`) gave way to the Mac's.
 - Search, where the model only names a kind of spend (PR 22). Its answer has other fields now.
 - More shop names (PR 21), which is logic only.
+- A scanned card's picture (PR 23): the edges of its shapes are joined up where the number was, and the rest is copied from beside it as before. Logic only, and it changes what is kept of a card, so item 3 is run on it.
+- Home's open wallet with the spends under the dues, and a card's page with nothing to show (`126f822`, 31 Dec 2026).
 - Connect Gmail after the Mac's look (PR 24): the closing track takes the knob to the middle with it, the knob comes back out of the circle if Gmail doesn't connect, and after home the page changes with no animation, for the Settings button's glass.
 
 Not looked at by anyone yet: four and five cards, a standing card opening its page, Reduce Motion, the rest on the small iPhone, add card after PR 15, the category menu and the search in the app, and the read-again check in item 3.
 
-**For the Mac, once the owner says it may run again, in this order.** Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone until the owner says so.
+**For the Mac, in this order.** The owner said it may run again on 31 Dec 2026, and that the build may go on the iPhone if the checks are right. Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone before item 3 has passed.
 
 1. **Start from this branch.** The Mac's own two branches are pushed. `claude/egqr1m-mac-build-26` is merged here, so it isn't merged again. `claude/egqr1m-mac-parked-faults` is item 11.
 2. **Compile it**: `xcodegen generate`, the Simulator build, `swift test` and the style check (`AGENTS.md`, Checks). An error goes to the thread that wrote the file, in the compiler's own words. The card page's files and `SpendSearcher.swift` are the ones that changed.
@@ -88,7 +93,7 @@ Not looked at by anyone yet: four and five cards, a standing card opening its pa
 10. **Bank emails**: measured, 69 of 71 right and none wrong (`docs/research/reading-emails.md`). Nothing left.
 11. **The two parked fixes** (`claude/egqr1m-mac-parked-faults`, written on build 23): the next card's list comes in at its top after a swipe from far down a long list, and a long shop name gets smaller before it is cut. Bring them onto today's code and film them again.
 
-**Only the owner, on the iPhone, with a real card.** Hold the front still, put it down and pick it up, turn it half round: none of these is taken as the back. Then the back, within about a second. Credit or debit is filled in from the card. The test of two repair models for scanned cards needs downloads to the Mac, and waits for the owner.
+**Only the owner, on the iPhone, with a real card.** Hold the front still, put it down and pick it up, turn it half round: none of these is taken as the back. Then the back, within about a second. Credit or debit is filled in from the card. The test of two repair models for scanned cards needs downloads to the Mac. The owner typed "yes" in the thread on 31 Dec 2026, just after being asked to for these downloads, and the test comes after the build, on the four made-up pictures.
 
 ## Server
 
