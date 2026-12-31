@@ -48,7 +48,7 @@ nonisolated enum ShopRules {
                 papa johns, popeyes, carls jr, nandos, chilis, hard rock cafe, burger singh, jumboking, goli vada \
                 pav, biryani blues, biryani by kilo, oven story, ovenstory, the good bowl, lunchbox, sweet truth, eatclub, \
                 rebel foods, bundl technologies, ratna cafe, murugan idli shop, geetham, \
-                sree  cult fit eat, zepto cafe
+                sree annapoorna, cult fit eat, zepto cafe
                 """
             ),
             (
