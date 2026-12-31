@@ -201,6 +201,17 @@ struct CardPage: View {
             category = nil
         }
         guard swipe.scrolled >= 1 else { return settle() }
+        guard !reduceMotion else {
+            // Nothing moves: what is under the bar fades out, goes to its top and fades in, as when a card is removed.
+            withAnimation(.easeOut(duration: 0.15)) {
+                isBetweenCards = true
+            } completion: {
+                scroll.scrollTo(edge: .top)
+                settle()
+                withAnimation(.easeOut(duration: 0.2)) { isBetweenCards = false }
+            }
+            return
+        }
         isGliding = true
         swipe.glideToTop {
             scroll.scrollTo(y: $0)

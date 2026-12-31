@@ -27,8 +27,13 @@ struct HomeListView: View {
     /// What the wallet last asked for, for a change that waits.
     @State private var wantsDues = false
     @State private var place = ScrollPosition(edge: .top)
-    /// A row is partly under the list's top edge.
+    /// The list is away from its top.
     @State private var isScrolled = false
+    /// A row is partly under the list's top edge, which fades there. Between the dues and the spends nothing is, and the
+    /// list ends there: with the fade on, the spends' title lost its upper half (seen on the Mac, 31 Dec 2026).
+    @State private var cutsTop = false
+    /// How tall the dues are, with their title.
+    @State private var duesHeight: CGFloat = 0
     /// With Reduce Motion the list is out of sight while it changes.
     @State private var isBetween = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -41,13 +46,19 @@ struct HomeListView: View {
     /// The spends make room for the dues, and close over where they were.
     private static let move = Animation.smooth(duration: 0.4)
 
-    /// The dues come once the spends have made room, and are gone before the spends are back.
+    /// How long the spends wait before they close over the dues.
+    private static let duesGo = 0.1
+
+    /// The dues come once the spends' title has passed the last of them, and are gone before the spends are back: the
+    /// title crossed a row that was still fading for a tenth of a second (seen on the Mac, 31 Dec 2026).
     private static let dues = AnyTransition.asymmetric(
-        insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.15)),
+        insertion: .opacity.animation(.easeOut(duration: 0.2).delay(0.25)),
         removal: .opacity.animation(.easeOut(duration: 0.12)))
 
     var body: some View {
-        ScrollView {
+        // Where the top edge is between the two parts, how far the list is down.
+        let gap = duesHeight - 1...duesHeight + Self.between + 1
+        return ScrollView {
             lists.opacity(isBetween ? 0 : 1)
         }
         .scrollPosition($place)
@@ -60,6 +71,12 @@ struct HomeListView: View {
             $0.contentOffset.y + $0.contentInsets.top > 1
         } action: {
             isScrolled = $1
+        }
+        .onScrollGeometryChange(for: Bool.self) { [gap] in
+            let down = $0.contentOffset.y + $0.contentInsets.top
+            return down > 1 && !gap.contains(down)
+        } action: {
+            cutsTop = $1
         }
         .mask { softEdges }
         // To the screen's bottom edge, under the home indicator.
@@ -83,6 +100,11 @@ struct HomeListView: View {
                         .accessibilityHint(isTucked ? "Brings the card back up" : "Puts the card down in the wallet")
                     }
                 }
+                .onGeometryChange(for: CGFloat.self) {
+                    $0.size.height
+                } action: {
+                    duesHeight = $0
+                }
                 .transition(Self.dues)
             }
             part("Recent activity") {
@@ -104,19 +126,19 @@ struct HomeListView: View {
     }
 
     /// All of the list but its edges. The bottom fades over what is under the last row that fits, where only the open
-    /// wallet's list has rows. The top fades once a row is under it.
+    /// wallet's list has rows. The top fades while a row is under it.
     private var softEdges: some View {
         VStack(spacing: 0) {
             ZStack {
                 LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                Color.black.opacity(isScrolled ? 0 : 1)
+                Color.black.opacity(cutsTop ? 0 : 1)
             }
             .frame(height: Self.softTop)
             Color.black
             LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
                 .frame(height: indicator + air)
         }
-        .animation(.easeOut(duration: 0.15), value: isScrolled)
+        .animation(.easeOut(duration: 0.15), value: cutsTop)
     }
 
     /// The wallet has opened or closed. The spends move down as the dues come, and back up as they go.
@@ -136,13 +158,16 @@ struct HomeListView: View {
             return
         }
         // A list that was scrolled goes back to its top first, so the spends don't jump as the dues go.
-        guard !opens, isScrolled else { return withAnimation(Self.move) { showsDues = opens } }
+        guard !opens, isScrolled else { return withAnimation(move(opens: opens)) { showsDues = opens } }
         withAnimation(.smooth(duration: 0.25)) {
             place.scrollTo(edge: .top)
         } completion: {
-            withAnimation(Self.move) { showsDues = wantsDues }
+            withAnimation(move(opens: wantsDues)) { showsDues = wantsDues }
         }
     }
+
+    /// Closing, the spends wait until the dues have faded.
+    private func move(opens: Bool) -> Animation { opens ? Self.move : Self.move.delay(Self.duesGo) }
 }
 
 /// One spend on one line: the symbol of its kind as on a card's page, a size smaller, then the shop, the day and the
