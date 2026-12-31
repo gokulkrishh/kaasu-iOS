@@ -1046,7 +1046,8 @@ Proposed:
 - **With only that card in the wallet** there is none to move to, so the page goes back as it did before, and the card is taken out as it does. It can't happen yet: the made-up cards are always there, so this is the one path nobody has seen.
 - The bin is in the page's own top bar (the next section), in the place it had in the system's.
 - With Reduce Motion nothing moves: the page under the bar fades out, changes, and fades in on the next card.
-- Written twice on the night of 30 Dec 2026: on the Mac, in the page's own bar, and in a cloud session, in the system's. The Mac's is the one kept, because it had run on a screen. Which card comes next is tested (`FrontCardTests`). Seen in the Simulator on an iPhone 17 Pro, on a card at the end of the row. Not seen yet: a card taken from the middle, the small iPhone, Reduce Motion.
+- Written twice on the night of 30 Dec 2026: on the Mac, in the page's own bar, and in a cloud session, in the system's. The Mac's is the one kept, because it had run on a screen. Which card comes next is tested (`FrontCardTests`). Seen in the Simulator on an iPhone 17 Pro, on a card at the end of the row and, in build 26, on one in the middle. Not seen yet: the small iPhone, Reduce Motion.
+- **The card that goes is the one the question was about** (31 Dec 2026). In build 26 it was whichever card was in front when Confirm's action ran, and iOS runs that only once the question has closed. So a swipe within about half a second of Confirm took out the added card swiped to, and a swipe to a bank's card took out none. The Mac found it in the Simulator with made-up cards, after the build was on the iPhone. The card is now remembered when the question opens, and after such a swipe the page stays on the card swiped to.
 
 ## A card's page has its own top bar, and blurs into the top (owner, 30 Dec 2026)
 
