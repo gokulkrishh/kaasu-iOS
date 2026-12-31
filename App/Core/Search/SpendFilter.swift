@@ -25,11 +25,12 @@ nonisolated struct SpendFilter: Equatable, Sendable {
             return words.allSatisfy { Self.has($0, in: merchant) }
         }
 
-        /// One or two letters have to be a whole word, or "hp" would find half the shops.
+        /// In a phrase, one or two letters have to be a whole word, and up to four the start of one, or "running kit" would
+        /// be Blinkit.
         static func has(_ word: String, in merchant: String) -> Bool {
-            word.count > 2
-                ? merchant.contains(word)
-                : merchant.split(whereSeparator: { !$0.isLetter && !$0.isNumber }).contains { $0 == word }
+            guard word.count < 5 else { return merchant.contains(word) }
+            return merchant.split(whereSeparator: { !$0.isLetter && !$0.isNumber })
+                .contains { word.count > 2 ? $0.hasPrefix(word) : $0 == word }
         }
     }
 

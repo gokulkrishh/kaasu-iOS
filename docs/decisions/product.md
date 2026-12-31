@@ -81,9 +81,9 @@ How it works (proposed, 30 Dec 2026):
 
 - It is the search already on a card's page, on that card's expenses. No new page and no new button. Whether it should look through every card is still a question for the owner.
 - The words as they are come first. A shop's name is found at once, as before.
-- When nothing has those words, plain rules read them (`App/Core/Search`): kinds of spend, shops, dates, amounts and refunds. "Shopping over 2000", "petrol in November", "10 to 20 Dec", "last 7 days".
-- Only a phrase of two words or more that the rules can't read goes to the model on the iPhone, half a second after the typing stops, for 3 seconds at most. An iPhone without Apple Intelligence has the rules alone.
-- The model puts the words into places (kind, shop, time, amount) and nothing more. It isn't given any expense. The rules' own reading stands, the calendar works out the days, a shop has to be one that was typed, and plain code finds the rows.
+- When nothing has those words, plain rules read them (`App/Core/Search`): kinds of spend, shops, dates, amounts and refunds. "Shopping over 2000", "petrol in November", "10 to 20 Dec", "last 7 days". One wrong letter in a long word is forgiven.
+- When the rules read everything but a few words, and have no kind or shop yet, those words alone go to the model on the iPhone: "pizza nights". It says which kind of spend they are, or none. That is half a second after the typing stops, for 3 seconds at most. An iPhone without Apple Intelligence has the rules alone.
+- The model gives no date, amount or shop. It did until 31 Dec 2026, when 20 phrases were tried on a Mac: 11 were right, and four of the rest came back with a kind or a month nobody had typed, which hides spends without a word.
+- What can't be read is never left out in silence. "Diwali shopping", "start of December", "not food" and "the biggest" find nothing.
 - A small line over the list says what was understood: "Shopping, over ₹2,000".
-- "Not food" and "the biggest" can't be said as a filter, so they find nothing and aren't sent to the model.
 - "Last week" is the calendar's week, starting on the day the iPhone's settings say. "Past week" and "last 7 days" end today.

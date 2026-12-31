@@ -42,6 +42,8 @@ struct SpendSearchTests {
         ("past week", "23 to 29 Dec"),
         ("last two weeks", "16 to 29 Dec"),
         ("last 3 months", "30 Sep to 29 Dec"),
+        ("last few days", "27 to 29 Dec"),
+        ("last couple of weeks", "16 to 29 Dec"),
         ("past month", "30 Nov to 29 Dec"),
         ("3 days ago", "26 Dec"),
         ("2 weeks ago", "14 to 20 Dec"),
@@ -81,6 +83,8 @@ struct SpendSearchTests {
         ("above 1.5k", "Over ₹1,500"),
         ("over a thousand", "Over ₹1,000"),
         ("over 1 lakh", "Over ₹1,00,000"),
+        ("a couple thousand or more", "From ₹2,000"),
+        ("five thousand", "Exactly ₹5,000"),
         ("> 500", "Over ₹500"),
         ("under rs.500", "Under ₹500"),
         ("less than 500 rupees", "Under ₹500"),
@@ -107,6 +111,12 @@ struct SpendSearchTests {
         ("food and groceries last month", "Food and Groceries, November"),
         ("grocery bills for november", "Groceries, November"),
         ("train tickets last month", "Travel, November"),
+        ("grocries last month", "Groceries, November"),
+        ("decathalon this month", "Decathlon, December"),
+        ("decathalon", "Decathlon"),
+        ("zomato", "Zomato"),
+        ("zomato orders in november", "Zomato, November"),
+        ("uber rides", "Travel, Uber"),
         ("amazon last month", "Amazon, November"),
         ("apollo over 500", "Apollo Pharmacy, over ₹500"),
         ("saravana bhavan this month", "Saravana Bhavan, December"),
@@ -123,9 +133,9 @@ struct SpendSearchTests {
 
     /// A shop that isn't on the card finds nothing at once. A phrase the rules can't read may go to the model.
     @Test(arguments: [
-        ("zomato", false), ("zomato last week", true), ("stuff for the house", true), ("everything except food", false),
+        ("pizza", false), ("stuff for the house", true), ("last few", false), ("everything except food", false),
         ("not food", false), ("24-12", false), ("tomorrow", false), ("november and last week", false),
-        ("biggest purchase last month", false), ("big spends this month", true),
+        ("biggest purchase last month", false), ("big spends this month", false),
     ])
     func whatIsUnclear(typed: String, asks: Bool) throws {
         guard case .unclear(_, let asksModel) = try search(typed) else {
@@ -164,34 +174,43 @@ struct SpendSearchTests {
         #expect(SpendFilter(kinds: [.shopping]).matches(back))
     }
 
-    // MARK: The model's answer
+    // MARK: The model's part
 
-    private func completed(_ typed: String, _ hint: SpendHint) throws -> String? {
-        guard case .unclear(let reading, _) = try search(typed) else { return "read by the rules" }
-        return hint.filter(
-            completing: reading, typed: typed, in: try regalia(), today: Self.today, firstWeekday: 2)?
-            .text(today: Self.today)
+    /// What is sent to the model, or nil when nothing is.
+    private func asked(_ typed: String) throws -> String? {
+        guard case .unclear(let reading, asksModel: true) = try search(typed) else { return nil }
+        return SpendQuestion.prompt(for: reading.unread)
     }
 
-    @Test func theModelOnlyFillsWhatTheRulesLeft() throws {
-        #expect(try completed("pizza nights last month", SpendHint(kind: "Food", when: "today")) == "Food, November")
-        #expect(try completed("the festival month shopping", SpendHint(when: "October")) == "Shopping, October")
-        #expect(try completed("a few hundred on pizza", SpendHint(kind: "Food", under: 1_000)) == "Food, under ₹1,000")
+    @Test func onlyTheWordsLeftOverAreSent() throws {
+        #expect(try asked("pizza nights last month") == "Words: pizza nights")
+        #expect(try asked("running kit under 5000") == "Words: running kit")
+        #expect(try asked("filled the tank in december over 2000") == "Words: filled tank")
     }
 
-    @Test func theModelsAnswerIsChecked() throws {
-        // A shop nobody typed, a kind that isn't one, a date the rules can't read, and an amount that wasn't written.
-        #expect(try completed("pizza nights", SpendHint(shop: "Dominos")) == nil)
-        #expect(try completed("pizza nights", SpendHint(kind: "Pizza")) == nil)
-        #expect(try completed("pizza nights", SpendHint(when: "some time ago")) == nil)
-        #expect(try completed("pizza 7 nights", SpendHint(kind: "Food", over: 7)) == "Food")
-        // A shop that isn't on this card: it says so, and finds nothing.
-        #expect(try completed("zomato last week", SpendHint(shop: "Zomato")) == "Zomato, 21 to 27 Dec")
+    /// A kind or a shop is there already, or what is left is a time, a size or a figure.
+    @Test(arguments: [
+        "diwali shopping", "croma with ravi", "start of december", "big spends this month", "a few hundred on veggies",
+        "pizza 7 nights", "not pizza nights", "pizza",
+    ])
+    func theRestIsNeverSent(typed: String) throws { #expect(try asked(typed) == nil) }
+
+    @Test func theModelOnlyNamesAKind() throws {
+        guard case .unclear(let reading, _) = try search("pizza nights last month over 500") else {
+            Issue.record("The rules read it")
+            return
+        }
+        let kind = try #require(SpendQuestion.kind(for: "Food"))
+        #expect(reading.filter(with: kind).text(today: Self.today) == "Food, November, over ₹500")
+        for answer in ["None", "Pizza", "", "Other"] { #expect(SpendQuestion.kind(for: answer) == nil) }
     }
 
-    @Test func noneAndZeroSayNothing() throws {
-        let hint = SpendQuestion.hint(kind: "none", shop: " None ", when: "", over: 0, under: 0)
-        #expect(try completed("pizza nights", hint) == nil)
-        #expect(SpendQuestion.choices.contains("Food") && SpendQuestion.choices.last == SpendQuestion.none)
+    @Test func oneWrongLetterIsForgiven() {
+        for typed in ["decathalon", "decathln", "decatlhon", "decathlom", "decathlons"] {
+            #expect(SpendReader.isMisspelt(typed, "decathlon"), "\(typed)")
+        }
+        #expect(!SpendReader.isMisspelt("decathlon", "decathlon"))
+        #expect(!SpendReader.isMisspelt("dekatalon", "decathlon"))
+        #expect(!SpendReader.isMisspelt("shell", "shelf"))
     }
 }
