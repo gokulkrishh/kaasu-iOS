@@ -16,8 +16,8 @@ struct EmptyCardCoin: View {
     @State private var tosses = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The page is still coming in when it appears.
-    private static let waits = Duration.seconds(0.45)
+    /// The page is still coming in when it appears. At 0.45 the coin was cut at the left edge of a page not yet still.
+    private static let waits = Duration.seconds(0.7)
 
     var body: some View {
         TimelineView(.animation(paused: !isMoving)) { timeline in
