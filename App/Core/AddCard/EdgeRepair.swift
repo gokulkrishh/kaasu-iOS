@@ -18,14 +18,13 @@ nonisolated enum EdgeRepair {
         var result = picture
         var left: [CGRect] = []
         for group in Self.together(holes, picture) {
-            let whole = group.dropFirst().reduce(group[0]) { $0.union($1) }
-            guard let area = picture.pixels(in: whole), let filled = HoleJoiner(seen, area)?.filled() else {
+            let places = group.compactMap { picture.pixels(in: $0) }
+            guard let filled = HoleJoiner(seen, places)?.filled() else {
                 left += group
                 continue
             }
-            let places = group.compactMap { picture.pixels(in: $0) }
-            for y in area.y {
-                for x in area.x where places.contains(where: { $0.x.contains(x) && $0.y.contains(y) }) {
+            for place in places {
+                for (x, y) in place.y.flatMap({ y in place.x.map { ($0, y) } }) {
                     let value = filled.value(x, y)
                     let at = (y * picture.width + x) * 4
                     for channel in 0..<3 {
@@ -40,7 +39,7 @@ nonisolated enum EdgeRepair {
 
     /// Holes that touch, or nearly, are one: an edge can't be followed in the pixels between them.
     private static func together(_ holes: [CGRect], _ picture: CardPixels) -> [[CGRect]] {
-        let (across, down) = (10 / CGFloat(picture.width), 10 / CGFloat(picture.height))
+        let (across, down) = (14 / CGFloat(picture.width), 14 / CGFloat(picture.height))
         var groups: [[CGRect]] = []
         for hole in holes where picture.pixels(in: hole) != nil {
             let near = hole.insetBy(dx: -across, dy: -down)
@@ -68,6 +67,11 @@ nonisolated private struct SeenPicture {
             for y in area.y {
                 for x in area.x { known[y * w + x] = false }
             }
+        }
+        // At the card's edge the table may show.
+        let rim = 10
+        for y in 0..<h {
+            for x in 0..<w where min(x, y, w - 1 - x, h - 1 - y) < rim { known[y * w + x] = false }
         }
         isKnown = known
         var raw = Array(repeating: SIMD3<Float>.zero, count: w * h)
@@ -148,16 +152,71 @@ nonisolated private struct HoleJoiner {
     private let right: Int
     private let bottom: Int
     private static let gap = 3
+    /// The boxes the hole is made of, each `gap` pixels bigger, and what joins them up.
+    private let parts: [Part]
+    /// Which pixels between `left` and `right`, `top` and `bottom` are in the hole or on the way round it.
+    private let isHole: [Bool]
     /// How different two colours are before there is an edge between them.
     private static let faint: Float = 13
 
-    init?(_ picture: SeenPicture, _ area: (x: Range<Int>, y: Range<Int>)) {
+    /// Its pixels, first and last.
+    private struct Part {
+        var x: ClosedRange<Int>
+        var y: ClosedRange<Int>
+    }
+
+    init?(_ picture: SeenPicture, _ boxes: [(x: Range<Int>, y: Range<Int>)]) {
         self.picture = picture
-        left = area.x.lowerBound - Self.gap
-        top = area.y.lowerBound - Self.gap
-        right = area.x.upperBound - 1 + Self.gap
-        bottom = area.y.upperBound - 1 + Self.gap
-        guard left > 8, top > 8, right < picture.width - 9, bottom < picture.height - 9 else { return nil }
+        parts = Self.parts(boxes)
+        guard let first = parts.first else { return nil }
+        left = parts.reduce(first.x.lowerBound) { min($0, $1.x.lowerBound) }
+        top = parts.reduce(first.y.lowerBound) { min($0, $1.y.lowerBound) }
+        right = parts.reduce(first.x.upperBound) { max($0, $1.x.upperBound) }
+        bottom = parts.reduce(first.y.upperBound) { max($0, $1.y.upperBound) }
+        guard left > 18, top > 18, right < picture.width - 19, bottom < picture.height - 19 else { return nil }
+        let across = right - left + 1
+        var isHole = Array(repeating: false, count: across * (bottom - top + 1))
+        for part in parts {
+            for y in part.y {
+                for x in part.x { isHole[(y - top) * across + x - left] = true }
+            }
+        }
+        self.isHole = isHole
+    }
+
+    /// The boxes with their ends lined up and the narrow gaps between them closed. What can be seen beside a shorter box
+    /// stays out of the hole.
+    private static func parts(_ boxes: [(x: Range<Int>, y: Range<Int>)]) -> [Part] {
+        let near = 14
+        func low(_ value: Int, _ all: [Int]) -> Int { all.filter { $0 <= value && $0 > value - near }.min() ?? value }
+        func high(_ value: Int, _ all: [Int]) -> Int { all.filter { $0 >= value && $0 < value + near }.max() ?? value }
+        let (lefts, rights) = (boxes.map(\.x.lowerBound), boxes.map { $0.x.upperBound - 1 })
+        let (tops, bottoms) = (boxes.map(\.y.lowerBound), boxes.map { $0.y.upperBound - 1 })
+        var parts = boxes.map { box in
+            Part(
+                x: low(box.x.lowerBound, lefts) - gap...high(box.x.upperBound - 1, rights) + gap,
+                y: low(box.y.lowerBound, tops) - gap...high(box.y.upperBound - 1, bottoms) + gap)
+        }
+        for (index, one) in parts.enumerated() {
+            for other in parts[(index + 1)...] where one.x.overlaps(other.x) != one.y.overlaps(other.y) {
+                // Side by side or one above the other, with a gap between them.
+                func shared(_ a: ClosedRange<Int>, _ b: ClosedRange<Int>) -> ClosedRange<Int> { a.clamped(to: b) }
+                func between(_ a: ClosedRange<Int>, _ b: ClosedRange<Int>) -> ClosedRange<Int> {
+                    min(a.upperBound, b.upperBound)...max(a.lowerBound, b.lowerBound)
+                }
+                let link =
+                    one.x.overlaps(other.x)
+                    ? Part(x: shared(one.x, other.x), y: between(one.y, other.y))
+                    : Part(x: between(one.x, other.x), y: shared(one.y, other.y))
+                if min(link.x.count, link.y.count) <= near { parts.append(link) }
+            }
+        }
+        return parts
+    }
+
+    /// Whether a pixel is in the hole or on the way round it.
+    private func isHole(_ x: Int, _ y: Int) -> Bool {
+        x >= left && x <= right && y >= top && y <= bottom && isHole[(y - top) * (right - left + 1) + x - left]
     }
 
     struct Filled {
@@ -169,13 +228,13 @@ nonisolated private struct HoleJoiner {
     }
 
     func filled() -> Filled? {
-        let path = path()
+        guard let path = path() else { return nil }
         let colours = path.map { picture.at(SIMD2(Float($0.x), Float($0.y))) }
         // Something else is in the way, such as a logo: the edges there can't be seen.
         guard colours.count(where: { $0 == nil }) * 12 < path.count else { return nil }
         guard let crossings = crossings(path, colours), crossings.count <= 40 else { return nil }
         // An edge that only clips a corner of the way round has one crossing there, and nothing to join.
-        guard let lines = joined(crossings.filter { !clips($0) }) else { return nil }
+        guard let lines = joined(crossings.filter { !clips($0) }, path) else { return nil }
         return coloured(lines, crossings, path)
     }
 
@@ -186,9 +245,26 @@ nonisolated private struct HoleJoiner {
 
     // MARK: The edges
 
-    private func path() -> [(x: Int, y: Int)] {
-        (left..<right).map { ($0, top) } + (top..<bottom).map { (right, $0) }
-            + (left + 1...right).reversed().map { ($0, bottom) } + (top + 1...bottom).reversed().map { (left, $0) }
+    /// The pixels round the hole, clockwise from the top. Nil when the boxes aren't one hole.
+    private func path() -> [(x: Int, y: Int)]? {
+        guard let first = (left...right).first(where: { isHole($0, top) }) else { return nil }
+        let ways = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)]
+        var path = [(x: first, y: top)]
+        var way = 0
+        while path.count < 2 * (right - left + bottom - top) * 2 {
+            let (x, y) = path[path.count - 1]
+            // The outermost one first.
+            let turns = (0..<8).map { (way + 6 + $0) % 8 }
+            guard let next = turns.first(where: { isHole(x + ways[$0].0, y + ways[$0].1) }) else { return nil }
+            way = next
+            let spot = (x: x + ways[next].0, y: y + ways[next].1)
+            if spot == (first, top) { break }
+            path.append(spot)
+        }
+        let isWhole = parts.allSatisfy { part in
+            path.contains { part.x.contains($0.x) && part.y.contains($0.y) }
+        }
+        return isWhole ? path : nil
     }
 
     /// Where the colour changes along the way round.
@@ -239,11 +315,12 @@ nonisolated private struct HoleJoiner {
 
     /// Which way is out of the hole at a point on the way round.
     private func outward(_ point: SIMD2<Float>) -> SIMD2<Float> {
+        let (x, y) = (Int(point.x), Int(point.y))
         var way = SIMD2<Float>.zero
-        if point.x <= Float(left) { way.x -= 1 }
-        if point.x >= Float(right) { way.x += 1 }
-        if point.y <= Float(top) { way.y -= 1 }
-        if point.y >= Float(bottom) { way.y += 1 }
+        if !isHole(x - 1, y) { way.x -= 1 }
+        if !isHole(x + 1, y) { way.x += 1 }
+        if !isHole(x, y - 1) { way.y -= 1 }
+        if !isHole(x, y + 1) { way.y += 1 }
         return way / max(length(way), 1)
     }
 
@@ -330,13 +407,14 @@ nonisolated private struct HoleJoiner {
         }
         // An edge that is soon behind another one gives only a rough heading.
         let curve = points.count < 8 ? nil : Self.curve(points, from: start, out: out)
-        var line = curve ?? Followed(point: start, heading: -first, turning: 0, isRough: true)
+        var line = curve ?? Followed(point: start, heading: -first, turning: 0, isRough: true, back: 4)
         if line.isRough { points = (0..<5).map { start + first * Float($0) } }
         // The colours a little to each side of it, back along the edge.
         let across = SIMD2(line.heading.y, -line.heading.x)
         var (before, after) = ([SIMD3<Float>](), [SIMD3<Float>]())
-        for point in points.prefix(12) {
-            for off in [min(4, room / 2), min(6, room / 2)] {
+        // Between two edges that run together the colour is there for a few pixels only.
+        for point in points.prefix(min(12, max(3, Int(room / 3)))) {
+            for off in [min(4, room / 3), min(6, room / 3)] {
                 if let colour = picture.at(point - across * off) { before.append(colour) }
                 if let colour = picture.at(point + across * off) { after.append(colour) }
             }
@@ -396,7 +474,16 @@ nonisolated private struct HoleJoiner {
                 guard (isShort ? line.miss : fit.miss) < 1.2 else { return nil }
                 // A turn this small over so few pixels is the photo's grain.
                 let isStraight =
-                    isShort || (line.miss < 0.45 && abs(fit.turning) < max(0.0008, 3.2 / Float(count * count)))
+                    isShort || (line.miss < 0.45 && abs(fit.turning) < max(0.0008, 6 / Float(count * count)))
+                // A bend that isn't there yet in the first part is a corner further on.
+                if !isStraight, count * 3 / 5 > 14 {
+                    let first = count * 3 / 5
+                    let part = Self.bend(Array(along.prefix(first)), Array(off.prefix(first)))
+                    if part.turning / fit.turning < 0.5 {
+                        count = count * 3 / 4
+                        continue
+                    }
+                }
                 if isStraight {
                     return Followed(
                         point: base, heading: heading, turning: 0, back: isShort ? Float(count) / 2 : 0)
@@ -475,12 +562,31 @@ nonisolated private struct HoleJoiner {
 
     private struct Join {
         var cost: Float
-        var lines: [Line]
+        var line: Line
+        /// The two ends don't have the same colours on one side, so a third edge has to end at this line.
+        var isOpen = false
+    }
+
+    /// A way to join all the edges between two places on the way round.
+    private struct Plan {
+        var cost: Float = 0
+        var pairs: [(one: Int, other: Int, join: Join)] = []
+        var loose: [Int] = []
     }
 
     private func isInside(_ point: SIMD2<Float>, by room: Float = 2) -> Bool {
-        point.x > Float(left) - room && point.x < Float(right) + room && point.y > Float(top) - room
-            && point.y < Float(bottom) + room
+        parts.contains { part in
+            point.x > Float(part.x.lowerBound) - room && point.x < Float(part.x.upperBound) + room
+                && point.y > Float(part.y.lowerBound) - room && point.y < Float(part.y.upperBound) + room
+        }
+    }
+
+    /// Whether a line stays in the hole. Outside it the edge would have been seen.
+    private func isInside(_ line: Line) -> Bool {
+        zip(line, line.dropFirst()).allSatisfy { one, other in
+            let steps = max(Int(length(other - one) / 4), 1)
+            return (0...steps).allSatisfy { isInside(one + (other - one) * (Float($0) / Float(steps)), by: 6) }
+        }
     }
 
     /// Two edges as one. The end of a round shape can be too short to show that it bends, and then the other end tells.
@@ -501,10 +607,18 @@ nonisolated private struct HoleJoiner {
     /// Straight on, round a bend, or meeting at a corner.
     private func joinAsSeen(_ one: Crossing, _ other: Crossing) -> Join? {
         // Going round, one's far side is the other's near side.
-        let off = max(distance(one.before, other.after), distance(one.after, other.before))
+        let sides = [distance(one.before, other.after), distance(one.after, other.before)]
         // A reflection over one end of it shifts both of its colours, but not past each other.
         let limit = min(max(60, min(one.strength, other.strength) * 0.8), 110)
-        guard off < limit else { return nil }
+        let (near, far) = (sides.min() ?? 0, sides.max() ?? 0)
+        guard near < limit else { return nil }
+        let isOpen = far >= limit
+        let paint = isOpen ? near / limit * 0.6 + 0.35 : far / limit * 0.6
+        return shape(one, other).map { Join(cost: $0.cost + paint, line: $0.line, isOpen: isOpen) }
+    }
+
+    /// The line that joins two edges, and how unlikely it is.
+    private func shape(_ one: Crossing, _ other: Crossing) -> (cost: Float, line: Line)? {
         let chord = other.point - one.point
         let far = length(chord)
         guard far > 2 else { return nil }
@@ -513,8 +627,7 @@ nonisolated private struct HoleJoiner {
             atan2(heading.x * way.y - heading.y * way.x, (heading * way).sum())
         }
         let (a, b) = (turn(one.heading, way), turn(other.heading, -way))
-        let paint = off / limit
-        var best = Join(cost: .infinity, lines: [])
+        var best: (cost: Float, line: Line) = (.infinity, [])
         // Going on as they were: straight, or round the same bend. What counts is how far that is from what they did.
         let sweep = abs(a - b)
         let bent = abs(a - one.turning * far / 2) + abs(b - other.turning * far / 2)
@@ -527,14 +640,15 @@ nonisolated private struct HoleJoiner {
                 let s = 1 - t
                 return one.point * (s * s * s) + c * (3 * s * s * t) + d * (3 * s * t * t) + other.point * (t * t * t)
             }
-            best = Join(cost: min(bent, abs(a) + abs(b)) * 1.4, lines: [line])
+            if isInside(line) { best = (min(bent, abs(a) + abs(b)) * 1.4, line) }
         }
         // A corner.
         if let corner = meeting(one, other), isInside(corner) {
             let (near, back) = (length(corner - one.point), length(corner - other.point))
             // Edges that were turning don't run straight to a corner.
             let cost = 0.35 + (near + back) / 2000 + (near * abs(one.turning) + back * abs(other.turning)) * 0.7
-            if cost < best.cost { best = Join(cost: cost, lines: [[one.point, corner, other.point]]) }
+            let line = [one.point, corner, other.point]
+            if cost < best.cost, isInside(line) { best = (cost, line) }
         }
         // A step: two edges side by side that run at each other, such as the walls of two houses.
         let across = SIMD2(-one.heading.y, one.heading.x)
@@ -545,9 +659,9 @@ nonisolated private struct HoleJoiner {
             best.cost > 0.7
         {
             let turn = one.point + one.heading * (ahead / 2)
-            best = Join(cost: 0.7, lines: [[one.point, turn, turn + across * aside, other.point]])
+            let line = [one.point, turn, turn + across * aside, other.point]
+            if isInside(line) { best = (0.7, line) }
         }
-        best.cost += paint * 0.8
         return best.cost.isFinite ? best : nil
     }
 
@@ -562,47 +676,55 @@ nonisolated private struct HoleJoiner {
         return one.point + one.heading * far
     }
 
-    /// Three edges between three colours: two are one line, and the third ends at it.
-    private func join(_ all: [Crossing]) -> Join? {
-        var best: Join?
-        for index in 0..<3 {
-            let end = all[index]
-            var (one, other) = (all[(index + 1) % 3], all[(index + 2) % 3])
-            // The side the third is on has two colours, and they needn't match each other.
-            guard distance(end.after, one.before) < 60, distance(other.after, end.before) < 60,
-                distance(one.after, other.before) < 60
-            else { continue }
-            let colour = max(
-                distance(end.after, one.before), distance(other.after, end.before), distance(one.after, other.before))
-            one.before = end.after
-            other.after = one.before
-            guard let line = join(one, other), let drawn = line.lines.first else { continue }
-            guard let stop = Self.stop(of: end, at: drawn), isInside(stop) else { continue }
-            let cost = line.cost + 0.3 + colour / 75 + length(stop - end.point) / 2000
-            if cost < best?.cost ?? .infinity { best = Join(cost: cost, lines: [drawn, [end.point, stop]]) }
+    /// An edge going on by itself, turning as it did, until it meets one of the lines. `line` is nil when it is out of
+    /// the hole first.
+    private func run(_ edge: Crossing, to lines: [Line]) -> (path: Line, line: Int?) {
+        var (point, heading, turned) = (edge.point, edge.heading, Float(0))
+        var path = [point]
+        let step: Float = 2
+        while isInside(point, by: path.count < 4 ? 5 : 1), path.count < 700 {
+            // No more than a half turn: it was only seen for a short way.
+            if abs(turned) < .pi {
+                let turn = edge.turning * step
+                turned += turn
+                heading = SIMD2(
+                    heading.x * cos(turn) - heading.y * sin(turn), heading.x * sin(turn) + heading.y * cos(turn))
+            }
+            let next = point + heading * step
+            for (index, line) in lines.enumerated() {
+                for (one, other) in zip(line, line.dropFirst()) {
+                    if let meet = Self.meet(point, next, one, other) { return (path + [meet], index) }
+                }
+            }
+            path.append(next)
+            point = next
         }
-        return best
+        // Out right beside another edge, it met it just there, as the sun's edge does where a hill covers it.
+        let beside = lines.indices.first { index in
+            [lines[index].first, lines[index].last].contains { end in
+                guard let end else { return false }
+                return length(end - point) < 8 && length(end - edge.point) > 16
+            }
+        }
+        return (path, beside)
     }
 
-    /// Where an edge first meets a line.
-    private static func stop(of edge: Crossing, at line: Line) -> SIMD2<Float>? {
-        var nearest: Float?
-        for (one, other) in zip(line, line.dropFirst()) {
-            let run = other - one
-            let cross = edge.heading.x * run.y - edge.heading.y * run.x
-            guard abs(cross) > 0.001 else { continue }
-            let step = one - edge.point
-            let far = (step.x * run.y - step.y * run.x) / cross
-            let along = (step.x * edge.heading.y - step.y * edge.heading.x) / cross
-            guard far > -1, along >= -0.02, along <= 1.02 else { continue }
-            nearest = min(nearest ?? .infinity, far)
-        }
-        return nearest.map { edge.point + edge.heading * $0 }
+    /// Where two short lines cross.
+    private static func meet(
+        _ a: SIMD2<Float>, _ b: SIMD2<Float>, _ c: SIMD2<Float>, _ d: SIMD2<Float>
+    ) -> SIMD2<Float>? {
+        let (one, other, step) = (b - a, d - c, c - a)
+        let cross = one.x * other.y - one.y * other.x
+        guard abs(cross) > 0.0001 else { return nil }
+        let along = (step.x * other.y - step.y * other.x) / cross
+        let across = (step.x * one.y - step.y * one.x) / cross
+        guard along >= 0, along <= 1, across >= -0.01, across <= 1.01 else { return nil }
+        return a + one * along
     }
 
-    /// The best way to join every edge so that no two lines cross: each choice splits the way round into parts, and each
-    /// part is settled by itself.
-    private func joined(_ crossings: [Crossing]) -> [Line]? {
+    /// The best way to join every edge so that no two lines cross. An edge without a partner runs on until it meets a
+    /// line, as a cloud does behind a hill.
+    private func joined(_ crossings: [Crossing], _ path: [(x: Int, y: Int)]) -> [Line]? {
         let count = crossings.count
         guard count > 0 else { return [] }
         var pairs: [Int: Join] = [:]
@@ -611,51 +733,133 @@ nonisolated private struct HoleJoiner {
                 pairs[one * count + other] = join(crossings[one], crossings[other])
             }
         }
-        var known: [Int: Join] = [:]
-        func best(_ from: Int, _ to: Int) -> Join {
-            guard from < to else { return Join(cost: 0, lines: []) }
-            let key = from * (count + 1) + to
-            if let join = known[key] { return join }
-            // Left out: a faint edge can fade away inside.
-            let rest = best(from + 1, to)
-            var found = Join(cost: rest.cost + 0.5 + crossings[from].strength / 20, lines: rest.lines)
-            for second in from + 1..<max(to, from + 1) {
-                let inside = best(from + 1, second)
-                guard inside.cost < found.cost else { continue }
-                if let pair = pairs[from * count + second] {
-                    let after = best(second + 1, to)
-                    let cost = pair.cost + inside.cost + after.cost
-                    if cost < found.cost { found = Join(cost: cost, lines: pair.lines + inside.lines + after.lines) }
+        // Joined badly, it would be a guess.
+        let most = 0.55 * Float(count)
+        /// The best plan that keeps the colours apart. How many edges have no partner isn't known before they are drawn,
+        /// so a few guesses are tried.
+        func settled(_ pairs: [Int: Join]) -> (best: (cost: Float, lines: [Line])?, used: Set<Int>) {
+            var best: (cost: Float, lines: [Line])?
+            var used: Set<Int> = []
+            var tried: Set<[Int]> = []
+            for loose in [Float(0.3), 0.45, 0.6, 0.9] {
+                let plan = plan(count, pairs, loose: loose)
+                let keys = plan.pairs.map { $0.one * count + $0.other }
+                guard tried.insert(keys.sorted()).inserted else { continue }
+                used.formUnion(keys)
+                let drawn = drawn(plan, crossings)
+                guard drawn.cost < min(best?.cost ?? .infinity, most), !leaks(drawn.lines, crossings, path) else {
+                    continue
                 }
-                for third in second + 1..<max(to, second + 1) {
-                    let between = best(second + 1, third)
-                    guard inside.cost + between.cost + 0.3 < found.cost,
-                        let three = join([crossings[from], crossings[second], crossings[third]])
-                    else { continue }
-                    let after = best(third + 1, to)
-                    let cost = three.cost + inside.cost + between.cost + after.cost
-                    if cost < found.cost {
-                        found = Join(cost: cost, lines: three.lines + inside.lines + between.lines + after.lines)
-                    }
+                best = drawn
+            }
+            return (best, used)
+        }
+        let (first, used) = settled(pairs)
+        if let first { return first.lines }
+        // One wrong pair can keep the others from being right. Then the rest has to be surer.
+        var best: (cost: Float, lines: [Line])?
+        for key in used.sorted() {
+            var others = pairs
+            others[key] = nil
+            if let next = settled(others).best, next.cost < min(best?.cost ?? .infinity, most / 2) { best = next }
+        }
+        return best?.lines
+    }
+
+    /// Each choice splits the way round into parts, and each part is settled by itself.
+    private func plan(_ count: Int, _ pairs: [Int: Join], loose: Float) -> Plan {
+        var known: [Int: Plan] = [:]
+        func best(_ from: Int, _ to: Int) -> Plan {
+            guard from < to else { return Plan() }
+            let key = from * (count + 1) + to
+            if let plan = known[key] { return plan }
+            var found = best(from + 1, to)
+            found.cost += loose
+            found.loose.append(from)
+            for second in from + 1..<max(to, from + 1) {
+                guard let pair = pairs[from * count + second] else { continue }
+                let (inside, after) = (best(from + 1, second), best(second + 1, to))
+                let cost = pair.cost + inside.cost + after.cost
+                if cost < found.cost {
+                    found = Plan(
+                        cost: cost, pairs: [(from, second, pair)] + inside.pairs + after.pairs,
+                        loose: inside.loose + after.loose)
                 }
             }
             known[key] = found
             return found
         }
-        let all = best(0, count)
-        // Joined badly, it would be a guess.
-        return all.cost < 0.5 * Float(count) ? all.lines : nil
+        return best(0, count)
+    }
+
+    /// Draws a plan, and says how good it is.
+    private func drawn(_ plan: Plan, _ crossings: [Crossing]) -> (cost: Float, lines: [Line]) {
+        // Two lines that cross can't both be there: the shorter one ends at the other, as a path does at a hilltop.
+        var loose = plan.loose
+        var pairs = plan.pairs.sorted {
+            length(crossings[$0.one].point - crossings[$0.other].point)
+                > length(crossings[$1.one].point - crossings[$1.other].point)
+        }
+        var index = 0
+        while index < pairs.count {
+            let line = pairs[index].join.line
+            let isCut = pairs[..<index].contains { Self.cross($0.join.line, line) }
+            if isCut {
+                loose += [pairs[index].one, pairs[index].other]
+                pairs.remove(at: index)
+            } else {
+                index += 1
+            }
+        }
+        var lines = pairs.map(\.join.line)
+        var cost = pairs.reduce(0) { $0 + $1.join.cost }
+        var ends = Array(repeating: 0, count: pairs.count)
+        // The nearest first, as the next can end at it.
+        while !loose.isEmpty {
+            let runs = loose.map { run(crossings[$0], to: lines) }
+            let next = runs.indices.min {
+                (runs[$0].line == nil ? 1 : 0, runs[$0].path.count) < (
+                    runs[$1].line == nil ? 1 : 0, runs[$1].path.count
+                )
+            }
+            guard let next else { break }
+            cost += 0.55
+            if let line = runs[next].line {
+                if line < ends.count { ends[line] += 1 }
+                lines.append(runs[next].path)
+            } else {
+                // It comes out of the hole where no edge was seen. A faint one can fade away inside, and one that only
+                // cuts a corner can be too short to see twice.
+                cost += 0.4
+                if crossings[loose[next]].strength > 30 {
+                    guard runs[next].path.count < 16 else { return (.infinity, []) }
+                    lines.append(runs[next].path)
+                }
+            }
+            loose.remove(at: next)
+        }
+        for (pair, count) in zip(pairs, ends) where pair.join.isOpen && count == 0 { cost += 0.5 }
+        return (cost, lines)
+    }
+
+    private static func cross(_ one: Line, _ other: Line) -> Bool {
+        zip(one, one.dropFirst()).contains { a, b in
+            zip(other, other.dropFirst()).contains { c, d in meet(a, b, c, d) != nil }
+        }
     }
 
     // MARK: The colours
 
-    /// Colour flows in from the card round the hole, and doesn't cross a line.
-    private func coloured(_ lines: [Line], _ crossings: [Crossing], _ path: [(x: Int, y: Int)]) -> Filled {
+    /// The pixels the lines go through, each from the way round itself.
+    private func walls(_ lines: [Line], _ crossings: [Crossing], _ path: [(x: Int, y: Int)]) -> [Bool] {
         let (across, down) = (right - left + 1, bottom - top + 1)
-        let count = across * down
-        /// How far each pixel is from the nearest line, up to a few pixels, and on which side of it.
-        var isWall = Array(repeating: false, count: count)
-        for line in lines {
+        var isWall = Array(repeating: false, count: across * down)
+        let ends = crossings.map { crossing -> Line in
+            let spot = path[crossing.place]
+            let start = [SIMD2(Float(spot.x), Float(spot.y)), crossing.point]
+            return clips(crossing) ? start + [crossing.point + crossing.heading * 14] : start
+        }
+        for line in lines + ends {
             for (one, other) in zip(line, line.dropFirst()) {
                 let steps = max(Int(length(other - one) * 4), 1)
                 for step in 0...steps {
@@ -665,10 +869,64 @@ nonisolated private struct HoleJoiner {
                 }
             }
         }
+        return isWall
+    }
+
+    /// Whether places of different colours are still one place when the lines are drawn.
+    private func leaks(_ lines: [Line], _ crossings: [Crossing], _ path: [(x: Int, y: Int)]) -> Bool {
+        let (across, down) = (right - left + 1, bottom - top + 1)
+        let isWall = walls(lines, crossings, path)
+        var place = Array(repeating: 0, count: across * down)
+        var found = 0
+        func reached(from start: Int) -> Int {
+            guard !isWall[start] else { return -start - 1 }
+            if place[start] != 0 { return place[start] }
+            found += 1
+            place[start] = found
+            var queue = [start]
+            while let at = queue.popLast() {
+                let (x, y) = (at % across, at / across)
+                for (other, isIn) in [
+                    (at - 1, x > 0), (at + 1, x < across - 1), (at - across, y > 0), (at + across, y < down - 1),
+                ] where isIn && isHole[other] && !isWall[other] && place[other] == 0 {
+                    place[other] = found
+                    queue.append(other)
+                }
+            }
+            return found
+        }
+        var colours: [Int: [SIMD3<Float>]] = [:]
+        for crossing in crossings where crossing.strength > 30 {
+            for (step, colour) in [(-4, crossing.before), (4, crossing.after)] {
+                // Between two edges this near each other neither's colour is seen clean.
+                let isCrowded = crossings.contains { other in
+                    let far = ((other.place - crossing.place) * step.signum() + path.count) % path.count
+                    return far > 0 && far < 12
+                }
+                if isCrowded { continue }
+                let spot = path[(crossing.place + step + path.count) % path.count]
+                colours[reached(from: (spot.y - top) * across + spot.x - left), default: []].append(colour)
+            }
+        }
+        // A blend of colours or a reflection can change this much from one end of a place to the other.
+        return colours.values.contains { one in
+            one.contains { first in one.contains { distance(first, $0) > 85 } }
+        }
+    }
+
+    /// Colour flows in from the card round the hole, and doesn't cross a line.
+    private func coloured(_ lines: [Line], _ crossings: [Crossing], _ path: [(x: Int, y: Int)]) -> Filled {
+        let (across, down) = (right - left + 1, bottom - top + 1)
+        let count = across * down
+        let isWall = walls(lines, crossings, path)
         // The way round itself is known, but for the soft pixels at each edge.
         var isFixed = Array(repeating: false, count: count)
         var values = Array(repeating: SIMD3<Float>.zero, count: count)
         var isSet = Array(repeating: false, count: count)
+        // Beside a shorter box the card can be seen.
+        for at in 0..<count where !isHole[at] {
+            values[at] = picture.values[(at / across + top) * picture.width + at % across + left]
+        }
         var queue: [Int] = []
         for (place, spot) in path.enumerated() {
             let isSoft = crossings.contains { crossing in
@@ -685,10 +943,10 @@ nonisolated private struct HoleJoiner {
         }
         func beside(_ at: Int, _ use: (Int) -> Void) {
             let (x, y) = (at % across, at / across)
-            if x > 0 { use(at - 1) }
-            if x < across - 1 { use(at + 1) }
-            if y > 0 { use(at - across) }
-            if y < down - 1 { use(at + across) }
+            if x > 0, isHole[at - 1] { use(at - 1) }
+            if x < across - 1, isHole[at + 1] { use(at + 1) }
+            if y > 0, isHole[at - across] { use(at - across) }
+            if y < down - 1, isHole[at + across] { use(at + across) }
         }
         // First the nearest colour that can be reached.
         var next = 0
@@ -718,7 +976,7 @@ nonisolated private struct HoleJoiner {
             }
         }
         // The lines themselves, and anything closed off, from what is beside them.
-        var open = (0..<count).filter { !isSet[$0] }
+        var open = (0..<count).filter { isHole[$0] && !isSet[$0] }
         while !open.isEmpty {
             var found: [(Int, SIMD3<Float>)] = []
             for at in open {
