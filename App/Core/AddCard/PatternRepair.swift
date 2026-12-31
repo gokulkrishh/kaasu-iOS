@@ -14,8 +14,21 @@ nonisolated enum PatternRepair {
     /// `avoid` are places that aren't the pattern: words, the chip, a logo. `edge` is how many pixels at the card's edge
     /// are drawn again too, as the table can show there.
     static func repaired(_ picture: CardPixels, holes: [CGRect], avoid: [CGRect], edge: Int = 0) -> CardPixels? {
-        guard let marks = PatternMarks(picture, holes: holes, avoid: avoid, edge: edge) else { return nil }
-        guard let drawn = Repeat.drawn(marks) ?? Circles.drawn(marks) else { return nil }
+        if let marks = PatternMarks(picture, holes: holes, avoid: avoid, edge: edge, isUneven: false),
+            let drawn = Repeat.drawn(marks)
+        {
+            return painted(picture, marks, drawn)
+        }
+        // A reflection across the card isn't part of the lines on it.
+        guard let marks = PatternMarks(picture, holes: holes, avoid: avoid, edge: edge, isUneven: true),
+            let drawn = Circles.drawn(marks)
+        else { return nil }
+        return painted(picture, marks, drawn)
+    }
+
+    private static func painted(
+        _ picture: CardPixels, _ marks: PatternMarks, _ drawn: [SIMD3<Float>]
+    ) -> CardPixels {
         var result = picture
         for index in marks.isHole.indices where marks.isHole[index] {
             let value = marks.ground[index] + drawn[index]
@@ -43,7 +56,8 @@ nonisolated private struct PatternMarks {
     /// What is on the ground: the picture less the ground, and none where it isn't known.
     var marks: [SIMD3<Float>]
 
-    init?(_ picture: CardPixels, holes parts: [CGRect], avoid: [CGRect], edge: Int) {
+    /// `isUneven` takes the ground as it is near each place, and not as one smooth surface.
+    init?(_ picture: CardPixels, holes parts: [CGRect], avoid: [CGRect], edge: Int, isUneven: Bool) {
         let (w, h) = (picture.width, picture.height)
         (width, height) = (w, h)
         holes = parts.compactMap { picture.pixels(in: $0) }
@@ -75,7 +89,8 @@ nonisolated private struct PatternMarks {
             values[index] = SIMD3(
                 Float(picture.bytes[at]), Float(picture.bytes[at + 1]), Float(picture.bytes[at + 2]))
         }
-        guard let plain = Self.plain(values, isKnown, width: w) else { return nil }
+        let surface = isUneven ? Self.near(values, isKnown, width: w) : Self.plain(values, isKnown, width: w)
+        guard let plain = surface else { return nil }
         ground = plain
         marks = values
         for index in marks.indices {
@@ -121,6 +136,41 @@ nonisolated private struct PatternMarks {
         return values.indices.map { value(terms, powers($0 % width, $0 / width)) }
     }
 
+    /// The ground as it is near each place: the colour most of the pixels round it have. Nil when it's mostly unknown.
+    private static func near(_ values: [SIMD3<Float>], _ isKnown: [Bool], width: Int) -> [SIMD3<Float>]? {
+        let height = values.count / width
+        var grid = CoarseGrid(width: width, height: height, size: 12)
+        let reach = height / 18
+        for at in grid.values.indices {
+            let (x, y) = (at % grid.across * 12 + 6, at / grid.across * 12 + 6)
+            var round: [SIMD3<Float>] = []
+            for v in stride(from: max(0, y - reach), to: min(height, y + reach), by: 4) {
+                for u in stride(from: max(0, x - reach), to: min(width, x + reach), by: 4) where isKnown[v * width + u]
+                {
+                    round.append(values[v * width + u])
+                }
+            }
+            // Too few to tell the ground from the lines on it.
+            guard round.count > reach * reach / 9 else { continue }
+            var middle = SIMD3<Float>.zero
+            for channel in 0..<3 { middle[channel] = round.map { $0[channel] }.sorted()[round.count / 2] }
+            // The lines pull it a little their way, so again without them.
+            for _ in 0..<3 {
+                let like = round.filter { value in
+                    let step = value - middle
+                    return (step * step).sum() < 600
+                }
+                guard !like.isEmpty else { break }
+                middle = like.reduce(.zero, +) / Float(like.count)
+            }
+            (grid.values[at], grid.isSeen[at]) = (middle, true)
+        }
+        guard grid.isSeen.count(where: { $0 }) * 2 > grid.isSeen.count else { return nil }
+        grid.dropOdd(by: 14)
+        grid.fill()
+        return values.indices.map { grid.value($0 % width, $0 / width) }
+    }
+
     /// Least squares, by Gauss, for the seven terms of `powers`.
     private static func solve(
         _ points: [(row: SIMD8<Float>, value: SIMD3<Float>)], _ weights: [Float]
@@ -154,6 +204,71 @@ nonisolated private struct PatternMarks {
             for i in 0..<count { terms[i] = Float(b[i][channel] / a[i][i]) }
             return terms
         }
+    }
+}
+
+/// Colours that change slowly over the card, one for each square of a few pixels.
+nonisolated private struct CoarseGrid {
+    let size: Int
+    let across: Int
+    let down: Int
+    var values: [SIMD3<Float>]
+    var isSeen: [Bool]
+
+    init(width: Int, height: Int, size: Int) {
+        self.size = size
+        across = width / size + 1
+        down = height / size + 1
+        values = Array(repeating: .zero, count: across * down)
+        isSeen = Array(repeating: false, count: across * down)
+    }
+
+    /// A square with a bit of a line still in it stands out from those round it, and isn't used.
+    mutating func dropOdd(by limit: Float) {
+        let all = self
+        for at in values.indices where all.isSeen[at] {
+            let (x, y) = (at % across, at / across)
+            var round: [SIMD3<Float>] = []
+            for v in max(0, y - 3)...min(down - 1, y + 3) {
+                for u in max(0, x - 3)...min(across - 1, x + 3) where all.isSeen[v * across + u] {
+                    round.append(all.values[v * across + u])
+                }
+            }
+            let isOdd = (0..<3).contains { channel in
+                let middle = round.map { $0[channel] }.sorted()[round.count / 2]
+                return abs(all.values[at][channel] - middle) > limit
+            }
+            if isOdd { (values[at], isSeen[at]) = (.zero, false) }
+        }
+    }
+
+    /// The squares that weren't seen, evenly between those that were.
+    mutating func fill() {
+        for _ in 0..<400 {
+            for at in values.indices where !isSeen[at] {
+                let (x, y) = (at % across, at / across)
+                var sum = SIMD3<Float>.zero
+                var count: Float = 0
+                for (other, isIn) in [
+                    (at - 1, x > 0), (at + 1, x < across - 1), (at - across, y > 0), (at + across, y < down - 1),
+                ] where isIn {
+                    sum += values[other]
+                    count += 1
+                }
+                values[at] += (sum / count - values[at]) * 1.6
+            }
+        }
+    }
+
+    /// The colour at a pixel, between the squares round it.
+    func value(_ x: Int, _ y: Int) -> SIMD3<Float> {
+        let u = min(max((Float(x) + 0.5) / Float(size) - 0.5, 0), Float(across - 1) - 0.001)
+        let v = min(max((Float(y) + 0.5) / Float(size) - 0.5, 0), Float(down - 1) - 0.001)
+        let at = Int(v) * across + Int(u)
+        let (s, t) = (u - u.rounded(.down), v - v.rounded(.down))
+        let top = values[at] * (1 - s) + values[at + 1] * s
+        let bottom = values[at + across] * (1 - s) + values[at + across + 1] * s
+        return top * (1 - t) + bottom * t
     }
 }
 
@@ -396,9 +511,11 @@ nonisolated private enum Circles {
         let faint = min(max(strong * 0.3, 11), 28)
         let points = ridge(strength, card, faint: faint)
         guard points.count > 150 else { return nil }
-        let circles = found(points, strength, card, faint: faint)
+        var circles = withoutTwins(found(points, strength, card, faint: faint), points)
         guard !circles.isEmpty else { return nil }
-        // Where a line leaves a hole, one of the circles has to be there, or it isn't this kind of pattern.
+        circles = hidden(points, beside: circles, strength, card, faint: faint)
+        // Where a line leaves a hole, one of the circles has to be there, or it isn't this kind of pattern. With many
+        // circles found it is one, and an arc too short to tell is left as it ends.
         var crossing = 0
         var explained = 0
         for point in points where isBeside(point.x, point.y, card, by: 7) {
@@ -407,10 +524,10 @@ nonisolated private enum Circles {
                 explained += 1
             }
         }
-        guard crossing > 0, explained * 20 >= crossing * 19 else { return nil }
+        guard crossing > 0, explained * 20 >= crossing * (circles.count > 4 ? 15 : 19) else { return nil }
         var drawn = Array(repeating: SIMD3<Float>.zero, count: w * h)
-        for circle in circles {
-            let line = line(of: circle, card)
+        let lines = lines(of: circles, card)
+        for (circle, line) in zip(circles, lines) {
             for hole in card.holes + card.edges {
                 for y in hole.y {
                     for x in hole.x {
@@ -426,6 +543,8 @@ nonisolated private enum Circles {
                 }
             }
         }
+        let shift = shift(card, circles, points)
+        for index in drawn.indices where card.isHole[index] { drawn[index] += shift.value(index % w, index / w) }
         return drawn
     }
 
@@ -546,6 +665,161 @@ nonisolated private enum Circles {
         return chosen(settled, points)
     }
 
+    /// Two circles can go through the same arc and part only in a hole. The one with more of the line stays.
+    private static func withoutTwins(
+        _ circles: [Circle], _ points: [(x: Int, y: Int, across: SIMD2<Float>)]
+    ) -> [Circle] {
+        func far(_ circle: Circle, _ index: Int) -> Float {
+            abs(hypot(Float(points[index].x) - circle.x, Float(points[index].y) - circle.y) - circle.radius)
+        }
+        let under = circles.map { circle in points.indices.filter { far(circle, $0) < 1.8 } }
+        var kept: [Int] = []
+        for index in circles.indices.sorted(by: { (under[$0].count, $1) > (under[$1].count, $0) }) {
+            let isTwin = kept.contains { other in
+                hypot(circles[index].x - circles[other].x, circles[index].y - circles[other].y)
+                    + abs(circles[index].radius - circles[other].radius) < 40
+                    && under[index].count { far(circles[other], $0) < 4 } * 4 > under[index].count * 3
+            }
+            if !isTwin { kept.append(index) }
+        }
+        return kept.sorted().map { circles[$0] }
+    }
+
+    /// Circles that are mostly in the holes. Only short arcs of them can be seen, often one on each side of a hole, so
+    /// they are looked for among the lines no circle was found for, at the sizes the other circles have. Gives all the
+    /// circles, those that were known too.
+    private static func hidden(
+        _ points: [(x: Int, y: Int, across: SIMD2<Float>)], beside circles: [Circle], _ strength: [Float],
+        _ card: PatternMarks, faint: Float
+    ) -> [Circle] {
+        guard circles.count > 3, let least = circles.map(\.radius).min(), let most = circles.map(\.radius).max()
+        else { return circles }
+        func isOn(_ circle: Circle, _ index: Int) -> Bool {
+            let way = SIMD2(Float(points[index].x) - circle.x, Float(points[index].y) - circle.y)
+            let far = (way * way).sum().squareRoot()
+            return abs(far - circle.radius) < 2.5 && abs((way * points[index].across).sum()) > far * 0.9
+        }
+        var left = points.indices.filter { index in !circles.contains { isOn($0, index) } }
+        // Points that run on into each other are one arc.
+        var arcs: [[Int]] = []
+        var waiting = Set(left)
+        for start in left where waiting.remove(start) != nil {
+            var arc = [start]
+            var next = 0
+            while next < arc.count {
+                let here = points[arc[next]]
+                next += 1
+                let near = waiting.filter { index in
+                    abs(points[index].x - here.x) < 4 && abs(points[index].y - here.y) < 4
+                        && abs((points[index].across * here.across).sum()) > 0.9
+                }
+                waiting.subtract(near)
+                arc += near.sorted()
+            }
+            if arc.count > 5 { arcs.append(arc) }
+        }
+        arcs = Array(arcs.sorted { ($0.count, $1[0]) > ($1.count, $0[0]) }.prefix(60))
+        var guesses: [Circle] = []
+        for one in arcs.indices {
+            for other in one..<arcs.count {
+                let both = one == other ? arcs[one] : arcs[one] + arcs[other]
+                guard both.count > 15, let circle = Self.circle(through: both.map { (points[$0].x, points[$0].y) }),
+                    circle.radius > least * 0.9, circle.radius < most * 1.1,
+                    both.count(where: { isOn(circle, $0) }) * 10 > both.count * 9
+                else { continue }
+                // Wherever it can be seen, it has to be there.
+                let there = support(circle, strength, card, faint: faint, most: faint * 3)
+                if there.seen > 9, there.part > 0.9 { guesses.append(circle) }
+            }
+        }
+        var all = circles
+        while true {
+            // The closer a circle is to the points, the more they count.
+            let scores = guesses.map { circle in
+                left.reduce(Float(0)) { sum, index in
+                    guard isOn(circle, index) else { return sum }
+                    let (x, y) = (Float(points[index].x) - circle.x, Float(points[index].y) - circle.y)
+                    let miss = (hypot(x, y) - circle.radius) / 2.5
+                    return sum + 1 - miss * miss
+                }
+            }
+            guard let best = scores.indices.max(by: { scores[$0] < scores[$1] }), scores[best] > 8 else { break }
+            let circle = guesses.remove(at: best)
+            // A photo is never quite flat, so two halves of one circle can seem to be two. One through both is right.
+            let twin = all.indices.first { index in
+                hypot(all[index].x - circle.x, all[index].y - circle.y) + abs(all[index].radius - circle.radius) < 26
+            }
+            let whole = twin.flatMap { twin -> Circle? in
+                let both = points.indices.filter { isOn(circle, $0) || isOn(all[twin], $0) }
+                guard let whole = Self.circle(through: both.map { (points[$0].x, points[$0].y) }) else { return nil }
+                return support(whole, strength, card, faint: faint, most: faint * 3).part > 0.9 ? whole : nil
+            }
+            if let twin, let whole { all[twin] = whole } else { all.append(circle) }
+            left.removeAll { isOn(circle, $0) }
+        }
+        return all
+    }
+
+    /// How far the plain ground is from the smooth surface that stands for it, in the holes: a reflection or a shadow
+    /// bends it. Measured between the lines round them and carried across.
+    private static func shift(
+        _ card: PatternMarks, _ circles: [Circle], _ points: [(x: Int, y: Int, across: SIMD2<Float>)]
+    ) -> CoarseGrid {
+        let (w, h, size) = (card.width, card.height, 12)
+        var isLine = Array(repeating: false, count: w * h)
+        func cover(_ x: Int, _ y: Int, _ reach: Int) {
+            for v in max(0, y - reach)...min(h - 1, y + reach) {
+                for u in max(0, x - reach)...min(w - 1, x + reach) { isLine[v * w + u] = true }
+            }
+        }
+        for point in points { cover(point.x, point.y, 7) }
+        for circle in circles {
+            let steps = max(Int(circle.radius), 1)
+            for step in 0..<steps {
+                let turn = Float(step) / Float(steps) * 2 * .pi
+                let (x, y) = (Int(circle.x + cos(turn) * circle.radius), Int(circle.y + sin(turn) * circle.radius))
+                if x >= 0, y >= 0, x < w, y < h { cover(x, y, 7) }
+            }
+        }
+        var grid = CoarseGrid(width: w, height: h, size: size)
+        var counts = Array(repeating: Float(0), count: grid.values.count)
+        for index in card.marks.indices where card.isKnown[index] && !isLine[index] {
+            let at = index / w / size * grid.across + index % w / size
+            grid.values[at] += card.marks[index]
+            counts[at] += 1
+        }
+        for at in counts.indices {
+            grid.isSeen[at] = counts[at] > 12
+            grid.values[at] = grid.isSeen[at] ? grid.values[at] / counts[at] : .zero
+        }
+        grid.dropOdd(by: 8)
+        grid.fill()
+        return grid
+    }
+
+    /// The circle nearest to some points, by least squares.
+    private static func circle(through points: [(x: Int, y: Int)]) -> Circle? {
+        let count = Double(points.count)
+        let middle = (
+            x: Double(points.reduce(0) { $0 + $1.x }) / count, y: Double(points.reduce(0) { $0 + $1.y }) / count
+        )
+        var (xx, xy, yy, xz, yz) = (0.0, 0.0, 0.0, 0.0, 0.0)
+        for point in points {
+            let (x, y) = (Double(point.x) - middle.x, Double(point.y) - middle.y)
+            let z = x * x + y * y
+            xx += x * x
+            xy += x * y
+            yy += y * y
+            xz += x * z
+            yz += y * z
+        }
+        let all = xx * yy - xy * xy
+        guard all > 1e-3 * xx * yy else { return nil }
+        let (x, y) = ((xz * yy - yz * xy) / all / 2, (yz * xx - xz * xy) / all / 2)
+        let radius = (x * x + y * y + (xx + yy) / count).squareRoot()
+        return Circle(x: Float(middle.x + x), y: Float(middle.y + y), radius: Float(radius))
+    }
+
     /// Several circles can lie along one line. The one with the most of it is kept, and each after it has to have a line
     /// mostly its own.
     private static func chosen(
@@ -625,6 +899,10 @@ nonisolated private enum Circles {
         var most = faint * 3
         var best = support(circle, strength, card, faint: faint, most: most)
         guard best.seen >= 30, best.part > 0.5 else { return nil }
+        // Small circles fit any short arc.
+        func isLong(_ circle: Circle, _ seen: Int) -> Bool {
+            Float(seen) / Float(ways.count) * 2 * .pi * circle.radius > Float(card.height) / 8
+        }
         for step in [Float(2), 1, 0.5, 0.25] {
             if step < 1 {
                 most = middle(circle, strength, card) * 1.15
@@ -648,7 +926,27 @@ nonisolated private enum Circles {
             }
         }
         let isSame = hypot(circle.x - guess.x, circle.y - guess.y) + abs(circle.radius - guess.radius) < 20
-        return best.part > 0.92 && isSame ? circle : nil
+        return best.part > 0.92 && isSame && isLong(circle, best.seen) ? circle : nil
+    }
+
+    /// The lines of all the circles. One that is mostly out of sight takes the line of the circle most like it.
+    private static func lines(of circles: [Circle], _ card: PatternMarks) -> [[SIMD3<Float>]] {
+        let lines = circles.map { line(of: $0, card) }
+        let seen = circles.map { circle in
+            ways.count { way in
+                let (x, y) = (Int(circle.x + way.x * circle.radius), Int(circle.y + way.y * circle.radius))
+                return x >= 0 && y >= 0 && x < card.width && y < card.height && card.isKnown[y * card.width + x]
+            }
+        }
+        return lines.indices.map { index in
+            guard seen[index] < 50 else { return lines[index] }
+            func far(_ other: Int) -> Float {
+                let step = lines[other][9] - lines[index][9]
+                return (step * step).sum()
+            }
+            let like = lines.indices.filter { seen[$0] > 100 }.min { far($0) < far($1) }
+            return like.map { lines[$0] } ?? lines[index]
+        }
     }
 
     /// The line's colour, from 9 pixels inside the circle to 9 outside: the middle value all the way round, so nothing

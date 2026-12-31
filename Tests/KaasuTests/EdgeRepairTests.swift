@@ -52,6 +52,11 @@ struct EdgeRepairTests {
         hypot(x - 260, y - 270) < 90 ? Colour(240, 236, 220) : sky(y)
     }
 
+    /// A moon that goes down behind a hill, all under the number.
+    private func moonset(_ x: Double, _ y: Double) -> Colour {
+        y > 300 + abs(x - 250) * 0.25 ? Colour(40, 70, 60) : moon(x, y)
+    }
+
     private func miss(_ one: CardPixels, _ other: CardPixels) throws -> Double {
         let area = try #require(one.pixels(in: hole))
         var sum = 0.0
@@ -68,7 +73,7 @@ struct EdgeRepairTests {
 
     /// "see here image is wrong and see the photo of 1st image taken."
     @Test func edgesUnderTheNumberRunOn() throws {
-        for design in [hills, bands, moon] {
+        for design in [hills, bands, moon, moonset] {
             let card = try picture(design) { x, _ in x % 13 < 6 }
             let repaired = EdgeRepair.repaired(card, holes: [hole], avoid: [])
             #expect(repaired.left.isEmpty)
@@ -79,9 +84,34 @@ struct EdgeRepairTests {
         }
     }
 
+    /// How big the wiped box is, and how near the next one, depends on how the words were read.
+    @Test func theSizeOfTheBoxesDoesNotMatter() throws {
+        let truth = try picture(hills)
+        for grown in stride(from: 0.0, through: 9, by: 3) {
+            let boxes = [hole, CGRect(x: 0.08, y: 0.715, width: 0.3, height: 0.06)].map {
+                $0.insetBy(dx: -grown / 720, dy: -grown / 454)
+            }
+            let repaired = EdgeRepair.repaired(truth, holes: boxes, avoid: [])
+            #expect(repaired.left.isEmpty)
+            #expect(try miss(repaired.picture, truth) < 1.5)
+        }
+    }
+
+    /// Beside a short box under a long one the card can be seen, and what is there counts: here most of a moon.
+    @Test func whatIsBesideAShortBoxIsUsed() throws {
+        let design: (Double, Double) -> Colour = { x, y in
+            hypot(x - 320, y - 330) < 45 ? Colour(240, 236, 220) : self.sky(y)
+        }
+        let truth = try picture(design)
+        let boxes = [hole, CGRect(x: 0.08, y: 0.69, width: 0.15, height: 0.14)]
+        let repaired = EdgeRepair.repaired(truth, holes: boxes, avoid: [])
+        #expect(repaired.left.isEmpty)
+        #expect(try miss(repaired.picture, truth) < 2.5)
+    }
+
     /// Whatever the number was, the card comes out the same.
     @Test func theNumberChangesNothing() throws {
-        for design in [hills, bands, moon] {
+        for design in [hills, bands, moon, moonset] {
             let one = EdgeRepair.repaired(try picture(design) { x, _ in x % 13 < 6 }, holes: [hole], avoid: [])
             let other = EdgeRepair.repaired(
                 try picture(design) { x, y in (x + y) % 9 < 4 }, holes: [hole], avoid: [])

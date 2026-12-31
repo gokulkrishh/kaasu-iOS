@@ -65,6 +65,31 @@ struct PatternRepairTests {
         #expect(try miss(PictureWipe.wipe(card, holes: [hole]), picture(circles)) > 6)
     }
 
+    /// A reflection lies across the card, and no one smooth colour is under the circles.
+    private func shining(_ x: Double, _ y: Double) -> Colour {
+        let across = (x + y * 0.4 - 380) / 60
+        let light = 0.45 * exp(-across * across)
+        return circles(x, y) * (1 - light) + Colour(250, 250, 250) * light
+    }
+
+    @Test func circlesUnderAReflectionComeBack() throws {
+        let card = try picture(shining) { x, _ in x % 13 < 6 }
+        let repaired = try #require(PatternRepair.repaired(card, holes: [hole], avoid: []))
+        #expect(try miss(repaired, picture(shining)) < 4)
+    }
+
+    /// With a date and a name under the number, little of a circle there can be seen: a short arc above and one below.
+    @Test func circlesMostlyOutOfSightComeBack() throws {
+        let truth = try picture(circles)
+        for grown in stride(from: 0.0, through: 6, by: 3) {
+            let boxes = [hole, CGRect(x: 0.08, y: 0.69, width: 0.24, height: 0.05)].map {
+                $0.insetBy(dx: -grown / 720, dy: -grown / 454)
+            }
+            let repaired = try #require(PatternRepair.repaired(truth, holes: boxes, avoid: []))
+            #expect(try miss(repaired, truth) < 3)
+        }
+    }
+
     @Test func aPatternThatRepeatsComesBack() throws {
         let card = try picture(shapes) { x, _ in x % 13 < 6 }
         let repaired = try #require(PatternRepair.repaired(card, holes: [hole], avoid: []))
@@ -73,7 +98,7 @@ struct PatternRepairTests {
 
     /// Whatever the number was, the card comes out the same.
     @Test func theNumberChangesNothing() throws {
-        for design in [circles, shapes] {
+        for design in [circles, shapes, shining] {
             let one = PatternRepair.repaired(try picture(design) { x, _ in x % 13 < 6 }, holes: [hole], avoid: [])
             let other = PatternRepair.repaired(
                 try picture(design) { x, y in (x + y) % 9 < 4 }, holes: [hole], avoid: [])
