@@ -7,12 +7,15 @@ struct CardsRow: View {
     let current: CreditCard.ID
     let isFlipped: Bool
     let place: Place
+    let edges: SoftEdges
     /// 0 opens the row on the first card, 1 on the last.
     let opensAt: Double
     @Bindable var swipe: CardSwipe
     let flip: () -> Void
     /// To the card after this one, or before it, for VoiceOver.
     let go: (_ isOnward: Bool) -> Void
+
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// The size of a card, and how far it is from one to the next.
     struct Place {
@@ -38,6 +41,10 @@ struct CardsRow: View {
                         guard card.id == current else { return }
                         flip()
                     }
+                    // Each by itself: the effect can't draw the scrolling row.
+                    .softens(at: edges, reduceTransparency: reduceTransparency)
+                    // A card that is removed. The others close over its place.
+                    .transition(.scale(scale: 0.9).combined(with: .opacity).animation(.easeOut(duration: 0.25)))
                 }
             }
         }

@@ -26,9 +26,12 @@ struct CardPage: View {
     @State private var sort = CardHistory.Sort.newest
     /// Nil shows every category.
     @State private var category: Category?
+    /// With Reduce Motion the page fades to the next card as one is removed.
+    @State private var isBetweenCards = false
     @Environment(CardShelf.self) private var shelf
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     /// Above the row of cards.
     private static let top: CGFloat = 8
@@ -48,13 +51,15 @@ struct CardPage: View {
     var body: some View {
         GeometryReader { proxy in
             let place = CardsRow.Place(page: proxy.size.width)
+            let edges = SoftEdges(
+                screen: screen, keyboard: keyboard, top: proxy.safeAreaInsets.top - CardTopBar.under)
             ScrollView {
                 VStack(spacing: 0) {
                     // They fold away as one piece, so nothing in it passes over the rest.
                     VStack(spacing: 0) {
                         CardsRow(
                             cards: overview.cards, current: current, isFlipped: isFlipped, place: place,
-                            opensAt: opensAt, swipe: swipe
+                            edges: edges, opensAt: opensAt, swipe: swipe
                         ) {
                             isFlipped.toggle()
                             flips += 1
@@ -63,20 +68,25 @@ struct CardPage: View {
                             guard overview.cards.indices.contains(card) else { return }
                             glide(to: card, speed: 0, width: proxy.size.width, row: place)
                         }
-                        head
+                        head.softens(at: edges, reduceTransparency: reduceTransparency)
                     }
-                    .foldsAway(isSearching, atOnce: wasAt >= 1, reduceMotion: reduceMotion)
+                    .foldsAway(isSearching, reduceMotion: reduceMotion)
                     ActivityTitle(
                         categories: overview.cards.first { $0.id == landed }.map { overview.history(of: $0).categories }
                             ?? [],
-                        sort: $sort, category: $category)
-                    sheets(width: proxy.size.width)
+                        sort: $sort, category: $category
+                    )
+                    .softensWhole(at: edges, reduceTransparency: reduceTransparency)
+                    sheets(width: proxy.size.width, edges: edges)
                 }
+                .opacity(isBetweenCards ? 0 : 1)
                 .padding(.top, Self.top)
                 // The last row clears the soft edge.
                 .padding(.bottom, SoftEdge.depth - SoftEdge.homeIndicator(in: proxy.safeAreaInsets.bottom) + 10)
             }
             .scrollPosition($scroll)
+            // The page has its own, the same at the top as at the bottom.
+            .scrollEdgeEffectHidden(true, for: .top)
             .gesture(swipesCards(in: proxy, row: place))
             .onScrollGeometryChange(for: CGFloat.self) {
                 $0.contentOffset.y + $0.contentInsets.top
@@ -84,7 +94,8 @@ struct CardPage: View {
                 swipe.scrolled = $1
             }
             // The cards fold away from the top of the page. Further down they are out of sight, so the results are just there.
-            .animation(reduceMotion || wasAt >= 1 ? nil : .easeOut(duration: 0.25), value: isSearching)
+            .animation(reduceMotion || wasAt >= 1 ? nil : CardTopBar.movement, value: isSearching)
+            .onChange(of: place.pitch, initial: true) { swipe.pitch = $1 }
             .onChange(of: isSearching) {
                 guard !isSearching else { return scroll.scrollTo(edge: .top) }
                 // Once the page has its full height again, or it would stop where the results end.
@@ -98,7 +109,7 @@ struct CardPage: View {
         .swipesBack(true)
         .readsEdge(screen: $screen, keyboard: $keyboard)
         .safeAreaBar(edge: .top, spacing: 0) {
-            CardTopBar(text: $typed, isSearching: isSearching) {
+            CardTopBar(text: $typed, isSearching: isSearching, removable: removable) {
                 dismiss()
             } search: {
                 wasAt = max(0, swipe.scrolled)
@@ -106,11 +117,21 @@ struct CardPage: View {
             } close: {
                 typed = ""
                 isSearching = false
+            } remove: {
+                remove(current)
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: flips)
         .sensoryFeedback(.selection, trigger: current)
         .onChange(of: current) { isFlipped = false }
+    }
+
+    /// The front card's name, when it is one the owner added.
+    private var removable: String? {
+        guard let front = overview.cards.first(where: { $0.id == current }), case .scanned = front.art else {
+            return nil
+        }
+        return front.name
     }
 
     @ViewBuilder private var head: some View {
@@ -120,7 +141,7 @@ struct CardPage: View {
     }
 
     /// The front card's sheet and the ones beside it. The rest aren't made.
-    private func sheets(width: CGFloat) -> some View {
+    private func sheets(width: CGFloat, edges: SoftEdges) -> some View {
         let front = overview.cards.firstIndex { $0.id == current } ?? 0
         return SheetStack {
             ForEach(Array(overview.cards.enumerated()), id: \.element.id) { index, card in
@@ -128,12 +149,14 @@ struct CardPage: View {
                     CardSheet(
                         card: card, history: overview.history(of: card), today: overview.today,
                         typed: card.id == landed ? typed : "", isSearching: isSearching, sort: sort,
-                        category: card.id == landed ? category : nil, screen: screen, keyboard: keyboard
-                    ) { remove(card.id) }
+                        category: card.id == landed ? category : nil, edges: edges
+                    )
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)
                     .accessibilityHidden(card.id != current)
                     .layoutValue(key: SheetStack.SetsHeight.self, value: card.id == landed)
+                    // A removed card's goes before the next one is there.
+                    .transition(.opacity.animation(.easeOut(duration: 0.15)))
                 }
             }
         }
@@ -218,14 +241,36 @@ struct CardPage: View {
         land()
     }
 
-    /// Once the page has gone back, so another card isn't seen in its place on the way.
+    /// The next card comes to the front (owner, 30 Dec 2026): the row closes over the place of the one that goes, and the
+    /// figures and the activity change as after a swipe.
     private func remove(_ card: CreditCard.ID) {
-        dismiss()
-        Task {
-            try? await Task.sleep(for: .seconds(0.45))
-            withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(duration: 0.5, bounce: 0.2)) {
-                shelf.remove(card)
-            }
+        let cards = overview.cards
+        guard let index = cards.firstIndex(where: { $0.id == card }) else { return }
+        guard let next = FrontCard.afterRemoving(index, count: cards.count) else {
+            dismiss()
+            return shelf.remove(card)
+        }
+        let front = cards.filter { $0.id != card }[next].id
+        let change = {
+            shelf.remove(card)
+            current = front
+            landed = front
+            typed = ""
+            category = nil
+            scroll.scrollTo(edge: .top)
+            // The last one: the row goes back to the one before.
+            guard next != index else { return }
+            swipe.progress = Double(next)
+            swipe.row.scrollTo(x: Double(next) * swipe.pitch)
+        }
+        swipe.drag = nil
+        swipe.landing = nil
+        guard reduceMotion else { return withAnimation(.smooth(duration: 0.35).delay(0.1), change) }
+        withAnimation(.easeOut(duration: 0.15)) {
+            isBetweenCards = true
+        } completion: {
+            change()
+            withAnimation(.easeOut(duration: 0.2)) { isBetweenCards = false }
         }
     }
 }

@@ -2,13 +2,18 @@ import SwiftUI
 
 /// The top of a card's page: Back and Search, and while searching the field and Close (owner, 30 Dec 2026). It is the page's
 /// own, always there and always as tall as the system's, so nothing under it moves when a search begins. Back's glass
-/// stretches into the field, and Search's symbol turns into the cross.
+/// stretches into the field, and Search's symbol turns into the cross. A card the owner added has Remove too, next to Search.
 struct CardTopBar: View {
     @Binding var text: String
     let isSearching: Bool
+    /// The name of the card in front, when it can be removed.
+    let removable: String?
     let back: () -> Void
     let search: () -> Void
     let close: () -> Void
+    let remove: () -> Void
+
+    @State private var asksToRemove = false
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @FocusState private var isTyping: Bool
@@ -29,7 +34,13 @@ struct CardTopBar: View {
             .contentShape(.capsule)
             .glassEffect(.regular.interactive(), in: .capsule)
             .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: isSearching ? close : search) {
+            if let removable, !isSearching { removeButton(removable).transition(.opacity) }
+            Button {
+                guard isSearching else { return search() }
+                // The keyboard goes down with the rest. Left to the field, it would stay until that has faded.
+                isTyping = false
+                close()
+            } label: {
                 sign(isSearching ? "xmark" : "magnifyingglass")
                     .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
             }
@@ -38,6 +49,7 @@ struct CardTopBar: View {
             .accessibilityLabel(isSearching ? "Close" : "Search")
         }
         .animation(reduceMotion ? .easeOut(duration: 0.25) : Self.movement, value: isSearching)
+        .animation(.easeOut(duration: 0.25), value: removable == nil)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .padding(.horizontal, 16)
         .frame(height: Self.glass)
@@ -48,6 +60,24 @@ struct CardTopBar: View {
         Button(action: back) { sign("chevron.backward") }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
+    }
+
+    /// A piece of glass of its own, so a tap meant for Search can't hit it. It asks first, and the button there says Confirm,
+    /// as at Sign out (owner, 30 Dec 2026).
+    private func removeButton(_ name: String) -> some View {
+        Button {
+            asksToRemove = true
+        } label: {
+            sign("trash")
+        }
+        .buttonStyle(.plain)
+        .glassEffect(.regular.interactive(), in: .circle)
+        .accessibilityLabel("Remove card")
+        .confirmationDialog("Remove \(name)?", isPresented: $asksToRemove, titleVisibility: .visible) {
+            Button("Confirm", role: .destructive, action: remove)
+        } message: {
+            Text("Its picture is deleted from this iPhone.")
+        }
     }
 
     private func sign(_ symbol: String) -> some View {

@@ -2,13 +2,14 @@
 #include <SwiftUI/SwiftUI_Metal.h>
 using namespace metal;
 
-/// A list that leaves through the bottom of the page: the deeper a point is in the band, the more it is blurred and
-/// dimmed. `edge` is where the band ends and `depth` how tall it is, in points. It is drawn twice, blurring across and
+/// A list that leaves through the top and the bottom of the page: the deeper a point is in a band, the more it is blurred
+/// and dimmed. `edge` is where the bottom band ends, `top` where the top one begins, and `depth` how tall both are, in
+/// points. Above the top band it stays as at its end. It is drawn twice, blurring across and
 /// then down, `along` says which. `radius` is the blur at the edge, and `dim` the brightness there.
 [[stitchable]] half4 softEdge(
-    float2 position, SwiftUI::Layer layer, float edge, float depth, float radius, float2 along, float dim
+    float2 position, SwiftUI::Layer layer, float edge, float top, float depth, float radius, float2 along, float dim
 ) {
-    float into = clamp((position.y - (edge - depth)) / depth, 0.0, 1.0);
+    float into = clamp(max(position.y - (edge - depth), top - position.y) / depth, 0.0, 1.0);
     half4 sum = layer.sample(position);
     if (into <= 0.0) {
         return sum;

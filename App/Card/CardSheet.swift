@@ -12,12 +12,8 @@ struct CardSheet: View {
     let sort: CardHistory.Sort
     /// Nil shows every category.
     let category: Category?
-    /// The screen's height, and how much of it the keyboard covers.
-    let screen: CGFloat
-    let keyboard: CGFloat
-    let remove: () -> Void
+    let edges: SoftEdges
 
-    @State private var asksToRemove = false
     /// The months that show more than their first 5.
     @State private var openMonths: Set<YearMonth?> = []
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -56,11 +52,10 @@ struct CardSheet: View {
                             ActivityRow(expense: expense, today: today)
                         }
                     }
-                    .softensAtBottom(screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
+                    .softens(at: edges, reduceTransparency: reduceTransparency)
                     if let fold, fold.hasButton {
                         FoldButton(fold: fold, what: group.title(today: today) ?? "", isOpen: isOpen(group.id))
-                            .softensWholeAtBottom(
-                                screen: screen, keyboard: keyboard, reduceTransparency: reduceTransparency)
+                            .softensWhole(at: edges, reduceTransparency: reduceTransparency)
                     }
                 }
                 if groups.isEmpty {
@@ -84,40 +79,64 @@ struct CardSheet: View {
         }
     }
 
-    /// A card the owner has just added has no spending, and here it can be taken out again.
     private var nothingYet: some View {
-        VStack(spacing: 8) {
-            Text("No spending yet.")
-                .font(Typeface.regular.font(17))
-                .foregroundStyle(Color(.inkSoft))
-                .frame(minHeight: 54)
-            if case .scanned = card.art {
-                SmallButton("Remove card") { asksToRemove = true }
-                    .confirmationDialog("Remove \(card.name)?", isPresented: $asksToRemove, titleVisibility: .visible) {
-                        Button("Remove card", role: .destructive, action: remove)
-                    } message: {
-                        Text("Its picture is deleted from this iPhone.")
-                    }
-            }
-        }
-        .frame(maxWidth: .infinity)
+        Text("No spending yet.")
+            .font(Typeface.regular.font(17))
+            .foregroundStyle(Color(.inkSoft))
+            .frame(maxWidth: .infinity, minHeight: 54)
     }
 }
 
 extension View {
-    /// Kept while it is folded, so it comes back as it was. It goes upwards, or with Reduce Motion fades where it is.
-    /// `atOnce` is for a page that is scrolled down, where it would flash by.
-    func foldsAway(_ isFolded: Bool, atOnce: Bool, reduceMotion: Bool) -> some View {
-        // One picture, so all of it fades together.
-        compositingGroup()
-            .opacity(isFolded ? 0 : 1)
-            .animation(atOnce ? nil : .easeOut(duration: 0.25), value: isFolded)
-            // It keeps its own height while the frame closes, or its lines would be pushed into each other.
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(height: isFolded ? 0 : nil, alignment: reduceMotion ? .top : .bottom)
-            .allowsHitTesting(!isFolded)
-            .accessibilityHidden(isFolded)
+    /// Kept while it is folded, so it comes back as it was. It goes up under the top bar, and what is under it comes along,
+    /// frame by frame, so the soft edge sees where it is. With Reduce Motion it fades where it is.
+    func foldsAway(_ isFolded: Bool, reduceMotion: Bool) -> some View {
+        FoldsUp(folded: isFolded ? 1 : 0, staysPut: reduceMotion) {
+            // One picture, so all of it fades together.
+            compositingGroup()
+                .modifier(GoneAtTheEnd(folded: isFolded && !reduceMotion ? 1 : 0))
+                .opacity(isFolded && reduceMotion ? 0 : 1)
+                .animation(.easeOut(duration: 0.3), value: isFolded && reduceMotion)
+        }
+        .allowsHitTesting(!isFolded)
+        .accessibilityHidden(isFolded)
     }
+}
+
+/// Closes over its one view from below, which keeps its own height.
+private struct FoldsUp: Layout {
+    /// 0 is open, 1 folded.
+    var folded: CGFloat
+    let staysPut: Bool
+
+    var animatableData: CGFloat {
+        get { folded }
+        set { folded = newValue }
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(ProposedViewSize(width: proposal.width, height: nil)) ?? .zero
+        return CGSize(width: size.width, height: size.height * (1 - folded))
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(
+            at: CGPoint(x: bounds.minX, y: staysPut ? bounds.minY : bounds.maxY),
+            anchor: staysPut ? .topLeading : .bottomLeading,
+            proposal: ProposedViewSize(width: bounds.width, height: nil))
+    }
+}
+
+/// The end of the fold is behind the top bar's glass, where the soft edge leaves a little of it to be seen.
+private struct GoneAtTheEnd: ViewModifier, Animatable {
+    var folded: CGFloat
+
+    var animatableData: CGFloat {
+        get { folded }
+        set { folded = newValue }
+    }
+
+    func body(content: Content) -> some View { content.opacity(min(1, (1 - folded) / 0.07)) }
 }
 
 /// A month's name over its expenses (owner, 30 Dec 2026). It goes with them: it isn't pinned to the top, where the back and
