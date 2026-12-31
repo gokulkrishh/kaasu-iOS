@@ -41,7 +41,7 @@ Built on 30 Dec 2026 ("Lets do it", owner, on "Sorting spends into food, fuel, s
 - **The owner's word** wins from then on, for every spend at that shop.
 - **Kept** in one small file, like the added cards: locked with the iPhone, not in its backup, gone at Sign out (`ShopShelf`). It holds shop names, so it is treated as the owner's data.
 - The model never adds up. Totals come from plain code.
-- **Measured** on the owner's Mac (31 Dec 2026, macOS 27.2.1, 119 shop names): the rules had 52 of 53 right. The model had 35 of the other 66 right, 18 left as Other and 13 wrong. It doesn't know most Indian shops, so the rules got about 200 more names that day, and other ways of asking are to be measured (`scripts/shops`). A person's name that is also a shop's, such as Sangeetha, isn't a rule by itself.
+- **Measured** on the owner's Mac (31 Dec 2026, macOS 27.2.1, 119 shop names): the rules had 52 of 53 right. The model had 35 of the other 66 right, 18 left as Other and 13 wrong. It doesn't know most Indian shops, so the rules got about 300 more names that day, and other ways of asking are to be measured (`scripts/shops`). A person's name that is also a shop's, such as Sangeetha, isn't a rule by itself.
 - Salons are Health (proposed).
 
 ## Family later (owner, 29 Dec 2026)
