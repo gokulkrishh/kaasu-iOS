@@ -1097,7 +1097,8 @@ Proposed:
 - **Both fades are the app's own, and this departs from Apple's scroll edge effect.** Apple: "Only use a scroll edge effect when a scroll view is behind floating interface elements". Nothing floats here: the sums stand over the list and the screen ends under it. So it is a plain fade, as the cards' rows had before.
 - As the wallet opens the spends move down in 0.4 seconds and the dues fade in over them once there is room. As it closes the dues are gone first and the spends come back up. A list that was scrolled goes back to its top first, in a quarter of a second. With Reduce Motion nothing moves: the list fades out, changes and fades in.
 - Not looked at: a second layout that would keep all five spends in sight, with the dues as three small columns like the sums. It is a new look, and would go to the owner as a drawing first.
-- Written in a cloud session on 31 Dec 2026. Not compiled with Xcode and not seen on a screen yet.
+- Written in a cloud session on 31 Dec 2026, and in build 26. Seen in the Simulator on the Mac that day with three, four and five cards and on the small iPhone, where one fault showed: the last spend stopped under the home indicator. A list that ignores the bottom safe area gets no room from iOS, so the list's own bottom margin has the indicator's height in it.
+- Known, and left for the next build: at the list's end the top's fade dims the upper half of the title "Recent activity", and as the wallet closes a fading dues row crosses that title for about a tenth of a second.
 
 ## A card with nothing to show (owner, 31 Dec 2026)
 
@@ -1115,7 +1116,7 @@ Proposed:
 - The middle is taken down to the screen's bottom edge, or to the keyboard's top, and it follows the keyboard and the cards folding away, frame by frame. The words are only drawn there: in the page they are still where a first row would be, so the page is no taller and doesn't start to scroll.
 - The empty due line keeps its height. Without it the sums and the Activity row would go up by a line as that card comes to the front, and the owner asked that they stand still ("On a card's page only the rows move, and the figures roll", above).
 - The small moment for this empty space came after: "The coin on an empty card's page", below.
-- Written in a cloud session on 31 Dec 2026. Not compiled with Xcode and not seen on a screen yet.
+- Written in a cloud session on 31 Dec 2026, and in build 26. Seen in the Simulator on the Mac that day, also on the small iPhone.
 
 ## The coin on an empty card's page (owner, 31 Dec 2026)
 
@@ -1138,4 +1139,4 @@ Proposed:
 - Apple's Motion page asks for brief movement that people can do without. This is on a page seen until the first spend arrives, and it plays once.
 - Looked at and left: a blank receipt that feeds out of a slot. The owner had turned down a receipt for home.
 - For reference: Revolut Business's coin on black, and the coin to insert in (Not Boring)'s apps, both on Mobbin.
-- Written in a cloud session on 31 Dec 2026. Its Metal code was run there as C++, and drew the same coin as the film. Not compiled with Xcode and not seen on a screen yet.
+- Written in a cloud session on 31 Dec 2026. Its Metal code was run there as C++, and drew the same coin as the film. In build 26: it compiled with Xcode as written, and was seen in the Simulator on the Mac that day, also on the small iPhone and with Reduce Motion. One thing was small and left: the coin starts while the page is still sliding in, so it is cut at the page's left edge for a moment.
