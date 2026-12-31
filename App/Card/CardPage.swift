@@ -125,7 +125,7 @@ struct CardPage: View {
                 typed = ""
                 isSearching = false
             } remove: {
-                remove(current)
+                remove($0)
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: flips)
@@ -133,12 +133,12 @@ struct CardPage: View {
         .onChange(of: current) { isFlipped = false }
     }
 
-    /// The front card's name, when it is one the owner added.
-    private var removable: String? {
+    /// The front card, when it is one the owner added.
+    private var removable: CreditCard? {
         guard let front = overview.cards.first(where: { $0.id == current }), case .scanned = front.art else {
             return nil
         }
-        return front.name
+        return front
     }
 
     @ViewBuilder private var head: some View {
@@ -265,7 +265,7 @@ struct CardPage: View {
     }
 
     /// The next card comes to the front (owner, 30 Dec 2026): the row closes over the place of the one that goes, and the
-    /// figures and the activity change as after a swipe.
+    /// figures and the activity change as after a swipe. After a swipe right behind Confirm, the card swiped to stays.
     private func remove(_ card: CreditCard.ID) {
         let cards = overview.cards
         guard let index = cards.firstIndex(where: { $0.id == card }) else { return }
@@ -273,7 +273,9 @@ struct CardPage: View {
             dismiss()
             return shelf.remove(card)
         }
-        let front = cards.filter { $0.id != card }[next].id
+        let left = cards.filter { $0.id != card }
+        let front = card == current ? left[next].id : current
+        let place = Double(left.firstIndex { $0.id == front } ?? next)
         let change = {
             shelf.remove(card)
             current = front
@@ -281,10 +283,10 @@ struct CardPage: View {
             typed = ""
             category = nil
             scroll.scrollTo(edge: .top)
-            // The last one: the row goes back to the one before.
-            guard next != index else { return }
-            swipe.progress = Double(next)
-            swipe.row.scrollTo(x: Double(next) * swipe.pitch)
+            // The last one, or one before the front card: the row goes back by one.
+            guard swipe.progress != place else { return }
+            swipe.progress = place
+            swipe.row.scrollTo(x: place * swipe.pitch)
         }
         swipe.drag = nil
         swipe.landing = nil
