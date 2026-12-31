@@ -22,13 +22,15 @@ struct CardTopBar: View {
     @FocusState private var isTyping: Bool
 
     static let glass: CGFloat = 44
+    /// Between two pieces of glass.
+    private static let between: CGFloat = 10
     /// Under the glass, as in the system's bar.
     static let under: CGFloat = 10
     /// The one movement of a search: the glass, the cards and the list.
     static let movement = Animation.smooth(duration: 0.4)
 
     var body: some View {
-        HStack(spacing: 10) {
+        HStack(spacing: Self.between) {
             ZStack(alignment: .leading) {
                 if isSearching { field.transition(.opacity) } else { backButton.transition(.opacity) }
             }
@@ -51,6 +53,7 @@ struct CardTopBar: View {
             .glassEffect(.regular.interactive(), in: .circle)
             .accessibilityLabel(isSearching ? "Close" : "Search")
         }
+        .background(alignment: .trailing) { question }
         .animation(reduceMotion ? .easeOut(duration: 0.25) : Self.movement, value: isSearching)
         .animation(.easeOut(duration: 0.25), value: removable == nil)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -77,13 +80,21 @@ struct CardTopBar: View {
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .circle)
         .accessibilityLabel("Remove card")
-        .confirmationDialog(
-            "Remove \((asked ?? card).name)?", isPresented: $asksToRemove, titleVisibility: .visible, presenting: asked
-        ) { asked in
-            Button("Confirm", role: .destructive) { remove(asked.id) }
-        } message: { _ in
-            Text("Its picture is deleted from this iPhone.")
-        }
+    }
+
+    /// The question, on a clear place as big as the bin and right behind it. The bin goes when a bank's card comes to the
+    /// front, and a question on the bin would go with it, before Confirm is heard.
+    private var question: some View {
+        Color.clear
+            .frame(width: Self.glass, height: Self.glass)
+            .confirmationDialog(
+                "Remove \(asked?.name ?? "")?", isPresented: $asksToRemove, titleVisibility: .visible, presenting: asked
+            ) { asked in
+                Button("Confirm", role: .destructive) { remove(asked.id) }
+            } message: { _ in
+                Text("Its picture is deleted from this iPhone.")
+            }
+            .padding(.trailing, Self.glass + Self.between)
     }
 
     private func sign(_ symbol: String) -> some View {
