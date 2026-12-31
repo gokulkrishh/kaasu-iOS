@@ -1,0 +1,16 @@
+
+scripts/shops/names-third.txt
+Rules: 23 of 23 right, 88 not known.
+
+A, as the app asks now
+  52 of 88 right, 20 left as Other, 15 wrong, 1 no answer. 0.59 s each.
+  paragon calicut: Other; britannia and: Other; leopold colaba: Other; gajalee: Other; peter cat park street: Other; arsalan: Other; amma unavagam: Other; vaango: Other; gokul oottupura: Other; uzhavar santhai: Food; the raintree anna salai: Food; oberoi grand: Food; trident gurgaon: Food; accor live limitless: Food; childs trust: Bills; talwalkars: Food; neuberg ehrlich: Other; looks unisex saloon: Other; house of anita dongre: Other; mebaz: Other; kanchipuram varamahalakshmi: Other; royal oak incorporation: Other; kirtilals: Other; william penn: Other; starmark: Other; neha steel vessels: Groceries; sify technologies: Shopping; cholamandalam ms: Groceries; villa owners welfare assn: Other; delhi jal board: Food; snow kingdom: Food; fantasy akhada: Other; altbalaji: Shopping; kingdom of dreams: Food; essel world: Food
+
+B, with examples
+  61 of 88 right, 11 left as Other, 16 wrong, 0 no answer. 0.58 s each.
+  paragon calicut: Shopping; gajalee: Other; peter cat park street: Entertainment; arsalan: Other; the big chill: Entertainment; vaango: Other; uzhavar santhai: Food; the raintree anna salai: Food; trident gurgaon: Food; etihad: Fuel; childs trust: Other; vision express: Other; talwalkars: Food; neuberg ehrlich: Other; mebaz: Other; kanchipuram varamahalakshmi: Food; royal oak incorporation: Other; kirtilals: Other; william penn: Other; sify technologies: Shopping; cholamandalam ms: Food; villa owners welfare assn: Other; fantasy akhada: Shopping; altbalaji: Food; essel world: Food; fathima beevi: Food; sri sai enterprises: Food
+
+C, with examples and only the category
+  60 of 88 right, 16 left as Other, 12 wrong, 0 no answer. 0.44 s each.
+  paragon calicut: Other; leopold colaba: Other; gajalee: Other; peter cat park street: Entertainment; arsalan: Other; the big chill: Entertainment; vaango: Other; uzhavar santhai: Food; the raintree anna salai: Food; trident gurgaon: Food; etihad: Fuel; childs trust: Other; vision express: Other; talwalkars: Food; neuberg ehrlich: Other; mebaz: Other; kanchipuram varamahalakshmi: Food; univercell: Other; royal oak incorporation: Other; kirtilals: Other; william penn: Other; starmark: Other; sify technologies: Shopping; cholamandalam ms: Food; villa owners welfare assn: Other; fantasy akhada: Other; altbalaji: Food; essel world: Food
+exit 0

@@ -1,6 +1,35 @@
 # Report
 
-## Latest: build 26, on the iPhone (31 Dec 2026)
+## Latest: build 27 is ready, and the work queued after it (31 Dec 2026)
+
+**Build 27** (dc38b6f): build 26 plus the fix for the wrong card being removed. Lint clean, 269 tests pass, Simulator and iPhone builds pass, signed. Not installed: the iPhone still has build 26.
+
+**The queue** (2f1a2df): lint clean, 275 tests pass, the Simulator build and an unsigned iPhone Release build pass. Nothing of it is on the iPhone. Seen on an iPhone 17 Pro and an iPhone SE Simulator, made-up data only. No code was changed on the Mac.
+
+**Right**
+- Category menu: opens from a row's symbol with the right one ticked, the change shows on home and stays after a relaunch, and a scroll or a swipe that starts on a symbol opens nothing. queue-category-changed.jpg
+- Home, wallet open, at the list's end: the "Recent activity" title is in full ink with 4 and 5 cards and on the small iPhone. Opening and closing, no dues row crosses the title. queue-home-end-4.jpg, queue-home-end-5.jpg, queue-home-end-small.jpg, queue-home-4.mp4, queue-home-5.mp4, queue-home-small.mp4
+- A swipe from far down a card's list: with Reduce Motion it fades out and in with no glide, without it the glide is as before. queue-card-reduce-motion.mp4, queue-card-glide.mp4
+- The coin rolls in once the page is still. queue-coin.mp4
+- The Gmail slider closes to its circle and draws its tick on the small iPhone. queue-gmail-small.mp4
+- Settings' glass after Disconnect Gmail. queue-after-disconnect.jpg
+- With the bin's question open, Back and the swipe from the left edge only close the question. Nothing is removed.
+- A wallet with one card, in a throwaway copy with one made-up card: closed, open, its page and Connect Gmail. queue-one-card.jpg
+
+**Add card's privacy check.** 14 made-up cards: the twelve, "busy" among them, and the hills and the rings. No number, date or holder's name is left on any kept picture, read by machine at 12 settings and four turns, and by eye. The check ran on the Mac with the app's own code, not in the iPhone's camera. queue-read-again.txt, queue-hills-rings-busy.jpg (photo left, kept right), queue-kept-others.jpg
+- The rings are whole but for two small marks at the left edge. The hills have soft smudges under the sun and along the ridges.
+- The two grey bars on two of the others are in the test pictures themselves.
+- RuPay is no longer taken for the bank, and name-above and turn180 are named just "Platinum".
+
+**Small things, none changed**
+- Tamarind, Voyager and Summit get no name, and the word is wiped from the picture. The model did answer with the right name each time, and the rules left it out.
+- With 5 cards on the 17 Pro home shows 4 spends, and 2 on the small iPhone: only rows that fit whole are shown.
+- VoiceOver says "Open wallet, 1 cards" with one card.
+- On Connect Gmail an added card shows the blue Millennia picture until Gmail is connected, then its own. In the wallet's notch the colour changes as it connects.
+
+**Shop names, third list** (111 names; queue-shops.txt, beside build26-shops.txt). The rules know 23 and get all 23 right. The model on the other 88: as the app asks now 52 right, 15 wrong; with examples 61 right, 16 wrong; with examples and only the category 60 right, 12 wrong, and the fastest at 0.44 s each.
+
+## Build 26, on the iPhone (31 Dec 2026)
 
 Head 2259ed0, pushed to claude/project-thread-egqr1m as a fast-forward from 8c9a22f. Lint clean, 269 tests pass, Simulator and iPhone builds pass. Build 26 is on the iPhone 17 Pro, read back as 0.1.0 26. kaasu was no longer on that iPhone before the install (build 25 had been), so this is a fresh start there: nothing added earlier is kept. Seen on an iPhone 17 Pro and an iPhone SE Simulator with made-up data, not yet by eye on the iPhone.
 
