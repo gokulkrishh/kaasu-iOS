@@ -86,6 +86,7 @@ How it works (proposed, 30 Dec 2026):
 - When nothing has those words, plain rules read them (`App/Core/Search`): kinds of spend, shops, dates, amounts and refunds. "Shopping over 2000", "petrol in November", "10 to 20 Dec", "last 7 days". One wrong letter in a long word is forgiven.
 - When the rules read everything but a few words, and have no kind or shop yet, those words alone go to the model on the iPhone: "pizza nights". It says which kind of spend they are, or none. That is half a second after the typing stops, for 3 seconds at most. An iPhone without Apple Intelligence has the rules alone.
 - The model gives no date, amount or shop. It did until 31 Dec 2026, when 20 phrases were tried on a Mac: 11 were right, and four of the rest came back with a kind or a month nobody had typed, which hides spends without a word.
+- The model is off (31 Dec 2026). Of 20 phrases it hadn't been made for, it gave 5 a kind they don't have: a person's name was Food, and a haircut was Health. The rules' own list of everyday words is longer instead: "biryani", "laptop", "gas cylinder". It can come back if it learns to say "none".
 - What can't be read is never left out in silence. "Diwali shopping", "start of December", "not food" and "the biggest" find nothing.
 - A small line over the list says what was understood: "Shopping, over ₹2,000".
 - "Last week" is the calendar's week, starting on the day the iPhone's settings say. "Past week" and "last 7 days" end today.

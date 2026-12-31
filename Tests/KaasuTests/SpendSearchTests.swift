@@ -116,6 +116,11 @@ struct SpendSearchTests {
         ("decathalon", "Decathlon"),
         ("zomato", "Zomato"),
         ("zomato orders in november", "Zomato, November"),
+        ("filled the tank in december", "Fuel, December"),
+        ("new laptop this month", "Shopping, December"),
+        ("hotel stay in november", "Travel, November"),
+        ("gas cylinder last month", "Bills, November"),
+        ("atta and dal last month", "Groceries, November"),
         ("uber rides", "Travel, Uber"),
         ("amazon last month", "Amazon, November"),
         ("apollo over 500", "Apollo Pharmacy, over ₹500"),
@@ -133,7 +138,7 @@ struct SpendSearchTests {
 
     /// A shop that isn't on the card finds nothing at once. A phrase the rules can't read may go to the model.
     @Test(arguments: [
-        ("pizza", false), ("stuff for the house", true), ("last few", false), ("everything except food", false),
+        ("momo", false), ("stuff for the house", true), ("last few", false), ("everything except food", false),
         ("not food", false), ("24-12", false), ("tomorrow", false), ("november and last week", false),
         ("biggest purchase last month", false), ("big spends this month", false),
     ])
@@ -183,20 +188,20 @@ struct SpendSearchTests {
     }
 
     @Test func onlyTheWordsLeftOverAreSent() throws {
-        #expect(try asked("pizza nights last month") == "Words: pizza nights")
-        #expect(try asked("running kit under 5000") == "Words: running kit")
-        #expect(try asked("filled the tank in december over 2000") == "Words: filled tank")
+        #expect(try asked("momo nights last month") == "Words: momo nights")
+        #expect(try asked("boxing kit under 5000") == "Words: boxing kit")
+        #expect(try asked("momo nights in december over 2000") == "Words: momo nights")
     }
 
     /// A kind or a shop is there already, or what is left is a time, a size or a figure.
     @Test(arguments: [
         "diwali shopping", "croma with ravi", "start of december", "big spends this month", "a few hundred on veggies",
-        "pizza 7 nights", "not pizza nights", "pizza",
+        "momo 7 nights", "not momo nights", "momo",
     ])
     func theRestIsNeverSent(typed: String) throws { #expect(try asked(typed) == nil) }
 
     @Test func theModelOnlyNamesAKind() throws {
-        guard case .unclear(let reading, _) = try search("pizza nights last month over 500") else {
+        guard case .unclear(let reading, _) = try search("momo nights last month over 500") else {
             Issue.record("The rules read it")
             return
         }

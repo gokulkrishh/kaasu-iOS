@@ -8,45 +8,59 @@ nonisolated enum SpendWords {
             .filter { $0 != "'" && $0 != "\u{2019}" }
     }
 
-    /// What people call each kind of spend, besides its own name.
+    /// What people call each kind of spend, besides its own name. Only words that mean one kind: a "hotel" may be a meal or a
+    /// room, and "tablets" medicine or a gadget, so they aren't here. Apple's model was to know the rest, but it also named
+    /// a kind for people and for things with none (31 Dec 2026), so this list is long.
     private static func words(for kind: Category) -> [String] {
-        switch kind {
-        case .food:
-            [
-                "food", "eating", "eating out", "ate", "eat", "dining", "dining out", "meal", "meals", "lunch",
-                "dinner",
-                "breakfast", "snack", "snacks", "coffee", "tea", "restaurant", "restaurants", "takeaway",
-                "food delivery",
-            ]
-        case .groceries: ["grocery", "vegetable", "vegetables", "veggies", "fruit", "fruits", "milk", "supermarket"]
-        case .fuel: ["petrol", "diesel", "gas station", "petrol pump", "filling up"]
-        case .travel:
-            [
-                "travelling", "traveling", "cab", "cabs", "taxi", "taxis", "auto", "autos",
-                "bus", "train", "trains", "metro", "flight", "flights", "parking", "toll", "tolls", "transport",
-                "commute",
-                "commuting", "ride", "rides", "trip", "trips",
-            ]
-        case .health:
-            [
-                "medical", "medicine", "medicines", "pharmacy", "doctor", "doctors", "hospital", "clinic", "dentist",
-                "healthcare", "gym",
-            ]
-        case .shopping: ["shop", "shops", "shopped", "clothes", "clothing", "shoes", "gadgets", "electronics"]
-        case .bills:
-            [
-                "bill", "phone bill", "phone recharge", "recharge", "recharges", "electricity", "internet", "broadband",
-                "wifi", "utilities", "rent",
-            ]
-        case .entertainment:
-            [
-                "movie", "movies", "series", "shows", "cinema", "film", "films", "concert", "concerts", "games",
-                "gaming", "streaming",
-                "fun",
-            ]
-        case .bigPurchase: ["big purchases", "large purchase", "large purchases"]
-        case .other: ["others"]
-        }
+        let list =
+            switch kind {
+            case .food:
+                """
+                food, food delivery, eating, eating out, ate, eat, dining, dining out, meal, meals, lunch, dinner, \
+                breakfast, brunch, snack, snacks, coffee, tea, chai, restaurant, restaurants, takeaway, cafe, cafes, bakery, \
+                biryani, pizza, pizzas, burger, burgers, dosa, dosas, idli, ice cream, sweets, dessert, desserts, cake, cakes, \
+                juice, pizza night, pizza nights
+                """
+            case .groceries:
+                """
+                grocery, vegetable, vegetables, veggies, fruit, fruits, milk, eggs, supermarket, supermarkets, atta, dal, \
+                rice, cooking oil, provisions
+                """
+            case .fuel: "petrol, diesel, gas station, petrol pump, petrol bunk, filling up, tank, full tank"
+            case .travel:
+                """
+                travelling, traveling, cab, cabs, taxi, taxis, auto, autos, bus, buses, train, trains, metro, flight, \
+                flights, airfare, parking, toll, tolls, transport, commute, commuting, ride, rides, trip, trips, vacation, \
+                vacations, vacation booking, vacation bookings, holiday booking, holiday bookings, hotel stay, hotel stays, \
+                hotel room, hotel booking, hotel bookings
+                """
+            case .health:
+                """
+                medical, medicine, medicines, pharmacy, doctor, doctors, hospital, hospitals, clinic, dentist, healthcare, \
+                gym, spectacles, specs, eye test, eye checkup, checkup, health checkup, blood test, blood tests, lab test, \
+                lab tests, vaccine, vaccines, physio, physiotherapy
+                """
+            case .shopping:
+                """
+                shop, shops, shopped, clothes, clothing, dress, dresses, shirt, shirts, jeans, saree, sarees, shoes, \
+                running shoes, running kit, sports, sportswear, gadget, gadgets, electronics, laptop, laptops, headphones, \
+                earphones, phone case, charger, furniture, jewellery, racket, badminton racket, cricket bat, gift, gifts, toys
+                """
+            case .bills:
+                """
+                bill, phone bill, phone recharge, recharge, recharges, electricity, internet, broadband, wifi, utilities, \
+                rent, insurance, gas cylinder, cylinder, lpg, house rent, water bill, water bills, car insurance, \
+                bike insurance, school fees
+                """
+            case .entertainment:
+                """
+                movie, movies, series, shows, cinema, film, films, concert, concerts, games, gaming, streaming, fun, \
+                cricket match, football match, theatre
+                """
+            case .bigPurchase: "big purchases, large purchase, large purchases"
+            case .other: "others"
+            }
+        return list.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }
     }
 
     /// Each phrase split into its words, the longest first, so "eating out" is read before "eating".
@@ -65,7 +79,7 @@ nonisolated enum SpendWords {
         were is are have has had spent spend spends spending expense expenses payment payments paid pay purchase purchases \
         bought buy transaction transactions order orders ordered cost costs costing card on in at for from of to with by \
         please total money things stuff only just made amount during using went go going rupees worth that than \
-        anything everything something exactly ticket tickets visit visits
+        anything everything something exactly ticket tickets visit visits new filled fee fees
         """)
 
     /// Between two of a thing.
