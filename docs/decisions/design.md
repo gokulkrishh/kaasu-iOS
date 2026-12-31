@@ -504,7 +504,7 @@ So the cards fall only on the way to the first screen, signed out. A launch that
 
 Proposed:
 
-- The wallet still moves from the launch picture's place to home's, in 0.42 seconds, as the rest of home fades in. A tap no longer skips it: home's wallet can only take over in its place. See "Home never fades its wallet".
+- The wallet still moves from the launch picture's place to home's, in 0.42 seconds. The rest of home fades in as it lands. Proposed (31 Dec 2026), found by filming a launch: since the five latest spends, home's wallet stands 60 points higher than the launch picture's, not 6. It set off while iOS was still fading the launch picture, so two wallets were seen, and drawing the figures stopped it halfway, in front of them. So it now stands for 0.2 seconds first, and the figures wait for it (`Motion.arrival`). Home is whole about 0.6 seconds later than before. A tap no longer skips it: home's wallet can only take over in its place. See "Home never fades its wallet".
 - The launch picture is the empty wallet. iOS fades it into the app's first frame, which brings the cards' tops in softly, so they have no fade of their own.
 - Home's figures are there at once too. They are hidden until the app is in front, and used to roll in as they showed. After that they still roll from one figure to the next.
 

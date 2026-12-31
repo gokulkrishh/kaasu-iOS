@@ -77,11 +77,18 @@ struct SplashTimelineTests {
 
     @Test func theWalletOnlyMovesOnTheWayToHome() {
         let motion = SplashTimeline.Motion(falls: false)
-        #expect(motion.settleStart == 0)
-        #expect((0.35...0.45).contains(motion.length))
-        #expect(motion.settled(at: 0) == 0)
-        #expect(abs(motion.settled(at: motion.length / 2) - 0.5) < 0.001)
+        #expect((0.35...0.45).contains(motion.length - motion.settleStart))
+        #expect(motion.settled(at: motion.settleStart) == 0)
+        #expect(abs(motion.settled(at: (motion.settleStart + motion.length) / 2) - 0.5) < 0.001)
         #expect(motion.settled(at: motion.length) == 1)
+    }
+
+    /// iOS fades its launch picture for about 0.2 seconds, and home's figures are where the wallet comes from.
+    @Test func homeWaitsForTheWallet() {
+        let motion = SplashTimeline.Motion(falls: false)
+        #expect(motion.settleStart >= 0.2)
+        #expect(motion.arrival == motion.length)
+        #expect(SplashTimeline.Motion(falls: true).arrival == SplashTimeline.settleStart)
     }
 
     @Test func theFirstScreenKeepsItsFall() {

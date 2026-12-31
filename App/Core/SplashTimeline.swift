@@ -64,9 +64,13 @@ nonisolated enum SplashTimeline {
 
         /// When each card's landing is felt.
         var landings: [Double] { falls ? (0..<cards).map(landing) : [] }
-        var settleStart: Double { falls ? SplashTimeline.settleStart : 0 }
+        /// On the way to home the wallet stands until iOS has faded its launch picture out, or two are seen.
+        var settleStart: Double { falls ? SplashTimeline.settleStart : 0.2 }
         /// The move takes as long either way.
-        var length: Double { falls ? SplashTimeline.length : SplashTimeline.length - SplashTimeline.settleStart }
+        var length: Double { settleStart + SplashTimeline.length - SplashTimeline.settleStart }
+        /// When the rest of the page begins to come in. Home has the wallet's place 60 points up and its figures where the
+        /// wallet comes from, so there it is once the wallet has gone.
+        var arrival: Double { falls ? settleStart : length }
 
         func fallen(_ card: Int, at time: Double) -> Double { falls ? SplashTimeline.fallen(card, at: time) : 1 }
         func tilt(_ card: Int, at time: Double) -> Double { falls ? SplashTimeline.tilt(card, at: time) : 0 }
