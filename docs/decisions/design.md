@@ -720,6 +720,8 @@ Proposed:
 - A card's rows travel with the card, under the finger. They fade by how far the card is from the front, so two cards' words are never on top of each other. A light tick is felt as the front card changes. What is over the rows stood on this sheet too in build 16, and stands still since build 17: the next section.
 - With Reduce Motion the sheets stay in place: the old one is gone before the new one shows.
 - A swipe that ends with the page scrolled down brings it to the top, so a shorter list doesn't make it jump.
+- **The list that comes in is in sight from its first row** (31 Dec 2026, the Mac's, for the build after 27). On a page scrolled far down a long list, the next card's list came in at the old one's height, so its first rows were above the bar, and then it hopped. A list that comes in now never stands higher than the bar's end, and once the swipe has landed the page goes to its top frame by frame, in about a third of a second. A finger can't scroll it meanwhile. With Reduce Motion nothing glides: what is under the bar fades out, goes to its top and fades in, as when a card is removed. The glide was filmed on the Mac. The fade was written in a cloud session after that, and nobody has seen it.
+- **A shop's name that nearly fits gets a little smaller before it is cut** (31 Dec 2026, the Mac's, for the build after 27): down to 85 percent of its size. On the small iPhone every name in the made-up data then fits whole.
 - A card with no spending says "No spending yet." where its rows would be.
 - The system keeps its own search button at the bottom on iPhone, so the button at the top is the app's.
 
@@ -1108,7 +1110,8 @@ Proposed:
 - As the wallet opens the spends move down in 0.4 seconds and the dues fade in over them once there is room. As it closes the dues are gone first and the spends come back up. A list that was scrolled goes back to its top first, in a quarter of a second. With Reduce Motion nothing moves: the list fades out, changes and fades in.
 - Not looked at: a second layout that would keep all five spends in sight, with the dues as three small columns like the sums. It is a new look, and would go to the owner as a drawing first.
 - Written in a cloud session on 31 Dec 2026, and in build 26. Seen in the Simulator on the Mac that day with three, four and five cards and on the small iPhone, where one fault showed: the last spend stopped under the home indicator. A list that ignores the bottom safe area gets no room from iOS, so the list's own bottom margin has the indicator's height in it.
-- Known, and left for the next build: at the list's end the top's fade dims the upper half of the title "Recent activity", and as the wallet closes a fading dues row crosses that title for about a tenth of a second.
+- In builds 26 and 27, at the list's end the top's fade dims the upper half of the title "Recent activity", and as the wallet closes a fading dues row crosses that title for about a tenth of a second.
+- **The spends' title keeps its ink at the list's end** (31 Dec 2026, for the build after 27). The list ends with that title at its top edge, and the fade was on whenever the list was away from its top. Now it is on only while a row is under the edge: between the dues and the spends nothing is, so there the top is plain. As the wallet closes, the spends wait a tenth of a second, until the dues have faded. As it opens, the dues come a quarter of a second in, once the title has passed the last of them, where it was 0.15. Written in a cloud session: not compiled with Xcode, and not seen.
 
 ## A card with nothing to show (owner, 31 Dec 2026)
 
