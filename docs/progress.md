@@ -56,6 +56,14 @@ Build 25 (`81f9ffb`) is the last state compiled with Xcode, and the one on the o
 | Card page: a bin beside Search, and removing a card stays on the page | `984c2be` | 112, 113 |
 | Connect Gmail: the slider closes to a circle with a tick | PR 19 | 116 |
 
+**On the Mac, 31 Dec 2026, stopped partway.** All of it compiled with Xcode, with no warning. Seen on an iPhone 17 Pro Simulator:
+
+- Home, closed and open, a card put down, the launch, and the way in from Connect Gmail. The launch, Disconnect Gmail and Sign out each had a fault on film and were cured.
+- Connect Gmail's slider, connecting and failing. As the track closes, Gmail's logo is left outside it for about a tenth of a second while it fades, as decided.
+- The small iPhone: only home with the wallet open.
+
+Not looked at yet: four and five cards, a standing card opening its page, Reduce Motion, the rest on the small iPhone, and items 3, 5, 7, 8 and 9 below, except the measures in 8, 9 and 10, which are done. The last commit's screens were compiled and filmed, and the logic tests were last run on the one before it.
+
 **For the Mac, in this order.** Made-up data only, a Simulator made for the run with nothing signed in, one xcodebuild at a time. Nothing goes on the iPhone until the owner says so again.
 
 1. **Keep what is only on the Mac.** `~/Codelabs/kaasu-quiet` holds work that was never pushed: the start of the card page's own top bar, soft top and search fold (`design.md`, 103), and two parked fixes (an empty page for a moment after a swipe from far down a long list to a short one, and "Saravana Bhavan" cut short on the small iPhone). Commit each on a branch of its own and push that branch, never `main`, before anything else. Home's list and the card page's bin are already here, so they aren't written again.

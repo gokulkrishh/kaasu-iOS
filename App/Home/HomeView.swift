@@ -45,6 +45,8 @@ struct HomeView: View {
     /// On once Settings has asked for a page that has the wallet lower: the one that connects Gmail, or the first
     /// screen. The wallet goes back down first and the sums and the list go, so two wallets are never in sight.
     @State private var isLeaving = false
+    /// It is the first screen, which has no top row.
+    @State private var signsOut = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private static let sides: CGFloat = 24
@@ -122,7 +124,11 @@ struct HomeView: View {
         // Sign out is in Settings, which asks first.
         .sheet(isPresented: $showsSettings, onDismiss: leave) {
             SettingsPage(
-                lock: lock, disconnectMail: { afterSettings = disconnectMail }, signOut: { afterSettings = signOut })
+                lock: lock, disconnectMail: { afterSettings = disconnectMail },
+                signOut: {
+                    signsOut = true
+                    afterSettings = signOut
+                })
         }
         .addsCard(isPresented: $isAddingCard)
     }
@@ -180,7 +186,7 @@ struct HomeView: View {
             AppName(isTamil: isNameTamil, size: Self.name, alignment: .leading)
                 .frame(height: Self.glass)
                 .allowsHitTesting(false)
-                .arrives(isIn || nameAndSettingsAreThere)
+                .arrives(showsTopRow)
             // Closer than the gap, so the two pieces of glass don't run together.
             GlassEffectContainer(spacing: Self.gap / 2) {
                 HStack(spacing: Self.gap) {
@@ -190,7 +196,7 @@ struct HomeView: View {
                 }
             }
             .animation(.easeOut(duration: 0.35), value: showsPlusAndEye)
-            .arrives(isIn || nameAndSettingsAreThere)
+            .arrives(showsTopRow)
         }
         .padding(.leading, Self.sides)
         .padding(.trailing, 16)
@@ -200,7 +206,10 @@ struct HomeView: View {
     /// After a page that had only the name and the Settings button, the plus and the eye come in with the rest of this
     /// page, beside the button that is already there: the glass grows to take the eye in. Otherwise the glass is whole
     /// and comes in as one.
-    private var showsPlusAndEye: Bool { isIn || !nameAndSettingsAreThere }
+    /// They go again before the page that connects Gmail, which has neither.
+    private var showsPlusAndEye: Bool { (isIn || !nameAndSettingsAreThere) && (!isLeaving || signsOut) }
+
+    private var showsTopRow: Bool { (isIn || nameAndSettingsAreThere) && !(isLeaving && signsOut) }
 
     private func changeName() {
         nameTaps += 1

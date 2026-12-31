@@ -27,6 +27,10 @@ struct RootView: View {
     /// the main page comes whole, in one frame, with no fade: one wallet fading into another dims, and the main page's
     /// shows its cards through the leather as it fades. Its other parts come in after that.
     @State private var handsOver = false
+    /// On as home gives way to one of the other two pages. Its `NavigationStack` empties the moment it is taken away, so
+    /// it can't fade: the next page then comes at once, with its wallet where home has just put its own, and only its
+    /// other parts fade in.
+    @State private var followsHome = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -55,23 +59,33 @@ struct RootView: View {
                 case .signUp:
                     SignUpView(
                         session: session, cards: overview.cards, isIn: isIn, showsWallet: showsWallet, rest: rest,
-                        walletFrame: $walletFrame, hasSettled: $walletHasSettled
+                        walletFrame: $walletFrame, hasSettled: $walletHasSettled, followsHome: followsHome
                     )
-                    .transition(.opacity)
+                    .transition(followsHome ? .identity : .opacity)
                 case .connect:
                     ConnectGmailPage(
                         cards: overview.cards.map(\.art), connector: DebugLaunch.mailConnector, lock: lock,
-                        signOut: session.signOut, leaving: { handsOver = true }, finish: connectMail
+                        signOut: session.signOut, leaving: { handsOver = true }, finish: connectMail,
+                        followsHome: followsHome
                     )
                     // The splash doesn't end on its wallet, so at a launch it fades in whole.
                     .opacity(isIn ? 1 : 0)
                     // Written here: a transition in the page's own body isn't used as the page goes.
-                    .transition(handsOver ? Self.staysAMoment : .opacity)
+                    .transition(handsOver ? Self.staysAMoment : followsHome ? .identity : .opacity)
                 case .home:
                     HomeView(
                         overview: overview, lock: lock, isIn: isIn && !handsOver, showsWallet: showsWallet,
-                        nameAndSettingsAreThere: handsOver, walletFrame: $walletFrame, disconnectMail: disconnectMail,
-                        signOut: session.signOut
+                        nameAndSettingsAreThere: handsOver, walletFrame: $walletFrame,
+                        disconnectMail: {
+                            followsHome = true
+                            disconnectMail()
+                        },
+                        signOut: {
+                            followsHome = true
+                            // Home's wallet is closed, so the first screen's is too.
+                            walletHasSettled = true
+                            session.signOut()
+                        }
                     )
                     // Its figures are there at once at a launch, not rolling in as the app comes to the front.
                     .transaction {
@@ -103,6 +117,11 @@ struct RootView: View {
         // The Connect Gmail page went another way than to the main page: signed out by Apple as it left, for one.
         .onChange(of: place) { _, place in
             if place != .home { handsOver = false }
+        }
+        .task(id: followsHome) {
+            guard followsHome else { return }
+            try? await Task.sleep(for: .seconds(0.5))
+            followsHome = false
         }
         .environment(shelf)
         .environment(shops)

@@ -26,6 +26,8 @@ struct ConnectGmailPage: View {
     let leaving: () -> Void
     /// Asked once those two are at rest, for the main page to take their place.
     let finish: () -> Void
+    /// Home was the page before. This one is then there at once, and its words and its slider fade in (`RootView`).
+    let followsHome: Bool
 
     @State private var phase = SlideToConfirm.Phase.ready
     @State private var problem: String?
@@ -37,6 +39,8 @@ struct ConnectGmailPage: View {
     @State private var risen = 0
     /// Connected, with the main page next: the words and the slider fade.
     @State private var isLeaving = false
+    /// The words and the slider are in, or coming in.
+    @State private var isIn = false
     @State private var turn = CGSize.zero
     @State private var showsSettings = false
     /// Settings was asked to sign out. That takes this page away, so the sheet goes first.
@@ -92,9 +96,12 @@ struct ConnectGmailPage: View {
         }
         // As a card landing in the splash, and lighter: the slider has just drawn its tick with a haptic of its own.
         .sensoryFeedback(.impact(flexibility: .solid, intensity: 0.5), trigger: risen)
+        .onAppear { withAnimation(followsHome ? Self.fade : nil) { isIn = true } }
         // It stops if the owner signs out meanwhile.
         .task(id: attempt) { await connect() }
     }
+
+    private var showsParts: Bool { !isLeaving && (isIn || !followsHome) }
 
     /// Where the cards are. Until Gmail is connected they are as far in as the slider's knob is along, and they move
     /// with it, under a finger and when it goes by itself. While Gmail connects the knob is at the end, so they are
@@ -170,7 +177,7 @@ struct ConnectGmailPage: View {
                 .minimumScaleFactor(0.7)
         }
         .multilineTextAlignment(.center)
-        .opacity(isLeaving ? 0 : 1)
+        .opacity(showsParts ? 1 : 0)
     }
 
     private var bar: some View {
@@ -181,7 +188,7 @@ struct ConnectGmailPage: View {
             note
         }
         .padding(.horizontal, Self.sides)
-        .opacity(isLeaving ? 0 : 1)
+        .opacity(showsParts ? 1 : 0)
     }
 
     private var note: some View {

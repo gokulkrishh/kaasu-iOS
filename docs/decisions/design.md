@@ -992,6 +992,7 @@ Proposed:
 - One list fades out in 0.15 seconds before the other fades in, where it is. Nothing else moves.
 - At a launch the wallet is at its place from the first frame, so the splash's wallet flies straight to it. After the Connect Gmail page, home's first frame has the wallet where that page had it, as before. Once that page has gone, the wallet glides up, and the sums and the list come in with it. With Reduce Motion it is there in one step.
 - Disconnect Gmail and Sign out go to pages that have the wallet lower. The wallet goes back down first, in 0.3 seconds, and the sums and the list go, so two wallets are never in sight as one page fades into the next.
+- Proposed (31 Dec 2026), found by filming both: home can't fade out, because its `NavigationStack` empties the moment it is taken away, and the screen was black for about a tenth of a second. So the next page comes at once, with its wallet where home has just put its own, and only its words and its slider or button fade in. The plus and the eye go first on the way to Connect Gmail, and the whole top row on the way to the first screen. After Sign out from home the first screen's wallet is closed from the start. Left to cure: on Connect Gmail the Settings button's glass forms again, over about a third of a second.
 - Written in a cloud session on the night of 30 Dec 2026. The logic is tested (`HomeListTests`). The page has not been compiled with Xcode or seen on a screen yet.
 
 ## Removing a card stays on its page, from a bin beside Search (owner, 30 Dec 2026)
