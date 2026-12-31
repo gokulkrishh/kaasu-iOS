@@ -172,7 +172,7 @@ struct CardPage: View {
                         card: card, history: overview.history(of: card), today: overview.today,
                         typed: card.id == landed ? typed : "", filter: card.id == landed ? filter : nil,
                         isAsking: card.id == landed && searcher.isAsking, isSearching: isSearching, sort: sort,
-                        category: card.id == landed ? category : nil, edges: edges
+                        category: card.id == landed ? category : nil, isInFront: card.id == landed, edges: edges
                     )
                     .travels(with: index, in: swipe, width: width, reduceMotion: reduceMotion)
                     .allowsHitTesting(card.id == landed)

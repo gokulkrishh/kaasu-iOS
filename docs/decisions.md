@@ -150,6 +150,7 @@ Why things are the way they are, split by area. `docs/progress.md` says where ea
 - Both swipes back work under the page's own bar (proposed, 30 Dec 2026)
 - The open wallet's list has the dues and the spends (owner, 31 Dec 2026)
 - A card with nothing to show (owner, 31 Dec 2026)
+- The coin on an empty card's page (owner, 31 Dec 2026)
 
 ## [Release](decisions/release.md)
 

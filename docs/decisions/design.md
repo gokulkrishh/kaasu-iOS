@@ -1114,5 +1114,28 @@ Proposed:
 
 - The middle is taken down to the screen's bottom edge, or to the keyboard's top, and it follows the keyboard and the cards folding away, frame by frame. The words are only drawn there: in the page they are still where a first row would be, so the page is no taller and doesn't start to scroll.
 - The empty due line keeps its height. Without it the sums and the Activity row would go up by a line as that card comes to the front, and the owner asked that they stand still ("On a card's page only the rows move, and the figures roll", above).
-- Another thread is drawing a small moment for this empty space, for the owner to see as a film first. It is not in this change.
+- The small moment for this empty space came after: "The coin on an empty card's page", below.
 - Written in a cloud session on 31 Dec 2026. Not compiled with Xcode and not seen on a screen yet.
+
+## The coin on an empty card's page (owner, 31 Dec 2026)
+
+The owner pinned two notes on the empty space of an added card's page: "add some little delight here pls. think of something" and "when its empty". They saw an 11-second film and a page to try, and chose "Yes, build it".
+
+- **One unspent brass coin.** kaasu means coin, so a coin that is still there says "no spending yet" without a word more. One side has காசு, the other a kolam.
+- **It rolls in once**, from the left edge, curls round, wobbles and lies down over the words: 2.8 seconds. Then it is still. It never loops.
+- **A tap tosses it**, and it lands on either side.
+- **Tipping the iPhone moves the light on it**, as on the wallet.
+- **Light taps in the hand** as it wobbles, fainter as it lies down.
+- **Reduce Motion**: it lies there from the start, and a tap fades to its other side.
+
+Proposed:
+
+- It waits until the page has come to rest on the card, so it never rolls during a swipe. Going to another card and back doesn't bring it in again, unless that card was two or more away: its page is made anew then.
+- The coin and the words together stand in the middle of the space, so the words are 32 points lower than without it. During a search the coin fades, and the words go to the middle above the keyboard.
+- The coin is 100 points wide. Where the space is under 300 points tall, as on the small iPhone, it is smaller, down to 70, and a toss goes less high. Under 150, as with very large text, there is no coin.
+- The movement is worked out from the equations of a rolling disc (`RollingDisc`) and not drawn by hand. The wobble that gets faster as the coin lies down comes out of them.
+- VoiceOver doesn't meet the coin: the words say it all, and a toss does nothing.
+- Apple's Motion page asks for brief movement that people can do without. This is on a page seen until the first spend arrives, and it plays once.
+- Looked at and left: a blank receipt that feeds out of a slot. The owner had turned down a receipt for home.
+- For reference: Revolut Business's coin on black, and the coin to insert in (Not Boring)'s apps, both on Mobbin.
+- Written in a cloud session on 31 Dec 2026. Its Metal code was run there as C++, and drew the same coin as the film. Not compiled with Xcode and not seen on a screen yet.
