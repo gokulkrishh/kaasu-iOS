@@ -1,10 +1,11 @@
 #!/bin/sh
-# Measures the shop categories on this Mac. No Simulator and no xcodebuild. About a minute.
+# Measures the shop categories on this Mac. No Simulator and no xcodebuild. About three
+# minutes: three ways of asking, one name at a time.
 set -e
 cd "$(dirname "$0")/../.."
 out="$(mktemp -d)/measure"
 xcrun swiftc -O -swift-version 6 -default-isolation MainActor -enable-upcoming-feature NonisolatedNonsendingByDefault \
     -parse-as-library -target arm64-apple-macos26.0 -o "$out" \
-    App/Core/*.swift App/Core/Shops/*.swift App/Core/AddCard/*.swift App/Model/PhoneModel.swift \
+    $(find App/Core -name '*.swift') App/Model/PhoneModel.swift \
     App/Shops/ShopSorter.swift scripts/shops/measure.swift
-"$out" scripts/shops/names.txt
+"$out" scripts/shops/names.txt scripts/shops/names-unseen.txt

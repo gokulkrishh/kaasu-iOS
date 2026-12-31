@@ -21,13 +21,20 @@ struct ShopTests {
         ("RELIANCE SMART POINT", .groceries), ("RELIANCE JIO INFOCOMM", .bills), ("H&M", .shopping),
         ("SRI BALAJI AUTO FUELS", .fuel), ("KAVERI MEDICALS", .health), ("INDIAN OIL CORP LTD", .fuel),
         ("BHARAT GAS AGENCY", .bills), ("ROYAL BIRYANI HOTEL", .food), ("Vi", .bills),
+        ("WAYCOOL FOODS SUNNY BEE", .groceries),
+        ("GRACE SUPER MARKET", .groceries), ("SANGEETHA MOBILES", .shopping), ("LEMON TREE HOTELS", .travel),
+        ("GREEN TRENDS SALON", .health),
         ("CHENNAI METRO WATER SUPPLY", .bills), ("NETC FASTAG RECHARGE", .travel),
     ])
     func theRulesKnow(name: String, category: Category) {
         #expect(ShopRules.match(name)?.category == category)
     }
 
-    @Test(arguments: ["RAMESH KUMAR", "SEA SHELL CRAFTS", "SVC ENTERPRISES", "HOTEL TITAN", "", "@okaxis"])
+    @Test(arguments: [
+        "RAMESH KUMAR", "SEA SHELL CRAFTS", "SVC ENTERPRISES", "HOTEL TITAN", "", "@okaxis",
+        // People, whose names are shops too.
+        "SANGEETHA R", "NANDINI K", "ANNAPOORNA S", "AROKYA RAJ", "NAGARJUNA P",
+    ])
     func theRulesDontGuess(name: String) {
         #expect(ShopRules.match(name) == nil)
         #expect(ShopBook().category(of: name) == .other)
