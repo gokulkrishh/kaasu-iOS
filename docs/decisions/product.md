@@ -97,6 +97,6 @@ How it works (proposed, 30 Dec 2026):
 The owner said yes to search in plain words with Apple's on-device model (above). Since build 26 only the rules answer, and the owner was told so with the build.
 
 - **Why.** On the Mac, on 31 Dec 2026, 40 phrases were tried with the model that only names a kind of spend. 33 were right. Five came back with a kind that wasn't asked for: "ravi last month" showed November's food. A list like that leaves spends out without a word, which is worse than finding nothing. The model was to be switched off unless that count was near 0.
-- **What the owner sees.** Words the rules can't read find nothing. "Pizza nights" and "tablets for my cold" were read by the model, and aren't now. The rules get more everyday words instead.
+- **What the owner sees.** Words the rules can't read find nothing. "Tablets for my cold" was read by the model, and isn't now. The rules have more everyday words instead ("pizza nights", "laptop", "gas cylinder"), and only ones that mean one kind.
 - **How.** One switch, `SpendSearcher.asksModel`. The model's code and its measure (`scripts/search/run.sh`) stay.
 - **It comes back** when the model says "none" for words that name no kind of spend, on the same 40 phrases.

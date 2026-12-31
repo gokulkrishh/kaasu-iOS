@@ -190,7 +190,8 @@ nonisolated struct SpendReader {
 
     /// "Grocries". Not while a shop is spelt like it, which `shop` has looked for by then.
     private mutating func misspeltKind() -> Category? {
-        guard let word = word(),
+        // Under eight letters there are too many real words one letter away: "classes" isn't "glasses".
+        guard let word = word(), word.count > 7,
             let near = SpendWords.kinds.first(where: { $0.words.count == 1 && Self.isMisspelt(word, $0.words[0]) })
         else { return nil }
         at += 1

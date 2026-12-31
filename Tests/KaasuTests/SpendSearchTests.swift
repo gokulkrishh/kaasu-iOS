@@ -116,6 +116,11 @@ struct SpendSearchTests {
         ("decathalon", "Decathlon"),
         ("zomato", "Zomato"),
         ("zomato orders in november", "Zomato, November"),
+        ("filled the tank in december", "Fuel, December"),
+        ("new laptop this month", "Shopping, December"),
+        ("hotel stay in november", "Travel, November"),
+        ("gas cylinder last month", "Bills, November"),
+        ("atta and dal last month", "Groceries, November"),
         ("uber rides", "Travel, Uber"),
         ("amazon last month", "Amazon, November"),
         ("apollo over 500", "Apollo Pharmacy, over ₹500"),
@@ -133,7 +138,7 @@ struct SpendSearchTests {
 
     /// A shop that isn't on the card finds nothing at once. A phrase the rules can't read may go to the model.
     @Test(arguments: [
-        ("pizza", false), ("stuff for the house", true), ("last few", false), ("everything except food", false),
+        ("momo", false), ("stuff for the house", true), ("last few", false), ("everything except food", false),
         ("not food", false), ("24-12", false), ("tomorrow", false), ("november and last week", false),
         ("biggest purchase last month", false), ("big spends this month", false),
     ])
@@ -156,7 +161,8 @@ struct SpendSearchTests {
             "year",
             "days", "ago", "back", "weekend", "friday", "today", "dec", "november", "couple", "few", "more", "than",
             "less",
-            "not", "except", "refund", "upi", "swiggy", "2", "14", "31", "2000", "2026", "999", "99999999999999999999",
+            "not", "except", "refund", "upi", "new", "filled", "fees", "tank", "hotel", "eye", "gas", "cylinder",
+            "laptop", "swiggy", "2", "14", "31", "2000", "2026", "999", "99999999999999999999",
             "1.5",
             "k", "lakh", "st", "th", "/", ",", "₹", "rs", "<", ">", "=", "+", "-",
         ]
@@ -167,6 +173,19 @@ struct SpendSearchTests {
                     let search = SpendSearch(typed, in: history, today: Self.today, firstWeekday: 2)
                     if case .read(let filter) = search { _ = filter.text(today: Self.today) }
                 }
+            }
+        }
+    }
+
+    /// Each of the words for a kind, letter by letter, as it is typed.
+    @Test func everyKindCanBeTypedLetterByLetter() throws {
+        let history = try regalia()
+        for (words, _, _) in SpendWords.kinds {
+            let whole = "since the \(words.joined(separator: " ")) over 2000 last month"
+            for count in 10...whole.count {
+                let search = SpendSearch(
+                    String(whole.prefix(count)), in: history, today: Self.today, firstWeekday: 2)
+                if case .read(let filter) = search { _ = filter.text(today: Self.today) }
             }
         }
     }
@@ -209,20 +228,20 @@ struct SpendSearchTests {
     }
 
     @Test func onlyTheWordsLeftOverAreSent() throws {
-        #expect(try asked("pizza nights last month") == "Words: pizza nights")
-        #expect(try asked("running kit under 5000") == "Words: running kit")
-        #expect(try asked("filled the tank in december over 2000") == "Words: filled tank")
+        #expect(try asked("momo nights last month") == "Words: momo nights")
+        #expect(try asked("boxing kit under 5000") == "Words: boxing kit")
+        #expect(try asked("momo nights in december over 2000") == "Words: momo nights")
     }
 
     /// A kind or a shop is there already, or what is left is a time, a size or a figure.
     @Test(arguments: [
         "diwali shopping", "croma with ravi", "start of december", "big spends this month", "a few hundred on veggies",
-        "pizza 7 nights", "not pizza nights", "pizza",
+        "momo 7 nights", "not momo nights", "momo",
     ])
     func theRestIsNeverSent(typed: String) throws { #expect(try asked(typed) == nil) }
 
     @Test func theModelOnlyNamesAKind() throws {
-        guard case .unclear(let reading, _) = try search("pizza nights last month over 500") else {
+        guard case .unclear(let reading, _) = try search("momo nights last month over 500") else {
             Issue.record("The rules read it")
             return
         }
