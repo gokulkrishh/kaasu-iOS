@@ -92,25 +92,20 @@ struct CardPage: View {
             }
         }
         .background(Color(.page))
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Search", systemImage: "magnifyingglass") {
-                    wasAt = max(0, swipe.scrolled)
-                    isSearching = true
-                }
-            }
-        }
-        // The page's own field, in the top bar's place and as tall. Apple's (`searchable`) also comes with a pull on the
-        // page, which the owner doesn't want (30 Dec 2026), and one added only for a search goes to the bottom.
-        .toolbarVisibility(isSearching ? .hidden : .automatic, for: .navigationBar)
+        // The page's own, so its height never changes and the glass can turn into the field. Apple's search (`searchable`)
+        // also comes with a pull on the page, which the owner doesn't want (30 Dec 2026).
+        .toolbarVisibility(.hidden, for: .navigationBar)
+        .swipesBack(true)
         .readsEdge(screen: $screen, keyboard: $keyboard)
         .safeAreaBar(edge: .top, spacing: 0) {
-            if isSearching {
-                SearchBar(text: $typed) {
-                    typed = ""
-                    isSearching = false
-                }
+            CardTopBar(text: $typed, isSearching: isSearching) {
+                dismiss()
+            } search: {
+                wasAt = max(0, swipe.scrolled)
+                isSearching = true
+            } close: {
+                typed = ""
+                isSearching = false
             }
         }
         .sensoryFeedback(.impact(weight: .light), trigger: flips)
@@ -232,53 +227,5 @@ struct CardPage: View {
                 shelf.remove(card)
             }
         }
-    }
-}
-
-/// The search field while it is in use, and the button that ends the search. The keyboard is up at once.
-private struct SearchBar: View {
-    @Binding var text: String
-    let close: () -> Void
-    @FocusState private var isTyping: Bool
-
-    var body: some View {
-        HStack(spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .foregroundStyle(Color(.inkSoft))
-                    .accessibilityHidden(true)
-                TextField("Search", text: $text)
-                    .focused($isTyping)
-                    .submitLabel(.search)
-                    .autocorrectionDisabled()
-                    .accessibilityAddTraits(.isSearchField)
-                if !text.isEmpty {
-                    Button("Clear", systemImage: "xmark.circle.fill") { text = "" }
-                        .labelStyle(.iconOnly)
-                        .buttonStyle(.plain)
-                        .foregroundStyle(Color(.inkSoft))
-                }
-            }
-            .padding(.horizontal, 14)
-            .frame(height: 44)
-            .contentShape(.capsule)
-            .onTapGesture { isTyping = true }
-            .glassEffect(.regular.interactive(), in: .capsule)
-            Button(action: close) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 17, weight: .medium))
-                    .foregroundStyle(Color(.ink))
-                    .frame(width: 44, height: 44)
-                    .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .accessibilityLabel("Close")
-        }
-        .font(.body)
-        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
-        .onAppear { isTyping = true }
     }
 }
